@@ -8,6 +8,7 @@ import {
   type DispatchHandle,
   type DispatchJobInput,
   JevRouter,
+  loadLaneTable,
   parsePrUrlFromOutput,
 } from './dream-task-router.ts';
 import { createMockInboxCommandRunner, ensureInboxFolders, InboxRunner } from './inbox-runner.ts';
@@ -268,6 +269,107 @@ test('CARBON-NEON-LADDERS with both agy Claude lanes cold, code-hard and code-bu
     const designFallthrough = await dropAndRun('08-design-fallthrough', 'design-visual');
     assert.equal(designFallthrough.status, 'done');
     assert.equal(designFallthrough.lane, 'last-resort');
+  } finally {
+    fs.rmSync(tmpRoot, { recursive: true, force: true });
+  }
+});
+
+test('INVALID-MODEL-WALK agy invalid model selection or not recognized as a known model marks that lane cold and walks to the next rung instead of failing', async () => {
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'jev-inbox-invalid-model-'));
+  try {
+    const now = new Date('2026-12-01T00:35:00Z');
+    const inboxDir = path.join(tmpRoot, 'antigravity', '.fable-kitchen', 'inbox');
+    const folders = ensureInboxFolders(inboxDir);
+    const table = loadLaneTable();
+    const firstRung = table.lanes.mechanical.lane;
+    const secondRung = table.lanes.mechanical.ladder[1];
+    const thirdRung = table.lanes.mechanical.ladder[2];
+
+    const t1 = path.join(folders.queued, '01-retired-model.md');
+    const t2 = path.join(folders.queued, '02-follow-up.md');
+    fs.writeFileSync(
+      t1,
+      ['# Update helper', 'lane: mechanical', '', 'Update src/utils/helper.ts.'].join('\n'),
+      'utf8'
+    );
+    fs.utimesSync(t1, new Date('2026-12-01T00:33:00Z'), new Date('2026-12-01T00:33:00Z'));
+    fs.writeFileSync(
+      t2,
+      ['# Update second helper', 'lane: mechanical', '', 'Update src/utils/helper2.ts.'].join('\n'),
+      'utf8'
+    );
+    fs.utimesSync(t2, new Date('2026-12-01T00:34:00Z'), new Date('2026-12-01T00:34:00Z'));
+
+    const dispatchedLanes: string[] = [];
+    const makeAdapter = (adapterName: 'agy' | 'gemini-cli'): DispatchAdapter => ({
+      name: adapterName,
+      async dispatch(input: DispatchJobInput): Promise<DispatchHandle> {
+        dispatchedLanes.push(input.lane);
+        let failed = false;
+        let output = 'Opened pull request https://github.com/Trollz1004/dream-online/pull/777';
+        if (input.lane === firstRung) {
+          failed = true;
+          output = [
+            `error: invalid model selection (--model "${input.lane}" --effort ""): model ${input.lane} is not recognized as a known model or custom model in settings`,
+            'Available models:',
+            '  Gemini 4 Hydrogen (Low)',
+          ].join('\n');
+        } else if (input.lane === secondRung) {
+          failed = true;
+          output = `error: model ${input.lane} is not recognized as a known model in settings`;
+        }
+        return {
+          jobId: input.jobId ?? `invalid-model-${dispatchedLanes.length}`,
+          adapter: adapterName,
+          lane: input.lane,
+          harness: adapterName,
+          promptPath: path.join(tmpRoot, `job-${dispatchedLanes.length}.txt`),
+          sanitizedPrompt: input.prompt,
+          mode: 'headless-cli',
+          httpSessionSupported: false,
+          note: 'mock invalid model walk',
+          poll: async () => ({
+            done: true,
+            prUrl: failed ? null : parsePrUrlFromOutput(output),
+            output,
+            exitCode: failed ? 1 : 0,
+            error: failed ? output : null,
+          }),
+        };
+      },
+    });
+
+    const { runner: cmdRunner } = createMockInboxCommandRunner({ ghSignedIn: true });
+    const inboxRunner = new InboxRunner({
+      inboxDir,
+      worktreeParentDir: path.join(tmpRoot, 'antigravity'),
+      decisionsLogPath: path.join(tmpRoot, 'decisions.log'),
+      adapters: {
+        agy: makeAdapter('agy'),
+        'gemini-cli': makeAdapter('gemini-cli'),
+      },
+      commandRunner: cmdRunner,
+      now: () => now,
+      pandaFetch: (async () => {
+        throw new Error('connect ECONNREFUSED 192.168.0.40:8765');
+      }) as unknown as typeof fetch,
+    });
+
+    const res1 = await inboxRunner.tick();
+    assert.equal(res1.status, 'done', res1.reason);
+    assert.equal(res1.lane, thirdRung);
+    assert.equal(inboxRunner.getConsecutiveFailures(), 0);
+    assert.ok(fs.existsSync(path.join(folders.done, '01-retired-model.md')));
+    assert.ok(!fs.existsSync(path.join(folders.failed, '01-retired-model.md')));
+    assert.equal(inboxRunner.getRouter().isLaneCold(firstRung, now), true);
+    assert.equal(inboxRunner.getRouter().isLaneCold(secondRung, now), true);
+    assert.deepEqual(dispatchedLanes, [firstRung, secondRung, thirdRung]);
+
+    // Second ticket skips the cold retired lanes immediately
+    const res2 = await inboxRunner.tick();
+    assert.equal(res2.status, 'done', res2.reason);
+    assert.equal(res2.lane, thirdRung);
+    assert.deepEqual(dispatchedLanes, [firstRung, secondRung, thirdRung, thirdRung]);
   } finally {
     fs.rmSync(tmpRoot, { recursive: true, force: true });
   }
