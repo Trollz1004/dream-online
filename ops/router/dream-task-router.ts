@@ -23,6 +23,7 @@ import {
   FreeClaudeCodeDispatchAdapter,
   GeminiCliDispatchAdapter,
   HermesDispatchAdapter,
+  INVALID_MODEL_ERROR_REGEX,
   LANE_EFFORT_VALUES,
   type LaneSetting,
   parseEyesGateVerdictFromOutput,
@@ -74,10 +75,10 @@ export function isExecutorJobClass(value: string): value is ExecutorJobClass {
 }
 
 const KNOWN_EXECUTOR_MODEL_LANES = new Set([
-  'gemini-4-argon',
+  'gemini-pro-orchestrator-argon',
   'gemini-4-carbon',
   'gemini-4-neon',
-  'gemini-3.8-flash',
+  'gemini-4-hydrogen-low',
   'claude-sonnet-5-5',
   'claude-opus-5-5',
   'codex',
@@ -861,32 +862,32 @@ export function validateLaneTable(table: LaneTable): { valid: boolean; errors: s
   }
 
   // Verify specific ladder assignments required by Recipe 6
-  if (table.lanes.route?.lane !== 'gemini-3.8-flash' || table.lanes.route?.harness !== 'agy') {
-    errors.push('route must go to gemini-3.8-flash in agy');
+  if (table.lanes.route?.lane !== 'gemini-4-hydrogen-low' || table.lanes.route?.harness !== 'agy') {
+    errors.push('route must go to gemini-4-hydrogen-low in agy');
   }
-  if (table.lanes.mechanical?.lane !== 'gemini-3.8-flash' || table.lanes.mechanical?.harness !== 'agy') {
-    errors.push('mechanical must go to gemini-3.8-flash in agy');
+  if (table.lanes.mechanical?.lane !== 'gemini-4-hydrogen-low' || table.lanes.mechanical?.harness !== 'agy') {
+    errors.push('mechanical must go to gemini-4-hydrogen-low in agy');
   }
   if (table.lanes['code-bulk']?.lane !== 'claude-sonnet-5-5' || table.lanes['code-bulk']?.harness !== 'agy') {
     errors.push('code-bulk must go to claude-sonnet-5-5 in agy');
   }
   if (
-    !['claude-opus-5-5', 'gemini-4-carbon', 'gemini-4-neon', 'gemini-4-argon'].includes(table.lanes['code-hard']?.lane) ||
+    !['claude-opus-5-5', 'gemini-4-carbon', 'gemini-4-neon', 'gemini-pro-orchestrator-argon'].includes(table.lanes['code-hard']?.lane) ||
     table.lanes['code-hard']?.harness !== 'agy'
   ) {
-    errors.push('code-hard must go to claude-opus-5-5 in agy or gemini-4-argon');
+    errors.push('code-hard must go to claude-opus-5-5 in agy or gemini-pro-orchestrator-argon');
   }
-  if (table.lanes.engine?.lane !== 'gemini-4-argon') {
-    errors.push('engine must go to gemini-4-argon');
+  if (table.lanes.engine?.lane !== 'gemini-pro-orchestrator-argon') {
+    errors.push('engine must go to gemini-pro-orchestrator-argon');
   }
   if (
-    !['claude-opus-5-5', 'gemini-4-neon', 'gemini-4-carbon', 'gemini-4-argon'].includes(table.lanes['design-visual']?.lane) ||
+    !['claude-opus-5-5', 'gemini-4-neon', 'gemini-4-carbon', 'gemini-pro-orchestrator-argon'].includes(table.lanes['design-visual']?.lane) ||
     table.lanes['design-visual']?.postGate !== 'eyes'
   ) {
-    errors.push('design-visual must go to claude-opus-5-5 or gemini-4-argon and be followed by the Eyes gate');
+    errors.push('design-visual must go to claude-opus-5-5 or gemini-pro-orchestrator-argon and be followed by the Eyes gate');
   }
   if (
-    !['claude-opus-5-5', 'gemini-4-neon', 'gemini-4-carbon', 'gemini-4-argon'].includes(table.lanes.research?.lane) ||
+    !['claude-opus-5-5', 'gemini-4-neon', 'gemini-4-carbon', 'gemini-pro-orchestrator-argon'].includes(table.lanes.research?.lane) ||
     !table.lanes.research?.officialOnly
   ) {
     errors.push('research must go to Opus or Argon through official lanes only');
@@ -1533,12 +1534,21 @@ export class JevRouter {
     const markedAt = now.toISOString();
     const until = untilDate.toISOString();
 
-    // Determine whether this lane belongs to the shared agy-claude quota group
+    const rawReason =
+      typeof errorInput === 'string'
+        ? errorInput
+        : errorInput instanceof Error
+          ? errorInput.message
+          : errorInput?.message ?? `HTTP 429 quota cooldown (${hours}h)`;
+    const isInvalidModelError = INVALID_MODEL_ERROR_REGEX.test(rawReason);
+
+    // Determine whether this lane belongs to the shared agy-claude quota group.
+    // An invalid/unknown model error marks only that single lane cold, not sibling lanes.
     const agyClaudeGroup = table.quotaGroups?.['agy-claude'];
     const isSharedAgyClaude =
-      agyClaudeGroup?.sharedQuota && agyClaudeGroup.lanes.includes(lane);
+      !isInvalidModelError && Boolean(agyClaudeGroup?.sharedQuota && agyClaudeGroup.lanes.includes(lane));
 
-    const affectedLanes = isSharedAgyClaude ? [...agyClaudeGroup.lanes] : [lane];
+    const affectedLanes = isSharedAgyClaude ? [...agyClaudeGroup!.lanes] : [lane];
     const quotaGroup = isSharedAgyClaude ? 'agy-claude' : this.findQuotaGroupForLane(table, lane);
 
     const logLine = sanitizeDecisionLogText(
@@ -1550,12 +1560,6 @@ export class JevRouter {
       })
     );
 
-    const rawReason =
-      typeof errorInput === 'string'
-        ? errorInput
-        : errorInput instanceof Error
-          ? errorInput.message
-          : errorInput?.message ?? `HTTP 429 quota cooldown (${hours}h)`;
     const cleanReason = sanitizeDecisionLogText(`${logLine} | ${rawReason}`);
 
     for (const targetLane of affectedLanes) {
@@ -1685,7 +1689,7 @@ export class JevRouter {
         options?.requestedTargetLane === 'fable' ||
         options?.requestedTargetLane === 'judge')
     ) {
-      candidateLane = row.lane; // gemini-3.8-flash in agy
+      candidateLane = row.lane; // gemini-4-hydrogen-low in agy
       reasonParts.push(
         'Guard enforced: judge (fable on signed-in Claude Code) never receives a route task or the router own routing decisions.'
       );
@@ -1696,10 +1700,10 @@ export class JevRouter {
       candidateLane = 'youtube-data-api';
     }
 
-    // Enforce research uses official lanes only (claude-opus-5-5, gemini-4-neon, gemini-4-carbon, or gemini-4-argon in agy)
+    // Enforce research uses official lanes only (claude-opus-5-5, gemini-4-neon, gemini-4-carbon, or gemini-pro-orchestrator-argon in agy)
     if (
       jobClass === 'research' &&
-      !['claude-opus-5-5', 'gemini-4-neon', 'gemini-4-carbon', 'gemini-4-argon'].includes(candidateLane)
+      !['claude-opus-5-5', 'gemini-4-neon', 'gemini-4-carbon', 'gemini-pro-orchestrator-argon'].includes(candidateLane)
     ) {
       candidateLane = row.lane;
       reasonParts.push('Guard enforced: research uses official Opus or Argon lanes only.');

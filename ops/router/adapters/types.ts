@@ -334,8 +334,12 @@ export function parseEyesGateVerdictFromOutput(
   };
 }
 
+export const INVALID_MODEL_ERROR_REGEX =
+  /invalid model selection|not recognized as a known model/i;
+
 /**
- * Detects whether lane output or error text reports an HTTP 429 or quota exhaustion error.
+ * Detects whether lane output or error text reports an HTTP 429, quota exhaustion,
+ * or invalid/retired model error so the runner marks the lane cold and walks the ladder.
  */
 export function detectQuotaOr429Error(
   output: string,
@@ -351,7 +355,7 @@ export function detectQuotaOr429Error(
   }
 
   const quotaRegex =
-    /\b429\b|\b401\b|too many requests|quota exceeded|exceeded your current quota|insufficient_quota|usage[ _-]?limit|hit your usage limit|plan limit|rate[ -]?limit(?:ed| reached| exceeded)?|resource_exhausted|5-hour cap|cooldown|not logged in|not signed in|please (?:sign|log) in|login required|sign-in required|run codex login|run gemini|authentication (?:failed|required)|unauthenticated|unauthorized|credentials not found|session expired/i;
+    /\b429\b|\b401\b|too many requests|quota exceeded|exceeded your current quota|insufficient_quota|usage[ _-]?limit|hit your usage limit|plan limit|rate[ -]?limit(?:ed| reached| exceeded)?|resource_exhausted|5-hour cap|cooldown|not logged in|not signed in|please (?:sign|log) in|login required|sign-in required|run codex login|run gemini|authentication (?:failed|required)|unauthenticated|unauthorized|credentials not found|session expired|invalid model selection|not recognized as a known model/i;
   if (exitCode === 429 || quotaRegex.test(combined)) {
     const matchingLine =
       combined

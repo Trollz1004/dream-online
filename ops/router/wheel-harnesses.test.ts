@@ -231,15 +231,15 @@ test('lanes.json: adds codex and gemini-cli with separate quota groups, updated 
   assert.deepEqual(table.quotaGroups['codex-cli'].lanes, ['codex']);
   assert.deepEqual(table.quotaGroups['gemini-cli'].lanes, ['gemini-cli']);
 
-  // gemini-cli on mechanical and route right after gemini-3.8-flash
+  // gemini-cli on mechanical and route right after gemini-4-hydrogen-low
   const routeLadder = table.lanes.route.ladder;
-  assert.equal(routeLadder[routeLadder.indexOf('gemini-3.8-flash') + 1], 'gemini-cli');
+  assert.equal(routeLadder[routeLadder.indexOf('gemini-4-hydrogen-low') + 1], 'gemini-cli');
   const mechLadder = table.lanes.mechanical.ladder;
-  assert.equal(mechLadder[mechLadder.indexOf('gemini-3.8-flash') + 1], 'gemini-cli');
+  assert.equal(mechLadder[mechLadder.indexOf('gemini-4-hydrogen-low') + 1], 'gemini-cli');
 
-  // gemini-cli on code-bulk after gemini-4-argon, and codex after the Gemini 4 rungs and before last-resort
+  // gemini-cli on code-bulk after gemini-pro-orchestrator-argon, and codex after the Gemini 4 rungs and before last-resort
   const bulkLadder = table.lanes['code-bulk'].ladder;
-  const bulkArgonIdx = bulkLadder.indexOf('gemini-4-argon');
+  const bulkArgonIdx = bulkLadder.indexOf('gemini-pro-orchestrator-argon');
   const bulkGeminiCliIdx = bulkLadder.indexOf('gemini-cli');
   const bulkCodexIdx = bulkLadder.indexOf('codex');
   const bulkLastResortIdx = bulkLadder.indexOf('last-resort');
@@ -249,7 +249,7 @@ test('lanes.json: adds codex and gemini-cli with separate quota groups, updated 
 
   // codex on code-hard after the Gemini 4 rungs and before last-resort
   const hardLadder = table.lanes['code-hard'].ladder;
-  const hardArgonIdx = hardLadder.indexOf('gemini-4-argon');
+  const hardArgonIdx = hardLadder.indexOf('gemini-pro-orchestrator-argon');
   const hardCodexIdx = hardLadder.indexOf('codex');
   const hardLastResortIdx = hardLadder.indexOf('last-resort');
   assert.ok(hardCodexIdx > hardArgonIdx);
@@ -268,14 +268,14 @@ test('lanes.json: adds codex and gemini-cli with separate quota groups, updated 
   const router = new JevRouter({
     decisionsLogPath: path.join(os.tmpdir(), `jev-quota-sep-${Date.now()}.log`),
   });
-  router.reportQuotaError('gemini-3.8-flash', 'HTTP 429 quota exceeded', now);
-  router.reportQuotaError('gemini-4-argon', 'HTTP 429 quota exceeded', now);
-  assert.equal(router.isLaneCold('gemini-3.8-flash', now), true);
-  assert.equal(router.isLaneCold('gemini-4-argon', now), true);
+  router.reportQuotaError('gemini-4-hydrogen-low', 'HTTP 429 quota exceeded', now);
+  router.reportQuotaError('gemini-pro-orchestrator-argon', 'HTTP 429 quota exceeded', now);
+  assert.equal(router.isLaneCold('gemini-4-hydrogen-low', now), true);
+  assert.equal(router.isLaneCold('gemini-pro-orchestrator-argon', now), true);
   assert.equal(router.isLaneCold('gemini-cli', now), false, 'gemini-cli quota is separate from agy');
   assert.equal(router.isLaneCold('codex', now), false, 'codex quota is separate from agy');
 
-  // With gemini-3.8-flash cold, mechanical walks right to gemini-cli
+  // With gemini-4-hydrogen-low cold, mechanical walks right to gemini-cli
   const mechDecision = router.route('Fix typo in README.md', { now, lane: 'mechanical' });
   assert.equal(mechDecision.lane, 'gemini-cli');
   assert.equal(mechDecision.harness, 'gemini-cli');

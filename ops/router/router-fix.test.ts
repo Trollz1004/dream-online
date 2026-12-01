@@ -224,7 +224,7 @@ test('runner: a docs cleanup that names Godot and a FABLE file runs on the mecha
     const tick = await inboxRunner.tick();
     assert.equal(tick.status, 'done');
     assert.equal(tick.jobClass, 'mechanical');
-    assert.equal(tick.lane, 'gemini-3.8-flash');
+    assert.equal(tick.lane, 'gemini-4-hydrogen-low');
     assert.equal(seen.length, 1);
   } finally {
     fs.rmSync(tmpRoot, { recursive: true, force: true });
@@ -236,18 +236,18 @@ test('runner: a docs cleanup that names Godot and a FABLE file runs on the mecha
 test('lanes.json: laneSettings carry effort per lane (Argon, Carbon, Neon, Opus, Sonnet high; Flash and fable none) and validate', () => {
   const table = loadLaneTable();
   assert.deepEqual(validateLaneTable(table).errors, []);
-  assert.equal(resolveLaneEffort(table, 'gemini-4-argon'), 'high');
+  assert.equal(resolveLaneEffort(table, 'gemini-pro-orchestrator-argon'), null);
   assert.equal(resolveLaneEffort(table, 'gemini-4-carbon'), 'high');
   assert.equal(resolveLaneEffort(table, 'gemini-4-neon'), 'high');
   assert.equal(resolveLaneEffort(table, 'claude-opus-5-5'), 'high');
   assert.equal(resolveLaneEffort(table, 'claude-sonnet-5-5'), 'high');
-  assert.equal(resolveLaneEffort(table, 'gemini-3.8-flash'), null);
+  assert.equal(resolveLaneEffort(table, 'gemini-4-hydrogen-low'), null);
   assert.equal(resolveLaneEffort(table, 'fable'), null);
   assert.equal(resolveLaneEffort(table, 'a-lane-nobody-listed'), null);
 
   const bad = JSON.parse(JSON.stringify(table));
-  bad.laneSettings['gemini-4-argon'] = { effort: 'extreme' };
-  assert.ok(validateLaneTable(bad).errors.some((e: string) => e.includes('laneSettings.gemini-4-argon.effort')));
+  bad.laneSettings['gemini-pro-orchestrator-argon'] = { effort: 'extreme' };
+  assert.ok(validateLaneTable(bad).errors.some((e: string) => e.includes('laneSettings.gemini-pro-orchestrator-argon.effort')));
 });
 
 test('agy adapter: the Flash command line carries no --effort and Argon, Carbon, Neon carry --effort high and resolve to gemini-4-carbon-high and gemini-4-neon-high (fake runner)', async () => {
@@ -264,9 +264,9 @@ test('agy adapter: the Flash command line carries no --effort and Argon, Carbon,
     });
     const base = { prompt: 'do a thing', jobClass: 'mechanical' as const, harness: 'agy', cwd: tmpRoot };
 
-    const flash = await adapter.dispatch({ ...base, jobId: 'flash-job', lane: 'gemini-3.8-flash' });
+    const flash = await adapter.dispatch({ ...base, jobId: 'flash-job', lane: 'gemini-4-hydrogen-low' });
     await flash.poll();
-    const argon = await adapter.dispatch({ ...base, jobId: 'argon-job', lane: 'gemini-4-argon' });
+    const argon = await adapter.dispatch({ ...base, jobId: 'argon-job', lane: 'gemini-pro-orchestrator-argon' });
     await argon.poll();
     const carbon = await adapter.dispatch({ ...base, jobId: 'carbon-job', lane: 'gemini-4-carbon' });
     await carbon.poll();
@@ -282,9 +282,9 @@ test('agy adapter: the Flash command line carries no --effort and Argon, Carbon,
       assert.ok(call, `no agy call for ${model}`);
       return call!.args;
     };
-    assert.ok(!byModel('gemini-3.8-flash').includes('--effort'), 'Flash must not get --effort');
-    const argonArgs = byModel('gemini-4-argon');
-    assert.equal(argonArgs[argonArgs.indexOf('--effort') + 1], 'high');
+    assert.ok(!byModel('gemini-4-hydrogen-low').includes('--effort'), 'Hydrogen Low must not get --effort');
+    const argonArgs = byModel('gemini-pro-orchestrator-argon');
+    assert.ok(!argonArgs.includes('--effort'), 'Orchestrator Argon must not get --effort');
     const carbonArgs = byModel('gemini-4-carbon');
     assert.equal(carbonArgs[carbonArgs.indexOf('--effort') + 1], 'high');
     const neonArgs = byModel('gemini-4-neon');
@@ -293,10 +293,10 @@ test('agy adapter: the Flash command line carries no --effort and Argon, Carbon,
     assert.equal(byModel('claude-sonnet-5-5')[byModel('claude-sonnet-5-5').indexOf('--effort') + 1], 'high');
 
     // Verify how the agy adapter turns lane name + effort into the effective model id agy uses
-    assert.equal(adapter.modelIdForLane('gemini-4-argon'), 'gemini-4-argon-high');
+    assert.equal(adapter.modelIdForLane('gemini-pro-orchestrator-argon'), 'gemini-pro-orchestrator-argon');
     assert.equal(adapter.modelIdForLane('gemini-4-carbon'), 'gemini-4-carbon-high');
     assert.equal(adapter.modelIdForLane('gemini-4-neon'), 'gemini-4-neon-high');
-    assert.equal(adapter.modelIdForLane('gemini-3.8-flash'), 'gemini-3.8-flash');
+    assert.equal(adapter.modelIdForLane('gemini-4-hydrogen-low'), 'gemini-4-hydrogen-low');
     assert.equal(
       buildAgyCommand({ lane: 'gemini-4-carbon', prompt: 'test', effort: adapter.effortForLane('gemini-4-carbon') }).modelId,
       'gemini-4-carbon-high'
@@ -307,8 +307,8 @@ test('agy adapter: the Flash command line carries no --effort and Argon, Carbon,
     );
 
     // the rest of the command line is unchanged
-    assert.ok(byModel('gemini-3.8-flash').includes('--dangerously-skip-permissions'));
-    assert.ok(byModel('gemini-3.8-flash').some((a) => a.startsWith('--print=')));
+    assert.ok(byModel('gemini-4-hydrogen-low').includes('--dangerously-skip-permissions'));
+    assert.ok(byModel('gemini-4-hydrogen-low').some((a) => a.startsWith('--print=')));
   } finally {
     fs.rmSync(tmpRoot, { recursive: true, force: true });
   }
@@ -760,11 +760,11 @@ test('explicit lane: a body full of trigger words with lane: engine runs on Argo
     const tick = await inboxRunner.tick();
     assert.equal(tick.status, 'done', tick.reason);
     assert.equal(tick.jobClass, 'engine');
-    assert.equal(tick.lane, 'gemini-4-argon');
+    assert.equal(tick.lane, 'gemini-pro-orchestrator-argon');
     assert.equal(tick.forcedLaneRequested, 'engine');
     assert.equal(tick.forcedLaneHonoured, true);
     assert.equal(seen.length, 1);
-    assert.equal(seen[0].lane, 'gemini-4-argon');
+    assert.equal(seen[0].lane, 'gemini-pro-orchestrator-argon');
     assert.equal(seen[0].jobClass, 'engine');
     assert.ok(fs.existsSync(path.join(folders.done, 'engine-with-triggers.md')));
     assert.ok(!fs.existsSync(path.join(folders.forJudge, 'engine-with-triggers.md')));
@@ -779,8 +779,8 @@ test('explicit lane: all six executor lane headers (engine, mechanical, code-bul
     expectedModel: string;
     output: string;
   }> = [
-    { headerLane: 'engine', expectedModel: 'gemini-4-argon', output: `Opened pull request ${OWNER_PR_URL}` },
-    { headerLane: 'mechanical', expectedModel: 'gemini-3.8-flash', output: `Opened pull request ${OWNER_PR_URL}` },
+    { headerLane: 'engine', expectedModel: 'gemini-pro-orchestrator-argon', output: `Opened pull request ${OWNER_PR_URL}` },
+    { headerLane: 'mechanical', expectedModel: 'gemini-4-hydrogen-low', output: `Opened pull request ${OWNER_PR_URL}` },
     { headerLane: 'code-bulk', expectedModel: 'claude-sonnet-5-5', output: `Opened pull request ${OWNER_PR_URL}` },
     { headerLane: 'code-hard', expectedModel: 'claude-opus-5-5', output: `Opened pull request ${OWNER_PR_URL}` },
     {
@@ -898,12 +898,12 @@ test('title-only Fable signals: a body with the trigger words, no lane header, a
     const tick1 = await inboxRunner.tick();
     assert.equal(tick1.status, 'done', tick1.reason);
     assert.equal(tick1.jobClass, 'engine');
-    assert.equal(tick1.lane, 'gemini-4-argon');
+    assert.equal(tick1.lane, 'gemini-pro-orchestrator-argon');
 
     const tick2 = await inboxRunner.tick();
     assert.equal(tick2.status, 'done', tick2.reason);
     assert.equal(tick2.jobClass, 'mechanical');
-    assert.equal(tick2.lane, 'gemini-3.8-flash');
+    assert.equal(tick2.lane, 'gemini-4-hydrogen-low');
     assert.equal(seen.length, 2);
   } finally {
     fs.rmSync(tmpRoot, { recursive: true, force: true });
