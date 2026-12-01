@@ -53,9 +53,10 @@ export interface BuiltAgyCommand {
 
 /**
  * Turns a lane name and an effort into the effective model id agy uses
- * (for example `gemini-4-argon` with effort `high` -> `gemini-4-argon-high`,
- * `gemini-4-carbon` with effort `high` -> `gemini-4-carbon-high`,
- * `gemini-4-neon` with effort `high` -> `gemini-4-neon-high`).
+ * (for example `gemini-4-carbon` with effort `high` -> `gemini-4-carbon-high`,
+ * `gemini-4-neon` with effort `high` -> `gemini-4-neon-high`,
+ * `gemini-4-hydrogen-low` with no `--effort` -> `gemini-4-hydrogen-low`,
+ * `gemini-pro-orchestrator-argon` with no `--effort` -> `gemini-pro-orchestrator-argon`).
  */
 export function resolveAgyModelId(
   lane: string,

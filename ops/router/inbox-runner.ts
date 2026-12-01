@@ -1735,7 +1735,7 @@ export class InboxRunner {
       taskHash,
       job_class: 'route',
       jobClass: 'route',
-      lane: 'gemini-3.8-flash',
+      lane: 'gemini-4-hydrogen-low',
       node: 'Alienware',
       harness: 'agy',
       headless: true,
@@ -1941,7 +1941,7 @@ export class InboxRunner {
   }
 
   /**
-   * Resolves a warm engine floor model ('gemini-4-argon' or 'claude-opus-5-5').
+   * Resolves a warm engine floor model ('gemini-pro-orchestrator-argon' or 'claude-opus-5-5').
    * When the engine floor would pick a model the router marks cold, uses the other floor model;
    * if both are cold, returns null so the caller behaves exactly as before this PR.
    */
@@ -1952,7 +1952,7 @@ export class InboxRunner {
     const preferred = preferredLane?.trim() || '';
     const orderedFloorModels: string[] = isEngineFloorModel(preferred)
       ? [preferred, ...ENGINE_FLOOR_MODELS.filter((m) => m !== preferred)]
-      : ['gemini-4-argon', 'claude-opus-5-5'];
+      : ['gemini-pro-orchestrator-argon', 'claude-opus-5-5'];
 
     for (const candidate of orderedFloorModels) {
       if (!this.router.isLaneCold(candidate, now)) {
