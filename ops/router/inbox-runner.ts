@@ -3019,61 +3019,65 @@ export class InboxRunner {
         let pollResult = await pollUntilDone(handle.poll);
         combinedLogs.push(pollResult.output);
 
-        // A quota error marks that lane (and its quota group) cold and does not
+        // A quota or invalid/retired model error marks that lane cold and does not
         // count as an attempt. Keep walking the job class ladder until a lane
         // runs the work or every rung is cold.
-        let quotaCheck = detectQuotaOr429Error(pollResult.output, pollResult.error, pollResult.exitCode);
-        while (quotaCheck.isQuotaError) {
-          attempts.push({
-            attemptNumber: attempts.length + 1,
-            lane: decision.lane,
-            modelPickedBy,
-            jobClass: decision.job_class,
-            decisionHash: decision.task_hash,
-            prompt: currentPrompt,
-            prUrl: null,
-            eyesReportFirstLine: null,
-            quotaError: true,
-            passedJudge: false,
-            failureReason: `Quota or 429 error on ${decision.lane}: ${quotaCheck.errorSummary}`,
-            output: pollResult.output,
-            exitCode: pollResult.exitCode,
-          });
+        const walkQuotaOrInvalidModelLadder = async (): Promise<void> => {
+          let quotaCheck = detectQuotaOr429Error(pollResult.output, pollResult.error, pollResult.exitCode);
+          while (quotaCheck.isQuotaError) {
+            attempts.push({
+              attemptNumber: attempts.length + 1,
+              lane: decision.lane,
+              modelPickedBy,
+              jobClass: decision.job_class,
+              decisionHash: decision.task_hash,
+              prompt: currentPrompt,
+              prUrl: null,
+              eyesReportFirstLine: null,
+              quotaError: true,
+              passedJudge: false,
+              failureReason: `Quota or 429 error on ${decision.lane}: ${quotaCheck.errorSummary}`,
+              output: pollResult.output,
+              exitCode: pollResult.exitCode,
+            });
 
-          const quotaReport = this.router.reportQuotaError(
-            decision.lane,
-            [pollResult.output, pollResult.error, quotaCheck.errorSummary].filter(Boolean).join('\n'),
-            this.now()
-          );
-          combinedLogs.push(quotaReport.logLine);
-          quotaFallbackTriggered = true;
+            const quotaReport = this.router.reportQuotaError(
+              decision.lane,
+              [pollResult.output, pollResult.error, quotaCheck.errorSummary].filter(Boolean).join('\n'),
+              this.now()
+            );
+            combinedLogs.push(quotaReport.logLine);
+            quotaFallbackTriggered = true;
 
-          const nextLane = this.router.firstWarmRung(decision.job_class, this.now(), decision.lane);
-          if (!nextLane || nextLane === decision.lane) break;
+            const nextLane = this.router.firstWarmRung(decision.job_class, this.now(), decision.lane);
+            if (!nextLane || nextLane === decision.lane) break;
 
-          fs.renameSync(runningFilePath, queuedFilePath);
-          transitions.push('running -> queued (quota fallback)');
-          fs.renameSync(queuedFilePath, runningFilePath);
-          transitions.push('queued -> running (quota fallback)');
+            fs.renameSync(runningFilePath, queuedFilePath);
+            transitions.push('running -> queued (quota fallback)');
+            fs.renameSync(queuedFilePath, runningFilePath);
+            transitions.push('queued -> running (quota fallback)');
 
-          const nextHarness = switchActiveHarness(nextLane, decision.job_class);
-          decision = { ...decision, lane: nextLane, harness: nextHarness };
-          modelPickedBy = 'fallback';
+            const nextHarness = switchActiveHarness(nextLane, decision.job_class);
+            decision = { ...decision, lane: nextLane, harness: nextHarness };
+            modelPickedBy = 'fallback';
 
-          handle = await this.adapterFor(decision.lane, activeHarness).dispatch({
-            jobId: `${parsed.id}-fallback-${attempts.length}`,
-            prompt: currentPrompt,
-            jobClass: decision.job_class,
-            lane: decision.lane,
-            harness: activeHarness,
-            node: 'Alienware',
-            cwd: worktreePath,
-            env: this.laneEnv,
-          });
-          pollResult = await pollUntilDone(handle.poll);
-          combinedLogs.push(pollResult.output);
-          quotaCheck = detectQuotaOr429Error(pollResult.output, pollResult.error, pollResult.exitCode);
-        }
+            handle = await this.adapterFor(decision.lane, activeHarness).dispatch({
+              jobId: `${parsed.id}-fallback-${attempts.length}`,
+              prompt: currentPrompt,
+              jobClass: decision.job_class,
+              lane: decision.lane,
+              harness: activeHarness,
+              node: 'Alienware',
+              cwd: worktreePath,
+              env: this.laneEnv,
+            });
+            pollResult = await pollUntilDone(handle.poll);
+            combinedLogs.push(pollResult.output);
+            quotaCheck = detectQuotaOr429Error(pollResult.output, pollResult.error, pollResult.exitCode);
+          }
+        };
+
+        await walkQuotaOrInvalidModelLadder();
 
         // Judge evaluation helper (PR URL present, plus Eyes PASS for design-visual; review tickets read a PR and leave one comment)
         const evaluateJudge = (
@@ -3191,6 +3195,7 @@ export class InboxRunner {
           });
           pollResult = await pollUntilDone(handle.poll);
           combinedLogs.push(pollResult.output);
+          await walkQuotaOrInvalidModelLadder();
 
           pollResult = await ensurePrForResult(pollResult, decision);
           judgeEval = evaluateJudge(pollResult, decision);

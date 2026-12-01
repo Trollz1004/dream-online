@@ -23,6 +23,7 @@ import {
   FreeClaudeCodeDispatchAdapter,
   GeminiCliDispatchAdapter,
   HermesDispatchAdapter,
+  INVALID_MODEL_ERROR_REGEX,
   LANE_EFFORT_VALUES,
   type LaneSetting,
   parseEyesGateVerdictFromOutput,
@@ -1533,12 +1534,21 @@ export class JevRouter {
     const markedAt = now.toISOString();
     const until = untilDate.toISOString();
 
-    // Determine whether this lane belongs to the shared agy-claude quota group
+    const rawReason =
+      typeof errorInput === 'string'
+        ? errorInput
+        : errorInput instanceof Error
+          ? errorInput.message
+          : errorInput?.message ?? `HTTP 429 quota cooldown (${hours}h)`;
+    const isInvalidModelError = INVALID_MODEL_ERROR_REGEX.test(rawReason);
+
+    // Determine whether this lane belongs to the shared agy-claude quota group.
+    // An invalid/unknown model error marks only that single lane cold, not sibling lanes.
     const agyClaudeGroup = table.quotaGroups?.['agy-claude'];
     const isSharedAgyClaude =
-      agyClaudeGroup?.sharedQuota && agyClaudeGroup.lanes.includes(lane);
+      !isInvalidModelError && Boolean(agyClaudeGroup?.sharedQuota && agyClaudeGroup.lanes.includes(lane));
 
-    const affectedLanes = isSharedAgyClaude ? [...agyClaudeGroup.lanes] : [lane];
+    const affectedLanes = isSharedAgyClaude ? [...agyClaudeGroup!.lanes] : [lane];
     const quotaGroup = isSharedAgyClaude ? 'agy-claude' : this.findQuotaGroupForLane(table, lane);
 
     const logLine = sanitizeDecisionLogText(
@@ -1550,12 +1560,6 @@ export class JevRouter {
       })
     );
 
-    const rawReason =
-      typeof errorInput === 'string'
-        ? errorInput
-        : errorInput instanceof Error
-          ? errorInput.message
-          : errorInput?.message ?? `HTTP 429 quota cooldown (${hours}h)`;
     const cleanReason = sanitizeDecisionLogText(`${logLine} | ${rawReason}`);
 
     for (const targetLane of affectedLanes) {
