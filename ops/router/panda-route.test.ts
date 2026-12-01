@@ -86,7 +86,7 @@ test('askPandaRoute: POSTs task text to /route with pool, mode cheapest_above_th
     fetchImpl: fakeFetch,
   });
 
-  assert.equal(picked, 'gemini-3.8-flash');
+  assert.equal(picked, 'gemini-4-hydrogen-low');
   assert.equal(seenUrl, DEFAULT_PANDA_ROUTE_URL);
   assert.equal(seenInit?.method, 'POST');
 
@@ -211,7 +211,7 @@ test('header override: task header model line wins over a model named on the lan
       t1,
       [
         '# Add unit test for helper',
-        'model: gemini-3.8-flash',
+        'model: gemini-4-hydrogen-low',
         '',
         'Add a unit test in src/utils/math.test.ts.',
       ].join('\n'),
@@ -224,7 +224,7 @@ test('header override: task header model line wins over a model named on the lan
       [
         '# Add unit test for parser',
         'lane: claude-sonnet-5-5',
-        'model: gemini-3.8-flash',
+        'model: gemini-4-hydrogen-low',
         '',
         'Add a unit test in src/utils/parser.test.ts.',
       ].join('\n'),
@@ -252,27 +252,27 @@ test('header override: task header model line wins over a model named on the lan
 
     const tick1 = await inboxRunner.tick();
     assert.equal(tick1.status, 'done');
-    assert.equal(tick1.lane, 'gemini-3.8-flash');
+    assert.equal(tick1.lane, 'gemini-4-hydrogen-low');
     assert.equal(tick1.modelPickedBy, 'header');
     assert.equal(pandaCalls, 0, 'Panda must not be called when a model header decides the model');
-    assert.equal(seen[0].lane, 'gemini-3.8-flash');
+    assert.equal(seen[0].lane, 'gemini-4-hydrogen-low');
 
     const log1Lines = fs
       .readFileSync(path.join(folders.done, '01-header-override.log'), 'utf8')
       .split(/\r?\n/);
-    assert.ok(log1Lines[0].startsWith('model: gemini-3.8-flash (picked by: header) | code map: '), log1Lines[0]);
+    assert.ok(log1Lines[0].startsWith('model: gemini-4-hydrogen-low (picked by: header) | code map: '), log1Lines[0]);
 
     const tick2 = await inboxRunner.tick();
     assert.equal(tick2.status, 'done');
-    assert.equal(tick2.lane, 'gemini-3.8-flash', 'model: header must win over model named on lane: line');
+    assert.equal(tick2.lane, 'gemini-4-hydrogen-low', 'model: header must win over model named on lane: line');
     assert.equal(tick2.modelPickedBy, 'header');
     assert.equal(pandaCalls, 0, 'Panda must not be called when model: header wins over lane: model');
-    assert.equal(seen[1].lane, 'gemini-3.8-flash');
+    assert.equal(seen[1].lane, 'gemini-4-hydrogen-low');
 
     const log2Lines = fs
       .readFileSync(path.join(folders.done, '02-model-wins-over-lane-model.log'), 'utf8')
       .split(/\r?\n/);
-    assert.ok(log2Lines[0].startsWith('model: gemini-3.8-flash (picked by: header) | code map: '), log2Lines[0]);
+    assert.ok(log2Lines[0].startsWith('model: gemini-4-hydrogen-low (picked by: header) | code map: '), log2Lines[0]);
   } finally {
     fs.rmSync(tmpRoot, { recursive: true, force: true });
   }
@@ -310,7 +310,7 @@ test('engine floor: lane engine never runs below claude-opus-5-5 or gemini-4-arg
       [
         '# Optimize WebGPU terrain pass',
         'lane: engine',
-        'model: gemini-3.8-flash',
+        'model: gemini-4-hydrogen-low',
         '',
         'Tune src/shaders/terrain.wgsl.',
       ].join('\n'),
@@ -330,24 +330,24 @@ test('engine floor: lane engine never runs below claude-opus-5-5 or gemini-4-arg
       pandaPool: { ...DEFAULT_PANDA_POOL },
       pandaFetch: (async () => {
         callIndex += 1;
-        // First call returns gemini-3.8-flash (below floor); second call returns claude-opus-5.5 (meets floor)
+        // First call returns gemini-4-hydrogen-low (below floor); second call returns claude-opus-5.5 (meets floor)
         const card = callIndex === 1 ? 'openrouter-gemini-3.8-flash' : 'claude-opus-5.5';
         return new Response(JSON.stringify({ choice: { model_id: card } }), { status: 200 });
       }) as typeof fetch,
     });
 
-    // Tick 1: Panda answered gemini-3.8-flash -> clamped to gemini-4-argon by floor
+    // Tick 1: Panda answered gemini-4-hydrogen-low -> clamped to gemini-pro-orchestrator-argon by floor
     const tick1 = await inboxRunner.tick();
     assert.equal(tick1.status, 'done');
     assert.equal(tick1.jobClass, 'engine');
-    assert.equal(tick1.lane, 'gemini-4-argon');
+    assert.equal(tick1.lane, 'gemini-pro-orchestrator-argon');
     assert.equal(tick1.modelPickedBy, 'floor');
-    assert.equal(seen[0].lane, 'gemini-4-argon');
+    assert.equal(seen[0].lane, 'gemini-pro-orchestrator-argon');
 
     const log1Lines = fs
       .readFileSync(path.join(folders.done, '01-engine-floor-flash.log'), 'utf8')
       .split(/\r?\n/);
-    assert.ok(log1Lines[0].startsWith('model: gemini-4-argon (picked by: floor) | code map: '), log1Lines[0]);
+    assert.ok(log1Lines[0].startsWith('model: gemini-pro-orchestrator-argon (picked by: floor) | code map: '), log1Lines[0]);
 
     // Tick 2: Panda answered claude-opus-5.5 -> meets floor so Panda answer is used
     const tick2 = await inboxRunner.tick();
@@ -362,19 +362,19 @@ test('engine floor: lane engine never runs below claude-opus-5-5 or gemini-4-arg
       .split(/\r?\n/);
     assert.ok(log2Lines[0].startsWith('model: claude-opus-5-5 (picked by: panda) | code map: '), log2Lines[0]);
 
-    // Tick 3: task has lane: engine + model: gemini-3.8-flash -> clamped to gemini-4-argon by floor without calling Panda
+    // Tick 3: task has lane: engine + model: gemini-4-hydrogen-low -> clamped to gemini-pro-orchestrator-argon by floor without calling Panda
     const tick3 = await inboxRunner.tick();
     assert.equal(tick3.status, 'done');
     assert.equal(tick3.jobClass, 'engine');
-    assert.equal(tick3.lane, 'gemini-4-argon');
+    assert.equal(tick3.lane, 'gemini-pro-orchestrator-argon');
     assert.equal(tick3.modelPickedBy, 'floor');
     assert.equal(callIndex, 2, 'Panda must not be called when header + engine floor decide the model');
-    assert.equal(seen[2].lane, 'gemini-4-argon');
+    assert.equal(seen[2].lane, 'gemini-pro-orchestrator-argon');
 
     const log3Lines = fs
       .readFileSync(path.join(folders.done, '03-engine-floor-lower-header.log'), 'utf8')
       .split(/\r?\n/);
-    assert.ok(log3Lines[0].startsWith('model: gemini-4-argon (picked by: floor) | code map: '), log3Lines[0]);
+    assert.ok(log3Lines[0].startsWith('model: gemini-pro-orchestrator-argon (picked by: floor) | code map: '), log3Lines[0]);
   } finally {
     fs.rmSync(tmpRoot, { recursive: true, force: true });
   }
@@ -439,16 +439,16 @@ test('cold pick from Panda: never runs a cold model; on lane engine with Argon c
         })) as typeof fetch,
     });
 
-    // 1. Non-engine task: mark claude-sonnet-5-5 cold, Panda picks claude-sonnet-5.5 -> falls back to gemini-3.8-flash
+    // 1. Non-engine task: mark claude-sonnet-5-5 cold, Panda picks claude-sonnet-5.5 -> falls back to gemini-4-hydrogen-low
     inboxRunner.getRouter().reportQuotaError('claude-sonnet-5-5', 'HTTP 429 quota exceeded', now);
     const tick1 = await inboxRunner.tick();
     assert.equal(tick1.status, 'done');
-    assert.equal(tick1.lane, 'gemini-3.8-flash');
+    assert.equal(tick1.lane, 'gemini-4-hydrogen-low');
     assert.equal(tick1.modelPickedBy, 'fallback');
     const log1 = fs.readFileSync(path.join(folders.done, '01-cold-sonnet-normal.log'), 'utf8');
-    assert.match(log1, /\[panda\] fallback to gemini-3\.8-flash: Panda \/route selected cold lane claude-sonnet-5-5/);
+    assert.match(log1, /\[panda\] fallback to gemini-4-hydrogen-low: Panda \/route selected cold lane claude-sonnet-5-5/);
 
-    // 2. Engine task with gemini-4-argon cold (and claude-opus-5-5 warm):
+    // 2. Engine task with gemini-pro-orchestrator-argon cold (and claude-opus-5-5 warm):
     //    Reset router cold state by creating a fresh runner or clearing via a fresh InboxRunner for clean cold state
     const seenEngine: DispatchJobInput[] = [];
     const engineRunner = new InboxRunner({
@@ -464,9 +464,9 @@ test('cold pick from Panda: never runs a cold model; on lane engine with Argon c
           status: 200,
         })) as typeof fetch,
     });
-    engineRunner.getRouter().reportQuotaError('gemini-4-argon', 'HTTP 429 quota exceeded', now);
+    engineRunner.getRouter().reportQuotaError('gemini-pro-orchestrator-argon', 'HTTP 429 quota exceeded', now);
 
-    // 2a. Panda picks cold gemini-4-argon -> never runs cold Argon; uses the other floor model claude-opus-5-5
+    // 2a. Panda picks cold gemini-pro-orchestrator-argon -> never runs cold Argon; uses the other floor model claude-opus-5-5
     nextPandaCard = 'openrouter-gemini-4-argon';
     const tick2 = await engineRunner.tick();
     assert.equal(tick2.status, 'done');
@@ -481,7 +481,7 @@ test('cold pick from Panda: never runs a cold model; on lane engine with Argon c
     assert.ok(log2.split(/\r?\n/)[0].startsWith('model: claude-opus-5-5 (picked by: fallback) | code map: '), log2.split(/\r?\n/)[0]);
     assert.match(
       log2,
-      /\[panda\] fallback to claude-opus-5-5: Panda \/route selected cold lane gemini-4-argon/
+      /\[panda\] fallback to claude-opus-5-5: Panda \/route selected cold lane gemini-pro-orchestrator-argon/
     );
 
     // 2b. Panda picks warm below-floor gemini-3.8-flash while gemini-4-argon is cold -> floor uses the other floor model claude-opus-5-5
@@ -592,21 +592,21 @@ test('fallback: when Panda is down, slow, returns malformed JSON or missing mode
 
       const tick = await inboxRunner.tick();
       assert.equal(tick.status, 'done', `${scenario.name}: wheel must never stop`);
-      assert.equal(tick.lane, 'gemini-3.8-flash');
+      assert.equal(tick.lane, 'gemini-4-hydrogen-low');
       assert.equal(tick.modelPickedBy, 'fallback');
       assert.equal(seen.length, 1);
-      assert.equal(seen[0].lane, 'gemini-3.8-flash');
+      assert.equal(seen[0].lane, 'gemini-4-hydrogen-low');
 
       const logContent = fs.readFileSync(
         path.join(folders.done, `fb-${scenario.name}.log`),
         'utf8'
       );
       const logLines = logContent.split(/\r?\n/).filter(Boolean);
-      assert.ok(logLines[0].startsWith('model: gemini-3.8-flash (picked by: fallback) | code map: '), logLines[0]);
+      assert.ok(logLines[0].startsWith('model: gemini-4-hydrogen-low (picked by: fallback) | code map: '), logLines[0]);
       assert.ok(
         logLines.some(
           (line) =>
-            line.startsWith('[panda] fallback to gemini-3.8-flash:') &&
+            line.startsWith('[panda] fallback to gemini-4-hydrogen-low:') &&
             line.includes(scenario.expectedReasonSubstring)
         ),
         `expected one-line Panda fallback log for ${scenario.name}, got:\n${logContent}`
@@ -1008,11 +1008,11 @@ test('quota group warms again once reset time + 5m has passed and is then picked
     });
 
     // Tick 1 at t0: Panda picks claude-opus-5-5, attempt 1 hits 429 ('Resets in 29m23s'),
-    // runner marks agy-claude cold until t0 + 34m23s and completes on fallback gemini-4-argon.
+    // runner marks agy-claude cold until t0 + 34m23s and completes on fallback gemini-pro-orchestrator-argon.
     const tick1 = await inboxRunner.tick();
     assert.equal(tick1.status, 'done');
     assert.equal(tick1.quotaFallbackTriggered, true);
-    assert.equal(tick1.lane, 'gemini-4-argon');
+    assert.equal(tick1.lane, 'gemini-pro-orchestrator-argon');
     assert.equal(tick1.modelPickedBy, 'fallback');
 
     const log1 = fs.readFileSync(path.join(folders.done, '01-hit-429.log'), 'utf8');
@@ -1021,11 +1021,11 @@ test('quota group warms again once reset time + 5m has passed and is then picked
       `Expected cold log line with until=${expectedColdUntil} and source=message, got:\n${log1}`
     );
 
-    // Tick 2 at t0 + 20m (before 34m23s reset+buffer): agy-claude is still cold -> falls back to gemini-4-argon
+    // Tick 2 at t0 + 20m (before 34m23s reset+buffer): agy-claude is still cold -> falls back to gemini-pro-orchestrator-argon
     currentTime = new Date(currentTime.getTime() + 20 * 60_000);
     const tick2 = await inboxRunner.tick();
     assert.equal(tick2.status, 'done');
-    assert.equal(tick2.lane, 'gemini-4-argon');
+    assert.equal(tick2.lane, 'gemini-pro-orchestrator-argon');
     assert.equal(tick2.modelPickedBy, 'fallback');
 
     // Tick 3 at t0 + 35m (after 34m23s reset+buffer, well before 2h/24h):
@@ -1045,8 +1045,8 @@ test('quota group warms again once reset time + 5m has passed and is then picked
     );
     assert.deepEqual(dispatchedLanes, [
       'claude-opus-5-5',
-      'gemini-4-argon',
-      'gemini-4-argon',
+      'gemini-pro-orchestrator-argon',
+      'gemini-pro-orchestrator-argon',
       'claude-opus-5-5',
     ]);
   } finally {
@@ -1065,9 +1065,9 @@ test('route(): with the Claude lanes in agy and every Gemini lane cold, a code-h
     router.reportQuotaError('claude-opus-5-5', 'Individual quota reached. Resets in 53h', now);
     router.reportQuotaError('gemini-4-carbon', 'Individual quota reached. Resets in 127h', now);
     router.reportQuotaError('gemini-4-neon', 'Individual quota reached. Resets in 127h', now);
-    router.reportQuotaError('gemini-4-argon', 'Individual quota reached. Resets in 127h', now);
+    router.reportQuotaError('gemini-pro-orchestrator-argon', 'Individual quota reached. Resets in 127h', now);
     router.reportQuotaError('codex', 'Individual quota reached. Resets in 12h', now);
-    router.reportQuotaError('gemini-3.8-flash', 'Individual quota reached. Resets in 127h', now);
+    router.reportQuotaError('gemini-4-hydrogen-low', 'Individual quota reached. Resets in 127h', now);
     router.reportQuotaError('claude-sonnet-5-5', 'Individual quota reached. Resets in 53h', now);
 
     const decision = router.route('Fix the race in src/scheduler/queue.ts', { now, lane: 'code-hard' });
