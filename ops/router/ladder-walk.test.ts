@@ -25,7 +25,7 @@ test('LADDER-WALK quota error walks whole ladder ends on last-resort in done', a
     );
     const QUOTA = 'AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Individual quota reached."}';
     const lanesCalled: string[] = [];
-    const quotaLanes = new Set(['gemini-3.8-flash', 'gemini-cli', 'claude-sonnet-5-5', 'claude-opus-5-5', 'gemini-4-argon']);
+    const quotaLanes = new Set(['gemini-4-hydrogen-low', 'gemini-cli', 'claude-sonnet-5-5', 'claude-opus-5-5', 'gemini-pro-orchestrator-argon']);
     const adapter: DispatchAdapter = {
       name: 'agy',
       async dispatch(input: DispatchJobInput): Promise<DispatchHandle> {
@@ -68,10 +68,10 @@ test('LADDER-WALK quota error walks whole ladder ends on last-resort in done', a
     assert.ok(fs.existsSync(path.join(folders.done, 'ladder-task.md')));
     assert.ok(!fs.existsSync(path.join(folders.failed, 'ladder-task.md')));
     assert.deepEqual(lanesCalled, [
-      'gemini-3.8-flash',
+      'gemini-4-hydrogen-low',
       'gemini-cli',
       'claude-sonnet-5-5',
-      'gemini-4-argon',
+      'gemini-pro-orchestrator-argon',
       'last-resort',
     ]);
     assert.equal(result.attempts.filter((a) => !a.quotaError).length, 1);
@@ -208,10 +208,10 @@ test('CARBON-NEON-LADDERS with both agy Claude lanes cold, code-hard and code-bu
       commandRunner: cmdRunner,
       now: () => now,
       pandaPool: {
-        'gemini-3.8-flash': 'openrouter-gemini-3.8-flash',
+        'gemini-4-hydrogen-low': 'openrouter-gemini-3.8-flash',
         'claude-sonnet-5-5': 'claude-sonnet-5.5',
         'claude-opus-5-5': 'claude-opus-5.5',
-        'gemini-4-argon': 'openrouter-gemini-4-argon',
+        'gemini-pro-orchestrator-argon': 'openrouter-gemini-4-argon',
       },
       pandaFetch: (async () => {
         throw new Error('connect ECONNREFUSED 192.168.0.40:8765');
@@ -249,7 +249,7 @@ test('CARBON-NEON-LADDERS with both agy Claude lanes cold, code-hard and code-bu
     assert.equal(bulkRes.lane, 'gemini-4-carbon');
 
     // Now mark all three Gemini 4 lanes cold and verify fall-through to the next rung
-    for (const g4 of ['gemini-4-carbon', 'gemini-4-neon', 'gemini-4-argon']) {
+    for (const g4 of ['gemini-4-carbon', 'gemini-4-neon', 'gemini-pro-orchestrator-argon']) {
       coldLanes.add(g4);
       inboxRunner.getRouter().reportQuotaError(g4, 'Individual quota reached. Resets in 24h.', now);
     }
