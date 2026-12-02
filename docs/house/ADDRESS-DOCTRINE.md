@@ -5,10 +5,11 @@ Every service in the House has one canonical address. Plain sentences by design 
 ## 1. The `192.168.0.XX:XXXX` rule
 
 - Every reach URL in code, scripts, health probes, workflow maps, and documentation uses the node's LAN IPv4 address and port (`192.168.0.XX:XXXX`), never a loopback reach address (`localhost` or `127.0.0.1` with a port).
-- Only two nodes exist in active configuration:
-  - **Alienware**: `192.168.0.40` (workshop, game engine, router, and studios).
-  - **T5500**: `192.168.0.15` (front of house, domains, OmniRoute, marketing gateway, and shared memory).
-- Retired test nodes and legacy third-node addresses are never referenced in active configuration or service code.
+- Three `Trollz1004` nodes exist in active configuration:
+  - **Alienware**: `192.168.0.40` (kitchen, wheel, workshop, game engine, router, and studios).
+  - **T5500**: `192.168.0.15` (production front of house, domains, OmniRoute, marketing gateway, and shared memory).
+  - **i9 (RTX 4070)**: `192.168.0.74` (3D Mission OS and its live stream, in its own Claude session).
+- Retired test nodes and legacy non-fleet addresses are never referenced in active configuration or service code.
 
 ## 2. Single source of truth: `ops/fleet/fleet-map.json`
 
@@ -18,7 +19,7 @@ Every service in the House has one canonical address. Plain sentences by design 
 
 ## 3. Bind rules and guarded services
 
-- LAN services bind `0.0.0.0` by default (or `192.168.0.15` for OmniRoute `:20128`) so either node can reach them at `http://192.168.0.40:PORT` or `http://192.168.0.15:PORT`.
+- LAN services bind `0.0.0.0` by default (or `192.168.0.15` for OmniRoute `:20128`) so fleet nodes reach them at `http://192.168.0.40:PORT`, `http://192.168.0.15:PORT`, or `http://192.168.0.74:PORT`.
 - Services marked `"lan-guarded"` in `ops/fleet/fleet-map.json` execute commands, mutate state, or spend model quota:
   - Swarm Command (`192.168.0.40:8000`)
   - Free Claude Code (`192.168.0.40:8082`)
@@ -28,10 +29,10 @@ Every service in the House has one canonical address. Plain sentences by design 
   - Obsidian MCP (`192.168.0.40:27200`)
   - Mission OS (`192.168.0.15:3130`)
   - Hermes API (`192.168.0.15:8643`)
-  - Ollama on both nodes (`192.168.0.40:11434` and `192.168.0.15:11434`)
+  - Ollama on Alienware and T5500 (`192.168.0.40:11434` and `192.168.0.15:11434`)
 - Every `"lan-guarded"` service enforces two layers of protection:
   1. **Token authentication**: requires its configured token (`DREAM_ENGINE_TOKEN`, `HERMES_LEADGEN_TOKEN`, or `FLEET_SHARED_TOKEN`) verified with constant-time comparison before any state-changing, agent, proxy, or model-spend route runs.
-  2. **Firewall allowlist**: `ops/fleet/firewall-allowlist.ps1` restricts inbound TCP traffic on LAN service ports to `-RemoteAddress 192.168.0.15,192.168.0.40`.
+  2. **Firewall allowlist**: `ops/fleet/firewall-allowlist.ps1` restricts inbound TCP traffic on LAN service ports to `-RemoteAddress 192.168.0.15,192.168.0.40,192.168.0.74`.
 
 ## 4. The `127.0.0.1` exception ("this machine only")
 
