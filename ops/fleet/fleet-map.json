@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updated": "2026-11-20",
+  "updated": "2026-12-01",
   "doctrine": "docs/house/ADDRESS-DOCTRINE.md",
   "spine": "docs/house/SPINE.md",
   "nodes": {
@@ -46,6 +46,25 @@
         "hermes",
         "openclaw",
         "omniroute"
+      ]
+    },
+    "i9": {
+      "id": "i9",
+      "name": "i9 (RTX 4070)",
+      "host": "192.168.0.74",
+      "ip": "192.168.0.74",
+      "role": "mission-os-and-streaming",
+      "githubAccount": "Trollz1004",
+      "repos": [
+        "Trollz1004/ANTIGRAVITY"
+      ],
+      "harnesses": [
+        "claude-code",
+        "hermes",
+        "freebuff",
+        "codex",
+        "ollama",
+        "pinokio"
       ]
     }
   },

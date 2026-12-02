@@ -2,7 +2,7 @@
 
 The one front door. Any Claude, any lane, any session: read this page first, then open only what the job needs. This page holds pointers, never rule text.
 
-Checked 2026-11-24 by Fable. Backticks mark a path in this repository and nothing else, so a check can prove every one exists.
+Checked 2026-12-01 by Gemini 4 Carbon. Backticks mark a path in this repository and nothing else, so a check can prove every one exists.
 
 ## How to use this page
 
@@ -29,7 +29,7 @@ One fact has one home. If the same fact sits in two places, keep the home, repla
 ## Nodes, addresses, ports, repositories
 
 - `ops/fleet/fleet-map.json`: the only source for nodes, services and ports. Never copy an address out of it into another doc.
-- `docs/house/NODES.md` and `docs/house/ADDRESS-DOCTRINE.md`: what each node is for and how addresses are written.
+- `docs/house/NODES.md` and `docs/house/ADDRESS-DOCTRINE.md`: what each of the three fleet nodes (Alienware, T5500, and the i9 Mission OS and live-stream node) is for and how addresses are written.
 - `ops/router/repos.json`: the repositories the wheel may work in.
 - Platform code (the date app and OnlineRecycle) is in Trollz1004/ANTIGRAVITY. Lane reports are in Trollz1004/dream-intake. Private lanes are not indexed here on purpose.
 
