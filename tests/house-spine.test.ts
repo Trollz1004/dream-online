@@ -184,9 +184,10 @@ test('Stage E1: none of the six docs/house/*.md files contain retired node names
   }
 });
 
-test('Stage E1: docs/house/NODES.md covers both nodes, heavy-build wheel rule, third-machine rule, private boundary, and fleet-map', () => {
+test('Stage E1: docs/house/NODES.md covers all three fleet nodes, heavy-build wheel rule, non-Trollz1004 lane boundary, private boundary, and fleet-map', () => {
   const text = readRepoFile('docs/house/NODES.md');
-  const normalized = text.replace(/`/g, '');
+  assert.doesNotMatch(text, /Two `Trollz1004` nodes/i);
+  assert.match(text, /Three `Trollz1004` nodes/i);
   assert.match(text, /Alienware/i);
   assert.match(text, /192\.168\.0\.40/);
   assert.match(text, /:9180/);
@@ -204,16 +205,41 @@ test('Stage E1: docs/house/NODES.md covers both nodes, heavy-build wheel rule, t
   assert.match(text, /:20128/);
   assert.match(text, /:49374/);
   assert.match(text, /:8643/);
+  assert.match(text, /i9 \(RTX 4070\)/);
+  assert.match(text, /192\.168\.0\.74/);
+  assert.match(text, /3D Mission OS/);
+  assert.match(text, /live stream/i);
+  assert.match(text, /Claude session/i);
   assert.match(text, /inbox/i);
   assert.match(text, /wheel/i);
-  assert.ok(
-    normalized.includes(
-      'the third machine is a separate test node under a separate GitHub account and is never named or reached from Trollz1004 code',
-    ),
-    'NODES.md must include the exact third machine boundary statement',
+  assert.doesNotMatch(
+    text,
+    /the third machine is a separate test node under a separate GitHub account/i,
   );
+  assert.match(text, /never named or reached from `Trollz1004` code/i);
   assert.match(text, /drop box/i);
   assert.match(text, /ops\/fleet\/fleet-map\.json/);
+});
+
+test('docs/house/ADDRESS-DOCTRINE.md, SPINE.md, and INDEX.md agree on the three-node fleet with i9 (192.168.0.74)', () => {
+  const doctrineText = readRepoFile('docs/house/ADDRESS-DOCTRINE.md');
+  assert.doesNotMatch(doctrineText, /Only two nodes exist/i);
+  assert.match(doctrineText, /192\.168\.0\.40/);
+  assert.match(doctrineText, /192\.168\.0\.15/);
+  assert.match(doctrineText, /192\.168\.0\.74/);
+  assert.match(doctrineText, /i9 \(RTX 4070\)/);
+
+  const spineText = readRepoFile('docs/house/SPINE.md');
+  assert.match(spineText, /\[Nodes\]\(docs\/house\/NODES\.md\).*i9/);
+
+  const indexText = readRepoFile('docs/house/INDEX.md');
+  assert.equal(LOOPBACK_REACH_RE.test(indexText), false);
+  assert.equal(RETIRED_THIRD_NODE_RE.test(indexText), false);
+  assert.equal(LITERAL_USER_PATH_RE.test(indexText), false);
+  assert.match(
+    indexText,
+    /`docs\/house\/NODES\.md` and `docs\/house\/ADDRESS-DOCTRINE\.md`:.*three.*i9/i,
+  );
 });
 
 test('Stage E1: docs/house/PIPELINE.md covers brainstorm, Panda routing, [A]/[B] TDD, expediter 5 upgrades, judges, and PR/commit format', () => {
@@ -264,6 +290,10 @@ test('Stage E1: docs/house/THE-HOUSE.md preserves the 10 House rules and tribute
   assert.match(text, /## The nodes/);
   assert.match(text, /192\.168\.0\.40/);
   assert.match(text, /192\.168\.0\.15/);
+  assert.match(text, /192\.168\.0\.74/);
+  assert.match(text, /i9 \(RTX 4070\)/);
+  assert.doesNotMatch(text, /the third machine is a separate test node/i);
+  assert.doesNotMatch(text, /both nodes' services/i);
   assert.match(text, /Mission OS/);
   assert.match(text, /192\.168\.0\.15:3130/);
   assert.match(text, /docs\/ops\/MISSION-OS-API\.md/);
@@ -298,8 +328,14 @@ test('Stage E1: ops/fleet/fleet-map.json, .mjs, and .cjs expose spine, repos, ha
 
   const aw = fleetMjs.getNode('alienware') as Record<string, unknown>;
   const t5 = fleetMjs.getNode('t5500') as Record<string, unknown>;
+  const i9 = fleetMjs.getNode('i9') as Record<string, unknown>;
   assert.equal(aw.githubAccount, 'Trollz1004');
   assert.equal(t5.githubAccount, 'Trollz1004');
+  assert.equal(i9.githubAccount, 'Trollz1004');
+  assert.equal(i9.name, 'i9 (RTX 4070)');
+  assert.equal(i9.host, '192.168.0.74');
+  assert.equal(i9.ip, '192.168.0.74');
+  assert.equal(i9.role, 'mission-os-and-streaming');
 
   assert.deepEqual(getNodeReposMjs!('alienware'), [
     'Trollz1004/dream-online',
@@ -309,6 +345,12 @@ test('Stage E1: ops/fleet/fleet-map.json, .mjs, and .cjs expose spine, repos, ha
   assert.deepEqual(getNodeReposCjs!('t5500'), [
     'Trollz1004/ANTIGRAVITY',
     'Trollz1004/dream-online',
+  ]);
+  assert.deepEqual(getNodeReposMjs!('i9'), [
+    'Trollz1004/ANTIGRAVITY',
+  ]);
+  assert.deepEqual(getNodeReposCjs!('i9'), [
+    'Trollz1004/ANTIGRAVITY',
   ]);
 
   assert.deepEqual(getNodeHarnessesMjs!('alienware'), [
@@ -329,6 +371,22 @@ test('Stage E1: ops/fleet/fleet-map.json, .mjs, and .cjs expose spine, repos, ha
     'hermes',
     'openclaw',
     'omniroute',
+  ]);
+  assert.deepEqual(getNodeHarnessesMjs!('i9'), [
+    'claude-code',
+    'hermes',
+    'freebuff',
+    'codex',
+    'ollama',
+    'pinokio',
+  ]);
+  assert.deepEqual(getNodeHarnessesCjs!('i9'), [
+    'claude-code',
+    'hermes',
+    'freebuff',
+    'codex',
+    'ollama',
+    'pinokio',
   ]);
 });
 
