@@ -52,6 +52,10 @@ export function buildCodexCliCommand(input: BuildCodexCliCommandInput): BuiltCod
     'exec',
     ...(explicitModel ? ['-m', explicitModel] : []),
     '--dangerously-bypass-approvals-and-sandbox',
+    // Codex runs project hooks only from trusted, reviewed layers. Headless lane worktrees are
+    // neither, so without this flag the repo's protected-path guard (.codex/hooks.json) never runs.
+    // The hooks come from our own repos, reviewed by PR, which is the vetting this flag asks for.
+    '--dangerously-bypass-hook-trust',
     '--color',
     'never',
     sanitizedPrompt,
