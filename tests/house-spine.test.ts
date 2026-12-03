@@ -205,7 +205,7 @@ test('Stage E1: docs/house/NODES.md covers all three fleet nodes, heavy-build wh
   assert.match(text, /:20128/);
   assert.match(text, /:49374/);
   assert.match(text, /:8643/);
-  assert.match(text, /i9 \(RTX 4070\)/);
+  assert.match(text, /i9 \(RTX 4070 Ti\)/);
   assert.match(text, /192\.168\.0\.74/);
   assert.match(text, /3D Mission OS/);
   assert.match(text, /live stream/i);
@@ -227,7 +227,7 @@ test('docs/house/ADDRESS-DOCTRINE.md, SPINE.md, and INDEX.md agree on the three-
   assert.match(doctrineText, /192\.168\.0\.40/);
   assert.match(doctrineText, /192\.168\.0\.15/);
   assert.match(doctrineText, /192\.168\.0\.74/);
-  assert.match(doctrineText, /i9 \(RTX 4070\)/);
+  assert.match(doctrineText, /i9 \(RTX 4070 Ti\)/);
 
   const spineText = readRepoFile('docs/house/SPINE.md');
   assert.match(spineText, /\[Nodes\]\(docs\/house\/NODES\.md\).*i9/);
@@ -291,7 +291,7 @@ test('Stage E1: docs/house/THE-HOUSE.md preserves the 10 House rules and tribute
   assert.match(text, /192\.168\.0\.40/);
   assert.match(text, /192\.168\.0\.15/);
   assert.match(text, /192\.168\.0\.74/);
-  assert.match(text, /i9 \(RTX 4070\)/);
+  assert.match(text, /i9 \(RTX 4070 Ti\)/);
   assert.doesNotMatch(text, /the third machine is a separate test node/i);
   assert.doesNotMatch(text, /both nodes' services/i);
   assert.match(text, /Mission OS/);
@@ -332,7 +332,7 @@ test('Stage E1: ops/fleet/fleet-map.json, .mjs, and .cjs expose spine, repos, ha
   assert.equal(aw.githubAccount, 'Trollz1004');
   assert.equal(t5.githubAccount, 'Trollz1004');
   assert.equal(i9.githubAccount, 'Trollz1004');
-  assert.equal(i9.name, 'i9 (RTX 4070)');
+  assert.equal(i9.name, 'i9 (RTX 4070 Ti)');
   assert.equal(i9.host, '192.168.0.74');
   assert.equal(i9.ip, '192.168.0.74');
   assert.equal(i9.role, 'mission-os-and-streaming');
