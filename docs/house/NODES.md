@@ -8,7 +8,7 @@ Plain sentences by design so any person or agent can read which machine owns wha
   - DREAM Engine & Studio (`:9180`), wheel inbox runner, Panda Router (`:8765`), Swarm Command (`:8000`), Lead-Gen Studio (`:8392`), OPSis Studio (`:8390`), Free Claude Code (`:8082`), and the Freebuff lead-gen folder.
 - **T5500 (`192.168.0.15`) — production front-of-house**: runs finished products and customer support.
   - Mission OS (`:3130`) with stream-safe redaction, Domains Server (`:9160`), Date App (`:3200` web and `:8000` API), OmniRoute (`:20128`), Shared `ai-memory` (`:49374`), and Hermes API (`:8643`).
-- **i9 (RTX 4070) (`192.168.0.74`) — 3D Mission OS and streaming**: joined the fleet on 2026-12-01.
+- **i9 (RTX 4070 Ti) (`192.168.0.74`) — 3D Mission OS and streaming**: joined the fleet on 2026-12-01.
   - Builds and runs the 3D Mission OS and its live stream, in its own Claude session, on the safe-for-work `Trollz1004` lane (`Trollz1004/ANTIGRAVITY`).
 
 ## 2. Build and boundary rules

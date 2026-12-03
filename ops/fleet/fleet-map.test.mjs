@@ -260,7 +260,7 @@ test('Stage E1: fleet-map.json includes spine and githubAccount/repos/harnesses 
 
   const i9 = getNode('i9');
   assert.equal(i9.id, 'i9');
-  assert.equal(i9.name, 'i9 (RTX 4070)');
+  assert.equal(i9.name, 'i9 (RTX 4070 Ti)');
   assert.equal(i9.host, '192.168.0.74');
   assert.equal(i9.ip, '192.168.0.74');
   assert.equal(i9.role, 'mission-os-and-streaming');

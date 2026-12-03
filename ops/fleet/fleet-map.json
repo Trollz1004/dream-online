@@ -50,7 +50,7 @@
     },
     "i9": {
       "id": "i9",
-      "name": "i9 (RTX 4070)",
+      "name": "i9 (RTX 4070 Ti)",
       "host": "192.168.0.74",
       "ip": "192.168.0.74",
       "role": "mission-os-and-streaming",
