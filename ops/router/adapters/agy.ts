@@ -146,7 +146,9 @@ export const defaultCommandRunner: CommandRunner = (
       }
     }
 
-    execFile(
+    // Headless runs take no input. Close stdin at once: Codex CLI 0.164 reads piped stdin
+    // until end-of-input, so an open pipe left it idle until the timeout killed it.
+    const child = execFile(
       commandToRun,
       effectiveArgs,
       {
@@ -175,6 +177,8 @@ export const defaultCommandRunner: CommandRunner = (
         });
       }
     );
+    child.stdin?.on('error', () => undefined);
+    child.stdin?.end();
   });
 };
 
