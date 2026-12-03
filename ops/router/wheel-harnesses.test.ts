@@ -67,6 +67,9 @@ test('codex-cli and gemini-cli adapters: find executable on PATH, build headless
     assert.equal(builtCodex.command, fakeCodexBin);
     assert.equal(builtCodex.args[0], 'exec');
     assert.ok(builtCodex.args.includes('--dangerously-bypass-approvals-and-sandbox'));
+    // Project hooks (the protected-path guard in .codex/hooks.json) only run headless with this flag.
+    assert.ok(builtCodex.args.includes('--dangerously-bypass-hook-trust'));
+    assert.ok(builtCodex.args.indexOf('--dangerously-bypass-hook-trust') < builtCodex.args.length - 1);
     assert.ok(!builtCodex.sanitizedPrompt.includes('"'));
     assert.ok(builtCodex.sanitizedPrompt.includes("'double quoted'"));
     assert.equal(builtCodex.args[builtCodex.args.length - 1], builtCodex.sanitizedPrompt);
