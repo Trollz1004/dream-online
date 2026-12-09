@@ -9,10 +9,10 @@
  * with its log beside it.
  */
 
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   AgyDispatchAdapter,
   CodexCliDispatchAdapter,
@@ -32,9 +32,13 @@ import {
   resolveRunnerGhConfigDir,
   RUNNER_GH_CONFIG_DIR_PORTABLE,
   scrubLaneEnv,
-} from './adapters/index.ts';
+} from "./adapters/index.ts";
 
-export { DEFAULT_RUNNER_GH_CONFIG_DIR, resolveRunnerGhConfigDir, RUNNER_GH_CONFIG_DIR_PORTABLE };
+export {
+  DEFAULT_RUNNER_GH_CONFIG_DIR,
+  resolveRunnerGhConfigDir,
+  RUNNER_GH_CONFIG_DIR_PORTABLE,
+};
 import {
   appendDecisionRecord,
   type DecisionRecord,
@@ -63,7 +67,7 @@ import {
   type QuotaCooldownSource,
   resolveLaneHarness,
   sanitizeDecisionLogText,
-} from './dream-task-router.ts';
+} from "./dream-task-router.ts";
 
 export {
   DEFAULT_QUOTA_COOLDOWN_HOURS,
@@ -96,8 +100,8 @@ import {
   type PandaRouteOptions,
   type PandaRouteResult,
   resolveAgyModelFromPool,
-} from './panda-route.ts';
-import { RoutineScheduler } from './routines.ts';
+} from "./panda-route.ts";
+import { RoutineScheduler } from "./routines.ts";
 
 export {
   askPandaRoute,
@@ -121,52 +125,77 @@ export {
 };
 
 const ROUTER_DIR = path.dirname(fileURLToPath(import.meta.url));
-export const DEFAULT_REPO_ROOT = path.resolve(ROUTER_DIR, '..', '..');
-export const DEFAULT_INBOX_DIR = path.join(os.homedir(), 'antigravity', '.fable-kitchen', 'inbox');
+export const DEFAULT_REPO_ROOT = path.resolve(ROUTER_DIR, "..", "..");
+export const DEFAULT_INBOX_DIR = path.join(
+  os.homedir(),
+  "antigravity",
+  ".fable-kitchen",
+  "inbox",
+);
 export const DEFAULT_RUNNER_RESTART_LOG_PATH = path.join(
   os.homedir(),
-  'antigravity',
-  '.fable-kitchen',
-  'runner-restart.log'
+  "antigravity",
+  ".fable-kitchen",
+  "runner-restart.log",
 );
-export const DEFAULT_WORKTREE_PARENT_DIR = path.join(os.homedir(), 'antigravity');
-export const DEFAULT_INBOX_CONFIG_PATH = path.join(ROUTER_DIR, 'INBOX.md');
-export const DEFAULT_BASE_BRANCH = 'origin/main';
-export const DEFAULT_REPOS_PATH = path.join(ROUTER_DIR, 'repos.json');
-export const DEFAULT_REPO_NAME = 'dream-online';
-export const ANTIGRAVITY_REPO_ROOT_ENV = 'ANTIGRAVITY_REPO_ROOT';
-export const DREAM_INTAKE_REPO_ROOT_ENV = 'DREAM_INTAKE_REPO_ROOT';
-export const SWARM_COMMAND_REPO_ROOT_ENV = 'SWARM_COMMAND_REPO_ROOT';
+export const DEFAULT_WORKTREE_PARENT_DIR = path.join(
+  os.homedir(),
+  "antigravity",
+);
+export const DEFAULT_INBOX_CONFIG_PATH = path.join(ROUTER_DIR, "INBOX.md");
+export const DEFAULT_BASE_BRANCH = "origin/main";
+export const DEFAULT_REPOS_PATH = path.join(ROUTER_DIR, "repos.json");
+export const DEFAULT_REPO_NAME = "dream-online";
+export const ANTIGRAVITY_REPO_ROOT_ENV = "ANTIGRAVITY_REPO_ROOT";
+export const DREAM_INTAKE_REPO_ROOT_ENV = "DREAM_INTAKE_REPO_ROOT";
+export const SWARM_COMMAND_REPO_ROOT_ENV = "SWARM_COMMAND_REPO_ROOT";
 export const MAX_CONSECUTIVE_FAILURES = 3;
 export const LANE_LIVENESS_TIMEOUT_MS = 10 * 60 * 1000;
-export const LANE_PROCESS_MISSING_REASON = 'lane process missing';
+export const LANE_PROCESS_MISSING_REASON = "lane process missing";
 /** The code map script (task c1). The runner builds the map of each repo with it before a lane starts. */
-export const DEFAULT_CODEMAP_SCRIPT_PATH = path.resolve(ROUTER_DIR, '..', 'codemap', 'build-codemap.mjs');
-export const DEFAULT_FLEET_MAP_PATH = path.resolve(ROUTER_DIR, '..', 'fleet', 'fleet-map.json');
+export const DEFAULT_CODEMAP_SCRIPT_PATH = path.resolve(
+  ROUTER_DIR,
+  "..",
+  "codemap",
+  "build-codemap.mjs",
+);
+export const DEFAULT_FLEET_MAP_PATH = path.resolve(
+  ROUTER_DIR,
+  "..",
+  "fleet",
+  "fleet-map.json",
+);
 /** Copy of each repo's code map in the synced vault: %USERPROFILE%\Obsidian\Alienware\codemap\<repo>.md */
-export const DEFAULT_CODEMAP_VAULT_DIR = path.join(os.homedir(), 'Obsidian', 'Alienware', 'codemap');
+export const DEFAULT_CODEMAP_VAULT_DIR = path.join(
+  os.homedir(),
+  "Obsidian",
+  "Alienware",
+  "codemap",
+);
 /** A code map build that takes longer than this never blocks the task. */
 export const CODEMAP_BUILD_TIMEOUT_MS = 60_000;
 /** Portable path of the code map the brief points at (the runner fills in the repo). */
-export const CODEMAP_BRIEF_PATH_TEMPLATE = '%USERPROFILE%\\antigravity\\.fable-kitchen\\codemap\\<repo>.md';
-export const ROSTER_PATH_ENV = 'ROSTER_PATH';
+export const CODEMAP_BRIEF_PATH_TEMPLATE =
+  "%USERPROFILE%\\antigravity\\.fable-kitchen\\codemap\\<repo>.md";
+export const ROSTER_PATH_ENV = "ROSTER_PATH";
 export const DEFAULT_ROSTER_PATH = path.join(
   os.homedir(),
-  'antigravity',
-  '.fable-kitchen',
-  'roster',
-  'roster.json'
+  "antigravity",
+  ".fable-kitchen",
+  "roster",
+  "roster.json",
 );
-export const ROSTER_PORTABLE_PATH = '%USERPROFILE%\\antigravity\\.fable-kitchen\\roster\\roster.json';
+export const ROSTER_PORTABLE_PATH =
+  "%USERPROFILE%\\antigravity\\.fable-kitchen\\roster\\roster.json";
 export const MAX_ROLE_COMPANION_SKILLS = 2;
 export const DEFAULT_INBOX_WORKERS = 2;
-export const INBOX_RUNNER_WORKERS_ENV = 'INBOX_RUNNER_WORKERS';
-export const LANES_NOW_FILE_NAME = 'lanes-now.json';
+export const INBOX_RUNNER_WORKERS_ENV = "INBOX_RUNNER_WORKERS";
+export const LANES_NOW_FILE_NAME = "lanes-now.json";
 export const WHEEL_HARNESSES = [
-  'agy',
-  'gemini-cli',
-  'codex-cli',
-  'omniroute-claude-code',
+  "agy",
+  "gemini-cli",
+  "codex-cli",
+  "omniroute-claude-code",
 ] as const;
 export type WheelHarness = (typeof WHEEL_HARNESSES)[number];
 
@@ -186,7 +215,7 @@ export interface HarnessLastResult {
   repo: string;
   lane: string;
   jobClass: JevJobClass;
-  status: 'done' | 'failed';
+  status: "done" | "failed";
   prUrl: string | null;
   exitCode: number | null;
   finishedAt: string;
@@ -195,7 +224,7 @@ export interface HarnessLastResult {
 
 export interface HarnessNowEntry {
   harness: string;
-  status: 'running' | 'idle';
+  status: "running" | "idle";
   running: HarnessRunningNow | null;
   taskId: string | null;
   fileName: string | null;
@@ -219,7 +248,7 @@ export function lanesNowPath(kitchenDir: string): string {
   return path.join(kitchenDir, LANES_NOW_FILE_NAME);
 }
 
-export type RolePickerSource = 'ticket' | 'lane';
+export type RolePickerSource = "ticket" | "lane";
 
 export interface RosterEntry {
   id: string;
@@ -227,7 +256,7 @@ export interface RosterEntry {
   path: string;
 }
 
-export type CodemapState = 'fresh' | 'rebuilt' | 'skipped';
+export type CodemapState = "fresh" | "rebuilt" | "skipped";
 
 export interface CodemapStatus {
   state: CodemapState;
@@ -238,14 +267,22 @@ export interface CodemapStatus {
 }
 
 /** One phrase for the first log line of a task: `code map: fresh`, `code map: rebuilt` or `code map: skipped (<why>)`. */
-export function formatCodemapStatus(status: Pick<CodemapStatus, 'state' | 'reason'>): string {
-  if (status.state === 'skipped') {
-    return `code map: skipped (${status.reason || 'unknown'})`;
+export function formatCodemapStatus(
+  status: Pick<CodemapStatus, "state" | "reason">,
+): string {
+  if (status.state === "skipped") {
+    return `code map: skipped (${status.reason || "unknown"})`;
   }
   return `code map: ${status.state}`;
 }
 
-export const INBOX_SUBFOLDERS = ['queued', 'running', 'done', 'failed', 'for-judge'] as const;
+export const INBOX_SUBFOLDERS = [
+  "queued",
+  "running",
+  "done",
+  "failed",
+  "for-judge",
+] as const;
 export type InboxSubfolder = (typeof INBOX_SUBFOLDERS)[number];
 
 export interface InboxFolders {
@@ -263,6 +300,8 @@ export interface ParsedInboxTask {
   fileName: string;
   title: string;
   forcedLane: string | null;
+  web: "official" | null;
+  headerError: string | null;
   forcedModel?: string | null;
   role: string | null;
   skills: string[];
@@ -290,17 +329,18 @@ export interface InboxAttemptRecord {
 }
 
 export type InboxTickStatus =
-  | 'idle'
-  | 'busy'
-  | 'done'
-  | 'failed'
-  | 'stopped-three-failures'
-  | 'refused-gh-auth'
-  | 'refused-gh-owner'
-  | 'refused-onedrive-inbox'
-  | 'refused-unknown-repo'
-  | 'refused-repo-root-missing'
-  | 'parked-for-judge';
+  | "idle"
+  | "busy"
+  | "done"
+  | "failed"
+  | "stopped-three-failures"
+  | "refused-gh-auth"
+  | "refused-gh-owner"
+  | "refused-onedrive-inbox"
+  | "refused-malformed-header"
+  | "refused-unknown-repo"
+  | "refused-repo-root-missing"
+  | "parked-for-judge";
 
 export interface InboxTickResult {
   status: InboxTickStatus;
@@ -364,8 +404,12 @@ export interface InboxRunnerOptions {
   hasAgyChildProcess?: () => Promise<boolean> | boolean;
   /** Optional custom Panda route function returning the agy model string or null (or PandaRouteResult). */
   pandaRoute?: (
-    taskText: string
-  ) => Promise<string | null | PandaRouteResult> | string | null | PandaRouteResult;
+    taskText: string,
+  ) =>
+    | Promise<string | null | PandaRouteResult>
+    | string
+    | null
+    | PandaRouteResult;
   /** Optional custom fetch implementation for Panda /route calls (so tests never touch the network). */
   pandaFetch?: typeof fetch;
   /** Optional Panda /route endpoint URL override. */
@@ -392,19 +436,21 @@ export interface InboxRunnerOptions {
  * Ensures the local inbox folder and its required subfolders (queued, running, done, failed, for-judge) exist.
  * Refuses any inbox path under OneDrive.
  */
-export function ensureInboxFolders(inboxDir: string = DEFAULT_INBOX_DIR): InboxFolders {
+export function ensureInboxFolders(
+  inboxDir: string = DEFAULT_INBOX_DIR,
+): InboxFolders {
   if (isOneDrivePath(inboxDir)) {
     throw new Error(
-      'Inbox runner refused: inbox path must be a local folder under %USERPROFILE%\\antigravity\\.fable-kitchen\\inbox\\ and never under OneDrive.'
+      "Inbox runner refused: inbox path must be a local folder under %USERPROFILE%\\antigravity\\.fable-kitchen\\inbox\\ and never under OneDrive.",
     );
   }
   const folders: InboxFolders = {
     root: inboxDir,
-    queued: path.join(inboxDir, 'queued'),
-    running: path.join(inboxDir, 'running'),
-    done: path.join(inboxDir, 'done'),
-    failed: path.join(inboxDir, 'failed'),
-    forJudge: path.join(inboxDir, 'for-judge'),
+    queued: path.join(inboxDir, "queued"),
+    running: path.join(inboxDir, "running"),
+    done: path.join(inboxDir, "done"),
+    failed: path.join(inboxDir, "failed"),
+    forJudge: path.join(inboxDir, "for-judge"),
   };
   for (const dir of [
     folders.root,
@@ -428,7 +474,7 @@ export function isOneDrivePath(candidatePath: string): boolean {
  */
 export function taskNamesOneDriveInbox(
   rawContent: string,
-  inboxHeader?: string | null
+  inboxHeader?: string | null,
 ): boolean {
   if (inboxHeader && isOneDrivePath(inboxHeader)) {
     return true;
@@ -439,7 +485,11 @@ export function taskNamesOneDriveInbox(
     if (/^inbox\s*:/i.test(trimmed) && isOneDrivePath(trimmed)) {
       return true;
     }
-    if (/\binbox\b[^\r\n]*\bonedrive\b|\bonedrive\b[^\r\n]*\binbox\b/i.test(trimmed)) {
+    if (
+      /\binbox\b[^\r\n]*\bonedrive\b|\bonedrive\b[^\r\n]*\binbox\b/i.test(
+        trimmed,
+      )
+    ) {
       return true;
     }
   }
@@ -451,13 +501,16 @@ export function taskNamesOneDriveInbox(
  * defaulting to `origin/ai/stack2/2026-11-04`.
  */
 export function readBaseBranchFromConfig(
-  configPathOrText: string = DEFAULT_INBOX_CONFIG_PATH
+  configPathOrText: string = DEFAULT_INBOX_CONFIG_PATH,
 ): string {
-  let content = '';
-  if (configPathOrText.includes('\n') || /^\s*base\s*:/im.test(configPathOrText)) {
+  let content = "";
+  if (
+    configPathOrText.includes("\n") ||
+    /^\s*base\s*:/im.test(configPathOrText)
+  ) {
     content = configPathOrText;
   } else if (fs.existsSync(configPathOrText)) {
-    content = fs.readFileSync(configPathOrText, 'utf8');
+    content = fs.readFileSync(configPathOrText, "utf8");
   }
   const match = content.match(/^\s*base\s*:\s*([^\s#`]+)\s*$/im);
   if (match && match[1]) {
@@ -493,8 +546,7 @@ export interface ResolvedRepoTarget {
 }
 
 export type RepoResolution =
-  | { ok: true; target: ResolvedRepoTarget }
-  | { ok: false; reason: string };
+  { ok: true; target: ResolvedRepoTarget } | { ok: false; reason: string };
 
 /**
  * Loads and validates the repo map (ops/router/repos.json) that backs the task file `repo:` selector.
@@ -502,43 +554,59 @@ export type RepoResolution =
 export function loadRepoMap(reposPath: string = DEFAULT_REPOS_PATH): RepoMap {
   let parsed: unknown;
   try {
-    parsed = JSON.parse(fs.readFileSync(reposPath, 'utf8'));
+    parsed = JSON.parse(fs.readFileSync(reposPath, "utf8"));
   } catch (err) {
     throw new Error(
       `Inbox runner cannot load the repo map at ${path.basename(reposPath)}: ${
         err instanceof Error ? err.message : String(err)
-      }`
+      }`,
     );
   }
   const repos = (parsed as { repos?: unknown } | null)?.repos;
-  if (!repos || typeof repos !== 'object' || Array.isArray(repos)) {
+  if (!repos || typeof repos !== "object" || Array.isArray(repos)) {
     throw new Error('Inbox runner repo map must contain a "repos" object.');
   }
-  const expectedOwner = (parsed as { expectedOwner?: unknown } | null)?.expectedOwner;
-  if (typeof expectedOwner !== 'string' || !/^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/.test(expectedOwner.trim())) {
-    throw new Error('Inbox runner repo map must contain an "expectedOwner" GitHub login.');
+  const expectedOwner = (parsed as { expectedOwner?: unknown } | null)
+    ?.expectedOwner;
+  if (
+    typeof expectedOwner !== "string" ||
+    !/^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/.test(expectedOwner.trim())
+  ) {
+    throw new Error(
+      'Inbox runner repo map must contain an "expectedOwner" GitHub login.',
+    );
   }
-  const map: RepoMap = { expectedOwner: expectedOwner.trim(), repos: repos as Record<string, RepoMapEntry> };
+  const map: RepoMap = {
+    expectedOwner: expectedOwner.trim(),
+    repos: repos as Record<string, RepoMapEntry>,
+  };
   for (const [name, entry] of Object.entries(map.repos)) {
-    if (!entry || typeof entry !== 'object') {
+    if (!entry || typeof entry !== "object") {
       throw new Error(`Inbox runner repo map entry ${name} must be an object.`);
     }
-    if (entry.root !== 'self' && !entry.rootEnv && !entry.defaultRoot) {
+    if (entry.root !== "self" && !entry.rootEnv && !entry.defaultRoot) {
       throw new Error(
-        `Inbox runner repo map entry ${name} needs root "self", a rootEnv, or a defaultRoot.`
+        `Inbox runner repo map entry ${name} needs root "self", a rootEnv, or a defaultRoot.`,
       );
     }
   }
   if (!Object.hasOwn(map.repos, DEFAULT_REPO_NAME)) {
-    throw new Error(`Inbox runner repo map must contain the default repo ${DEFAULT_REPO_NAME}.`);
+    throw new Error(
+      `Inbox runner repo map must contain the default repo ${DEFAULT_REPO_NAME}.`,
+    );
   }
   return map;
 }
 
-function readEnvValue(env: NodeJS.ProcessEnv, name: string): string | undefined {
+function readEnvValue(
+  env: NodeJS.ProcessEnv,
+  name: string,
+): string | undefined {
   if (Object.hasOwn(env, name)) return env[name];
   const lower = name.toLowerCase();
-  const key = Object.keys(env).find((candidate) => candidate.toLowerCase() === lower);
+  const key = Object.keys(env).find(
+    (candidate) => candidate.toLowerCase() === lower,
+  );
   return key === undefined ? undefined : env[key];
 }
 
@@ -546,34 +614,46 @@ function readEnvValue(env: NodeJS.ProcessEnv, name: string): string | undefined 
  * Expands %NAME% placeholders from the environment (USERPROFILE falls back to the OS home folder).
  * Returns null when a placeholder cannot be resolved.
  */
-export function expandEnvPlaceholders(value: string, env: NodeJS.ProcessEnv = process.env): string | null {
+export function expandEnvPlaceholders(
+  value: string,
+  env: NodeJS.ProcessEnv = process.env,
+): string | null {
   let unresolved = false;
-  const expanded = value.replace(/%([A-Za-z_][A-Za-z0-9_]*)%/g, (_match, name: string) => {
-    let resolved = readEnvValue(env, name)?.trim();
-    if (!resolved && name.toUpperCase() === 'USERPROFILE') {
-      resolved = os.homedir();
-    }
-    if (!resolved) {
-      unresolved = true;
-      return '';
-    }
-    return resolved;
-  });
+  const expanded = value.replace(
+    /%([A-Za-z_][A-Za-z0-9_]*)%/g,
+    (_match, name: string) => {
+      let resolved = readEnvValue(env, name)?.trim();
+      if (!resolved && name.toUpperCase() === "USERPROFILE") {
+        resolved = os.homedir();
+      }
+      if (!resolved) {
+        unresolved = true;
+        return "";
+      }
+      return resolved;
+    },
+  );
   return unresolved ? null : expanded;
 }
 
 /**
  * Writes the user folder back as %USERPROFILE% so messages and logs never carry a user folder name.
  */
-export function toPortablePath(absolutePath: string, env: NodeJS.ProcessEnv = process.env): string {
-  const homes = [readEnvValue(env, 'USERPROFILE')?.trim(), os.homedir()].filter(
-    (home): home is string => Boolean(home)
+export function toPortablePath(
+  absolutePath: string,
+  env: NodeJS.ProcessEnv = process.env,
+): string {
+  const homes = [readEnvValue(env, "USERPROFILE")?.trim(), os.homedir()].filter(
+    (home): home is string => Boolean(home),
   );
-  const normalizedTarget = absolutePath.replace(/\\/g, '/');
+  const normalizedTarget = absolutePath.replace(/\\/g, "/");
   for (const home of homes) {
-    const trimmed = home.replace(/[\\/]+$/, '').replace(/\\/g, '/');
-    if (trimmed && normalizedTarget.toLowerCase().startsWith(trimmed.toLowerCase())) {
-      return `%USERPROFILE%${normalizedTarget.slice(trimmed.length).replace(/\//g, '\\')}`;
+    const trimmed = home.replace(/[\\/]+$/, "").replace(/\\/g, "/");
+    if (
+      trimmed &&
+      normalizedTarget.toLowerCase().startsWith(trimmed.toLowerCase())
+    ) {
+      return `%USERPROFILE%${normalizedTarget.slice(trimmed.length).replace(/\//g, "\\")}`;
     }
   }
   return absolutePath;
@@ -586,45 +666,50 @@ export function toPortablePath(absolutePath: string, env: NodeJS.ProcessEnv = pr
  */
 export function resolveRepoTarget(
   repoName: string,
-  options: { map: RepoMap; env?: NodeJS.ProcessEnv; selfRoot?: string }
+  options: { map: RepoMap; env?: NodeJS.ProcessEnv; selfRoot?: string },
 ): RepoResolution {
   const env = options.env ?? process.env;
-  const requested = (repoName ?? '').trim() || DEFAULT_REPO_NAME;
+  const requested = (repoName ?? "").trim() || DEFAULT_REPO_NAME;
   const knownNames = Object.keys(options.map.repos);
-  const canonical = knownNames.find((name) => name.toLowerCase() === requested.toLowerCase());
+  const canonical = knownNames.find(
+    (name) => name.toLowerCase() === requested.toLowerCase(),
+  );
   if (!canonical) {
     return {
       ok: false,
       reason: `unknown repo "${requested}". Known repos: ${[...knownNames]
         .sort((a, b) => a.localeCompare(b))
-        .join(', ')} (see ops/router/repos.json).`,
+        .join(", ")} (see ops/router/repos.json).`,
     };
   }
 
   const entry = options.map.repos[canonical];
-  const worktreePrefix = entry.worktreePrefix?.trim() || `${canonical}-wt-inbox-`;
+  const worktreePrefix =
+    entry.worktreePrefix?.trim() || `${canonical}-wt-inbox-`;
 
-  if (entry.root === 'self') {
+  if (entry.root === "self") {
     return {
       ok: true,
       target: {
         name: canonical,
         root: path.resolve(options.selfRoot ?? DEFAULT_REPO_ROOT),
         worktreePrefix,
-        rootSource: 'the runner repo root',
+        rootSource: "the runner repo root",
       },
     };
   }
 
-  const fromEnv = entry.rootEnv ? readEnvValue(env, entry.rootEnv)?.trim() : undefined;
+  const fromEnv = entry.rootEnv
+    ? readEnvValue(env, entry.rootEnv)?.trim()
+    : undefined;
   const rawRoot = fromEnv || entry.defaultRoot;
   const rootSource = fromEnv
     ? `the ${entry.rootEnv} environment variable`
-    : `the default root of repo ${canonical}${entry.rootEnv ? ` (set ${entry.rootEnv} to override)` : ''}`;
+    : `the default root of repo ${canonical}${entry.rootEnv ? ` (set ${entry.rootEnv} to override)` : ""}`;
   if (!rawRoot) {
     return {
       ok: false,
-      reason: `repo ${canonical} has no root; set ${entry.rootEnv ?? 'a root'} in the environment.`,
+      reason: `repo ${canonical} has no root; set ${entry.rootEnv ?? "a root"} in the environment.`,
     };
   }
   const expanded = expandEnvPlaceholders(rawRoot, env);
@@ -634,32 +719,42 @@ export function resolveRepoTarget(
       reason: `the root of repo ${canonical} (${rootSource}) uses an environment variable that is not set.`,
     };
   }
-  const root = path.resolve(path.normalize(expanded.replace(/[\\/]/g, path.sep)));
-  return { ok: true, target: { name: canonical, root, worktreePrefix, rootSource } };
+  const root = path.resolve(
+    path.normalize(expanded.replace(/[\\/]/g, path.sep)),
+  );
+  return {
+    ok: true,
+    target: { name: canonical, root, worktreePrefix, rootSource },
+  };
 }
 
 /**
  * Sanitizes a filename stem into a safe git branch / worktree id.
  */
 export function sanitizeTaskId(fileName: string): string {
-  const stem = fileName.replace(/\.md$/i, '').trim();
+  const stem = fileName.replace(/\.md$/i, "").trim();
   const cleaned = stem
-    .replace(/[^A-Za-z0-9._-]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-  return cleaned || 'task';
+    .replace(/[^A-Za-z0-9._-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return cleaned || "task";
 }
 
 /**
  * Parses a small Markdown task file with a title line, optional `lane:` line,
  * optional `repo:` line (default `dream-online`), optional `base:` line, and task text.
  */
-export function parseInboxTaskFile(rawContent: string, fileName: string): ParsedInboxTask {
+export function parseInboxTaskFile(
+  rawContent: string,
+  fileName: string,
+): ParsedInboxTask {
   const id = sanitizeTaskId(fileName);
   const lines = rawContent.split(/\r?\n/);
 
-  let title = '';
+  let title = "";
   let forcedLane: string | null = null;
   let forcedModel: string | null = null;
+  let web: "official" | null = null;
+  let headerError: string | null = null;
   let role: string | null = null;
   let skills: string[] = [];
   let repo = DEFAULT_REPO_NAME;
@@ -677,27 +772,32 @@ export function parseInboxTaskFile(rawContent: string, fileName: string): Parsed
         }
         continue;
       }
-      const kvMatch = trimmed.match(/^(title|lane|model|repo|base|inbox|role|skills)\s*:\s*(.*)$/i);
+      const kvMatch = trimmed.match(
+        /^(title|lane|model|repo|base|inbox|role|skills|web)\s*:\s*(.*)$/i,
+      );
       if (kvMatch) {
         const key = kvMatch[1].toLowerCase();
         const val = kvMatch[2].trim();
-        if (key === 'title' && val) title = val;
-        else if (key === 'lane') forcedLane = val || null;
-        else if (key === 'model') forcedModel = val || null;
-        else if (key === 'role') role = val || null;
-        else if (key === 'skills') {
+        if (key === "title" && val) title = val;
+        else if (key === "lane") forcedLane = val || null;
+        else if (key === "model") forcedModel = val || null;
+        else if (key === "web") {
+          if (val === "official") web = "official";
+          else headerError = `Invalid web header: ${val}`;
+        } else if (key === "role") role = val || null;
+        else if (key === "skills") {
           skills = val
-            .split(',')
+            .split(",")
             .map((s) => s.trim())
             .filter(Boolean)
             .slice(0, MAX_ROLE_COMPANION_SKILLS);
-        } else if (key === 'repo' && val) repo = val;
-        else if (key === 'base' && val) baseOverride = val;
-        else if (key === 'inbox' && val) inboxHeader = val;
+        } else if (key === "repo" && val) repo = val;
+        else if (key === "base" && val) baseOverride = val;
+        else if (key === "inbox" && val) inboxHeader = val;
         continue;
       }
       if (!title) {
-        title = trimmed.replace(/^#+\s*/, '').trim();
+        title = trimmed.replace(/^#+\s*/, "").trim();
         continue;
       }
       inHeader = false;
@@ -710,13 +810,15 @@ export function parseInboxTaskFile(rawContent: string, fileName: string): Parsed
   if (!title) {
     title = id;
   }
-  const taskText = bodyLines.join('\n').trim() || title;
+  const taskText = bodyLines.join("\n").trim() || title;
 
   return {
     id,
     fileName,
     title,
     forcedLane,
+    web,
+    headerError,
     forcedModel,
     role,
     skills,
@@ -731,7 +833,10 @@ export function parseInboxTaskFile(rawContent: string, fileName: string): Parsed
 /**
  * Checks whether a candidate lane name exists in ops/router/lanes.json.
  */
-export function isKnownLaneInTable(table: LaneTable, candidateLane: string): boolean {
+export function isKnownLaneInTable(
+  table: LaneTable,
+  candidateLane: string,
+): boolean {
   const normalized = candidateLane.trim();
   if (!normalized) return false;
   const lower = normalized.toLowerCase();
@@ -754,7 +859,10 @@ export function isKnownLaneInTable(table: LaneTable, candidateLane: string): boo
     }
   }
   // A header "lane:" naming a model id listed in laneSettings is honoured as that model.
-  if (table.laneSettings && Object.prototype.hasOwnProperty.call(table.laneSettings, normalized)) {
+  if (
+    table.laneSettings &&
+    Object.prototype.hasOwnProperty.call(table.laneSettings, normalized)
+  ) {
     return true;
   }
   return false;
@@ -779,9 +887,15 @@ export function resolveRosterPath(options?: {
   if (fromEnv) {
     return expandEnvPlaceholders(fromEnv, env) ?? fromEnv;
   }
-  const userProfile = readEnvValue(env, 'USERPROFILE')?.trim();
+  const userProfile = readEnvValue(env, "USERPROFILE")?.trim();
   if (userProfile) {
-    const candidate = path.join(userProfile, 'antigravity', '.fable-kitchen', 'roster', 'roster.json');
+    const candidate = path.join(
+      userProfile,
+      "antigravity",
+      ".fable-kitchen",
+      "roster",
+      "roster.json",
+    );
     if (fs.existsSync(candidate) || !fs.existsSync(DEFAULT_ROSTER_PATH)) {
       return candidate;
     }
@@ -795,7 +909,7 @@ export function resolveRosterPath(options?: {
  */
 export function resolveRosterEntryPaths(
   requestedIds: string[],
-  options?: { rosterPath?: string; env?: NodeJS.ProcessEnv }
+  options?: { rosterPath?: string; env?: NodeJS.ProcessEnv },
 ): string[] {
   const cleanIds = requestedIds.map((id) => id.trim()).filter(Boolean);
   if (cleanIds.length === 0) return [];
@@ -805,7 +919,7 @@ export function resolveRosterEntryPaths(
 
   let parsed: unknown;
   try {
-    parsed = JSON.parse(fs.readFileSync(rosterFilePath, 'utf8'));
+    parsed = JSON.parse(fs.readFileSync(rosterFilePath, "utf8"));
   } catch {
     return [];
   }
@@ -813,9 +927,9 @@ export function resolveRosterEntryPaths(
   const list: RosterEntry[] = Array.isArray(parsed)
     ? (parsed as RosterEntry[])
     : Array.isArray((parsed as { entries?: unknown })?.entries)
-      ? ((parsed as { entries: RosterEntry[] }).entries)
+      ? (parsed as { entries: RosterEntry[] }).entries
       : Array.isArray((parsed as { roles?: unknown })?.roles)
-        ? ((parsed as { roles: RosterEntry[] }).roles)
+        ? (parsed as { roles: RosterEntry[] }).roles
         : [];
 
   const resolved: string[] = [];
@@ -826,21 +940,31 @@ export function resolveRosterEntryPaths(
       const hit = list.find(
         (item) =>
           item &&
-          typeof item === 'object' &&
-          (String(item.id ?? '').trim().toLowerCase() === lower ||
-            String(item.name ?? '').trim().toLowerCase() === lower)
+          typeof item === "object" &&
+          (String(item.id ?? "")
+            .trim()
+            .toLowerCase() === lower ||
+            String(item.name ?? "")
+              .trim()
+              .toLowerCase() === lower),
       );
-      if (hit && typeof hit.path === 'string' && hit.path.trim()) {
+      if (hit && typeof hit.path === "string" && hit.path.trim()) {
         rawPath = hit.path.trim();
       }
-    } else if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+    } else if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
       const record = parsed as Record<string, unknown>;
-      const matchKey = Object.keys(record).find((k) => k.trim().toLowerCase() === lower);
+      const matchKey = Object.keys(record).find(
+        (k) => k.trim().toLowerCase() === lower,
+      );
       const val = matchKey ? record[matchKey] : undefined;
-      if (typeof val === 'string' && val.trim()) {
+      if (typeof val === "string" && val.trim()) {
         rawPath = val.trim();
-      } else if (val && typeof val === 'object' && typeof (val as { path?: unknown }).path === 'string') {
-        rawPath = ((val as { path: string }).path).trim();
+      } else if (
+        val &&
+        typeof val === "object" &&
+        typeof (val as { path?: unknown }).path === "string"
+      ) {
+        rawPath = (val as { path: string }).path.trim();
       }
     }
     if (rawPath) {
@@ -856,8 +980,8 @@ export function resolveRosterEntryPaths(
  * - When no role line is present: one line telling the lane to open the roster, pick one lead role and at most two companions, and name them in the PR's first line.
  */
 export function buildRoleInstructionLine(
-  task?: Pick<ParsedInboxTask, 'role' | 'skills'> | null,
-  options?: { rosterPath?: string; env?: NodeJS.ProcessEnv }
+  task?: Pick<ParsedInboxTask, "role" | "skills"> | null,
+  options?: { rosterPath?: string; env?: NodeJS.ProcessEnv },
 ): string {
   const env = options?.env ?? process.env;
   const roleId = task?.role?.trim() || null;
@@ -869,7 +993,7 @@ export function buildRoleInstructionLine(
     const requestedIds = [roleId, ...skillIds];
     const resolvedPaths = resolveRosterEntryPaths(requestedIds, options);
     const pathsToRead = resolvedPaths.length > 0 ? resolvedPaths : requestedIds;
-    return `Role: read these first: ${pathsToRead.join(', ')}`;
+    return `Role: read these first: ${pathsToRead.join(", ")}`;
   }
 
   const rawOverride =
@@ -877,7 +1001,10 @@ export function buildRoleInstructionLine(
     readEnvValue(env, ROSTER_PATH_ENV)?.trim() ||
     readEnvValue(process.env, ROSTER_PATH_ENV)?.trim();
   const portableRoster = rawOverride
-    ? toPortablePath(expandEnvPlaceholders(rawOverride, env) ?? rawOverride, env)
+    ? toPortablePath(
+        expandEnvPlaceholders(rawOverride, env) ?? rawOverride,
+        env,
+      )
     : ROSTER_PORTABLE_PATH;
   return `Role: open the roster at ${portableRoster}, pick one lead role and at most two companions for the task, and name them in the PR's first line.`;
 }
@@ -892,7 +1019,9 @@ export function parseRoleFromLaneOutput(output: string): string | null {
     if (/^role:\s*(?:open the roster|read these first)\b/i.test(trimmed)) {
       continue;
     }
-    const match = trimmed.match(/^(?:lead\s+)?role\s*:\s*([A-Za-z0-9._/-]+)(?:\s|$|,|\|)/i);
+    const match = trimmed.match(
+      /^(?:lead\s+)?role\s*:\s*([A-Za-z0-9._/-]+)(?:\s|$|,|\|)/i,
+    );
     if (match && match[1]) {
       return match[1].trim();
     }
@@ -905,14 +1034,14 @@ export function parseRoleFromLaneOutput(output: string): string | null {
  */
 export function formatRoleLogSegment(
   ticketRole: string | null | undefined,
-  laneOutput?: string
+  laneOutput?: string,
 ): string {
   const explicitRole = ticketRole?.trim() || null;
   if (explicitRole) {
     return `role: ${explicitRole} (picked by: ticket)`;
   }
   const fromLane = laneOutput ? parseRoleFromLaneOutput(laneOutput) : null;
-  return `role: ${fromLane ?? 'lane'} (picked by: lane)`;
+  return `role: ${fromLane ?? "lane"} (picked by: lane)`;
 }
 
 /**
@@ -924,33 +1053,36 @@ export function buildCookbookCommonRulesPreamble(options?: {
   baseBranch?: string;
   /** Portable (%USERPROFILE%) path of the repo's code map. */
   codemapPath?: string;
-  task?: Pick<ParsedInboxTask, 'role' | 'skills'> | null;
+  task?: Pick<ParsedInboxTask, "role" | "skills"> | null;
   jobClass?: JevJobClass | null;
   rosterPath?: string;
   env?: NodeJS.ProcessEnv;
 }): string {
-  const branchName = options?.branchName ?? 'ai/inbox/<id>';
-  const prBase = (options?.baseBranch ?? DEFAULT_BASE_BRANCH).replace(/^origin\//, '');
+  const branchName = options?.branchName ?? "ai/inbox/<id>";
+  const prBase = (options?.baseBranch ?? DEFAULT_BASE_BRANCH).replace(
+    /^origin\//,
+    "",
+  );
   const codemapPath = options?.codemapPath ?? CODEMAP_BRIEF_PATH_TEMPLATE;
   const roleLine = buildRoleInstructionLine(options?.task, {
     rosterPath: options?.rosterPath,
     env: options?.env,
   });
   const secondLine =
-    options?.jobClass === 'review'
-      ? 'Review only: only read the pull request and leave one comment with gh pr comment; never push, never merge, never approve, never use --no-verify or --force, never rewrite history.'
+    options?.jobClass === "review"
+      ? "Review only: only read the pull request and leave one comment with gh pr comment; never push, never merge, never approve, never use --no-verify or --force, never rewrite history."
       : `PR only: work on branch ${branchName} and open a pull request with gh against base ${prBase}; never push to main or master, never merge, never use --no-verify or --force, never rewrite history.`;
   return [
-    'Use your highest reasoning level. Read docs/standards/AGENT-STANDARD.md before anything else.',
+    "Use your highest reasoning level. Read docs/standards/AGENT-STANDARD.md before anything else.",
     secondLine,
-    'No user folder names: never type a Windows user folder name in any file; write %USERPROFILE% and %LOCALAPPDATA%.',
-    'No secrets: this repo is public; no secrets, never print an environment value, and follow docs/house/ADDRESS-DOCTRINE.md for 192.168.0.40 and 192.168.0.15 reach addresses.',
-    'Proof pasted: a passing exit code is not proof; paste real command output in the PR description.',
-    'Obsidian note: finish with a caveman Obsidian note under %USERPROFILE%\\Obsidian\\Alienware\\ with DID, BROKE, NEXT, BLOCKED, FILES, and paste its path.',
+    "No user folder names: never type a Windows user folder name in any file; write %USERPROFILE% and %LOCALAPPDATA%.",
+    "No secrets: this repo is public; no secrets, never print an environment value, and follow docs/house/ADDRESS-DOCTRINE.md for 192.168.0.40 and 192.168.0.15 reach addresses.",
+    "Proof pasted: a passing exit code is not proof; paste real command output in the PR description.",
+    "Obsidian note: finish with a caveman Obsidian note under %USERPROFILE%\\Obsidian\\Alienware\\ with DID, BROKE, NEXT, BLOCKED, FILES, and paste its path.",
     `Code map: read the code map at ${codemapPath} first, then the task.`,
     "Fleet memory: if the ai-memory tool is available, search it for the task's subject before you start. At the end store at most three lasting facts: what changed, where, what broke. Never a secret, never an env value, never anything from a vault file.",
     roleLine,
-  ].join('\n');
+  ].join("\n");
 }
 
 export function prependCookbookRulesToTask(
@@ -962,7 +1094,7 @@ export function prependCookbookRulesToTask(
     jobClass?: JevJobClass | null;
     rosterPath?: string;
     env?: NodeJS.ProcessEnv;
-  }
+  },
 ): string {
   const preamble = buildCookbookCommonRulesPreamble({ ...options, task });
   return `${preamble}\n\n# ${task.title}\n\n${task.taskText}`;
@@ -973,7 +1105,7 @@ export function prependCookbookRulesToTask(
  */
 export function extractTestSummaryFromLog(logText: string): string {
   if (!logText || !logText.trim()) {
-    return 'No test summary found in lane log.';
+    return "No test summary found in lane log.";
   }
 
   const lines = logText
@@ -983,15 +1115,15 @@ export function extractTestSummaryFromLog(logText: string): string {
 
   const summaryLines = lines.filter((line) =>
     /^(?:ℹ\s*(?:tests|suites|pass|fail|duration_ms)\b|tests?\s+\d+|pass(?:ed)?\s*[:=]?\s*\d+|fail(?:ed)?\s*[:=]?\s*\d+|\d+\s+passing|\d+\/\d+\s+passed|Test Files\b|Tests\b)/i.test(
-      line
-    )
+      line,
+    ),
   );
 
   if (summaryLines.length > 0) {
-    return summaryLines.join(' | ');
+    return summaryLines.join(" | ");
   }
 
-  return 'No test summary found in lane log.';
+  return "No test summary found in lane log.";
 }
 
 /**
@@ -1007,7 +1139,7 @@ export function formatRouterPrComment(params: {
   testSummary: string;
   extraSecretsToRedact?: string[];
 }): string {
-  const node = params.node || 'Alienware';
+  const node = params.node || "Alienware";
   const lines = [
     `Router report: ${params.lane} on ${node}`,
     `Lane: ${params.lane}`,
@@ -1016,14 +1148,14 @@ export function formatRouterPrComment(params: {
     `Decision hash: ${params.decisionHash}`,
     `Test summary: ${params.testSummary}`,
   ];
-  return sanitizeDecisionLogText(lines.join('\n'), params.extraSecretsToRedact);
+  return sanitizeDecisionLogText(lines.join("\n"), params.extraSecretsToRedact);
 }
 
 function listMarkdownTaskFilesSortedOldestFirst(dirPath: string): string[] {
   if (!fs.existsSync(dirPath)) return [];
   const entries = fs
     .readdirSync(dirPath)
-    .filter((name) => name.toLowerCase().endsWith('.md'));
+    .filter((name) => name.toLowerCase().endsWith(".md"));
 
   const withStats = entries.map((name) => {
     const full = path.join(dirPath, name);
@@ -1079,7 +1211,7 @@ export class InboxRunner {
   private readonly now: () => Date;
   private readonly extraSecretsToRedact: string[];
   private readonly customHasAgyChildProcess?: () => Promise<boolean> | boolean;
-  private readonly customPandaRoute?: InboxRunnerOptions['pandaRoute'];
+  private readonly customPandaRoute?: InboxRunnerOptions["pandaRoute"];
   private readonly pandaFetch: typeof fetch;
   private readonly pandaUrl: string;
   private readonly pandaPoolPath?: string;
@@ -1106,10 +1238,12 @@ export class InboxRunner {
 
   constructor(options?: InboxRunnerOptions) {
     this.inboxDir = options?.inboxDir ?? DEFAULT_INBOX_DIR;
-    this.worktreeParentDir = options?.worktreeParentDir ?? DEFAULT_WORKTREE_PARENT_DIR;
+    this.worktreeParentDir =
+      options?.worktreeParentDir ?? DEFAULT_WORKTREE_PARENT_DIR;
     this.repoRoot = options?.repoRoot ?? DEFAULT_REPO_ROOT;
     this.env = options?.env ?? process.env;
-    this.ghConfigDir = options?.ghConfigDir ?? resolveRunnerGhConfigDir(this.env);
+    this.ghConfigDir =
+      options?.ghConfigDir ?? resolveRunnerGhConfigDir(this.env);
     // GH_TOKEN, GITHUB_TOKEN and GH_ENTERPRISE_TOKEN are removed from everything handed to a lane,
     // and GH_CONFIG_DIR is set to %USERPROFILE%\antigravity\.fable-kitchen\gh-runner so no other lane can switch it.
     this.laneEnv = scrubLaneEnv(this.env, this.ghConfigDir);
@@ -1119,10 +1253,11 @@ export class InboxRunner {
     this.explicitBaseBranch = options?.baseBranch;
     this.lanesPath = options?.lanesPath ?? DEFAULT_LANES_PATH;
     this.rankingsDir = options?.rankingsDir ?? DEFAULT_RANKINGS_DIR;
-    this.decisionsLogPath = options?.decisionsLogPath ?? DEFAULT_DECISIONS_LOG_PATH;
+    this.decisionsLogPath =
+      options?.decisionsLogPath ?? DEFAULT_DECISIONS_LOG_PATH;
     this.runnerRestartLogPath =
       options?.runnerRestartLogPath ??
-      path.join(path.dirname(this.inboxDir), 'runner-restart.log');
+      path.join(path.dirname(this.inboxDir), "runner-restart.log");
     this.stoppedPollIntervalMs =
       options?.stoppedPollIntervalMs ?? InboxRunner.STOPPED_POLL_INTERVAL_MS;
     this.router =
@@ -1131,7 +1266,10 @@ export class InboxRunner {
         lanesPath: this.lanesPath,
         rankingsDir: this.rankingsDir,
         decisionsLogPath: this.decisionsLogPath,
-        lanesStatePath: path.join(path.dirname(this.inboxDir), 'lanes-state.json'),
+        lanesStatePath: path.join(
+          path.dirname(this.inboxDir),
+          "lanes-state.json",
+        ),
       });
     this.commandRunner = options?.commandRunner ?? defaultCommandRunner;
     this.now = options?.now ?? (() => new Date());
@@ -1140,41 +1278,48 @@ export class InboxRunner {
     this.customPandaRoute = options?.pandaRoute;
     const hasExplicitPandaConfig = Boolean(
       options?.pandaRoute ||
-        options?.pandaFetch ||
-        options?.pandaUrl ||
-        options?.pandaPoolPath ||
-        options?.pandaPool ||
-        options?.pandaTimeoutMs !== undefined
+      options?.pandaFetch ||
+      options?.pandaUrl ||
+      options?.pandaPoolPath ||
+      options?.pandaPool ||
+      options?.pandaTimeoutMs !== undefined,
     );
     const isMockRunnerTest =
-      Boolean(options?.adapter || options?.adapters || options?.commandRunner) &&
-      !hasExplicitPandaConfig;
+      Boolean(
+        options?.adapter || options?.adapters || options?.commandRunner,
+      ) && !hasExplicitPandaConfig;
     this.pandaFetch =
       options?.pandaFetch ??
       (isMockRunnerTest
         ? ((async () => {
-            throw new Error('Panda /route disabled in mock runner test');
+            throw new Error("Panda /route disabled in mock runner test");
           }) as unknown as typeof fetch)
         : globalThis.fetch);
     this.pandaUrl = options?.pandaUrl ?? DEFAULT_PANDA_ROUTE_URL;
     this.pandaPoolPath = options?.pandaPoolPath;
     this.pandaPool = options?.pandaPool;
     this.pandaTimeoutMs = options?.pandaTimeoutMs ?? DEFAULT_PANDA_TIMEOUT_MS;
-    this.codemapDir = options?.codemapDir ?? path.join(path.dirname(this.inboxDir), 'codemap');
-    this.codemapVaultDir = options?.codemapVaultDir ?? DEFAULT_CODEMAP_VAULT_DIR;
-    this.codemapScriptPath = options?.codemapScriptPath ?? DEFAULT_CODEMAP_SCRIPT_PATH;
-    this.codemapTimeoutMs = options?.codemapTimeoutMs ?? CODEMAP_BUILD_TIMEOUT_MS;
+    this.codemapDir =
+      options?.codemapDir ?? path.join(path.dirname(this.inboxDir), "codemap");
+    this.codemapVaultDir =
+      options?.codemapVaultDir ?? DEFAULT_CODEMAP_VAULT_DIR;
+    this.codemapScriptPath =
+      options?.codemapScriptPath ?? DEFAULT_CODEMAP_SCRIPT_PATH;
+    this.codemapTimeoutMs =
+      options?.codemapTimeoutMs ?? CODEMAP_BUILD_TIMEOUT_MS;
     this.rosterPath = options?.rosterPath;
     this.adapterWasInjected = Boolean(options?.adapter);
     this.customAdapters = options?.adapters ?? {};
     const envWorkers = Number.parseInt(
-      String(readEnvValue(this.env, INBOX_RUNNER_WORKERS_ENV) ?? '').trim(),
-      10
+      String(readEnvValue(this.env, INBOX_RUNNER_WORKERS_ENV) ?? "").trim(),
+      10,
     );
     const configuredWorkers =
       options?.maxWorkers ??
       options?.workers ??
-      (Number.isFinite(envWorkers) && envWorkers > 0 ? envWorkers : DEFAULT_INBOX_WORKERS);
+      (Number.isFinite(envWorkers) && envWorkers > 0
+        ? envWorkers
+        : DEFAULT_INBOX_WORKERS);
     this.maxWorkers = Math.max(1, Math.floor(configuredWorkers));
     const kitchenDir = path.dirname(this.inboxDir);
     this.lanesNowPath = options?.lanesNowPath ?? lanesNowPath(kitchenDir);
@@ -1182,15 +1327,15 @@ export class InboxRunner {
     // Routines: the kitchen folder is the inbox's parent, so a test inbox in a temp folder never reaches the real kitchen.
     this.routineScheduler = new RoutineScheduler({
       kitchenDir,
-      queuedDir: path.join(this.inboxDir, 'queued'),
-      runningDir: path.join(this.inboxDir, 'running'),
+      queuedDir: path.join(this.inboxDir, "queued"),
+      runningDir: path.join(this.inboxDir, "running"),
       now: this.now,
       isRunning: () =>
         this.activeTaskFiles.size > 0 ||
         this.activeRepos.size > 0 ||
         this.activeHarnesses.size > 0,
       log: (line) => {
-        this.logSafetyDecision(line, 'routine-scheduler');
+        this.logSafetyDecision(line, "routine-scheduler");
       },
     });
     this.codexCliAdapter = new CodexCliDispatchAdapter({
@@ -1222,9 +1367,10 @@ export class InboxRunner {
       });
 
     // If failed/ already holds 3 or more failed task files on startup, start in stopped state
-    const failedDir = path.join(this.inboxDir, 'failed');
+    const failedDir = path.join(this.inboxDir, "failed");
     if (!isOneDrivePath(this.inboxDir) && fs.existsSync(failedDir)) {
-      const existingFailed = listMarkdownTaskFilesSortedOldestFirst(failedDir).length;
+      const existingFailed =
+        listMarkdownTaskFilesSortedOldestFirst(failedDir).length;
       if (existingFailed >= MAX_CONSECUTIVE_FAILURES) {
         this.consecutiveFailures = existingFailed;
         this.enterStoppedState(failedDir);
@@ -1248,10 +1394,12 @@ export class InboxRunner {
     let existing: Record<string, HarnessNowEntry> = {};
     try {
       if (fs.existsSync(this.lanesNowPath)) {
-        const parsed = JSON.parse(fs.readFileSync(this.lanesNowPath, 'utf8')) as {
+        const parsed = JSON.parse(
+          fs.readFileSync(this.lanesNowPath, "utf8"),
+        ) as {
           harnesses?: Record<string, HarnessNowEntry>;
         };
-        if (parsed?.harnesses && typeof parsed.harnesses === 'object') {
+        if (parsed?.harnesses && typeof parsed.harnesses === "object") {
           existing = parsed.harnesses;
         }
       }
@@ -1262,7 +1410,7 @@ export class InboxRunner {
       const prev = existing[h];
       this.harnessNowEntries.set(h, {
         harness: h,
-        status: 'idle',
+        status: "idle",
         running: null,
         taskId: null,
         fileName: null,
@@ -1283,7 +1431,7 @@ export class InboxRunner {
       for (const h of WHEEL_HARNESSES) {
         const entry = this.harnessNowEntries.get(h) ?? {
           harness: h,
-          status: 'idle' as const,
+          status: "idle" as const,
           running: null,
           taskId: null,
           fileName: null,
@@ -1310,10 +1458,10 @@ export class InboxRunner {
       };
       const serialized = sanitizeDecisionLogText(
         `${JSON.stringify(payload, null, 2)}\n`,
-        this.extraSecretsToRedact
+        this.extraSecretsToRedact,
       );
       fs.mkdirSync(path.dirname(this.lanesNowPath), { recursive: true });
-      fs.writeFileSync(this.lanesNowPath, serialized, 'utf8');
+      fs.writeFileSync(this.lanesNowPath, serialized, "utf8");
     } catch {
       // Best-effort dashboard/judge tracking file; never stops the runner.
     }
@@ -1323,7 +1471,7 @@ export class InboxRunner {
     const prev = this.harnessNowEntries.get(harness);
     this.harnessNowEntries.set(harness, {
       harness,
-      status: 'running',
+      status: "running",
       running: info,
       taskId: info.taskId,
       fileName: info.fileName,
@@ -1337,11 +1485,14 @@ export class InboxRunner {
     this.writeLanesNow();
   }
 
-  private markHarnessIdle(harness: string, lastResult?: HarnessLastResult | null): void {
+  private markHarnessIdle(
+    harness: string,
+    lastResult?: HarnessLastResult | null,
+  ): void {
     const prev = this.harnessNowEntries.get(harness);
     this.harnessNowEntries.set(harness, {
       harness,
-      status: 'idle',
+      status: "idle",
       running: null,
       taskId: null,
       fileName: null,
@@ -1350,7 +1501,8 @@ export class InboxRunner {
       lane: null,
       jobClass: null,
       since: null,
-      lastResult: lastResult !== undefined ? lastResult : (prev?.lastResult ?? null),
+      lastResult:
+        lastResult !== undefined ? lastResult : (prev?.lastResult ?? null),
     });
     this.writeLanesNow();
   }
@@ -1361,7 +1513,10 @@ export class InboxRunner {
       release = resolve;
     });
     const prev = this.claimChain;
-    this.claimChain = prev.then(() => next, () => next);
+    this.claimChain = prev.then(
+      () => next,
+      () => next,
+    );
     await prev;
     try {
       return await fn();
@@ -1388,14 +1543,14 @@ export class InboxRunner {
     if (this.adapterWasInjected) {
       return this.adapter;
     }
-    if (resolvedHarness === 'codex-cli' || lane === 'codex') {
+    if (resolvedHarness === "codex-cli" || lane === "codex") {
       return this.codexCliAdapter;
     }
-    if (resolvedHarness === 'gemini-cli' || lane === 'gemini-cli') {
+    if (resolvedHarness === "gemini-cli" || lane === "gemini-cli") {
       return this.geminiCliAdapter;
     }
     if (
-      (resolvedHarness === 'omniroute-claude-code' || lane === 'last-resort') &&
+      (resolvedHarness === "omniroute-claude-code" || lane === "last-resort") &&
       resolveLastResortEnabled(this.env)
     ) {
       return this.lastResortAdapter;
@@ -1426,7 +1581,7 @@ export class InboxRunner {
     if (!this.stoppedUntilFailedCleared) {
       return true;
     }
-    const failedDir = path.join(this.inboxDir, 'failed');
+    const failedDir = path.join(this.inboxDir, "failed");
     const failedCount = fs.existsSync(failedDir)
       ? listMarkdownTaskFilesSortedOldestFirst(failedDir).length
       : 0;
@@ -1462,9 +1617,9 @@ export class InboxRunner {
     if (this.stoppedUntilFailedCleared) return;
     this.stoppedUntilFailedCleared = true;
     const failedFiles = listMarkdownTaskFilesSortedOldestFirst(failedDir);
-    const fileList = failedFiles.length > 0 ? failedFiles.join(', ') : 'none';
+    const fileList = failedFiles.length > 0 ? failedFiles.join(", ") : "none";
     const msg = `Inbox runner stopped: ${failedFiles.length} failures in failed\\ (${fileList}). Move them to failed-cleared\\ to resume.`;
-    const rec = this.logSafetyDecision(msg, 'stopped-three-failures');
+    const rec = this.logSafetyDecision(msg, "stopped-three-failures");
 
     try {
       const restartLogDir = path.dirname(this.runnerRestartLogPath);
@@ -1473,7 +1628,7 @@ export class InboxRunner {
       }
       const iso = this.now().toISOString();
       const restartLogLine = `${iso} ${rec.reason}\n`;
-      fs.appendFileSync(this.runnerRestartLogPath, restartLogLine, 'utf8');
+      fs.appendFileSync(this.runnerRestartLogPath, restartLogLine, "utf8");
     } catch {
       // Best-effort writing to runner-restart.log
     }
@@ -1491,34 +1646,41 @@ export class InboxRunner {
    * write it under the kitchen codemap folder and copy it to the vault codemap folder.
    * Never throws: a failed or slow build returns `skipped` with a short reason and the task goes on.
    */
-  public async ensureCodemap(repoName: string, worktreePath: string): Promise<CodemapStatus> {
+  public async ensureCodemap(
+    repoName: string,
+    worktreePath: string,
+  ): Promise<CodemapStatus> {
     const mapPath = path.join(this.codemapDir, `${repoName}.md`);
     const vaultPath = path.join(this.codemapVaultDir, `${repoName}.md`);
-    const skipped = (reason: string): CodemapStatus => ({ state: 'skipped', reason, mapPath });
+    const skipped = (reason: string): CodemapStatus => ({
+      state: "skipped",
+      reason,
+      mapPath,
+    });
     const copyToVault = (): string | null => {
       try {
         fs.mkdirSync(this.codemapVaultDir, { recursive: true });
         fs.copyFileSync(mapPath, vaultPath);
         return null;
       } catch {
-        return 'vault copy failed';
+        return "vault copy failed";
       }
     };
 
     try {
       if (!fs.existsSync(worktreePath)) {
-        return skipped('worktree missing');
+        return skipped("worktree missing");
       }
 
       // Base commit time of the fresh worktree (HEAD is the base it was made from).
       let baseCommitMs: number | null = null;
       try {
         const logRes = await this.runCommand({
-          command: 'git',
-          args: ['log', '-1', '--format=%ct', 'HEAD'],
+          command: "git",
+          args: ["log", "-1", "--format=%ct", "HEAD"],
           cwd: worktreePath,
         });
-        const seconds = Number.parseInt(String(logRes.stdout ?? '').trim(), 10);
+        const seconds = Number.parseInt(String(logRes.stdout ?? "").trim(), 10);
         if (logRes.exitCode === 0 && Number.isFinite(seconds) && seconds > 0) {
           baseCommitMs = seconds * 1000;
         }
@@ -1532,12 +1694,12 @@ export class InboxRunner {
           if (!fs.existsSync(vaultPath)) {
             copyToVault();
           }
-          return { state: 'fresh', reason: null, mapPath };
+          return { state: "fresh", reason: null, mapPath };
         }
       }
 
       if (!fs.existsSync(this.codemapScriptPath)) {
-        return skipped('build script missing');
+        return skipped("build script missing");
       }
 
       fs.mkdirSync(this.codemapDir, { recursive: true });
@@ -1550,24 +1712,30 @@ export class InboxRunner {
 
       let timer: NodeJS.Timeout | null = null;
       const timeoutSeconds = Math.round(this.codemapTimeoutMs / 1000);
-      const timedOut = new Promise<'timeout'>((resolve) => {
-        timer = setTimeout(() => resolve('timeout'), this.codemapTimeoutMs);
+      const timedOut = new Promise<"timeout">((resolve) => {
+        timer = setTimeout(() => resolve("timeout"), this.codemapTimeoutMs);
         timer.unref?.();
       });
       const buildRun = this.runCommand({
         command: process.execPath,
-        args: [this.codemapScriptPath, worktreePath, repoName, '--out', tmpPath],
+        args: [
+          this.codemapScriptPath,
+          worktreePath,
+          repoName,
+          "--out",
+          tmpPath,
+        ],
         cwd: worktreePath,
         timeoutMs: this.codemapTimeoutMs,
       }).catch((err: unknown) => ({
         exitCode: 1,
-        stdout: '',
+        stdout: "",
         stderr: String((err as Error)?.message ?? err),
       }));
       const raced = await Promise.race([buildRun, timedOut]);
       if (timer) clearTimeout(timer);
 
-      if (raced === 'timeout') {
+      if (raced === "timeout") {
         return skipped(`build took over ${timeoutSeconds}s`);
       }
       if (raced.exitCode !== 0) {
@@ -1579,14 +1747,14 @@ export class InboxRunner {
         return skipped(`build failed, exit ${raced.exitCode}`);
       }
       if (!fs.existsSync(tmpPath) || fs.statSync(tmpPath).size === 0) {
-        return skipped('build wrote no map');
+        return skipped("build wrote no map");
       }
       fs.renameSync(tmpPath, mapPath);
       const copyNote = copyToVault();
-      return { state: 'rebuilt', reason: copyNote, mapPath };
+      return { state: "rebuilt", reason: copyNote, mapPath };
     } catch (err: unknown) {
       const code = (err as NodeJS.ErrnoException)?.code;
-      return skipped(code ? `build error ${code}` : 'build error');
+      return skipped(code ? `build error ${code}` : "build error");
     }
   }
 
@@ -1597,13 +1765,13 @@ export class InboxRunner {
     if (this.customHasAgyChildProcess) {
       return Boolean(await this.customHasAgyChildProcess());
     }
-    if (process.platform === 'win32') {
+    if (process.platform === "win32") {
       const res = await this.runCommand({
-        command: 'powershell.exe',
+        command: "powershell.exe",
         args: [
-          '-NoProfile',
-          '-NonInteractive',
-          '-Command',
+          "-NoProfile",
+          "-NonInteractive",
+          "-Command",
           `$p = ${process.pid}; Get-CimInstance Win32_Process | Where-Object { $_.ParentProcessId -eq $p -and $_.Name -match '^agy(\\.exe)?$' } | Select-Object -ExpandProperty Name`,
         ],
         cwd: this.repoRoot,
@@ -1611,8 +1779,8 @@ export class InboxRunner {
       return res.exitCode === 0 && /\bagy(?:\.exe)?\b/i.test(res.stdout);
     }
     const res = await this.runCommand({
-      command: 'ps',
-      args: ['-o', 'comm=', '--ppid', String(process.pid)],
+      command: "ps",
+      args: ["-o", "comm=", "--ppid", String(process.pid)],
       cwd: this.repoRoot,
     });
     return res.exitCode === 0 && /\bagy(?:\.exe)?\b/i.test(res.stdout);
@@ -1623,24 +1791,27 @@ export class InboxRunner {
    * and compares it to the expected owner from ops/router/repos.json.
    * Returns null when they match, otherwise the refusal to log and return.
    */
-  private async checkGhOwner(): Promise<{ status: 'refused-gh-auth' | 'refused-gh-owner'; reason: string } | null> {
+  private async checkGhOwner(): Promise<{
+    status: "refused-gh-auth" | "refused-gh-owner";
+    reason: string;
+  } | null> {
     const expected = this.repoMap.expectedOwner;
     const portableFolder = toPortablePath(this.ghConfigDir, this.env);
     const res = await this.runCommand({
-      command: 'gh',
-      args: ['api', 'user', '--jq', '.login'],
+      command: "gh",
+      args: ["api", "user", "--jq", ".login"],
       cwd: this.repoRoot,
     });
     const login = res.stdout.trim();
     if (res.exitCode !== 0 || !login) {
       return {
-        status: 'refused-gh-auth',
+        status: "refused-gh-auth",
         reason: `runner gh config empty: run gh auth login with GH_CONFIG_DIR set to ${portableFolder}`,
       };
     }
     if (login.toLowerCase() !== expected.toLowerCase()) {
       return {
-        status: 'refused-gh-owner',
+        status: "refused-gh-owner",
         reason: `Inbox runner refused to run: gh is signed in as ${login} in ${portableFolder} but ops/router/repos.json expects ${expected}; run gh auth switch to ${expected} and the task will start on the next tick.`,
       };
     }
@@ -1648,10 +1819,13 @@ export class InboxRunner {
   }
 
   /** True when branchName exists on origin in the given repo root. */
-  private async isBranchPushed(repoRoot: string, branchName: string): Promise<boolean> {
+  private async isBranchPushed(
+    repoRoot: string,
+    branchName: string,
+  ): Promise<boolean> {
     const res = await this.runCommand({
-      command: 'git',
-      args: ['ls-remote', '--heads', 'origin', `refs/heads/${branchName}`],
+      command: "git",
+      args: ["ls-remote", "--heads", "origin", `refs/heads/${branchName}`],
       cwd: repoRoot,
     });
     return res.exitCode === 0 && res.stdout.trim().length > 0;
@@ -1674,82 +1848,112 @@ export class InboxRunner {
       return { prUrl: null, note: null };
     }
     const existing = await this.runCommand({
-      command: 'gh',
-      args: ['pr', 'view', params.branchName, '--json', 'url', '--jq', '.url'],
+      command: "gh",
+      args: ["pr", "view", params.branchName, "--json", "url", "--jq", ".url"],
       cwd: params.repoRoot,
     });
-    const existingUrl = existing.exitCode === 0 ? parsePrUrlFromOutput(existing.stdout) : null;
+    const existingUrl =
+      existing.exitCode === 0 ? parsePrUrlFromOutput(existing.stdout) : null;
     if (existingUrl) {
-      return { prUrl: existingUrl, note: 'PR already open for the pushed branch' };
+      return {
+        prUrl: existingUrl,
+        note: "PR already open for the pushed branch",
+      };
     }
 
-    const report = sanitizeDecisionLogText(params.laneOutput, this.extraSecretsToRedact);
+    const report = sanitizeDecisionLogText(
+      params.laneOutput,
+      this.extraSecretsToRedact,
+    );
     const titleLine = report
       .split(/\r?\n/)
       .map((line) => line.trim())
       .find((line) => /^(?:PR title|Title)\s*:\s*\S/i.test(line));
-    const title = (titleLine ? titleLine.replace(/^[^:]+:\s*/, '') : params.taskTitle).slice(0, 200);
-    const reportTail = report.length > 20_000 ? `...${report.slice(-20_000)}` : report;
+    const title = (
+      titleLine ? titleLine.replace(/^[^:]+:\s*/, "") : params.taskTitle
+    ).slice(0, 200);
+    const reportTail =
+      report.length > 20_000 ? `...${report.slice(-20_000)}` : report;
     const body = [
       `Opened by the inbox runner because lane ${params.laneName} pushed ${params.branchName} but did not open a pull request.`,
-      '',
+      "",
       "Lane report:",
-      '',
-      reportTail.trim() || '(the lane printed no report)',
-    ].join('\n');
+      "",
+      reportTail.trim() || "(the lane printed no report)",
+    ].join("\n");
 
     const created = await this.runCommand({
-      command: 'gh',
+      command: "gh",
       args: [
-        'pr',
-        'create',
-        '--base',
-        params.baseBranch.replace(/^origin\//, ''),
-        '--head',
+        "pr",
+        "create",
+        "--base",
+        params.baseBranch.replace(/^origin\//, ""),
+        "--head",
         params.branchName,
-        '--title',
+        "--title",
         title,
-        '--body',
+        "--body",
         body,
       ],
       cwd: params.repoRoot,
     });
-    const createdUrl = created.exitCode === 0 ? parsePrUrlFromOutput(created.stdout) : null;
+    const createdUrl =
+      created.exitCode === 0 ? parsePrUrlFromOutput(created.stdout) : null;
     if (createdUrl) {
-      return { prUrl: createdUrl, note: 'runner opened the PR with gh' };
+      return { prUrl: createdUrl, note: "runner opened the PR with gh" };
     }
     const detail = sanitizeDecisionLogText(
-      (created.stderr || created.stdout || `gh exited with code ${created.exitCode}`).trim().split(/\r?\n/)[0],
-      this.extraSecretsToRedact
+      (
+        created.stderr ||
+        created.stdout ||
+        `gh exited with code ${created.exitCode}`
+      )
+        .trim()
+        .split(/\r?\n/)[0],
+      this.extraSecretsToRedact,
     );
-    return { prUrl: null, note: `runner could not open the PR with gh: ${detail}` };
+    return {
+      prUrl: null,
+      note: `runner could not open the PR with gh: ${detail}`,
+    };
   }
 
-  private logSafetyDecision(reason: string, taskTextForHash: string): DecisionRecord {
+  private logSafetyDecision(
+    reason: string,
+    taskTextForHash: string,
+  ): DecisionRecord {
     const now = this.now();
     const taskHash = hashTaskDescription(taskTextForHash);
-    const sanitizedReason = sanitizeDecisionLogText(reason, this.extraSecretsToRedact);
+    const sanitizedReason = sanitizeDecisionLogText(
+      reason,
+      this.extraSecretsToRedact,
+    );
     const record: DecisionRecord = {
       timestamp: now.toISOString(),
       task_hash: taskHash,
       taskHash,
-      job_class: 'route',
-      jobClass: 'route',
-      lane: 'gemini-4-hydrogen-low',
-      node: 'Alienware',
-      harness: 'agy',
+      job_class: "route",
+      jobClass: "route",
+      lane: "gemini-4-hydrogen-low",
+      node: "Alienware",
+      harness: "agy",
       headless: true,
       post_gate: null,
       reason: sanitizedReason,
-      ranking_date: 'safety-gate',
-      rankingDateUsed: 'safety-gate',
-      ranking_status: 'fresh ranking',
+      ranking_date: "safety-gate",
+      rankingDateUsed: "safety-gate",
+      ranking_status: "fresh ranking",
       stale_ranking: false,
       quota_fallback: false,
       cold_lanes: this.router.getActiveColdLanes(now),
       coldLaneState: this.router.getActiveColdLanes(now),
     };
-    appendDecisionRecord(record, this.decisionsLogPath, this.extraSecretsToRedact);
+    appendDecisionRecord(
+      record,
+      this.decisionsLogPath,
+      this.extraSecretsToRedact,
+    );
     return record;
   }
 
@@ -1758,7 +1962,10 @@ export class InboxRunner {
    * with a log beside it, records the safety decision, and counts it toward the three-failure stop.
    */
   private refuseTaskBeforeRun(params: {
-    status: 'refused-unknown-repo' | 'refused-repo-root-missing';
+    status:
+      | "refused-malformed-header"
+      | "refused-unknown-repo"
+      | "refused-repo-root-missing";
     reason: string;
     parsed: ParsedInboxTask;
     oldestFileName: string;
@@ -1768,12 +1975,18 @@ export class InboxRunner {
     repoRoot: string | null;
     transitions: string[];
   }): InboxTickResult {
-    const refusalRecord = this.logSafetyDecision(params.reason, params.parsed.rawContent);
+    const refusalRecord = this.logSafetyDecision(
+      params.reason,
+      params.parsed.rawContent,
+    );
     const failedTaskPath = path.join(params.failedDir, params.oldestFileName);
-    const failedLogPath = path.join(params.failedDir, `${params.parsed.id}.log`);
+    const failedLogPath = path.join(
+      params.failedDir,
+      `${params.parsed.id}.log`,
+    );
     fs.renameSync(params.runningFilePath, failedTaskPath);
-    fs.writeFileSync(failedLogPath, `${refusalRecord.reason}\n`, 'utf8');
-    params.transitions.push('running -> failed');
+    fs.writeFileSync(failedLogPath, `${refusalRecord.reason}\n`, "utf8");
+    params.transitions.push("running -> failed");
     this.consecutiveFailures += 1;
     if (this.consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) {
       this.enterStoppedState(params.failedDir);
@@ -1806,9 +2019,34 @@ export class InboxRunner {
     };
   }
 
-  private routeTaskWithOptionalForcedLane(
-    parsed: ParsedInboxTask
-  ): {
+  private officialWebLane(
+    table: LaneTable,
+    jobClass: JevJobClass,
+    preferred?: string | null,
+    ownHarness?: string,
+  ): string | null {
+    const row = table.lanes[jobClass];
+    const candidates = [
+      preferred,
+      row?.lane,
+      ...(row?.ladder ?? []),
+      row?.fallback,
+      ...Object.keys(table.laneSettings ?? {}),
+    ];
+    return (
+      candidates.find((lane): lane is string =>
+        Boolean(
+          lane &&
+          table.laneSettings?.[lane]?.officialWeb === true &&
+          !this.router.isLaneCold(lane, this.now()) &&
+          (!this.activeHarnesses.has(resolveLaneHarness(table, lane)) ||
+            resolveLaneHarness(table, lane) === ownHarness),
+        ),
+      ) ?? null
+    );
+  }
+
+  private routeTaskWithOptionalForcedLane(parsed: ParsedInboxTask): {
     decision: DecisionRecord;
     forcedLaneHonoured: boolean;
     headerModelHonoured: boolean;
@@ -1846,8 +2084,14 @@ export class InboxRunner {
           isKnownLaneInTable(table, requestedModel) &&
           !this.router.isLaneCold(requestedModel, now)
         ) {
-          if (executorClass === 'engine' && !isEngineFloorModel(requestedModel)) {
-            const warmFloor = this.resolveWarmEngineFloorModel(decision.lane, now);
+          if (
+            executorClass === "engine" &&
+            !isEngineFloorModel(requestedModel)
+          ) {
+            const warmFloor = this.resolveWarmEngineFloorModel(
+              decision.lane,
+              now,
+            );
             if (warmFloor) {
               decision = { ...decision, lane: warmFloor };
               headerModelClampedByFloor = true;
@@ -1871,13 +2115,16 @@ export class InboxRunner {
         title: parsed.title,
         lane: existsInTable ? requestedLane : null,
       });
-      const isCold = existsInTable ? this.router.isLaneCold(requestedLane, now) : false;
+      const isCold = existsInTable
+        ? this.router.isLaneCold(requestedLane, now)
+        : false;
       const forbiddenRouteToJudge =
-        profile.jobClass === 'route' && (lowerLane === 'fable' || lowerLane === 'judge');
+        profile.jobClass === "route" &&
+        (lowerLane === "fable" || lowerLane === "judge");
 
       if (existsInTable && !isCold && !forbiddenRouteToJudge) {
         const effectiveJobClass: JevJobClass =
-          lowerLane === 'fable' ? 'judge' : profile.jobClass;
+          lowerLane === "fable" ? "judge" : profile.jobClass;
         const row = table.lanes[effectiveJobClass];
         const rankingEval = loadNewestWeeklyRanking(this.rankingsDir, now);
         const activeCold = this.router.getActiveColdLanes(now);
@@ -1887,7 +2134,7 @@ export class InboxRunner {
           : rankingEval.rankingDate;
         const reason = sanitizeDecisionLogText(
           `Forced lane ${requestedLane} exists in lanes.json and was honoured. ${profile.reason}`,
-          this.extraSecretsToRedact
+          this.extraSecretsToRedact,
         );
 
         const forcedHarness = resolveLaneHarness(table, requestedLane);
@@ -1898,7 +2145,7 @@ export class InboxRunner {
           job_class: effectiveJobClass,
           jobClass: effectiveJobClass,
           lane: requestedLane,
-          node: 'Alienware',
+          node: "Alienware",
           harness: forcedHarness,
           headless: forcedHarness !== JUDGE_HARNESS,
           post_gate: row.postGate,
@@ -1911,22 +2158,34 @@ export class InboxRunner {
           cold_lanes: activeCold,
           coldLaneState: activeCold,
         };
-        appendDecisionRecord(decision, this.decisionsLogPath, this.extraSecretsToRedact);
-        return { decision, forcedLaneHonoured: true, headerModelHonoured: true };
+        appendDecisionRecord(
+          decision,
+          this.decisionsLogPath,
+          this.extraSecretsToRedact,
+        );
+        return {
+          decision,
+          forcedLaneHonoured: true,
+          headerModelHonoured: true,
+        };
       }
 
       // Forced lane does not exist in lanes.json (or is cold / forbidden): fall back to profiling
       const fallbackDecision = this.router.route(parsed.taskText, {
         now,
         title: parsed.title,
-        lane: existsInTable && lowerLane !== 'fable' ? requestedLane : null,
+        lane: existsInTable && lowerLane !== "fable" ? requestedLane : null,
         lanesPath: this.lanesPath,
         rankingsDir: this.rankingsDir,
         decisionsLogPath: this.decisionsLogPath,
         extraSecretsToRedact: this.extraSecretsToRedact,
       });
 
-      return { decision: fallbackDecision, forcedLaneHonoured: false, headerModelHonoured: false };
+      return {
+        decision: fallbackDecision,
+        forcedLaneHonoured: false,
+        headerModelHonoured: false,
+      };
     }
 
     const decision = this.router.route(parsed.taskText, {
@@ -1947,12 +2206,12 @@ export class InboxRunner {
    */
   private resolveWarmEngineFloorModel(
     preferredLane: string | null | undefined,
-    now: Date = this.now()
+    now: Date = this.now(),
   ): string | null {
-    const preferred = preferredLane?.trim() || '';
+    const preferred = preferredLane?.trim() || "";
     const orderedFloorModels: string[] = isEngineFloorModel(preferred)
       ? [preferred, ...ENGINE_FLOOR_MODELS.filter((m) => m !== preferred)]
-      : ['gemini-pro-orchestrator-argon', 'claude-opus-5-5'];
+      : ["gemini-pro-orchestrator-argon", "claude-opus-5-5"];
 
     for (const candidate of orderedFloorModels) {
       if (!this.router.isLaneCold(candidate, now)) {
@@ -1973,7 +2232,7 @@ export class InboxRunner {
       forcedLaneHonoured: boolean;
       headerModelHonoured: boolean;
       headerModelClampedByFloor?: boolean;
-    }
+    },
   ): Promise<{
     decision: DecisionRecord;
     pickedBy: ModelPickerSource;
@@ -1983,19 +2242,23 @@ export class InboxRunner {
     const table = loadLaneTable(this.lanesPath);
     const initialHarness = resolveLaneHarness(table, routed.decision.lane);
     const isEngineLane =
-      routed.decision.job_class === 'engine' ||
-      parsed.forcedLane?.trim().toLowerCase() === 'engine';
+      routed.decision.job_class === "engine" ||
+      parsed.forcedLane?.trim().toLowerCase() === "engine";
 
     // Non-agy harnesses (codex-cli, gemini-cli, omniroute-claude-code) and review tickets do not query Panda's agy model pool
-    if (routed.decision.job_class === 'review' || initialHarness !== 'agy') {
+    if (routed.decision.job_class === "review" || initialHarness !== "agy") {
       if (!this.router.isLaneCold(routed.decision.lane, now)) {
         return {
           decision: { ...routed.decision, harness: initialHarness },
-          pickedBy: routed.headerModelHonoured ? 'header' : 'fallback',
+          pickedBy: routed.headerModelHonoured ? "header" : "fallback",
           pandaFallbackLogLine: null,
         };
       }
-      const warm = this.router.firstWarmRung(routed.decision.job_class, now, routed.decision.lane);
+      const warm = this.router.firstWarmRung(
+        routed.decision.job_class,
+        now,
+        routed.decision.lane,
+      );
       const nextLane = warm ?? routed.decision.lane;
       return {
         decision: {
@@ -2003,43 +2266,55 @@ export class InboxRunner {
           lane: nextLane,
           harness: resolveLaneHarness(table, nextLane),
         },
-        pickedBy: 'fallback',
+        pickedBy: "fallback",
         pandaFallbackLogLine: null,
       };
     }
 
     // 1. Task header model line wins over Panda — when a header decides the model, do not call Panda at all
-    if (routed.headerModelClampedByFloor && !this.router.isLaneCold(routed.decision.lane, now)) {
+    if (
+      routed.headerModelClampedByFloor &&
+      !this.router.isLaneCold(routed.decision.lane, now)
+    ) {
       return {
         decision: routed.decision,
-        pickedBy: 'floor',
+        pickedBy: "floor",
         pandaFallbackLogLine: null,
       };
     }
-    if (routed.headerModelHonoured && !this.router.isLaneCold(routed.decision.lane, now)) {
+    if (
+      routed.headerModelHonoured &&
+      !this.router.isLaneCold(routed.decision.lane, now)
+    ) {
       if (isEngineLane && !isEngineFloorModel(routed.decision.lane)) {
-        const floorLane = this.resolveWarmEngineFloorModel(routed.decision.lane, now);
+        const floorLane = this.resolveWarmEngineFloorModel(
+          routed.decision.lane,
+          now,
+        );
         if (floorLane) {
           return {
             decision: { ...routed.decision, lane: floorLane },
-            pickedBy: 'floor',
+            pickedBy: "floor",
             pandaFallbackLogLine: null,
           };
         }
         return {
           decision: routed.decision,
-          pickedBy: 'fallback',
+          pickedBy: "fallback",
           pandaFallbackLogLine: null,
         };
       }
       return {
         decision: routed.decision,
-        pickedBy: 'header',
+        pickedBy: "header",
         pandaFallbackLogLine: null,
       };
     }
 
-    const pool = loadPandaPool({ pool: this.pandaPool, poolPath: this.pandaPoolPath });
+    const pool = loadPandaPool({
+      pool: this.pandaPool,
+      poolPath: this.pandaPoolPath,
+    });
     let pandaRes: PandaRouteResult;
 
     if (this.customPandaRoute) {
@@ -2053,17 +2328,26 @@ export class InboxRunner {
         let timer: NodeJS.Timeout | null = null;
         try {
           const timeoutPromise = new Promise<never>((_resolve, reject) => {
-            timer = setTimeout(() => reject(new Error(`timeout after ${this.pandaTimeoutMs}ms`)), this.pandaTimeoutMs);
+            timer = setTimeout(
+              () => reject(new Error(`timeout after ${this.pandaTimeoutMs}ms`)),
+              this.pandaTimeoutMs,
+            );
             timer.unref?.();
           });
           const raw = await Promise.race([
             Promise.resolve(this.customPandaRoute(parsed.taskText)),
             timeoutPromise,
           ]);
-          if (raw && typeof raw === 'object' && 'reason' in raw) {
-            const candidate = raw.model ? resolveAgyModelFromPool(raw.model, pool) : null;
+          if (raw && typeof raw === "object" && "reason" in raw) {
+            const candidate = raw.model
+              ? resolveAgyModelFromPool(raw.model, pool)
+              : null;
             pandaRes = candidate
-              ? { model: candidate, pandaModelId: raw.pandaModelId ?? candidate, reason: raw.reason }
+              ? {
+                  model: candidate,
+                  pandaModelId: raw.pandaModelId ?? candidate,
+                  reason: raw.reason,
+                }
               : {
                   model: null,
                   pandaModelId: raw.pandaModelId ?? raw.model,
@@ -2071,7 +2355,7 @@ export class InboxRunner {
                     ? `Panda /route model "${raw.model}" is not in pool`
                     : raw.reason,
                 };
-          } else if (typeof raw === 'string' && raw.trim()) {
+          } else if (typeof raw === "string" && raw.trim()) {
             const resolved = resolveAgyModelFromPool(raw.trim(), pool);
             pandaRes = resolved
               ? {
@@ -2088,7 +2372,7 @@ export class InboxRunner {
             pandaRes = {
               model: null,
               pandaModelId: null,
-              reason: 'Panda /route returned no model_id',
+              reason: "Panda /route returned no model_id",
             };
           }
         } catch (err) {
@@ -2117,30 +2401,37 @@ export class InboxRunner {
     // 2. Valid Panda model answer (unless cold or below the engine floor)
     if (pandaRes.model && !this.router.isLaneCold(pandaRes.model, now)) {
       if (isEngineLane && !isEngineFloorModel(pandaRes.model)) {
-        const floorLane = this.resolveWarmEngineFloorModel(routed.decision.lane, now);
+        const floorLane = this.resolveWarmEngineFloorModel(
+          routed.decision.lane,
+          now,
+        );
         if (floorLane) {
           return {
             decision: { ...routed.decision, lane: floorLane },
-            pickedBy: 'floor',
+            pickedBy: "floor",
             pandaFallbackLogLine: null,
           };
         }
         return {
           decision: routed.decision,
-          pickedBy: 'fallback',
+          pickedBy: "fallback",
           pandaFallbackLogLine: null,
         };
       }
       return {
         decision: { ...routed.decision, lane: pandaRes.model },
-        pickedBy: 'panda',
+        pickedBy: "panda",
         pandaFallbackLogLine: null,
       };
     }
 
     // 3. Fallback when Panda is down, slow, or answers something not in the pool (or cold).
     // A cold lane is never picked on this path either: walk the ladder to the first warm rung.
-    const warmRung = this.router.firstWarmRung(routed.decision.job_class, now, routed.decision.lane);
+    const warmRung = this.router.firstWarmRung(
+      routed.decision.job_class,
+      now,
+      routed.decision.lane,
+    );
     const engineFloor = isEngineLane
       ? this.resolveWarmEngineFloorModel(routed.decision.lane, now)
       : null;
@@ -2159,7 +2450,7 @@ export class InboxRunner {
         lane: fallbackLane,
         harness: resolveLaneHarness(table, fallbackLane),
       },
-      pickedBy: 'fallback',
+      pickedBy: "fallback",
       pandaFallbackLogLine,
     };
   }
@@ -2171,9 +2462,9 @@ export class InboxRunner {
    */
   public async tick(): Promise<InboxTickResult> {
     type ClaimOutcome =
-      | { kind: 'early'; result: InboxTickResult }
+      | { kind: "early"; result: InboxTickResult }
       | {
-          kind: 'claimed';
+          kind: "claimed";
           folders: InboxFolders;
           oldestFileName: string;
           isLivenessRequeue: boolean;
@@ -2182,7 +2473,7 @@ export class InboxRunner {
           rawContent: string;
           parsed: ParsedInboxTask;
           repoTarget: ResolvedRepoTarget;
-          routed: ReturnType<InboxRunner['routeTaskWithOptionalForcedLane']>;
+          routed: ReturnType<InboxRunner["routeTaskWithOptionalForcedLane"]>;
           routedHarness: string;
           transitions: string[];
         };
@@ -2191,13 +2482,13 @@ export class InboxRunner {
       // Safety 1: Refuse if inboxDir itself is under OneDrive
       if (isOneDrivePath(this.inboxDir)) {
         const rec = this.logSafetyDecision(
-          'Inbox runner refused to run: configured inbox directory is under OneDrive.',
-          'inbox-onedrive-guard'
+          "Inbox runner refused to run: configured inbox directory is under OneDrive.",
+          "inbox-onedrive-guard",
         );
         return {
-          kind: 'early',
+          kind: "early",
           result: {
-            status: 'refused-onedrive-inbox',
+            status: "refused-onedrive-inbox",
             taskId: null,
             fileName: null,
             repo: null,
@@ -2233,9 +2524,9 @@ export class InboxRunner {
       // Worker capacity guard: at most maxWorkers concurrent tickets across all harnesses
       if (this.activeTaskFiles.size >= this.maxWorkers) {
         return {
-          kind: 'early',
+          kind: "early",
           result: {
-            status: 'busy',
+            status: "busy",
             taskId: null,
             fileName: null,
             repo: null,
@@ -2268,9 +2559,9 @@ export class InboxRunner {
       // the runner marks it failed with the reason 'lane process missing' and re-queues it once.
       let livenessRequeuedFileName: string | null = null;
       const preTransitions: string[] = [];
-      const orphanRunningFiles = listMarkdownTaskFilesSortedOldestFirst(folders.running).filter(
-        (name) => !this.activeTaskFiles.has(name)
-      );
+      const orphanRunningFiles = listMarkdownTaskFilesSortedOldestFirst(
+        folders.running,
+      ).filter((name) => !this.activeTaskFiles.has(name));
       if (orphanRunningFiles.length > 0) {
         const runningFileName = orphanRunningFiles[0];
         const runningPath = path.join(folders.running, runningFileName);
@@ -2281,9 +2572,9 @@ export class InboxRunner {
 
         if (!isStale || agyAlive) {
           return {
-            kind: 'early',
+            kind: "early",
             result: {
-              status: 'busy',
+              status: "busy",
               taskId: null,
               fileName: null,
               repo: null,
@@ -2291,7 +2582,8 @@ export class InboxRunner {
               lane: null,
               jobClass: null,
               decisionHash: null,
-              reason: 'Inbox runner is busy: one task at a time, never two agy runs at once.',
+              reason:
+                "Inbox runner is busy: one task at a time, never two agy runs at once.",
               prUrl: null,
               prCommentBody: null,
               requeued: false,
@@ -2311,24 +2603,34 @@ export class InboxRunner {
           };
         }
 
-        const rawStuck = fs.readFileSync(runningPath, 'utf8');
+        const rawStuck = fs.readFileSync(runningPath, "utf8");
         const parsedStuck = parseInboxTaskFile(rawStuck, runningFileName);
         if (this.livenessRequeuedTaskIds.has(parsedStuck.id)) {
           this.livenessRequeuedTaskIds.delete(parsedStuck.id);
-          const livenessRecord = this.logSafetyDecision(LANE_PROCESS_MISSING_REASON, rawStuck);
+          const livenessRecord = this.logSafetyDecision(
+            LANE_PROCESS_MISSING_REASON,
+            rawStuck,
+          );
           const failedTaskPath = path.join(folders.failed, runningFileName);
-          const failedLogPath = path.join(folders.failed, `${parsedStuck.id}.log`);
+          const failedLogPath = path.join(
+            folders.failed,
+            `${parsedStuck.id}.log`,
+          );
           fs.renameSync(runningPath, failedTaskPath);
-          fs.writeFileSync(failedLogPath, `${LANE_PROCESS_MISSING_REASON}\n`, 'utf8');
-          preTransitions.push('running -> failed');
+          fs.writeFileSync(
+            failedLogPath,
+            `${LANE_PROCESS_MISSING_REASON}\n`,
+            "utf8",
+          );
+          preTransitions.push("running -> failed");
           this.consecutiveFailures += 1;
           if (this.consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) {
             this.enterStoppedState(folders.failed);
           }
           return {
-            kind: 'early',
+            kind: "early",
             result: {
-              status: 'failed',
+              status: "failed",
               taskId: parsedStuck.id,
               fileName: runningFileName,
               repo: parsedStuck.repo,
@@ -2360,13 +2662,15 @@ export class InboxRunner {
         this.logSafetyDecision(LANE_PROCESS_MISSING_REASON, rawStuck);
         this.livenessRequeuedTaskIds.add(parsedStuck.id);
         fs.renameSync(runningPath, path.join(folders.queued, runningFileName));
-        preTransitions.push('running -> queued (re-queue 1)');
+        preTransitions.push("running -> queued (re-queue 1)");
         livenessRequeuedFileName = runningFileName;
       }
 
       // Safety 2: Stop after three consecutive failures until fewer than 3 task files remain in failed/
       this.checkFailedFolderAndResume();
-      const failedFilesOnDisk = listMarkdownTaskFilesSortedOldestFirst(folders.failed);
+      const failedFilesOnDisk = listMarkdownTaskFilesSortedOldestFirst(
+        folders.failed,
+      );
       if (
         this.stoppedUntilFailedCleared ||
         this.consecutiveFailures >= MAX_CONSECUTIVE_FAILURES ||
@@ -2375,11 +2679,12 @@ export class InboxRunner {
         if (!this.stoppedUntilFailedCleared) {
           this.enterStoppedState(folders.failed);
         }
-        const fileList = failedFilesOnDisk.length > 0 ? failedFilesOnDisk.join(', ') : 'none';
+        const fileList =
+          failedFilesOnDisk.length > 0 ? failedFilesOnDisk.join(", ") : "none";
         return {
-          kind: 'early',
+          kind: "early",
           result: {
-            status: 'stopped-three-failures',
+            status: "stopped-three-failures",
             taskId: null,
             fileName: null,
             repo: null,
@@ -2408,15 +2713,20 @@ export class InboxRunner {
       }
 
       // Check queued/ for markdown task files
-      const queuedFiles = listMarkdownTaskFilesSortedOldestFirst(folders.queued);
+      const queuedFiles = listMarkdownTaskFilesSortedOldestFirst(
+        folders.queued,
+      );
       if (queuedFiles.length === 0) {
         if (!this.startupGhChecked) {
           this.startupGhChecked = true;
           const startupRefusal = await this.checkGhOwner();
           if (startupRefusal) {
-            const rec = this.logSafetyDecision(startupRefusal.reason, 'startup-gh-config');
+            const rec = this.logSafetyDecision(
+              startupRefusal.reason,
+              "startup-gh-config",
+            );
             return {
-              kind: 'early',
+              kind: "early",
               result: {
                 status: startupRefusal.status,
                 taskId: null,
@@ -2447,9 +2757,9 @@ export class InboxRunner {
           }
         }
         return {
-          kind: 'early',
+          kind: "early",
           result: {
-            status: 'idle',
+            status: "idle",
             taskId: null,
             fileName: null,
             repo: null,
@@ -2457,7 +2767,7 @@ export class InboxRunner {
             lane: null,
             jobClass: null,
             decisionHash: null,
-            reason: 'No task files in queued/.',
+            reason: "No task files in queued/.",
             prUrl: null,
             prCommentBody: null,
             requeued: false,
@@ -2484,7 +2794,7 @@ export class InboxRunner {
       if (ownerRefusal) {
         const rec = this.logSafetyDecision(ownerRefusal.reason, queuedFiles[0]);
         return {
-          kind: 'early',
+          kind: "early",
           result: {
             status: ownerRefusal.status,
             taskId: null,
@@ -2516,20 +2826,20 @@ export class InboxRunner {
 
       // Safety 3b: Refuse to run if gh is not signed in
       const ghAuthRes = await this.runCommand({
-        command: 'gh',
-        args: ['auth', 'status'],
+        command: "gh",
+        args: ["auth", "status"],
         cwd: this.repoRoot,
       });
       if (ghAuthRes.exitCode !== 0) {
         const portableFolder = toPortablePath(this.ghConfigDir, this.env);
         const rec = this.logSafetyDecision(
           `runner gh config empty: run gh auth login with GH_CONFIG_DIR set to ${portableFolder}`,
-          queuedFiles[0]
+          queuedFiles[0],
         );
         return {
-          kind: 'early',
+          kind: "early",
           result: {
-            status: 'refused-gh-auth',
+            status: "refused-gh-auth",
             taskId: null,
             fileName: queuedFiles[0],
             repo: null,
@@ -2558,7 +2868,8 @@ export class InboxRunner {
       }
 
       const orderedCandidates =
-        livenessRequeuedFileName && queuedFiles.includes(livenessRequeuedFileName)
+        livenessRequeuedFileName &&
+        queuedFiles.includes(livenessRequeuedFileName)
           ? [
               livenessRequeuedFileName,
               ...queuedFiles.filter((f) => f !== livenessRequeuedFileName),
@@ -2569,7 +2880,8 @@ export class InboxRunner {
       const laneTable = loadLaneTable(this.lanesPath);
 
       for (const candidateFileName of orderedCandidates) {
-        const isLivenessRequeue = candidateFileName === livenessRequeuedFileName;
+        const isLivenessRequeue =
+          candidateFileName === livenessRequeuedFileName;
         const transitions = isLivenessRequeue ? [...preTransitions] : [];
         const queuedFilePath = path.join(folders.queued, candidateFileName);
         const runningFilePath = path.join(folders.running, candidateFileName);
@@ -2578,11 +2890,30 @@ export class InboxRunner {
         // Move candidate file from queued/ to running/
         fs.renameSync(queuedFilePath, runningFilePath);
         transitions.push(
-          isLivenessRequeue ? 'queued -> running (re-queue 1)' : 'queued -> running'
+          isLivenessRequeue
+            ? "queued -> running (re-queue 1)"
+            : "queued -> running",
         );
 
-        const rawContent = fs.readFileSync(runningFilePath, 'utf8');
+        const rawContent = fs.readFileSync(runningFilePath, "utf8");
         const parsed = parseInboxTaskFile(rawContent, candidateFileName);
+
+        if (parsed.headerError) {
+          return {
+            kind: "early",
+            result: this.refuseTaskBeforeRun({
+              status: "refused-malformed-header",
+              reason: parsed.headerError,
+              parsed,
+              oldestFileName: candidateFileName,
+              runningFilePath,
+              failedDir: folders.failed,
+              repoName: parsed.repo,
+              repoRoot: null,
+              transitions,
+            }),
+          };
+        }
 
         // Resolve repo: through the repo map (ops/router/repos.json); an unknown repo or a missing root is refused
         const repoResolution = resolveRepoTarget(parsed.repo, {
@@ -2592,9 +2923,9 @@ export class InboxRunner {
         });
         if (!repoResolution.ok) {
           return {
-            kind: 'early',
+            kind: "early",
             result: this.refuseTaskBeforeRun({
-              status: 'refused-unknown-repo',
+              status: "refused-unknown-repo",
               reason: `Refused task ${parsed.id}: ${repoResolution.reason}`,
               parsed,
               oldestFileName: candidateFileName,
@@ -2609,9 +2940,9 @@ export class InboxRunner {
         const repoTarget = repoResolution.target;
         if (!fs.existsSync(repoTarget.root)) {
           return {
-            kind: 'early',
+            kind: "early",
             result: this.refuseTaskBeforeRun({
-              status: 'refused-repo-root-missing',
+              status: "refused-repo-root-missing",
               reason: `Refused task ${parsed.id}: root folder for repo ${repoTarget.name} does not exist (${toPortablePath(repoTarget.root, this.env)}); the root came from ${repoTarget.rootSource}.`,
               parsed,
               oldestFileName: candidateFileName,
@@ -2627,10 +2958,10 @@ export class InboxRunner {
         // Repo-level concurrency guard: never two tickets on the same repo at once
         if (this.activeRepos.has(repoTarget.name)) {
           fs.renameSync(runningFilePath, queuedFilePath);
-          transitions.push('running -> queued');
+          transitions.push("running -> queued");
           if (!firstBusyResult) {
             firstBusyResult = {
-              status: 'busy',
+              status: "busy",
               taskId: parsed.id,
               fileName: candidateFileName,
               repo: repoTarget.name,
@@ -2663,7 +2994,7 @@ export class InboxRunner {
         if (taskNamesOneDriveInbox(rawContent, parsed.inboxHeader)) {
           const refusalRecord = this.logSafetyDecision(
             `Refused task ${parsed.id}: task file names a path under OneDrive as its inbox.`,
-            rawContent
+            rawContent,
           );
           const failedTaskPath = path.join(folders.failed, candidateFileName);
           const failedLogPath = path.join(folders.failed, `${parsed.id}.log`);
@@ -2671,18 +3002,18 @@ export class InboxRunner {
           fs.writeFileSync(
             failedLogPath,
             `${sanitizeDecisionLogText(refusalRecord.reason, this.extraSecretsToRedact)}\n`,
-            'utf8'
+            "utf8",
           );
-          transitions.push('running -> failed');
+          transitions.push("running -> failed");
           this.consecutiveFailures += 1;
           if (this.consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) {
             this.enterStoppedState(folders.failed);
           }
 
           return {
-            kind: 'early',
+            kind: "early",
             result: {
-              status: 'refused-onedrive-inbox',
+              status: "refused-onedrive-inbox",
               taskId: parsed.id,
               fileName: candidateFileName,
               repo: repoTarget.name,
@@ -2711,27 +3042,83 @@ export class InboxRunner {
         }
 
         // Profile the task with the core and select the lane before any worktree exists
-        const routed = this.routeTaskWithOptionalForcedLane(parsed);
-        const routedHarness = resolveLaneHarness(laneTable, routed.decision.lane);
+        let routed = this.routeTaskWithOptionalForcedLane(parsed);
+        if (parsed.web === "official") {
+          const lane = this.officialWebLane(
+            laneTable,
+            routed.decision.job_class,
+            routed.decision.lane,
+          );
+          if (!lane) {
+            fs.renameSync(runningFilePath, queuedFilePath);
+            const reason =
+              "[web] waiting: no official web lane free (cooldown, quota, or busy)";
+            fs.writeFileSync(
+              path.join(folders.queued, `${parsed.id}.log`),
+              `${reason}\n`,
+              "utf8",
+            );
+            transitions.push("running -> queued");
+            firstBusyResult = {
+              status: "busy",
+              taskId: parsed.id,
+              fileName: candidateFileName,
+              repo: repoTarget.name,
+              repoRoot: repoTarget.root,
+              lane: null,
+              jobClass: routed.decision.job_class,
+              decisionHash: routed.decision.task_hash,
+              reason,
+              prUrl: null,
+              prCommentBody: null,
+              requeued: true,
+              requeueCount: 0,
+              quotaFallbackTriggered: false,
+              forcedLaneRequested: parsed.forcedLane,
+              forcedLaneHonoured: false,
+              worktreePath: null,
+              branchName: null,
+              baseBranch: null,
+              worktreeRemoved: false,
+              taskFinalPath: queuedFilePath,
+              logFinalPath: path.join(folders.queued, `${parsed.id}.log`),
+              transitions,
+              attempts: [],
+            };
+            continue;
+          }
+          routed = {
+            ...routed,
+            decision: {
+              ...routed.decision,
+              lane,
+              harness: resolveLaneHarness(laneTable, lane),
+            },
+          };
+        }
+        const routedHarness = resolveLaneHarness(
+          laneTable,
+          routed.decision.lane,
+        );
         if (
-          routed.decision.job_class === 'judge' ||
+          routed.decision.job_class === "judge" ||
           routed.decision.harness === JUDGE_HARNESS ||
           routedHarness === JUDGE_HARNESS
         ) {
           // The judge lane (a live signed-in Claude session) is not an executor: park the task for it and never start agy
           const parkNote = sanitizeDecisionLogText(
             `Parked ${parsed.id} for the judge lane in for-judge/: job class ${routed.decision.job_class}, lane ${routed.decision.lane} (${routedHarness}) is not an executor, so agy was not started.`,
-            this.extraSecretsToRedact
+            this.extraSecretsToRedact,
           );
           const parkedTaskPath = path.join(folders.forJudge, candidateFileName);
           const parkedLogPath = path.join(folders.forJudge, `${parsed.id}.log`);
           fs.renameSync(runningFilePath, parkedTaskPath);
-          fs.writeFileSync(parkedLogPath, `${parkNote}\n`, 'utf8');
-          transitions.push('running -> for-judge');
+          fs.writeFileSync(parkedLogPath, `${parkNote}\n`, "utf8");
+          transitions.push("running -> for-judge");
           return {
-            kind: 'early',
+            kind: "early",
             result: {
-              status: 'parked-for-judge',
+              status: "parked-for-judge",
               taskId: parsed.id,
               fileName: candidateFileName,
               repo: repoTarget.name,
@@ -2762,10 +3149,10 @@ export class InboxRunner {
         // Harness-level concurrency guard: one worker per harness (agy, gemini-cli, codex-cli, omniroute-claude-code)
         if (this.activeHarnesses.has(routedHarness)) {
           fs.renameSync(runningFilePath, queuedFilePath);
-          transitions.push('running -> queued');
+          transitions.push("running -> queued");
           if (!firstBusyResult) {
             firstBusyResult = {
-              status: 'busy',
+              status: "busy",
               taskId: parsed.id,
               fileName: candidateFileName,
               repo: repoTarget.name,
@@ -2809,7 +3196,7 @@ export class InboxRunner {
         });
 
         return {
-          kind: 'claimed',
+          kind: "claimed",
           folders,
           oldestFileName: candidateFileName,
           isLivenessRequeue,
@@ -2825,9 +3212,9 @@ export class InboxRunner {
       }
 
       return {
-        kind: 'early',
+        kind: "early",
         result: firstBusyResult ?? {
-          status: 'idle',
+          status: "idle",
           taskId: null,
           fileName: null,
           repo: null,
@@ -2835,7 +3222,7 @@ export class InboxRunner {
           lane: null,
           jobClass: null,
           decisionHash: null,
-          reason: 'No runnable task files in queued/.',
+          reason: "No runnable task files in queued/.",
           prUrl: null,
           prCommentBody: null,
           requeued: false,
@@ -2855,7 +3242,7 @@ export class InboxRunner {
       };
     });
 
-    if (claim.kind === 'early') {
+    if (claim.kind === "early") {
       return claim.result;
     }
 
@@ -2873,8 +3260,14 @@ export class InboxRunner {
     let activeHarness = claim.routedHarness;
     const claimedSince = this.now().toISOString();
 
-    const switchActiveHarness = (nextLane: string, nextJobClass: JevJobClass): string => {
-      const nextHarness = resolveLaneHarness(loadLaneTable(this.lanesPath), nextLane);
+    const switchActiveHarness = (
+      nextLane: string,
+      nextJobClass: JevJobClass,
+    ): string => {
+      const nextHarness = resolveLaneHarness(
+        loadLaneTable(this.lanesPath),
+        nextLane,
+      );
       if (nextHarness !== activeHarness) {
         this.activeHarnesses.delete(activeHarness);
         this.markHarnessIdle(activeHarness);
@@ -2901,45 +3294,101 @@ export class InboxRunner {
           this.explicitBaseBranch ??
           readBaseBranchFromConfig(this.configPath);
         const branchName = `ai/inbox/${parsed.id}`;
-        if (branchName === 'main' || branchName === 'master') {
-          throw new Error('Safety violation: inbox runner never checks out or touches main/master.');
+        if (branchName === "main" || branchName === "master") {
+          throw new Error(
+            "Safety violation: inbox runner never checks out or touches main/master.",
+          );
         }
 
         const worktreePath = path.join(
           this.worktreeParentDir,
-          `${repoTarget.worktreePrefix}${parsed.id}`
+          `${repoTarget.worktreePrefix}${parsed.id}`,
         );
 
         // Current beats existing: fetch origin in the target repo so the base (origin/main) is fresh
         await this.runCommand({
-          command: 'git',
-          args: ['fetch', 'origin'],
+          command: "git",
+          args: ["fetch", "origin"],
           cwd: repoTarget.root,
         });
 
         // Create worktree under %USERPROFILE%\antigravity\<repo prefix><id> on branch ai/inbox/<id> from base,
         // inside the target repo (dream-online or ANTIGRAVITY).
-        const worktreeAddRes = await this.runCommand({
-          command: 'git',
-          args: ['worktree', 'add', '-B', branchName, worktreePath, configuredBase],
-          cwd: repoTarget.root,
-        });
+        let reuseWorktree = false;
+        let existingBranch = false;
+        if (parsed.web === "official") {
+          const listed = await this.runCommand({
+            command: "git",
+            args: ["worktree", "list", "--porcelain"],
+            cwd: repoTarget.root,
+          });
+          if (listed.exitCode === 0) {
+            reuseWorktree = listed.stdout.split(/\r?\n\r?\n/).some((entry) => {
+              const lines = entry.split(/\r?\n/);
+              const location = lines
+                .find((line) => line.startsWith("worktree "))
+                ?.slice(9);
+              return (
+                location !== undefined &&
+                path.resolve(location) === path.resolve(worktreePath) &&
+                lines.includes(`branch refs/heads/${branchName}`)
+              );
+            });
+          }
+          if (!reuseWorktree) {
+            const branch = await this.runCommand({
+              command: "git",
+              args: [
+                "show-ref",
+                "--verify",
+                "--quiet",
+                `refs/heads/${branchName}`,
+              ],
+              cwd: repoTarget.root,
+            });
+            existingBranch = branch.exitCode === 0;
+          }
+        }
+        const worktreeAddRes = reuseWorktree
+          ? { exitCode: 0, stdout: "", stderr: "" }
+          : await this.runCommand({
+              command: "git",
+              args: existingBranch
+                ? ["worktree", "add", worktreePath, branchName]
+                : [
+                    "worktree",
+                    "add",
+                    "-B",
+                    branchName,
+                    worktreePath,
+                    configuredBase,
+                  ],
+              cwd: repoTarget.root,
+            });
 
         // Code map: after the worktree is made and before the lane starts. Never blocks the task.
         const codemapStatus: CodemapStatus =
           worktreeAddRes.exitCode === 0
             ? await this.ensureCodemap(repoTarget.name, worktreePath)
             : {
-                state: 'skipped',
-                reason: 'worktree add failed',
+                state: "skipped",
+                reason: "worktree add failed",
                 mapPath: path.join(this.codemapDir, `${repoTarget.name}.md`),
               };
 
         let activeRouted = routed;
-        let selectedModel = await this.selectModelBeforeAgyRun(parsed, activeRouted);
+        let selectedModel =
+          parsed.web === "official"
+            ? {
+                decision: activeRouted.decision,
+                pickedBy: "fallback" as const,
+                pandaFallbackLogLine: null,
+              }
+            : await this.selectModelBeforeAgyRun(parsed, activeRouted);
         let decision = selectedModel.decision;
         let modelPickedBy: ModelPickerSource = selectedModel.pickedBy;
-        let lastPandaFallbackLogLine: string | null = selectedModel.pandaFallbackLogLine;
+        let lastPandaFallbackLogLine: string | null =
+          selectedModel.pandaFallbackLogLine;
         const forcedLaneHonoured = routed.forcedLaneHonoured;
         switchActiveHarness(decision.lane, decision.job_class);
 
@@ -2957,6 +3406,7 @@ export class InboxRunner {
           : basePromptWithRules;
         let requeueCount = isLivenessRequeue ? 1 : 0;
         let quotaFallbackTriggered = false;
+        let officialWebWaiting = false;
         const attempts: InboxAttemptRecord[] = [];
         const combinedLogs: string[] = [];
 
@@ -2964,14 +3414,19 @@ export class InboxRunner {
           combinedLogs.push(lastPandaFallbackLogLine);
         }
 
-        if (codemapStatus.state === 'skipped' || codemapStatus.reason) {
-          combinedLogs.push(`[codemap] ${repoTarget.name}: ${formatCodemapStatus(codemapStatus)}${codemapStatus.state === 'rebuilt' && codemapStatus.reason ? ` (${codemapStatus.reason})` : ''}`);
+        if (codemapStatus.state === "skipped" || codemapStatus.reason) {
+          combinedLogs.push(
+            `[codemap] ${repoTarget.name}: ${formatCodemapStatus(codemapStatus)}${codemapStatus.state === "rebuilt" && codemapStatus.reason ? ` (${codemapStatus.reason})` : ""}`,
+          );
         }
 
         if (worktreeAddRes.exitCode !== 0) {
-          const wtErr = [worktreeAddRes.stdout, worktreeAddRes.stderr].filter(Boolean).join('\n').trim();
+          const wtErr = [worktreeAddRes.stdout, worktreeAddRes.stderr]
+            .filter(Boolean)
+            .join("\n")
+            .trim();
           combinedLogs.push(
-            `[runner] git worktree add exited with code ${worktreeAddRes.exitCode}${wtErr ? `:\n${wtErr}` : ''}`
+            `[runner] git worktree add exited with code ${worktreeAddRes.exitCode}${wtErr ? `:\n${wtErr}` : ""}`,
           );
         }
 
@@ -2994,7 +3449,7 @@ export class InboxRunner {
         }
 
         const pollUntilDone = async (
-          pollFn: () => Promise<DispatchPollResult>
+          pollFn: () => Promise<DispatchPollResult>,
         ): Promise<DispatchPollResult> => {
           let res = await pollFn();
           let polls = 1;
@@ -3006,13 +3461,19 @@ export class InboxRunner {
         };
 
         // Run attempt
-        let handle = await this.adapterFor(decision.lane, activeHarness).dispatch({
-          jobId: isLivenessRequeue ? `${parsed.id}-requeue-1` : `${parsed.id}-attempt-1`,
+        let handle = await this.adapterFor(
+          decision.lane,
+          activeHarness,
+        ).dispatch({
+          jobId: isLivenessRequeue
+            ? `${parsed.id}-requeue-1`
+            : `${parsed.id}-attempt-1`,
           prompt: currentPrompt,
           jobClass: decision.job_class,
+          web: parsed.web,
           lane: decision.lane,
           harness: activeHarness,
-          node: 'Alienware',
+          node: "Alienware",
           cwd: worktreePath,
           env: this.laneEnv,
         });
@@ -3023,7 +3484,11 @@ export class InboxRunner {
         // count as an attempt. Keep walking the job class ladder until a lane
         // runs the work or every rung is cold.
         const walkQuotaOrInvalidModelLadder = async (): Promise<void> => {
-          let quotaCheck = detectQuotaOr429Error(pollResult.output, pollResult.error, pollResult.exitCode);
+          let quotaCheck = detectQuotaOr429Error(
+            pollResult.output,
+            pollResult.error,
+            pollResult.exitCode,
+          );
           while (quotaCheck.isQuotaError) {
             attempts.push({
               attemptNumber: attempts.length + 1,
@@ -3043,37 +3508,65 @@ export class InboxRunner {
 
             const quotaReport = this.router.reportQuotaError(
               decision.lane,
-              [pollResult.output, pollResult.error, quotaCheck.errorSummary].filter(Boolean).join('\n'),
-              this.now()
+              [pollResult.output, pollResult.error, quotaCheck.errorSummary]
+                .filter(Boolean)
+                .join("\n"),
+              this.now(),
             );
             combinedLogs.push(quotaReport.logLine);
             quotaFallbackTriggered = true;
 
-            const nextLane = this.router.firstWarmRung(decision.job_class, this.now(), decision.lane);
-            if (!nextLane || nextLane === decision.lane) break;
+            const nextLane =
+              parsed.web === "official"
+                ? this.officialWebLane(
+                    loadLaneTable(this.lanesPath),
+                    decision.job_class,
+                    null,
+                    activeHarness,
+                  )
+                : this.router.firstWarmRung(
+                    decision.job_class,
+                    this.now(),
+                    decision.lane,
+                  );
+            if (!nextLane || nextLane === decision.lane) {
+              if (parsed.web === "official") officialWebWaiting = true;
+              break;
+            }
 
             fs.renameSync(runningFilePath, queuedFilePath);
-            transitions.push('running -> queued (quota fallback)');
+            transitions.push("running -> queued (quota fallback)");
             fs.renameSync(queuedFilePath, runningFilePath);
-            transitions.push('queued -> running (quota fallback)');
+            transitions.push("queued -> running (quota fallback)");
 
-            const nextHarness = switchActiveHarness(nextLane, decision.job_class);
+            const nextHarness = switchActiveHarness(
+              nextLane,
+              decision.job_class,
+            );
             decision = { ...decision, lane: nextLane, harness: nextHarness };
-            modelPickedBy = 'fallback';
+            modelPickedBy = "fallback";
 
-            handle = await this.adapterFor(decision.lane, activeHarness).dispatch({
+            handle = await this.adapterFor(
+              decision.lane,
+              activeHarness,
+            ).dispatch({
               jobId: `${parsed.id}-fallback-${attempts.length}`,
               prompt: currentPrompt,
               jobClass: decision.job_class,
+              web: parsed.web,
               lane: decision.lane,
               harness: activeHarness,
-              node: 'Alienware',
+              node: "Alienware",
               cwd: worktreePath,
               env: this.laneEnv,
             });
             pollResult = await pollUntilDone(handle.poll);
             combinedLogs.push(pollResult.output);
-            quotaCheck = detectQuotaOr429Error(pollResult.output, pollResult.error, pollResult.exitCode);
+            quotaCheck = detectQuotaOr429Error(
+              pollResult.output,
+              pollResult.error,
+              pollResult.exitCode,
+            );
           }
         };
 
@@ -3082,45 +3575,52 @@ export class InboxRunner {
         // Judge evaluation helper (PR URL present, plus Eyes PASS for design-visual; review tickets read a PR and leave one comment)
         const evaluateJudge = (
           res: DispatchPollResult,
-          activeDecision: DecisionRecord
+          activeDecision: DecisionRecord,
         ): {
           passed: boolean;
           prUrl: string | null;
           eyesFirstLine: string | null;
           failureReason: string | null;
         } => {
-          const isReviewJob = activeDecision.job_class === 'review';
+          const isReviewJob = activeDecision.job_class === "review";
           const prUrl =
             res.prUrl ??
             parsePrUrlFromOutput(res.output) ??
             (isReviewJob ? parsePrUrlFromOutput(currentPrompt) : null);
           const isDesignVisual =
-            activeDecision.job_class === 'design-visual' || activeDecision.post_gate === 'eyes';
+            activeDecision.job_class === "design-visual" ||
+            activeDecision.post_gate === "eyes";
           const eyesVerdict = isDesignVisual
-            ? parseEyesGateVerdictFromOutput(res.output, res.eyesReportFirstLine)
+            ? parseEyesGateVerdictFromOutput(
+                res.output,
+                res.eyesReportFirstLine,
+              )
             : null;
 
           const failures: string[] = [];
-          if (typeof res.exitCode === 'number' && res.exitCode !== 0) {
+          if (typeof res.exitCode === "number" && res.exitCode !== 0) {
             failures.push(`lane exited with code ${res.exitCode}`);
           }
           if (!prUrl && !isReviewJob) {
-            failures.push('missing PR URL in lane output');
+            failures.push("missing PR URL in lane output");
           }
           if (isDesignVisual && (!eyesVerdict || !eyesVerdict.passed)) {
             failures.push(
               eyesVerdict?.firstLine
                 ? `Eyes gate report did not pass (first line: "${eyesVerdict.firstLine}")`
-                : 'missing Eyes gate PASS report for design-visual task'
+                : "missing Eyes gate PASS report for design-visual task",
             );
           }
 
           return {
             passed: failures.length === 0 && (Boolean(prUrl) || isReviewJob),
             prUrl: prUrl ?? null,
-            eyesFirstLine: eyesVerdict?.firstLine ?? res.eyesReportFirstLine ?? null,
+            eyesFirstLine:
+              eyesVerdict?.firstLine ?? res.eyesReportFirstLine ?? null,
             failureReason:
-              failures.length > 0 ? `Judge check failed: ${failures.join('; ')}.` : null,
+              failures.length > 0
+                ? `Judge check failed: ${failures.join("; ")}.`
+                : null,
           };
         };
 
@@ -3128,9 +3628,9 @@ export class InboxRunner {
         // so finished work is never marked failed because of the lane's gh. Review tickets never push or open a PR.
         const ensurePrForResult = async (
           res: DispatchPollResult,
-          activeDecision: DecisionRecord
+          activeDecision: DecisionRecord,
         ): Promise<DispatchPollResult> => {
-          if (activeDecision.job_class === 'review') return res;
+          if (activeDecision.job_class === "review") return res;
           if (res.prUrl ?? parsePrUrlFromOutput(res.output)) return res;
           const ensured = await this.ensurePullRequest({
             repoRoot: repoTarget.root,
@@ -3165,16 +3665,33 @@ export class InboxRunner {
         });
 
         // If judge step failed (e.g. task without a PR or fallback exited non-zero), re-queue once then fail if still missing
-        if (!judgeEval.passed && requeueCount === 0) {
+        if (!judgeEval.passed && parsed.web === "official") {
+          officialWebWaiting = true;
+          if (!this.router.isLaneCold(decision.lane, this.now())) {
+            this.router.reportQuotaError(
+              decision.lane,
+              { message: "Lane failure; retry after cooldown" },
+              this.now(),
+            );
+          }
+        }
+        if (
+          !judgeEval.passed &&
+          parsed.web !== "official" &&
+          requeueCount === 0
+        ) {
           requeueCount = 1;
           fs.renameSync(runningFilePath, queuedFilePath);
-          transitions.push('running -> queued (re-queue 1)');
+          transitions.push("running -> queued (re-queue 1)");
           fs.renameSync(queuedFilePath, runningFilePath);
-          transitions.push('queued -> running (re-queue 1)');
+          transitions.push("queued -> running (re-queue 1)");
 
           currentPrompt = `${basePromptWithRules}\n\n[Re-queued after failure: ${judgeEval.failureReason}]`;
           activeRouted = this.routeTaskWithOptionalForcedLane(parsed);
-          selectedModel = await this.selectModelBeforeAgyRun(parsed, activeRouted);
+          selectedModel = await this.selectModelBeforeAgyRun(
+            parsed,
+            activeRouted,
+          );
           decision = selectedModel.decision;
           modelPickedBy = selectedModel.pickedBy;
           lastPandaFallbackLogLine = selectedModel.pandaFallbackLogLine;
@@ -3183,16 +3700,18 @@ export class InboxRunner {
           }
           switchActiveHarness(decision.lane, decision.job_class);
 
-          handle = await this.adapterFor(decision.lane, activeHarness).dispatch({
-            jobId: `${parsed.id}-requeue-1`,
-            prompt: currentPrompt,
-            jobClass: decision.job_class,
-            lane: decision.lane,
-            harness: activeHarness,
-            node: 'Alienware',
-            cwd: worktreePath,
-            env: this.laneEnv,
-          });
+          handle = await this.adapterFor(decision.lane, activeHarness).dispatch(
+            {
+              jobId: `${parsed.id}-requeue-1`,
+              prompt: currentPrompt,
+              jobClass: decision.job_class,
+              lane: decision.lane,
+              harness: activeHarness,
+              node: "Alienware",
+              cwd: worktreePath,
+              env: this.laneEnv,
+            },
+          );
           pollResult = await pollUntilDone(handle.poll);
           combinedLogs.push(pollResult.output);
           await walkQuotaOrInvalidModelLadder();
@@ -3217,28 +3736,34 @@ export class InboxRunner {
         }
 
         void lastPandaFallbackLogLine;
-        const rolePickedBy: RolePickerSource = parsed.role ? 'ticket' : 'lane';
+        const rolePickedBy: RolePickerSource = parsed.role ? "ticket" : "lane";
         const roleNameForResult =
-          parsed.role?.trim() || parseRoleFromLaneOutput(pollResult.output) || 'lane';
+          parsed.role?.trim() ||
+          parseRoleFromLaneOutput(pollResult.output) ||
+          "lane";
         const firstLogLine = `${formatTaskLogFirstLine(decision.lane, modelPickedBy)} | ${formatCodemapStatus(codemapStatus)} | ${formatRoleLogSegment(parsed.role, pollResult.output)}`;
-        const bodyLogContent = combinedLogs.filter(Boolean).join('\n--- attempt ---\n');
+        const bodyLogContent = combinedLogs
+          .filter(Boolean)
+          .join("\n--- attempt ---\n");
         const sanitizedLogContent = sanitizeDecisionLogText(
           bodyLogContent ? `${firstLogLine}\n${bodyLogContent}` : firstLogLine,
-          this.extraSecretsToRedact
+          this.extraSecretsToRedact,
         );
 
         let prCommentBody: string | null = null;
         let taskFinalPath: string;
         let logFinalPath: string;
-        let finalStatus: 'done' | 'failed';
+        let finalStatus: "done" | "failed" | "busy";
         this.livenessRequeuedTaskIds.delete(parsed.id);
 
         // The final state of a task comes from its last attempt.
         // If the last attempt (fallback or requeue) exits 0, the task goes to done\ and consecutiveFailures resets to 0.
         // Earlier failed attempts of that same task do not count toward the three-failure stop.
         const effectivePrUrl =
-          judgeEval.prUrl ?? attempts.find((a) => Boolean(a.prUrl))?.prUrl ?? null;
-        const isReviewJob = decision.job_class === 'review';
+          judgeEval.prUrl ??
+          attempts.find((a) => Boolean(a.prUrl))?.prUrl ??
+          null;
+        const isReviewJob = decision.job_class === "review";
         const isFallbackOrRequeue = quotaFallbackTriggered || requeueCount > 0;
         const lastAttemptExitedZero =
           pollResult.exitCode === 0 ||
@@ -3247,7 +3772,11 @@ export class InboxRunner {
           quotaFallbackTriggered ||
           attempts
             .slice(0, -1)
-            .some((a) => a.quotaError || (typeof a.exitCode === 'number' && a.exitCode !== 0));
+            .some(
+              (a) =>
+                a.quotaError ||
+                (typeof a.exitCode === "number" && a.exitCode !== 0),
+            );
         const succeeded =
           (judgeEval.passed && (Boolean(effectivePrUrl) || isReviewJob)) ||
           (isFallbackOrRequeue &&
@@ -3255,10 +3784,23 @@ export class InboxRunner {
             (Boolean(effectivePrUrl) ||
               isReviewJob ||
               hadPriorProcessOrQuotaFailure ||
-              /\b(?:agy|codex-cli|gemini-cli) exit 0\b/i.test(pollResult.output)));
+              /\b(?:agy|codex-cli|gemini-cli) exit 0\b/i.test(
+                pollResult.output,
+              )));
 
-        if (succeeded) {
-          finalStatus = 'done';
+        if (officialWebWaiting) {
+          finalStatus = "busy";
+          taskFinalPath = queuedFilePath;
+          logFinalPath = path.join(folders.queued, `${parsed.id}.log`);
+          fs.renameSync(runningFilePath, taskFinalPath);
+          fs.writeFileSync(
+            logFinalPath,
+            "[web] waiting: official lanes unavailable after quota or failure\n",
+            "utf8",
+          );
+          transitions.push("running -> queued");
+        } else if (succeeded) {
+          finalStatus = "done";
           const lastAttempt = attempts[attempts.length - 1];
           if (lastAttempt) {
             lastAttempt.passedJudge = true;
@@ -3271,7 +3813,7 @@ export class InboxRunner {
           if (effectivePrUrl && !isReviewJob) {
             prCommentBody = formatRouterPrComment({
               lane: decision.lane,
-              node: 'Alienware',
+              node: "Alienware",
               jobClass: decision.job_class,
               reason: decision.reason,
               decisionHash: decision.task_hash,
@@ -3281,8 +3823,8 @@ export class InboxRunner {
 
             // Post router report comment on the PR via gh
             await this.runCommand({
-              command: 'gh',
-              args: ['pr', 'comment', effectivePrUrl, '--body', prCommentBody],
+              command: "gh",
+              args: ["pr", "comment", effectivePrUrl, "--body", prCommentBody],
               cwd: repoTarget.root,
             });
           }
@@ -3290,18 +3832,18 @@ export class InboxRunner {
           taskFinalPath = path.join(folders.done, oldestFileName);
           logFinalPath = path.join(folders.done, `${parsed.id}.log`);
           fs.renameSync(runningFilePath, taskFinalPath);
-          fs.writeFileSync(logFinalPath, `${sanitizedLogContent}\n`, 'utf8');
-          transitions.push('running -> done');
+          fs.writeFileSync(logFinalPath, `${sanitizedLogContent}\n`, "utf8");
+          transitions.push("running -> done");
           this.consecutiveFailures = 0;
           this.stoppedUntilFailedCleared = false;
           this.stopFailedClearTimer();
         } else {
-          finalStatus = 'failed';
+          finalStatus = "failed";
           taskFinalPath = path.join(folders.failed, oldestFileName);
           logFinalPath = path.join(folders.failed, `${parsed.id}.log`);
           fs.renameSync(runningFilePath, taskFinalPath);
-          fs.writeFileSync(logFinalPath, `${sanitizedLogContent}\n`, 'utf8');
-          transitions.push('running -> failed');
+          fs.writeFileSync(logFinalPath, `${sanitizedLogContent}\n`, "utf8");
+          transitions.push("running -> failed");
           this.consecutiveFailures += 1;
           if (this.consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) {
             this.enterStoppedState(folders.failed);
@@ -3310,8 +3852,8 @@ export class InboxRunner {
 
         // Remove the worktree ONLY if the branch was pushed to origin
         const lsRemoteRes = await this.runCommand({
-          command: 'git',
-          args: ['ls-remote', '--heads', 'origin', `refs/heads/${branchName}`],
+          command: "git",
+          args: ["ls-remote", "--heads", "origin", `refs/heads/${branchName}`],
           cwd: repoTarget.root,
         });
         const branchWasPushed =
@@ -3319,18 +3861,20 @@ export class InboxRunner {
         let worktreeRemoved = false;
         if (branchWasPushed) {
           const rmRes = await this.runCommand({
-            command: 'git',
-            args: ['worktree', 'remove', worktreePath, '--force'],
+            command: "git",
+            args: ["worktree", "remove", worktreePath, "--force"],
             cwd: repoTarget.root,
           });
           worktreeRemoved = rmRes.exitCode === 0;
         }
 
-        const finalReason = succeeded
-          ? decision.reason
-          : isLivenessRequeue
-            ? `${LANE_PROCESS_MISSING_REASON}; ${judgeEval.failureReason ?? 'Judge check failed.'}`
-            : judgeEval.failureReason ?? 'Judge check failed.';
+        const finalReason = officialWebWaiting
+          ? "Official web lanes unavailable after quota or failure."
+          : succeeded
+            ? decision.reason
+            : isLivenessRequeue
+              ? `${LANE_PROCESS_MISSING_REASON}; ${judgeEval.failureReason ?? "Judge check failed."}`
+              : (judgeEval.failureReason ?? "Judge check failed.");
 
         this.markHarnessIdle(activeHarness, {
           taskId: parsed.id,
@@ -3338,7 +3882,7 @@ export class InboxRunner {
           repo: repoTarget.name,
           lane: decision.lane,
           jobClass: decision.job_class,
-          status: finalStatus,
+          status: finalStatus === "busy" ? "failed" : finalStatus,
           prUrl: effectivePrUrl,
           exitCode: pollResult.exitCode ?? null,
           finishedAt: this.now().toISOString(),
@@ -3381,7 +3925,7 @@ export class InboxRunner {
       this.activeHarnesses.delete(activeHarness);
       this.activeTaskFiles.delete(oldestFileName);
       const currentEntry = this.harnessNowEntries.get(activeHarness);
-      if (currentEntry?.status === 'running') {
+      if (currentEntry?.status === "running") {
         this.markHarnessIdle(activeHarness);
       }
     }
@@ -3409,7 +3953,9 @@ export function createMockInboxCommandRunner(options?: {
   const ghSignedIn = options?.ghSignedIn ?? true;
   const ghLogin = options?.ghLogin ?? loadRepoMap().expectedOwner;
 
-  const runner: CommandRunner = async (req: CommandExecRequest): Promise<CommandExecResult> => {
+  const runner: CommandRunner = async (
+    req: CommandExecRequest,
+  ): Promise<CommandExecResult> => {
     commands.push(req);
     options?.onCommand?.(req);
 
@@ -3417,47 +3963,64 @@ export function createMockInboxCommandRunner(options?: {
     if (custom) return custom;
 
     if (
-      (req.command === 'powershell.exe' && req.args.some((a) => a.includes('Win32_Process'))) ||
-      (req.command === 'ps' && req.args.includes('--ppid'))
+      (req.command === "powershell.exe" &&
+        req.args.some((a) => a.includes("Win32_Process"))) ||
+      (req.command === "ps" && req.args.includes("--ppid"))
     ) {
       const alive =
-        typeof options?.agyChildProcessRunning === 'function'
+        typeof options?.agyChildProcessRunning === "function"
           ? options.agyChildProcessRunning()
           : Boolean(options?.agyChildProcessRunning);
       return {
         exitCode: 0,
-        stdout: alive ? 'agy.exe\n' : '',
-        stderr: '',
+        stdout: alive ? "agy.exe\n" : "",
+        stderr: "",
       };
     }
 
-    if (req.command === 'gh' && req.args[0] === 'api' && req.args[1] === 'user') {
+    if (
+      req.command === "gh" &&
+      req.args[0] === "api" &&
+      req.args[1] === "user"
+    ) {
       return ghSignedIn
-        ? { exitCode: 0, stdout: `${ghLogin}\n`, stderr: '' }
-        : { exitCode: 1, stdout: '', stderr: 'You are not logged into any GitHub hosts.' };
+        ? { exitCode: 0, stdout: `${ghLogin}\n`, stderr: "" }
+        : {
+            exitCode: 1,
+            stdout: "",
+            stderr: "You are not logged into any GitHub hosts.",
+          };
     }
 
-    if (req.command === 'gh' && req.args[0] === 'auth' && req.args[1] === 'status') {
+    if (
+      req.command === "gh" &&
+      req.args[0] === "auth" &&
+      req.args[1] === "status"
+    ) {
       return ghSignedIn
-        ? { exitCode: 0, stdout: 'Logged in to github.com', stderr: '' }
-        : { exitCode: 1, stdout: '', stderr: 'You are not logged into any GitHub hosts.' };
+        ? { exitCode: 0, stdout: "Logged in to github.com", stderr: "" }
+        : {
+            exitCode: 1,
+            stdout: "",
+            stderr: "You are not logged into any GitHub hosts.",
+          };
     }
 
-    if (req.command === 'git' && req.args[0] === 'ls-remote') {
-      const refArg = req.args[3] ?? '';
-      const branchName = refArg.replace(/^refs\/heads\//, '');
+    if (req.command === "git" && req.args[0] === "ls-remote") {
+      const refArg = req.args[3] ?? "";
+      const branchName = refArg.replace(/^refs\/heads\//, "");
       const pushed =
-        typeof options?.branchPushed === 'function'
+        typeof options?.branchPushed === "function"
           ? options.branchPushed(branchName)
           : (options?.branchPushed ?? true);
       return {
         exitCode: 0,
-        stdout: pushed ? `deadbeef1234567890\trefs/heads/${branchName}\n` : '',
-        stderr: '',
+        stdout: pushed ? `deadbeef1234567890\trefs/heads/${branchName}\n` : "",
+        stderr: "",
       };
     }
 
-    return { exitCode: 0, stdout: 'ok', stderr: '' };
+    return { exitCode: 0, stdout: "ok", stderr: "" };
   };
 
   return { runner, commands };
@@ -3480,11 +4043,14 @@ export interface InboxSupervisorOptions {
  * Supervising restart loop: brings the inbox runner back if its iteration throws an unhandled error
  * or exits unexpectedly, so the wheel never stays dead when the scheduled task is idle.
  */
-export async function runInboxRunnerWithRestart(options: InboxSupervisorOptions): Promise<void> {
+export async function runInboxRunnerWithRestart(
+  options: InboxSupervisorOptions,
+): Promise<void> {
   const restartDelayMs = options.restartDelayMs ?? 5_000;
   const maxRestarts = options.maxRestarts ?? Number.POSITIVE_INFINITY;
   const sleep =
-    options.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+    options.sleep ??
+    ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
 
   let restarts = 0;
   while (true) {
@@ -3511,8 +4077,8 @@ const isMainModule =
   pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
 
 if (isMainModule) {
-  const once = process.argv.includes('--once');
-  const intervalIdx = process.argv.indexOf('--interval-ms');
+  const once = process.argv.includes("--once");
+  const intervalIdx = process.argv.indexOf("--interval-ms");
   const intervalMs =
     intervalIdx >= 0 && process.argv[intervalIdx + 1]
       ? Math.max(1000, Number(process.argv[intervalIdx + 1]) || 15_000)
@@ -3520,7 +4086,7 @@ if (isMainModule) {
 
   const writeSanitizedError = (err: unknown): void => {
     process.stderr.write(
-      `${sanitizeDecisionLogText(err instanceof Error ? err.message : String(err))}\n`
+      `${sanitizeDecisionLogText(err instanceof Error ? err.message : String(err))}\n`,
     );
   };
 
@@ -3531,10 +4097,10 @@ if (isMainModule) {
       process.exitCode = 1;
     });
   } else {
-    process.on('uncaughtException', (err) => {
+    process.on("uncaughtException", (err) => {
       writeSanitizedError(err);
     });
-    process.on('unhandledRejection', (reason) => {
+    process.on("unhandledRejection", (reason) => {
       writeSanitizedError(reason);
     });
 
@@ -3544,7 +4110,7 @@ if (isMainModule) {
         try {
           const res = await runner.tick();
           const nextDelay =
-            res.status === 'stopped-three-failures'
+            res.status === "stopped-three-failures"
               ? InboxRunner.STOPPED_POLL_INTERVAL_MS
               : intervalMs;
           scheduleNext(nextDelay);

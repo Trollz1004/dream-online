@@ -40,6 +40,7 @@ Format rules:
 
 ```markdown
 # Fix HUD spacing and add unit test
+
 lane: claude-sonnet-5-5
 repo: dream-online
 
@@ -96,3 +97,4 @@ Routine work is done by the lanes from routines written once. The head of kitche
 - No routine runs more often than every 30 minutes, whatever its header says.
 - A routine with no schedule line, a bad value, or two schedule lines is skipped with one line in `decisions.log` and never stops the runner. Fix the file and it is picked up on the next tick.
 - Code: `ops/router/routines.ts`. Tests: `ops/router/routines.test.ts`, which use a temp folder and never touch the real kitchen.
+- `web: official` restricts the ticket to official web-capable lanes and enables Codex search when Codex runs it.
