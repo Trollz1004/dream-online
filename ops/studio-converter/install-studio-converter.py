@@ -4,7 +4,12 @@ Repeatable, idempotent headless installer and smoke-tester for the DREAM Studio
 Picture-to-3D Converter on the Alienware node (%USERPROFILE%\\dream-studio-converter).
 
 Approved components (2026-11-12):
-  - VAST-AI/TripoSG code + weights (MIT License, ~7.40 GiB / 7,946,491,173 bytes)
+  - TripoSG is experimental and never ships. Its root LICENSE is MIT, but
+    triposg/models/attention_processor.py and
+    triposg/models/transformers/triposg_transformer.py carry the Tencent
+    Hunyuan Community License Agreement. The README credits HunyuanDiT and
+    FlashVDM. See https://github.com/VAST-AI-Research/TripoSG/blob/main/LICENSE
+    and https://github.com/VAST-AI-Research/TripoSG/blob/main/NOTICE.
   - stabilityai/TripoSR code + weights (MIT License, ~1.56 GiB / 1,677,247,729 bytes)
   - danielgatis/rembg + u2net.onnx (MIT / Apache-2.0 License, ~0.17 GiB / 175,997,641 bytes)
   - @gltf-transform/cli + meshoptimizer npm packages (MIT License, ~25 MB)
@@ -49,12 +54,12 @@ BANNED_SUBSTRINGS = (
 WEIGHT_FILES: List[Tuple[str, str, int]] = [
     # stabilityai/TripoSR (MIT License, 1.56 GiB)
     (
-        "https://huggingface.co/stabilityai/TripoSR/resolve/main/config.yaml",
+        "https://huggingface.co/stabilityai/TripoSR/resolve/5b521936b01fbe1890f6f9baed0254ab6351c04a/config.yaml",
         "weights/TripoSR/config.yaml",
         987,
     ),
     (
-        "https://huggingface.co/stabilityai/TripoSR/resolve/main/model.ckpt",
+        "https://huggingface.co/stabilityai/TripoSR/resolve/5b521936b01fbe1890f6f9baed0254ab6351c04a/model.ckpt",
         "weights/TripoSR/model.ckpt",
         1677246742,
     ),
@@ -66,55 +71,55 @@ WEIGHT_FILES: List[Tuple[str, str, int]] = [
     ),
     # VAST-AI/TripoSG (MIT License, 7.40 GiB — without briaai/RMBG-1.4)
     (
-        "https://huggingface.co/VAST-AI/TripoSG/resolve/main/model_index.json",
-        "weights/TripoSG/model_index.json",
+        "https://huggingface.co/VAST-AI/TripoSG/resolve/2c1c516d22d58db486a058d98d31bb6177344e06/model_index.json",
+        "NEVER-SHIP-TripoSG/weights/TripoSG/model_index.json",
         525,
     ),
     (
-        "https://huggingface.co/VAST-AI/TripoSG/resolve/main/feature_extractor_dinov2/preprocessor_config.json",
-        "weights/TripoSG/feature_extractor_dinov2/preprocessor_config.json",
+        "https://huggingface.co/VAST-AI/TripoSG/resolve/2c1c516d22d58db486a058d98d31bb6177344e06/feature_extractor_dinov2/preprocessor_config.json",
+        "NEVER-SHIP-TripoSG/weights/TripoSG/feature_extractor_dinov2/preprocessor_config.json",
         436,
     ),
     (
-        "https://huggingface.co/VAST-AI/TripoSG/resolve/main/image_encoder_dinov2/config.json",
-        "weights/TripoSG/image_encoder_dinov2/config.json",
+        "https://huggingface.co/VAST-AI/TripoSG/resolve/2c1c516d22d58db486a058d98d31bb6177344e06/image_encoder_dinov2/config.json",
+        "NEVER-SHIP-TripoSG/weights/TripoSG/image_encoder_dinov2/config.json",
         1104,
     ),
     (
-        "https://huggingface.co/VAST-AI/TripoSG/resolve/main/image_encoder_dinov2/model.safetensors",
-        "weights/TripoSG/image_encoder_dinov2/model.safetensors",
+        "https://huggingface.co/VAST-AI/TripoSG/resolve/2c1c516d22d58db486a058d98d31bb6177344e06/image_encoder_dinov2/model.safetensors",
+        "NEVER-SHIP-TripoSG/weights/TripoSG/image_encoder_dinov2/model.safetensors",
         1217522888,
     ),
     (
-        "https://huggingface.co/VAST-AI/TripoSG/resolve/main/scheduler/scheduler_config.json",
-        "weights/TripoSG/scheduler/scheduler_config.json",
+        "https://huggingface.co/VAST-AI/TripoSG/resolve/2c1c516d22d58db486a058d98d31bb6177344e06/scheduler/scheduler_config.json",
+        "NEVER-SHIP-TripoSG/weights/TripoSG/scheduler/scheduler_config.json",
         158,
     ),
     (
-        "https://huggingface.co/VAST-AI/TripoSG/resolve/main/transformer/config.json",
-        "weights/TripoSG/transformer/config.json",
+        "https://huggingface.co/VAST-AI/TripoSG/resolve/2c1c516d22d58db486a058d98d31bb6177344e06/transformer/config.json",
+        "NEVER-SHIP-TripoSG/weights/TripoSG/transformer/config.json",
         191,
     ),
     (
-        "https://huggingface.co/VAST-AI/TripoSG/resolve/main/transformer/diffusion_pytorch_model.safetensors",
-        "weights/TripoSG/transformer/diffusion_pytorch_model.safetensors",
+        "https://huggingface.co/VAST-AI/TripoSG/resolve/2c1c516d22d58db486a058d98d31bb6177344e06/transformer/diffusion_pytorch_model.safetensors",
+        "NEVER-SHIP-TripoSG/weights/TripoSG/transformer/diffusion_pytorch_model.safetensors",
         5758280104,
     ),
     (
-        "https://huggingface.co/VAST-AI/TripoSG/resolve/main/vae/config.json",
-        "weights/TripoSG/vae/config.json",
+        "https://huggingface.co/VAST-AI/TripoSG/resolve/2c1c516d22d58db486a058d98d31bb6177344e06/vae/config.json",
+        "NEVER-SHIP-TripoSG/weights/TripoSG/vae/config.json",
         335,
     ),
     (
-        "https://huggingface.co/VAST-AI/TripoSG/resolve/main/vae/diffusion_pytorch_model.safetensors",
-        "weights/TripoSG/vae/diffusion_pytorch_model.safetensors",
+        "https://huggingface.co/VAST-AI/TripoSG/resolve/2c1c516d22d58db486a058d98d31bb6177344e06/vae/diffusion_pytorch_model.safetensors",
+        "NEVER-SHIP-TripoSG/weights/TripoSG/vae/diffusion_pytorch_model.safetensors",
         970685468,
     ),
 ]
 
-REPOS: List[Tuple[str, str]] = [
-    ("https://github.com/VAST-AI-Research/TripoSR.git", "repos/TripoSR"),
-    ("https://github.com/VAST-AI-Research/TripoSG.git", "repos/TripoSG"),
+REPOS: List[Tuple[str, str, str]] = [
+    ("https://github.com/VAST-AI-Research/TripoSR.git", "repos/TripoSR", "107cefdc244c39106fa830359024f6a2f1c78871"),
+    ("https://github.com/VAST-AI-Research/TripoSG.git", "NEVER-SHIP-TripoSG/repos/TripoSG", "fc5c40990181e2a756c4e0b1c2f4d6b5202faf8c"),
 ]
 
 
@@ -234,25 +239,31 @@ def download_file_atomic(url: str, rel_dest: str, expected_bytes: int) -> None:
     log(f"VERIFIED {rel_dest}: {actual} bytes ({actual / 1048576:.2f} MiB) in {time.time() - t0:.1f}s")
 
 
-def ensure_repos_cloned_and_patched() -> None:
-    for url, rel_dir in REPOS:
+def ensure_repos_cloned_and_patched(experimental: bool) -> None:
+    for url, rel_dir, revision in REPOS:
+        if "TripoSG" in rel_dir and not experimental:
+            continue
         assert_url_allowed(url)
         dest = BASE_DIR / Path(rel_dir)
         tmp = BASE_DIR / Path(rel_dir + ".tmp")
         if (dest / ".git").exists():
             commit = run_headless(["git", "-C", str(dest), "rev-parse", "HEAD"]).strip()
+            if commit != revision:
+                raise RuntimeError(f"Existing {rel_dir} is at {commit}, expected {revision}; refusing to modify it")
             log(f"SKIP clone {rel_dir} (present at commit {commit})")
         else:
             if tmp.exists():
                 shutil.rmtree(tmp)
             dest.parent.mkdir(parents=True, exist_ok=True)
             log(f"CLONE {url} -> %USERPROFILE%\\dream-studio-converter\\{rel_dir}")
-            run_headless(["git", "clone", "--depth", "1", url, str(tmp)])
+            run_headless(["git", "clone", "--no-checkout", url, str(tmp)])
+            run_headless(["git", "-C", str(tmp), "checkout", "--detach", revision])
             os.replace(tmp, dest)
             commit = run_headless(["git", "-C", str(dest), "rev-parse", "HEAD"]).strip()
             log(f"CLONED {rel_dir} at commit {commit}")
 
-    patch_triposg_clean_room()
+    if experimental:
+        patch_triposg_clean_room()
     patch_triposr_isosurface()
 
 
@@ -262,7 +273,7 @@ def patch_triposg_clean_room() -> None:
     danielgatis/rembg (u2net.onnx, MIT/Apache-2.0) and adds a pure-Python marching-cubes
     fallback when the optional diso CUDA extension is not compiled on Windows.
     """
-    triposg_dir = BASE_DIR / "repos" / "TripoSG"
+    triposg_dir = BASE_DIR / "NEVER-SHIP-TripoSG" / "repos" / "TripoSG"
     briarmbg_path = triposg_dir / "scripts" / "briarmbg.py"
     briarmbg_guard = '''"""
 Clean-room guard module replacing briaai/RMBG-1.4.
@@ -279,7 +290,7 @@ class BriaRMBG:
         )
 '''
     briarmbg_path.write_text(briarmbg_guard, encoding="utf-8")
-    log("PATCHED repos/TripoSG/scripts/briarmbg.py -> blocked briaai/RMBG-1.4 non-commercial model")
+    log("PATCHED NEVER-SHIP-TripoSG/repos/TripoSG/scripts/briarmbg.py -> blocked briaai/RMBG-1.4 non-commercial model")
 
     image_process_path = triposg_dir / "scripts" / "image_process.py"
     image_process_code = '''# -*- coding: utf-8 -*-
@@ -332,7 +343,7 @@ def prepare_image(image_path, bg_color=np.array([1.0, 1.0, 1.0]), rmbg_net=None,
     return Image.fromarray(out_uint8, mode="RGB")
 '''
     image_process_path.write_text(image_process_code, encoding="utf-8")
-    log("PATCHED repos/TripoSG/scripts/image_process.py -> wired to rembg (u2net.onnx)")
+    log("PATCHED NEVER-SHIP-TripoSG/repos/TripoSG/scripts/image_process.py -> wired to rembg (u2net.onnx)")
 
     inf_utils_path = triposg_dir / "triposg" / "inference_utils.py"
     inf_utils_text = inf_utils_path.read_text(encoding="utf-8")
@@ -360,7 +371,7 @@ def prepare_image(image_path, bg_color=np.array([1.0, 1.0, 1.0]), rmbg_net=None,
             vertices, faces, _, _ = measure.marching_cubes(vol, 0.0, method="lewiner")"""
         inf_utils_text = inf_utils_text.replace(old_dmc_block, new_dmc_block)
         inf_utils_path.write_text(inf_utils_text, encoding="utf-8")
-        log("PATCHED repos/TripoSG/triposg/inference_utils.py -> added marching_cubes fallback when diso is absent")
+        log("PATCHED NEVER-SHIP-TripoSG/repos/TripoSG/triposg/inference_utils.py -> added marching_cubes fallback when diso is absent")
 
     inf_script_path = triposg_dir / "scripts" / "inference_triposg.py"
     inf_script_code = '''import argparse
@@ -419,7 +430,7 @@ def run_triposg(
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--image-input", type=str, required=True)
-    parser.add_argument("--output-path", type=str, default="./output.glb")
+    parser.add_argument("--output-path", type=str, default="")
     parser.add_argument("--weights-dir", type=str, default="")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--num-inference-steps", type=int, default=25)
@@ -430,8 +441,12 @@ if __name__ == "__main__":
 
     base_dir = os.path.join(os.environ.get("USERPROFILE", os.path.expanduser("~")), "dream-studio-converter")
     os.environ.setdefault("U2NET_HOME", os.path.join(base_dir, "weights", "u2net"))
-    triposg_weights_dir = args.weights_dir or os.path.join(base_dir, "weights", "TripoSG")
+    triposg_weights_dir = args.weights_dir or os.path.join(base_dir, "NEVER-SHIP-TripoSG", "weights", "TripoSG")
 
+    never_ship = os.path.realpath(os.path.join(base_dir, "NEVER-SHIP-TripoSG"))
+    output_path = os.path.realpath(args.output_path or os.path.join(never_ship, "output.glb"))
+    if os.path.commonpath([never_ship, output_path]) != never_ship:
+        raise ValueError("TripoSG output must stay inside NEVER-SHIP-TripoSG")
     rmbg_session = rembg.new_session("u2net")
     pipe = TripoSGPipeline.from_pretrained(triposg_weights_dir).to("cuda", torch.float16)
     mesh = run_triposg(
@@ -444,12 +459,12 @@ if __name__ == "__main__":
         faces=args.faces,
         octree_depth=args.octree_depth,
     )
-    os.makedirs(os.path.dirname(os.path.abspath(args.output_path)), exist_ok=True)
-    mesh.export(args.output_path)
-    print(f"Mesh saved to {args.output_path}")
+    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+    mesh.export(output_path)
+    print(f"Mesh saved to {output_path}")
 '''
     inf_script_path.write_text(inf_script_code, encoding="utf-8")
-    log("PATCHED repos/TripoSG/scripts/inference_triposg.py -> local weights + rembg u2net only")
+    log("PATCHED NEVER-SHIP-TripoSG/repos/TripoSG/scripts/inference_triposg.py -> local weights + rembg u2net only")
 
 
 def patch_triposr_isosurface() -> None:
@@ -599,12 +614,12 @@ def ensure_npm_packages() -> None:
     log(f"VERIFIED npm packages: @gltf-transform/cli {cli_ver}, meshoptimizer {mo_ver}")
 
 
-def ensure_weights_downloaded() -> None:
+def ensure_weights_downloaded(experimental: bool) -> None:
     log("Checking and downloading approved model weights (TripoSG, TripoSR, rembg u2net)...")
     with ThreadPoolExecutor(max_workers=3) as pool:
         futures = {
             pool.submit(download_file_atomic, url, rel, sz): rel
-            for (url, rel, sz) in WEIGHT_FILES
+            for (url, rel, sz) in WEIGHT_FILES if experimental or "TripoSG" not in rel
         }
         for fut in as_completed(futures):
             fut.result()
@@ -618,7 +633,7 @@ def ensure_weights_downloaded() -> None:
         log("Synced u2net.onnx to %USERPROFILE%\\.u2net\\u2net.onnx (175997641 bytes)")
 
 
-def run_smoke_tests(venv_py: Path) -> Dict[str, Dict[str, object]]:
+def run_smoke_tests(venv_py: Path, experimental: bool) -> Dict[str, Dict[str, object]]:
     """
     Draws a clean procedural test object image on a solid background, then runs
     TripoSR and TripoSG sequentially in isolated headless subprocesses so each model
@@ -628,7 +643,7 @@ def run_smoke_tests(venv_py: Path) -> Dict[str, Dict[str, object]]:
     smoke_dir.mkdir(parents=True, exist_ok=True)
     test_img = smoke_dir / "test-shield-object.png"
     triposr_glb = smoke_dir / "triposr-smoke.glb"
-    triposg_glb = smoke_dir / "triposg-smoke.glb"
+    triposg_glb = BASE_DIR / "NEVER-SHIP-TripoSG" / "smoke-test" / "triposg-smoke.glb"
 
     draw_code = r'''
 import sys
@@ -728,6 +743,10 @@ print("TRIPOSR_RESULT_JSON:" + json.dumps({
             sr_info = json.loads(line.split("TRIPOSR_RESULT_JSON:", 1)[1])
     log(f"TripoSR smoke test complete: {json.dumps(sr_info)}")
 
+    if not experimental:
+        return {"TripoSR": sr_info}
+    triposg_glb.parent.mkdir(parents=True, exist_ok=True)
+
     # 2. Smoke test TripoSG in an isolated subprocess
     triposg_runner = r'''
 import gc, json, os, sys, time
@@ -740,7 +759,7 @@ img_path = sys.argv[2]
 out_mesh = sys.argv[3]
 
 os.environ["U2NET_HOME"] = os.path.join(base_dir, "weights", "u2net")
-triposg_repo = os.path.join(base_dir, "repos", "TripoSG")
+triposg_repo = os.path.join(base_dir, "NEVER-SHIP-TripoSG", "repos", "TripoSG")
 sys.path.insert(0, os.path.join(triposg_repo, "scripts"))
 sys.path.insert(0, triposg_repo)
 
@@ -756,7 +775,7 @@ img_pil = prepare_image(img_path, bg_color=np.array([1.0, 1.0, 1.0]), rmbg_net=r
 del rmbg_session
 gc.collect()
 
-weights_dir = os.path.join(base_dir, "weights", "TripoSG")
+weights_dir = os.path.join(base_dir, "NEVER-SHIP-TripoSG", "weights", "TripoSG")
 pipe = TripoSGPipeline.from_pretrained(weights_dir, torch_dtype=torch.float16)
 pipe.to("cuda")
 
@@ -803,21 +822,45 @@ print("TRIPOSG_RESULT_JSON:" + json.dumps({
     return {"TripoSR": sr_info, "TripoSG": sg_info}
 
 
+def print_plan(experimental: bool, smoke_test: bool) -> None:
+    print("DRY RUN: no changes; pass --apply to execute.")
+    for url, rel, size in WEIGHT_FILES:
+        if experimental or "TripoSG" not in rel:
+            print(f"DOWNLOAD {url} -> %USERPROFILE%/dream-studio-converter/{rel}; {size} bytes; upstream revision: {url.split("/resolve/")[1].split("/")[0] if "/resolve/" in url else "release v0.0.0"}")
+    for url, rel, revision in REPOS:
+        if experimental or "TripoSG" not in rel:
+            print(f"CLONE {url} -> %USERPROFILE%/dream-studio-converter/{rel}; size: unknown; upstream commit: {revision}")
+    print("INSTALL Python 3.11 and packages from https://pypi.org/simple and https://download.pytorch.org/whl/cu124 -> %USERPROFILE%/dream-studio-converter/.venv; size and upstream commit: unpinned")
+    print("INSTALL @gltf-transform/cli, core, extensions, functions and meshoptimizer from https://registry.npmjs.org/ -> %USERPROFILE%/dream-studio-converter/npm-tools; size and upstream commit: unpinned")
+    print("PATCH cloned repositories; copy u2net to %USERPROFILE%/.u2net; write installation log")
+    if smoke_test:
+        print("RUN smoke tests -> %USERPROFILE%/dream-studio-converter/smoke-test" + (" and NEVER-SHIP-TripoSG/smoke-test" if experimental else ""))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Install and verify DREAM Studio converter outside the repo.")
+    parser.add_argument("--apply", action="store_true", help="Perform the planned operations.")
+    parser.add_argument("--experimental-triposg", action="store_true", help="Opt in to never-ship TripoSG.")
     parser.add_argument("--smoke-test", action="store_true", help="Run headless smoke tests for TripoSR and TripoSG.")
     args = parser.parse_args()
 
+    if not args.apply:
+        print_plan(args.experimental_triposg, args.smoke_test)
+        return
+
     log("=== DREAM Studio Converter Installer Started ===")
-    ensure_weights_downloaded()
-    ensure_repos_cloned_and_patched()
+    ensure_weights_downloaded(args.experimental_triposg)
+    ensure_repos_cloned_and_patched(args.experimental_triposg)
     venv_py = ensure_venv_and_packages()
     ensure_npm_packages()
 
     if args.smoke_test:
-        results = run_smoke_tests(venv_py)
+        results = run_smoke_tests(venv_py, args.experimental_triposg)
         summary_path = BASE_DIR / "smoke-test" / "smoke-test-summary.json"
-        summary_path.write_text(json.dumps(results, indent=2), encoding="utf-8")
+        summary_path.write_text(json.dumps({"TripoSR": results["TripoSR"]}, indent=2), encoding="utf-8")
+        if args.experimental_triposg:
+            sg_summary = BASE_DIR / "NEVER-SHIP-TripoSG" / "smoke-test" / "smoke-test-summary.json"
+            sg_summary.write_text(json.dumps({"TripoSG": results["TripoSG"]}, indent=2), encoding="utf-8")
         log(f"Smoke test summary written to %USERPROFILE%\\dream-studio-converter\\smoke-test\\smoke-test-summary.json")
 
     log("=== DREAM Studio Converter Installer Finished Cleanly ===")
