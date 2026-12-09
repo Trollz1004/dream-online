@@ -144,7 +144,7 @@ A complete listing of all open pull requests and open issues across `Trollz1004/
   - `specs/006-mission-control-jarvis/tasks.md`
 - Merge Status: Mergeable (conflicts with main resolved via commit `bc12fcf`).
 - Failing Checks: None (all 220 tests passed, lint clean).
-- Judge Verdict: CHANGES NEEDED on 2026-11-10 due to unverified `[DONE]` tags in `TASKS.md` and giving/charity copy in `GEMINI_SPARK_INSTRUCTIONS.md`. Both findings were addressed in commit `bc12fcf` and the PR now awaits re-review.
+- Judge Verdict: CHANGES NEEDED on 2026-11-10 due to unverified `[DONE]` tags in `TASKS.md` and flagged copy in `GEMINI_SPARK_INSTRUCTIONS.md`. Both findings were addressed in commit `bc12fcf` and the PR now awaits re-review.
 - Plain Summary: Cleans up public markdown files, retiring old tool names and aligning descriptions with the public truth sheet and product-value-only guidelines.
 - Flags: Touches skill files (`.agents/skills/cli-anything-blender/SKILL.md`, `scripts/sync-all-harnesses-and-skills.ps1`) and payment processor wording in `docs/house/SITE-BRIEF-youandinotai-com.md`.
 

@@ -78,11 +78,11 @@ As Lead GM and **Marketing Lead (`GM #1`)**, you direct and build across both th
    - **Mandatory Natural Female Voices (Zero Robotic Bot TTS)**: Standard robotic TTS (`pyttsx3`, `espeak`, Windows `SAPI`, robotic defaults) is strictly banned. All Shorts and Podcast episodes use open-source neural female GPU voices on Sabretooth (`Kokoro-82M` `af_heart` / `af_bella`, `F5-TTS`, `Chatterbox`). Voices default to Kokoro locally until Josh approves a Gemini key.
 3. **24/7 Mission Control (`OPSis / Jarvis`) Live Stream Honesty & Verification Gate**:
    - Everything is openly, proudly 100% built by AI (`Built with Google Gemini`) with zero slop.
-   - The 24/7 `OPSis / Jarvis` YouTube livestream of Mission Control funding is gated until AI *verifiably* helps fund the mission (e.g., AI-driven e-waste intake on `onlinerecycle.net` broken down to donate to Shriners, automated in-game convenience microtransactions, or tracked via a public transparent crypto wallet / Shriners DAO ledger). Founder Joshua Coleman's personal out-of-pocket eBay donations to Shriners are never claimed as AI revenue.
+   - The 24/7 `OPSis / Jarvis` YouTube livestream is gated until AI *verifiably* generates product revenue (e.g., automated in-game convenience microtransactions). Founder Joshua Coleman's personal out-of-pocket eBay spending is never claimed as AI revenue.
 4. **Compliance & Ethics Wall (Non-Negotiable)**:
    - **Free & Unlimited Live NPCs**: Every player gets 100% free, unlimited live AI NPC interaction (ad-funded, zero paywalls or message caps).
    - **Pay-for-Convenience / Cosmetics Only**: Never pay-to-win. Never sell combat power.
-   - **Florida §496.405 Compliance**: In-game currency (`NEEDs`) is strictly an in-game convenience currency—never advertise or surface `NEEDs` as a real-money benefit or charity split inside player-facing copy. Crowdfunding runs cleanly through the **Open Collective for `dream-online`**.
+   - **Florida §496.405 Compliance**: In-game currency (`NEEDs`) is strictly an in-game convenience currency—never advertise or surface `NEEDs` as a real-money benefit inside player-facing copy. Crowdfunding runs cleanly through the **Open Collective for `dream-online`**.
    - **Player-Readable Language**: Use world-native terms (*live-world open-world MMO, action combat, life skills, player-driven marketplace, Nightfall, Nightmare Class, DREAM Class, Storage Runner, Market Runner, Oathcall, Townships, Champion Regalia*).
 
 ---

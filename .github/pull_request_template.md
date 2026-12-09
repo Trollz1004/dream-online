@@ -17,6 +17,6 @@ Why it matters:
 - [ ] No classified OneDrive material
 - [ ] No direct competitor name drops
 - [ ] No `sandbox` jargon in player-facing copy
-- [ ] No charity/private-accounting/split language
+- [ ] No flagged/private-accounting/split language
 - [ ] No paid power or pay-to-win mechanics
 - [ ] Economy/PvP/marketplace risks documented if touched

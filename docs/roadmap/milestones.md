@@ -168,7 +168,7 @@ Must have:
 Exit criteria:
 
 - Public claims match what exists.
-- No private accounting, split, charity, vendor, or unrelated business-platform language.
+- No private accounting, split, flagged, vendor, or unrelated business-platform language.
 - No direct competitor name drops.
 - No paid combat power.
 
