@@ -9,7 +9,7 @@
  *   3. `circle_16bit`: "16-Bit Circle-Craft" — Radial Cylindrical/Spherical Voxels &
  *      16-bit RGB565 palette quantization ("circles not squares like Minecraft").
  * - Transparent AI Mission Verification Gate (`OPSis / Jarvis` 24/7 Stream Gate):
- *   Never claims personal out-of-pocket human donations as AI revenue. Only unlocks
+ *   Never claims personal out-of-pocket human spending as AI revenue. Only unlocks
  *   the 24/7 AI Mission Funding stream indicator when AI verifiably generates intake
  *   (e.g., `onlinerecycle.net` AI-driven e-waste intake, automated in-game convenience
  *   microtransactions, or public DAO / crypto wallet proof for Shriners).
@@ -33,7 +33,7 @@ export interface TransparentMissionGate {
   onlinerecycleAiIntakeVerified: boolean;
   dreamOnlineAutomatedMtxVerified: boolean;
   publicDaoWalletAddress: string | null;
-  personalOutOfPocketCountedAsAi: false; // Strictly false: Joshua's personal eBay donations are never claimed as AI revenue
+  personalOutOfPocketCountedAsAi: false; // Strictly false: Joshua's personal eBay spending is never claimed as AI revenue
   readyFor24x7OpsisStream: boolean;
 }
 

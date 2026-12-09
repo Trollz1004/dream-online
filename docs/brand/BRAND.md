@@ -20,7 +20,7 @@ player-driven markets, high-stakes PvP, and live NPCs that make the world feel a
 - Direct competitor name drops.
 - Real-world brand names for in-game systems.
 - `Sandbox` jargon in player-facing copy.
-- Private accounting, split, charity, or legal-structure language.
+- Private accounting, split, flagged, or legal-structure language.
 - Pay-to-win promises or paid power framing.
 
 ## Visual direction

@@ -365,7 +365,7 @@ Every architectural decision, world event, and Co-GM handoff must persist across
 - **Pure WebGPU / WebGL2 Renderer**: Keep \`/src/engine/\` pure TypeScript with explicit shader precision (\`precision highp float; precision highp int;\` in both vertex and fragment shaders).
 - **Deterministic Stage 1 Combat**: Preserve the 120Hz fixed-step simulation, Cyber-Knight combo grammar, Hollow Sentinel 4.2s Focus Beam cycle, 0.25s Perfect Dodge i-frame window, 75% Guard absorption, and real-time Circular Radar Minimap.
 - **REA (\`morluto/rea\`) Integration**: Support binary/asset reverse engineering (ELF, PE, WASM, SPIR-V, GLB, PAK) via MCP tools (Ghidra, Binwalk, radare2) and synthesize inspected assets directly into live 3D Studio entities.
-- **Free & Unlimited Live NPCs**: Keep the \`NEEDs\` economy server-authoritative and ad-funded so players never hit an AI paywall or message cap—every dollar and every line of code serves **#ForTheKids #UntilNoKidInNeed**.`;
+- **Free & Unlimited Live NPCs**: Keep the \`NEEDs\` economy server-authoritative and ad-funded so players never hit an AI paywall or message cap—every line of code keeps live NPCs fast and reliable.`;
 
 export const INITIAL_MEMORY_ENTRIES: AgentMemoryEntry[] = [
   {

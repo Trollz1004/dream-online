@@ -9,7 +9,7 @@ through approved tasks, issues, or direct founder assignment.
   life skills, player-driven economy, marketplace, and world events.
 - Do not use direct competitor name drops in active docs, task titles, prompts, or public copy.
 - Do not use `sandbox` jargon in player-facing copy.
-- Do not add charity, private accounting, split, ownership, vendor/TOS, or real-world brand
+- Do not add flagged, private accounting, split, ownership, vendor/TOS, or real-world brand
   language to game-facing content.
 - Do not read, commit, or expose secrets.
 - Do not use classified OneDrive plot material in repo files.
