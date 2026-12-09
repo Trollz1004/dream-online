@@ -1427,3 +1427,56 @@ test('Wheel v2 roles (2 & 3): when no role line is present, runner prepends one 
     fs.rmSync(tmpRoot, { recursive: true, force: true });
   }
 });
+
+// Web tickets must never dispatch a wrapper, even while walking a quota ladder.
+test('web official header and last-resort refusal', async () => {
+  assert.equal(parseInboxTaskFile('# Research\nweb: official\n\nFind facts.', 'web.md').web, 'official');
+  assert.equal(parseInboxTaskFile('# Research\nweb: other\n\nFind facts.', 'web.md').headerError, 'Invalid web header: other');
+  const result = await runOfficialWebTicket('lane: last-resort', new Set());
+  assert.ok(!result.called.includes('last-resort'));
+});
+
+test('web official fallback stays on official lanes', async () => {
+  const result = await runOfficialWebTicket('lane: mechanical', new Set(['gemini-4-hydrogen-low']));
+  assert.equal(result.status, 'done');
+  assert.ok(result.called.length >= 2);
+  assert.ok(result.called.every((lane) => ['gemini-4-hydrogen-low', 'gemini-pro-orchestrator-argon', 'gemini-4-carbon', 'gemini-4-neon', 'codex'].includes(lane)));
+});
+
+test('web official waits queued when every official lane has quota failure', async () => {
+  const result = await runOfficialWebTicket('lane: mechanical', new Set(['gemini-4-hydrogen-low', 'gemini-pro-orchestrator-argon', 'gemini-4-carbon', 'gemini-4-neon', 'codex']));
+  assert.ok(result.queued);
+  assert.ok(result.called.length > 0);
+  assert.ok(!result.called.includes('last-resort'));
+});
+
+test('codex search flag is exclusive to web official tickets', async () => {
+  const { buildCodexCliCommand } = await import('./adapters/codex-cli.ts');
+  assert.ok(buildCodexCliCommand({ prompt: 'Research', web: 'official' }).args.includes('--search'));
+  assert.ok(!buildCodexCliCommand({ prompt: 'Code' }).args.includes('--search'));
+});
+
+async function runOfficialWebTicket(header: string, quota: Set<string>) {
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'web-official-'));
+  try {
+    const inboxDir = path.join(tmpRoot, 'inbox');
+    const folders = ensureInboxFolders(inboxDir);
+    fs.writeFileSync(path.join(folders.queued, 'web.md'), `# Research\n${header}\nweb: official\n\nResearch the task.`, 'utf8');
+    const called: string[] = [];
+    const adapter: DispatchAdapter = {
+      name: 'agy',
+      async dispatch(input: DispatchJobInput): Promise<DispatchHandle> {
+        called.push(input.lane);
+        const cold = quota.has(input.lane);
+        const output = cold ? 'HTTP 429 quota exceeded' : 'Opened pull request https://github.com/Trollz1004/dream-online/pull/501';
+        return { jobId: input.jobId ?? 'web', adapter: 'agy', lane: input.lane, harness: input.harness, promptPath: path.join(tmpRoot, 'web.txt'), sanitizedPrompt: input.prompt, mode: 'headless-cli', httpSessionSupported: false, note: 'test', poll: async () => ({ done: true, output, exitCode: cold ? 1 : 0, prUrl: parsePrUrlFromOutput(output) }) };
+      },
+    };
+    const { runner: commandRunner } = createMockInboxCommandRunner({ ghSignedIn: true });
+    const runner = new InboxRunner({ inboxDir, worktreeParentDir: tmpRoot, decisionsLogPath: path.join(tmpRoot, 'decisions.log'), adapter, commandRunner, now: () => new Date('2026-12-08T12:00:00Z') });
+    const result = await runner.tick();
+    return { called, status: result.status, queued: fs.existsSync(path.join(folders.queued, 'web.md')) };
+  } finally {
+    fs.rmSync(tmpRoot, { recursive: true, force: true });
+  }
+}
