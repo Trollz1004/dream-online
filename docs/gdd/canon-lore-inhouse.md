@@ -166,7 +166,7 @@ At **Level 45** (working cap target: Level 50), Dreamers unlock a transformative
 3. **Six-Month Cosmetic Rule:** Every cash-shop cosmetic skin becomes earnable in-game 6 months after release, excluding only the founder-funding limited edition `TrollinlootNScoot` skin and limited-event trophies.
 
 ### Compliance & Ethics Wall (Florida §496.405)
-- `NEEDs` is surfaced strictly as an in-game convenience product. Player-facing interfaces, NPC dialogue, and shop copy **never** frame `NEEDs` as a donation, charity split, tax-deductible contribution, or real-money benefit.
+- `NEEDs` is surfaced strictly as an in-game convenience product. Player-facing interfaces, NPC dialogue, and shop copy frame `NEEDs` strictly as an in-game item.
 - Zero loot boxes, zero gambling upgrades, and zero paid combat power.
 - Swimwear-maximum rating enforcement, zero nudity, 13+ signup age gate, and guardian confirmation for under-18 purchases.
 
