@@ -3,10 +3,10 @@
  * (agy headless, Free Claude Code outbox, Hermes over SSH/SCP, and Console-credit judge).
  */
 
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-import type { JevJobClass } from '../dream-task-router.ts';
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import type { JevJobClass } from "../dream-task-router.ts";
 
 export const GITHUB_PR_URL_REGEX =
   /https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/pull\/\d+/i;
@@ -25,11 +25,13 @@ export interface CommandExecResult {
   stderr: string;
 }
 
-export type CommandRunner = (req: CommandExecRequest) => Promise<CommandExecResult>;
+export type CommandRunner = (
+  req: CommandExecRequest,
+) => Promise<CommandExecResult>;
 
 export interface DispatchJobInput {
   jobId?: string;
-  web?: 'official' | null;
+  web?: "official" | null;
   prompt: string;
   jobClass: JevJobClass;
   lane: string;
@@ -41,9 +43,14 @@ export interface DispatchJobInput {
 }
 
 /** Reasoning effort agy accepts for a lane. `none` means the lane rejects --effort and the flag is omitted. */
-export type LaneEffort = 'low' | 'medium' | 'high' | 'none';
+export type LaneEffort = "low" | "medium" | "high" | "none";
 
-export const LANE_EFFORT_VALUES: readonly LaneEffort[] = ['low', 'medium', 'high', 'none'];
+export const LANE_EFFORT_VALUES: readonly LaneEffort[] = [
+  "low",
+  "medium",
+  "high",
+  "none",
+];
 
 export interface LaneSetting {
   officialWeb?: boolean;
@@ -58,25 +65,31 @@ export interface LaneSetting {
  */
 export function resolveLaneEffort(
   table: { laneSettings?: Record<string, LaneSetting> },
-  lane: string
-): Exclude<LaneEffort, 'none'> | null {
+  lane: string,
+): Exclude<LaneEffort, "none"> | null {
   const effort = table.laneSettings?.[lane.trim()]?.effort;
-  return effort === 'low' || effort === 'medium' || effort === 'high' ? effort : null;
+  return effort === "low" || effort === "medium" || effort === "high"
+    ? effort
+    : null;
 }
 
 /** GitHub token variables that never reach a lane: gh uses its own stored sign-in instead. */
-export const LANE_SCRUBBED_ENV_NAMES = ['GH_TOKEN', 'GITHUB_TOKEN', 'GH_ENTERPRISE_TOKEN'] as const;
+export const LANE_SCRUBBED_ENV_NAMES = [
+  "GH_TOKEN",
+  "GITHUB_TOKEN",
+  "GH_ENTERPRISE_TOKEN",
+] as const;
 
 /** Provider API key/token variables stripped so signed-in CLIs use only their stored login. */
 export const PROVIDER_KEY_SCRUBBED_ENV_NAMES = [
-  'OPENAI_API_KEY',
-  'OPENAI_AUTH_TOKEN',
-  'OPENAI_BEARER_TOKEN',
-  'CODEX_API_KEY',
-  'GEMINI_API_KEY',
-  'GOOGLE_API_KEY',
-  'GOOGLE_GENAI_API_KEY',
-  'ANTHROPIC_API_KEY',
+  "OPENAI_API_KEY",
+  "OPENAI_AUTH_TOKEN",
+  "OPENAI_BEARER_TOKEN",
+  "CODEX_API_KEY",
+  "GEMINI_API_KEY",
+  "GOOGLE_API_KEY",
+  "GOOGLE_GENAI_API_KEY",
+  "ANTHROPIC_API_KEY",
 ] as const;
 
 /**
@@ -85,7 +98,7 @@ export const PROVIDER_KEY_SCRUBBED_ENV_NAMES = [
  */
 export function findExecutableOnPath(
   binaryName: string,
-  env: NodeJS.ProcessEnv = process.env
+  env: NodeJS.ProcessEnv = process.env,
 ): string | null {
   const trimmed = binaryName.trim();
   if (!trimmed) return null;
@@ -98,23 +111,24 @@ export function findExecutableOnPath(
   }
 
   const pathKey =
-    Object.keys(env).find((k) => k.toUpperCase() === 'PATH') ??
-    Object.keys(process.env).find((k) => k.toUpperCase() === 'PATH');
-  const rawPath = (pathKey ? env[pathKey] ?? process.env[pathKey] : process.env.PATH) ?? '';
+    Object.keys(env).find((k) => k.toUpperCase() === "PATH") ??
+    Object.keys(process.env).find((k) => k.toUpperCase() === "PATH");
+  const rawPath =
+    (pathKey ? (env[pathKey] ?? process.env[pathKey]) : process.env.PATH) ?? "";
   const dirs = rawPath
     .split(path.delimiter)
-    .map((d) => d.trim().replace(/^"+|"+$/g, ''))
+    .map((d) => d.trim().replace(/^"+|"+$/g, ""))
     .filter(Boolean);
 
   const hasExt = Boolean(path.extname(trimmed));
   const extensions =
-    process.platform === 'win32'
+    process.platform === "win32"
       ? hasExt
-        ? ['']
-        : ['.exe', '.cmd', '.bat', '']
+        ? [""]
+        : [".exe", ".cmd", ".bat", ""]
       : hasExt
-        ? ['']
-        : ['', '.cmd', '.exe', '.sh'];
+        ? [""]
+        : ["", ".cmd", ".exe", ".sh"];
 
   for (const dir of dirs) {
     for (const ext of extensions) {
@@ -132,14 +146,15 @@ export function findExecutableOnPath(
 }
 
 /** Portable path for the runner's dedicated gh config folder so no other lane on the machine can switch its account. */
-export const RUNNER_GH_CONFIG_DIR_PORTABLE = '%USERPROFILE%\\antigravity\\.fable-kitchen\\gh-runner';
+export const RUNNER_GH_CONFIG_DIR_PORTABLE =
+  "%USERPROFILE%\\antigravity\\.fable-kitchen\\gh-runner";
 
 /** Default absolute path for the runner's dedicated gh config folder. */
 export const DEFAULT_RUNNER_GH_CONFIG_DIR = path.join(
   os.homedir(),
-  'antigravity',
-  '.fable-kitchen',
-  'gh-runner'
+  "antigravity",
+  ".fable-kitchen",
+  "gh-runner",
 );
 
 /**
@@ -148,15 +163,17 @@ export const DEFAULT_RUNNER_GH_CONFIG_DIR = path.join(
  */
 export function resolveRunnerGhConfigDir(
   env: NodeJS.ProcessEnv = process.env,
-  explicitGhConfigDir?: string
+  explicitGhConfigDir?: string,
 ): string {
   if (explicitGhConfigDir && explicitGhConfigDir.trim()) {
     return explicitGhConfigDir.trim();
   }
-  const userProfileKey = Object.keys(env).find((key) => key.toUpperCase() === 'USERPROFILE');
+  const userProfileKey = Object.keys(env).find(
+    (key) => key.toUpperCase() === "USERPROFILE",
+  );
   const userProfile = userProfileKey ? env[userProfileKey]?.trim() : undefined;
   const home = userProfile || os.homedir();
-  return path.join(home, 'antigravity', '.fable-kitchen', 'gh-runner');
+  return path.join(home, "antigravity", ".fable-kitchen", "gh-runner");
 }
 
 /**
@@ -166,13 +183,13 @@ export function resolveRunnerGhConfigDir(
  */
 export function scrubLaneEnv(
   env: NodeJS.ProcessEnv = process.env,
-  ghConfigDir?: string
+  ghConfigDir?: string,
 ): NodeJS.ProcessEnv {
   const scrubbed = new Set<string>(LANE_SCRUBBED_ENV_NAMES);
   const clean: NodeJS.ProcessEnv = {};
   for (const [key, value] of Object.entries(env)) {
     const upper = key.toUpperCase();
-    if (!scrubbed.has(upper) && upper !== 'GH_CONFIG_DIR') {
+    if (!scrubbed.has(upper) && upper !== "GH_CONFIG_DIR") {
       clean[key] = value;
     }
   }
@@ -186,7 +203,7 @@ export function scrubLaneEnv(
  */
 export function scrubSignedInCliEnv(
   env: NodeJS.ProcessEnv = process.env,
-  ghConfigDir?: string
+  ghConfigDir?: string,
 ): NodeJS.ProcessEnv {
   const clean = scrubLaneEnv(env, ghConfigDir);
   const forbidden = new Set<string>(PROVIDER_KEY_SCRUBBED_ENV_NAMES);
@@ -199,12 +216,12 @@ export function scrubSignedInCliEnv(
 }
 
 export type DispatchAdapterName =
-  | 'agy'
-  | 'codex-cli'
-  | 'gemini-cli'
-  | 'free-claude-code'
-  | 'hermes'
-  | 'omniroute-claude-code';
+  | "agy"
+  | "codex-cli"
+  | "gemini-cli"
+  | "free-claude-code"
+  | "hermes"
+  | "omniroute-claude-code";
 
 export interface DispatchPollResult {
   done: boolean;
@@ -228,7 +245,7 @@ export interface DispatchHandle {
   args?: string[];
   scpArgs?: string[];
   sshArgs?: string[];
-  mode: 'headless-cli' | 'outbox-paste-only' | 'ssh-scp-cli';
+  mode: "headless-cli" | "outbox-paste-only" | "ssh-scp-cli";
   httpSessionSupported: boolean;
   note: string;
   poll: () => Promise<DispatchPollResult>;
@@ -262,15 +279,22 @@ export function parsePrUrlFromOutput(output: string): string | null {
  */
 export function parseEyesGateVerdictFromOutput(
   output: string,
-  explicitEyesReport?: string | null
-): { found: boolean; passed: boolean; firstLine: string | null; reason: string } {
-  const candidateSource = explicitEyesReport?.trim() ? explicitEyesReport : output;
+  explicitEyesReport?: string | null,
+): {
+  found: boolean;
+  passed: boolean;
+  firstLine: string | null;
+  reason: string;
+} {
+  const candidateSource = explicitEyesReport?.trim()
+    ? explicitEyesReport
+    : output;
   if (!candidateSource || !candidateSource.trim()) {
     return {
       found: false,
       passed: false,
       firstLine: null,
-      reason: 'Missing Eyes gate report output for design-visual job.',
+      reason: "Missing Eyes gate report output for design-visual job.",
     };
   }
 
@@ -281,7 +305,7 @@ export function parseEyesGateVerdictFromOutput(
 
   // If explicitEyesReport was provided, check its very first non-empty line.
   if (explicitEyesReport && explicitEyesReport.trim()) {
-    const first = lines[0] ?? '';
+    const first = lines[0] ?? "";
     const passed = /^PASS\b/.test(first);
     return {
       found: true,
@@ -301,8 +325,11 @@ export function parseEyesGateVerdictFromOutput(
       (/Eyes gate/i.test(line) && /\b(PASS|FAIL)\b/i.test(line))
     ) {
       const match = line.match(/\b(PASS|FAIL)\b/i);
-      const passed = match ? match[1].toUpperCase() === 'PASS' : false;
-      const normalized = line.replace(/^Eyes gate report:\s*/i, '').replace(/^[-* \t]+/, '').trim();
+      const passed = match ? match[1].toUpperCase() === "PASS" : false;
+      const normalized = line
+        .replace(/^Eyes gate report:\s*/i, "")
+        .replace(/^[-* \t]+/, "")
+        .trim();
       return {
         found: true,
         passed,
@@ -315,7 +342,7 @@ export function parseEyesGateVerdictFromOutput(
   }
 
   // Also check if the very first line of output itself starts with PASS or FAIL
-  const firstLine = lines[0] ?? '';
+  const firstLine = lines[0] ?? "";
   if (/^(PASS|FAIL)\b/.test(firstLine)) {
     const passed = /^PASS\b/.test(firstLine);
     return {
@@ -332,7 +359,7 @@ export function parseEyesGateVerdictFromOutput(
     found: false,
     passed: false,
     firstLine: null,
-    reason: 'Missing Eyes gate PASS report in design-visual job output.',
+    reason: "Missing Eyes gate PASS report in design-visual job output.",
   };
 }
 
@@ -346,14 +373,14 @@ export const INVALID_MODEL_ERROR_REGEX =
 export function detectQuotaOr429Error(
   output: string,
   errorText?: string | null,
-  exitCode?: number | null
+  exitCode?: number | null,
 ): { isQuotaError: boolean; errorSummary: string } {
   if (exitCode === 0) {
-    return { isQuotaError: false, errorSummary: '' };
+    return { isQuotaError: false, errorSummary: "" };
   }
-  const combined = `${output ?? ''}\n${errorText ?? ''}`.trim();
+  const combined = `${output ?? ""}\n${errorText ?? ""}`.trim();
   if (!combined && exitCode !== 429) {
-    return { isQuotaError: false, errorSummary: '' };
+    return { isQuotaError: false, errorSummary: "" };
   }
 
   const quotaRegex =
@@ -366,11 +393,11 @@ export function detectQuotaOr429Error(
         .find((l) => quotaRegex.test(l)) ?? combined.slice(0, 200);
     return {
       isQuotaError: true,
-      errorSummary: matchingLine || 'HTTP 429 quota exceeded',
+      errorSummary: matchingLine || "HTTP 429 quota exceeded",
     };
   }
 
-  return { isQuotaError: false, errorSummary: '' };
+  return { isQuotaError: false, errorSummary: "" };
 }
 
 /**
@@ -380,11 +407,13 @@ export function formatCliQuotaOrSignInFailure(
   cliName: string,
   output: string,
   errorText?: string | null,
-  exitCode?: number | null
+  exitCode?: number | null,
 ): string | null {
   const detected = detectQuotaOr429Error(output, errorText, exitCode);
   if (!detected.isQuotaError) return null;
-  if (/RESOURCE_EXHAUSTED\s*\(code 429\)/i.test(`${output}\n${errorText ?? ''}`)) {
+  if (
+    /RESOURCE_EXHAUSTED\s*\(code 429\)/i.test(`${output}\n${errorText ?? ""}`)
+  ) {
     return null;
   }
   return `AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): ${cliName} quota or sign-in failure: ${detected.errorSummary.replace(/"/g, "'")}"}`;

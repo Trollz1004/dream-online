@@ -40,6 +40,7 @@ Format rules:
 
 ```markdown
 # Fix HUD spacing and add unit test
+
 lane: claude-sonnet-5-5
 repo: dream-online
 
