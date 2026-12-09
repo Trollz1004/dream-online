@@ -430,7 +430,7 @@ def run_triposg(
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--image-input", type=str, required=True)
-    parser.add_argument("--output-path", type=str, default="./output.glb")
+    parser.add_argument("--output-path", type=str, default="")
     parser.add_argument("--weights-dir", type=str, default="")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--num-inference-steps", type=int, default=25)
@@ -443,6 +443,10 @@ if __name__ == "__main__":
     os.environ.setdefault("U2NET_HOME", os.path.join(base_dir, "weights", "u2net"))
     triposg_weights_dir = args.weights_dir or os.path.join(base_dir, "NEVER-SHIP-TripoSG", "weights", "TripoSG")
 
+    never_ship = os.path.realpath(os.path.join(base_dir, "NEVER-SHIP-TripoSG"))
+    output_path = os.path.realpath(args.output_path or os.path.join(never_ship, "output.glb"))
+    if os.path.commonpath([never_ship, output_path]) != never_ship:
+        raise ValueError("TripoSG output must stay inside NEVER-SHIP-TripoSG")
     rmbg_session = rembg.new_session("u2net")
     pipe = TripoSGPipeline.from_pretrained(triposg_weights_dir).to("cuda", torch.float16)
     mesh = run_triposg(
@@ -455,9 +459,9 @@ if __name__ == "__main__":
         faces=args.faces,
         octree_depth=args.octree_depth,
     )
-    os.makedirs(os.path.dirname(os.path.abspath(args.output_path)), exist_ok=True)
-    mesh.export(args.output_path)
-    print(f"Mesh saved to {args.output_path}")
+    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+    mesh.export(output_path)
+    print(f"Mesh saved to {output_path}")
 '''
     inf_script_path.write_text(inf_script_code, encoding="utf-8")
     log("PATCHED NEVER-SHIP-TripoSG/repos/TripoSG/scripts/inference_triposg.py -> local weights + rembg u2net only")
@@ -853,7 +857,10 @@ def main() -> None:
     if args.smoke_test:
         results = run_smoke_tests(venv_py, args.experimental_triposg)
         summary_path = BASE_DIR / "smoke-test" / "smoke-test-summary.json"
-        summary_path.write_text(json.dumps(results, indent=2), encoding="utf-8")
+        summary_path.write_text(json.dumps({"TripoSR": results["TripoSR"]}, indent=2), encoding="utf-8")
+        if args.experimental_triposg:
+            sg_summary = BASE_DIR / "NEVER-SHIP-TripoSG" / "smoke-test" / "smoke-test-summary.json"
+            sg_summary.write_text(json.dumps({"TripoSG": results["TripoSG"]}, indent=2), encoding="utf-8")
         log(f"Smoke test summary written to %USERPROFILE%\\dream-studio-converter\\smoke-test\\smoke-test-summary.json")
 
     log("=== DREAM Studio Converter Installer Finished Cleanly ===")
