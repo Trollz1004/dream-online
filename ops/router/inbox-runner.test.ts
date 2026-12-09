@@ -1950,6 +1950,22 @@ test("web official waits queued when every official lane has quota failure", asy
   assert.ok(!result.called.includes("last-resort"));
 });
 
+test("web official retries a queued ticket using its existing worktree", async () => {
+  const result = await runOfficialWebTicket(
+    "lane: mechanical",
+    new Set([
+      "gemini-4-hydrogen-low",
+      "gemini-pro-orchestrator-argon",
+      "gemini-4-carbon",
+      "gemini-4-neon",
+      "codex",
+    ]),
+    true,
+  );
+  assert.equal(result.retryStatus, "done");
+  assert.equal(result.worktreeAdds, 1);
+});
+
 test("codex search flag is exclusive to web official tickets", async () => {
   const { buildCodexCliCommand } = await import("./adapters/codex-cli.ts");
   assert.ok(
@@ -1962,7 +1978,11 @@ test("codex search flag is exclusive to web official tickets", async () => {
   );
 });
 
-async function runOfficialWebTicket(header: string, quota: Set<string>) {
+async function runOfficialWebTicket(
+  header: string,
+  quota: Set<string>,
+  retry = false,
+) {
   const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "web-official-"));
   try {
     const inboxDir = path.join(tmpRoot, "inbox");
@@ -2000,8 +2020,41 @@ async function runOfficialWebTicket(header: string, quota: Set<string>) {
         };
       },
     };
+    let worktreeAdds = 0;
+    const worktreePath = path.join(tmpRoot, "DREAM-Engine-wt-inbox-web");
     const { runner: commandRunner } = createMockInboxCommandRunner({
       ghSignedIn: true,
+      branchPushed: false,
+      respond: (req) => {
+        if (
+          req.command === "git" &&
+          req.args[0] === "worktree" &&
+          req.args[1] === "add"
+        ) {
+          worktreeAdds++;
+          if (worktreeAdds > 1)
+            return {
+              exitCode: 1,
+              stdout: "",
+              stderr: "worktree already exists",
+            };
+          fs.mkdirSync(worktreePath, { recursive: true });
+        }
+        if (
+          req.command === "git" &&
+          req.args[0] === "worktree" &&
+          req.args[1] === "list"
+        ) {
+          return {
+            exitCode: 0,
+            stdout: worktreeAdds
+              ? `worktree ${worktreePath}\nHEAD abc\nbranch refs/heads/ai/inbox/web\n\n`
+              : "",
+            stderr: "",
+          };
+        }
+        return undefined;
+      },
     });
     const runner = new InboxRunner({
       inboxDir,
@@ -2012,9 +2065,24 @@ async function runOfficialWebTicket(header: string, quota: Set<string>) {
       now: () => new Date("2026-12-08T12:00:00Z"),
     });
     const result = await runner.tick();
+    let retryStatus: string | undefined;
+    if (retry) {
+      quota.clear();
+      const retryRunner = new InboxRunner({
+        inboxDir,
+        worktreeParentDir: tmpRoot,
+        decisionsLogPath: path.join(tmpRoot, "decisions.log"),
+        adapter,
+        commandRunner,
+        now: () => new Date("2026-12-09T12:00:00Z"),
+      });
+      retryStatus = (await retryRunner.tick()).status;
+    }
     return {
       called,
       status: result.status,
+      retryStatus,
+      worktreeAdds,
       queued: fs.existsSync(path.join(folders.queued, "web.md")),
     };
   } finally {

@@ -3314,18 +3314,57 @@ export class InboxRunner {
 
         // Create worktree under %USERPROFILE%\antigravity\<repo prefix><id> on branch ai/inbox/<id> from base,
         // inside the target repo (dream-online or ANTIGRAVITY).
-        const worktreeAddRes = await this.runCommand({
-          command: "git",
-          args: [
-            "worktree",
-            "add",
-            "-B",
-            branchName,
-            worktreePath,
-            configuredBase,
-          ],
-          cwd: repoTarget.root,
-        });
+        let reuseWorktree = false;
+        let existingBranch = false;
+        if (parsed.web === "official") {
+          const listed = await this.runCommand({
+            command: "git",
+            args: ["worktree", "list", "--porcelain"],
+            cwd: repoTarget.root,
+          });
+          if (listed.exitCode === 0) {
+            reuseWorktree = listed.stdout.split(/\r?\n\r?\n/).some((entry) => {
+              const lines = entry.split(/\r?\n/);
+              const location = lines
+                .find((line) => line.startsWith("worktree "))
+                ?.slice(9);
+              return (
+                location !== undefined &&
+                path.resolve(location) === path.resolve(worktreePath) &&
+                lines.includes(`branch refs/heads/${branchName}`)
+              );
+            });
+          }
+          if (!reuseWorktree) {
+            const branch = await this.runCommand({
+              command: "git",
+              args: [
+                "show-ref",
+                "--verify",
+                "--quiet",
+                `refs/heads/${branchName}`,
+              ],
+              cwd: repoTarget.root,
+            });
+            existingBranch = branch.exitCode === 0;
+          }
+        }
+        const worktreeAddRes = reuseWorktree
+          ? { exitCode: 0, stdout: "", stderr: "" }
+          : await this.runCommand({
+              command: "git",
+              args: existingBranch
+                ? ["worktree", "add", worktreePath, branchName]
+                : [
+                    "worktree",
+                    "add",
+                    "-B",
+                    branchName,
+                    worktreePath,
+                    configuredBase,
+                  ],
+              cwd: repoTarget.root,
+            });
 
         // Code map: after the worktree is made and before the lane starts. Never blocks the task.
         const codemapStatus: CodemapStatus =
