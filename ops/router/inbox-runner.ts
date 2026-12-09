@@ -263,6 +263,8 @@ export interface ParsedInboxTask {
   fileName: string;
   title: string;
   forcedLane: string | null;
+  web: 'official' | null;
+  headerError: string | null;
   forcedModel?: string | null;
   role: string | null;
   skills: string[];
@@ -298,6 +300,7 @@ export type InboxTickStatus =
   | 'refused-gh-auth'
   | 'refused-gh-owner'
   | 'refused-onedrive-inbox'
+  | 'refused-malformed-header'
   | 'refused-unknown-repo'
   | 'refused-repo-root-missing'
   | 'parked-for-judge';
@@ -660,6 +663,8 @@ export function parseInboxTaskFile(rawContent: string, fileName: string): Parsed
   let title = '';
   let forcedLane: string | null = null;
   let forcedModel: string | null = null;
+  let web: 'official' | null = null;
+  let headerError: string | null = null;
   let role: string | null = null;
   let skills: string[] = [];
   let repo = DEFAULT_REPO_NAME;
@@ -677,13 +682,17 @@ export function parseInboxTaskFile(rawContent: string, fileName: string): Parsed
         }
         continue;
       }
-      const kvMatch = trimmed.match(/^(title|lane|model|repo|base|inbox|role|skills)\s*:\s*(.*)$/i);
+      const kvMatch = trimmed.match(/^(title|lane|model|repo|base|inbox|role|skills|web)\s*:\s*(.*)$/i);
       if (kvMatch) {
         const key = kvMatch[1].toLowerCase();
         const val = kvMatch[2].trim();
         if (key === 'title' && val) title = val;
         else if (key === 'lane') forcedLane = val || null;
         else if (key === 'model') forcedModel = val || null;
+        else if (key === 'web') {
+          if (val === 'official') web = 'official';
+          else headerError = `Invalid web header: ${val}`;
+        }
         else if (key === 'role') role = val || null;
         else if (key === 'skills') {
           skills = val
@@ -717,6 +726,8 @@ export function parseInboxTaskFile(rawContent: string, fileName: string): Parsed
     fileName,
     title,
     forcedLane,
+    web,
+    headerError,
     forcedModel,
     role,
     skills,
@@ -1758,7 +1769,7 @@ export class InboxRunner {
    * with a log beside it, records the safety decision, and counts it toward the three-failure stop.
    */
   private refuseTaskBeforeRun(params: {
-    status: 'refused-unknown-repo' | 'refused-repo-root-missing';
+    status: 'refused-malformed-header' | 'refused-unknown-repo' | 'refused-repo-root-missing';
     reason: string;
     parsed: ParsedInboxTask;
     oldestFileName: string;
@@ -1804,6 +1815,12 @@ export class InboxRunner {
       transitions: params.transitions,
       attempts: [],
     };
+  }
+
+  private officialWebLane(table: LaneTable, jobClass: JevJobClass, preferred?: string | null, ownHarness?: string): string | null {
+    const row = table.lanes[jobClass];
+    const candidates = [preferred, row?.lane, ...(row?.ladder ?? []), row?.fallback, ...Object.keys(table.laneSettings ?? {})];
+    return candidates.find((lane): lane is string => Boolean(lane && table.laneSettings?.[lane]?.officialWeb === true && !this.router.isLaneCold(lane, this.now()) && (!this.activeHarnesses.has(resolveLaneHarness(table, lane)) || resolveLaneHarness(table, lane) === ownHarness))) ?? null;
   }
 
   private routeTaskWithOptionalForcedLane(
@@ -2584,6 +2601,14 @@ export class InboxRunner {
         const rawContent = fs.readFileSync(runningFilePath, 'utf8');
         const parsed = parseInboxTaskFile(rawContent, candidateFileName);
 
+        if (parsed.headerError) {
+          return { kind: 'early', result: this.refuseTaskBeforeRun({
+            status: 'refused-malformed-header', reason: parsed.headerError, parsed,
+            oldestFileName: candidateFileName, runningFilePath, failedDir: folders.failed,
+            repoName: parsed.repo, repoRoot: null, transitions,
+          }) };
+        }
+
         // Resolve repo: through the repo map (ops/router/repos.json); an unknown repo or a missing root is refused
         const repoResolution = resolveRepoTarget(parsed.repo, {
           map: this.repoMap,
@@ -2711,7 +2736,19 @@ export class InboxRunner {
         }
 
         // Profile the task with the core and select the lane before any worktree exists
-        const routed = this.routeTaskWithOptionalForcedLane(parsed);
+        let routed = this.routeTaskWithOptionalForcedLane(parsed);
+        if (parsed.web === 'official') {
+          const lane = this.officialWebLane(laneTable, routed.decision.job_class, routed.decision.lane);
+          if (!lane) {
+            fs.renameSync(runningFilePath, queuedFilePath);
+            const reason = '[web] waiting: no official web lane free (cooldown, quota, or busy)';
+            fs.writeFileSync(path.join(folders.queued, `${parsed.id}.log`), `${reason}\n`, 'utf8');
+            transitions.push('running -> queued');
+            firstBusyResult = { status: 'busy', taskId: parsed.id, fileName: candidateFileName, repo: repoTarget.name, repoRoot: repoTarget.root, lane: null, jobClass: routed.decision.job_class, decisionHash: routed.decision.task_hash, reason, prUrl: null, prCommentBody: null, requeued: true, requeueCount: 0, quotaFallbackTriggered: false, forcedLaneRequested: parsed.forcedLane, forcedLaneHonoured: false, worktreePath: null, branchName: null, baseBranch: null, worktreeRemoved: false, taskFinalPath: queuedFilePath, logFinalPath: path.join(folders.queued, `${parsed.id}.log`), transitions, attempts: [] };
+            continue;
+          }
+          routed = { ...routed, decision: { ...routed.decision, lane, harness: resolveLaneHarness(laneTable, lane) } };
+        }
         const routedHarness = resolveLaneHarness(laneTable, routed.decision.lane);
         if (
           routed.decision.job_class === 'judge' ||
@@ -2936,7 +2973,7 @@ export class InboxRunner {
               };
 
         let activeRouted = routed;
-        let selectedModel = await this.selectModelBeforeAgyRun(parsed, activeRouted);
+        let selectedModel = parsed.web === 'official' ? { decision: activeRouted.decision, pickedBy: 'fallback' as const, pandaFallbackLogLine: null } : await this.selectModelBeforeAgyRun(parsed, activeRouted);
         let decision = selectedModel.decision;
         let modelPickedBy: ModelPickerSource = selectedModel.pickedBy;
         let lastPandaFallbackLogLine: string | null = selectedModel.pandaFallbackLogLine;
@@ -2957,6 +2994,7 @@ export class InboxRunner {
           : basePromptWithRules;
         let requeueCount = isLivenessRequeue ? 1 : 0;
         let quotaFallbackTriggered = false;
+        let officialWebWaiting = false;
         const attempts: InboxAttemptRecord[] = [];
         const combinedLogs: string[] = [];
 
@@ -3010,6 +3048,7 @@ export class InboxRunner {
           jobId: isLivenessRequeue ? `${parsed.id}-requeue-1` : `${parsed.id}-attempt-1`,
           prompt: currentPrompt,
           jobClass: decision.job_class,
+          web: parsed.web,
           lane: decision.lane,
           harness: activeHarness,
           node: 'Alienware',
@@ -3049,8 +3088,13 @@ export class InboxRunner {
             combinedLogs.push(quotaReport.logLine);
             quotaFallbackTriggered = true;
 
-            const nextLane = this.router.firstWarmRung(decision.job_class, this.now(), decision.lane);
-            if (!nextLane || nextLane === decision.lane) break;
+            const nextLane = parsed.web === 'official'
+              ? this.officialWebLane(loadLaneTable(this.lanesPath), decision.job_class, null, activeHarness)
+              : this.router.firstWarmRung(decision.job_class, this.now(), decision.lane);
+            if (!nextLane || nextLane === decision.lane) {
+              if (parsed.web === 'official') officialWebWaiting = true;
+              break;
+            }
 
             fs.renameSync(runningFilePath, queuedFilePath);
             transitions.push('running -> queued (quota fallback)');
@@ -3065,6 +3109,7 @@ export class InboxRunner {
               jobId: `${parsed.id}-fallback-${attempts.length}`,
               prompt: currentPrompt,
               jobClass: decision.job_class,
+              web: parsed.web,
               lane: decision.lane,
               harness: activeHarness,
               node: 'Alienware',
@@ -3165,7 +3210,13 @@ export class InboxRunner {
         });
 
         // If judge step failed (e.g. task without a PR or fallback exited non-zero), re-queue once then fail if still missing
-        if (!judgeEval.passed && requeueCount === 0) {
+        if (!judgeEval.passed && parsed.web === 'official') {
+          officialWebWaiting = true;
+          if (!this.router.isLaneCold(decision.lane, this.now())) {
+            this.router.reportQuotaError(decision.lane, { message: 'Lane failure; retry after cooldown' }, this.now());
+          }
+        }
+        if (!judgeEval.passed && parsed.web !== 'official' && requeueCount === 0) {
           requeueCount = 1;
           fs.renameSync(runningFilePath, queuedFilePath);
           transitions.push('running -> queued (re-queue 1)');
@@ -3230,7 +3281,7 @@ export class InboxRunner {
         let prCommentBody: string | null = null;
         let taskFinalPath: string;
         let logFinalPath: string;
-        let finalStatus: 'done' | 'failed';
+        let finalStatus: 'done' | 'failed' | 'busy';
         this.livenessRequeuedTaskIds.delete(parsed.id);
 
         // The final state of a task comes from its last attempt.
@@ -3257,7 +3308,14 @@ export class InboxRunner {
               hadPriorProcessOrQuotaFailure ||
               /\b(?:agy|codex-cli|gemini-cli) exit 0\b/i.test(pollResult.output)));
 
-        if (succeeded) {
+        if (officialWebWaiting) {
+          finalStatus = 'busy';
+          taskFinalPath = queuedFilePath;
+          logFinalPath = path.join(folders.queued, `${parsed.id}.log`);
+          fs.renameSync(runningFilePath, taskFinalPath);
+          fs.writeFileSync(logFinalPath, '[web] waiting: official lanes unavailable after quota or failure\n', 'utf8');
+          transitions.push('running -> queued');
+        } else if (succeeded) {
           finalStatus = 'done';
           const lastAttempt = attempts[attempts.length - 1];
           if (lastAttempt) {
@@ -3326,7 +3384,7 @@ export class InboxRunner {
           worktreeRemoved = rmRes.exitCode === 0;
         }
 
-        const finalReason = succeeded
+        const finalReason = officialWebWaiting ? 'Official web lanes unavailable after quota or failure.' : succeeded
           ? decision.reason
           : isLivenessRequeue
             ? `${LANE_PROCESS_MISSING_REASON}; ${judgeEval.failureReason ?? 'Judge check failed.'}`
@@ -3338,7 +3396,7 @@ export class InboxRunner {
           repo: repoTarget.name,
           lane: decision.lane,
           jobClass: decision.job_class,
-          status: finalStatus,
+          status: finalStatus === 'busy' ? 'failed' : finalStatus,
           prUrl: effectivePrUrl,
           exitCode: pollResult.exitCode ?? null,
           finishedAt: this.now().toISOString(),

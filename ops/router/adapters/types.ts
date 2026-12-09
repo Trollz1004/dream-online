@@ -29,6 +29,7 @@ export type CommandRunner = (req: CommandExecRequest) => Promise<CommandExecResu
 
 export interface DispatchJobInput {
   jobId?: string;
+  web?: 'official' | null;
   prompt: string;
   jobClass: JevJobClass;
   lane: string;
@@ -45,6 +46,7 @@ export type LaneEffort = 'low' | 'medium' | 'high' | 'none';
 export const LANE_EFFORT_VALUES: readonly LaneEffort[] = ['low', 'medium', 'high', 'none'];
 
 export interface LaneSetting {
+  officialWeb?: boolean;
   effort?: LaneEffort;
   note?: string;
 }

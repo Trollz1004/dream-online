@@ -27,6 +27,7 @@ import {
 } from './types.ts';
 
 export interface BuildCodexCliCommandInput {
+  web?: 'official' | null;
   prompt: string;
   lane?: string;
   model?: string | null;
@@ -49,6 +50,7 @@ export function buildCodexCliCommand(input: BuildCodexCliCommandInput): BuiltCod
     input.codexExecutable ?? findExecutableOnPath('codex', input.env ?? process.env) ?? 'codex';
   const explicitModel = input.model?.trim() || (input.lane && input.lane !== 'codex' ? input.lane.trim() : '');
   const args = [
+    ...(input.web === 'official' ? ['--search'] : []),
     'exec',
     ...(explicitModel ? ['-m', explicitModel] : []),
     '--dangerously-bypass-approvals-and-sandbox',
@@ -112,6 +114,7 @@ export class CodexCliDispatchAdapter implements DispatchAdapter {
     const sourceEnv = input.env ?? process.env;
     const built = buildCodexCliCommand({
       prompt: input.prompt,
+      web: input.web,
       lane: input.lane,
       model: this.model,
       codexExecutable: this.codexExecutable,
