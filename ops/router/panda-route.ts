@@ -26,13 +26,13 @@ export const DEFAULT_PANDA_MIN_SUCCESS = 0.6;
 export const DEFAULT_PANDA_TIMEOUT_MS = 2_000;
 
 export const DEFAULT_PANDA_POOL: Readonly<Record<string, string>> = Object.freeze({
-  'gemini-3.8-flash': 'openrouter-gemini-3.8-flash',
+  'gemini-4-hydrogen-low': 'openrouter-gemini-3.8-flash',
   'claude-sonnet-5-5': 'claude-sonnet-5.5',
   'claude-opus-5-5': 'claude-opus-5.5',
-  'gemini-4-argon': 'openrouter-gemini-4-argon',
+  'gemini-pro-orchestrator-argon': 'openrouter-gemini-4-argon',
 });
 
-export const ENGINE_FLOOR_MODELS = ['claude-opus-5-5', 'gemini-4-argon'] as const;
+export const ENGINE_FLOOR_MODELS = ['claude-opus-5-5', 'gemini-pro-orchestrator-argon'] as const;
 export type EngineFloorModel = (typeof ENGINE_FLOOR_MODELS)[number];
 
 export type ModelPickerSource = 'header' | 'floor' | 'panda' | 'fallback';

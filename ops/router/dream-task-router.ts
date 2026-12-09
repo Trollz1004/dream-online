@@ -12,6 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   AgyDispatchAdapter,
+  CodexCliDispatchAdapter,
   ConsoleCreditAdapter,
   type ConsoleCreditAdapterOptions,
   detectQuotaOr429Error,
@@ -20,7 +21,9 @@ import {
   type DispatchJobInput,
   type DispatchPollResult,
   FreeClaudeCodeDispatchAdapter,
+  GeminiCliDispatchAdapter,
   HermesDispatchAdapter,
+  INVALID_MODEL_ERROR_REGEX,
   LANE_EFFORT_VALUES,
   type LaneSetting,
   parseEyesGateVerdictFromOutput,
@@ -47,6 +50,7 @@ export const JEV_JOB_CLASSES = [
   'engine',
   'design-visual',
   'research',
+  'review',
   'judge',
   'post-x',
   'youtube-upload',
@@ -61,6 +65,7 @@ export const EXECUTOR_JOB_CLASSES = [
   'code-hard',
   'design-visual',
   'research',
+  'review',
 ] as const;
 
 export type ExecutorJobClass = (typeof EXECUTOR_JOB_CLASSES)[number];
@@ -70,10 +75,14 @@ export function isExecutorJobClass(value: string): value is ExecutorJobClass {
 }
 
 const KNOWN_EXECUTOR_MODEL_LANES = new Set([
-  'gemini-4-argon',
-  'gemini-3.8-flash',
+  'gemini-pro-orchestrator-argon',
+  'gemini-4-carbon',
+  'gemini-4-neon',
+  'gemini-4-hydrogen-low',
   'claude-sonnet-5-5',
   'claude-opus-5-5',
+  'codex',
+  'gemini-cli',
   'grok',
   'youtube-data-api',
 ]);
@@ -267,6 +276,18 @@ const DOC_GUARD_WORK_REGEX = /\b(optimi[sz]e|implement|rewrite|render|animate|si
 
 /** A title starting with Fable: (with optional markdown heading or brackets) is a Fable-class signal. */
 const FABLE_TITLE_PREFIX_REGEX = /^(?:#+\s*)?\[?fable\]?\s*:/i;
+
+/** A title starting with Review: (with optional markdown heading or brackets) or a read-only comment review ticket. */
+const REVIEW_TITLE_PREFIX_REGEX = /^(?:#+\s*)?\[?review\]?\s*:/i;
+const REVIEW_TICKET_KEYWORDS = [
+  'leave one comment',
+  'leaves one comment',
+  'only reads a pull request',
+  'only reads pull request',
+  'never pushes, merges or approves',
+  'read-only pr review',
+  'comment on pull request',
+] as const;
 
 interface ExtractedTaskParts {
   title: string;
@@ -580,6 +601,23 @@ export function profileTask(
     }
   }
 
+  // 4b. Review (read-only PR review that leaves one comment and never pushes, merges or approves)
+  const reviewHits = [
+    ...(REVIEW_TITLE_PREFIX_REGEX.test(parts.title.trim()) ? ['review:'] : []),
+    ...matchKeywordList(lower, REVIEW_TICKET_KEYWORDS),
+  ];
+  if (reviewHits.length > 0) {
+    return {
+      jobClass: 'review',
+      reason: toSingleSentence(
+        `The task is a pull request review that leaves one comment without pushing, merging or approving (${reviewHits.join(', ')}) and is classified as review for Codex CLI then Gemini CLI`
+      ),
+      keywordsMatched: reviewHits,
+      fileTypesNamed,
+      screenshotRequired: false,
+    };
+  }
+
   // 5. Judge (Fable on signed-in Claude Code; when no lane header is given, Fable-class signals are matched against the task title / first line only, never the body)
   if (!hasExplicitExecutorModelLane) {
     const judgeHits = matchJudgeSignals(parts.title);
@@ -824,35 +862,43 @@ export function validateLaneTable(table: LaneTable): { valid: boolean; errors: s
   }
 
   // Verify specific ladder assignments required by Recipe 6
-  if (table.lanes.route?.lane !== 'gemini-3.8-flash' || table.lanes.route?.harness !== 'agy') {
-    errors.push('route must go to gemini-3.8-flash in agy');
+  if (table.lanes.route?.lane !== 'gemini-4-hydrogen-low' || table.lanes.route?.harness !== 'agy') {
+    errors.push('route must go to gemini-4-hydrogen-low in agy');
   }
-  if (table.lanes.mechanical?.lane !== 'gemini-3.8-flash' || table.lanes.mechanical?.harness !== 'agy') {
-    errors.push('mechanical must go to gemini-3.8-flash in agy');
+  if (table.lanes.mechanical?.lane !== 'gemini-4-hydrogen-low' || table.lanes.mechanical?.harness !== 'agy') {
+    errors.push('mechanical must go to gemini-4-hydrogen-low in agy');
   }
   if (table.lanes['code-bulk']?.lane !== 'claude-sonnet-5-5' || table.lanes['code-bulk']?.harness !== 'agy') {
     errors.push('code-bulk must go to claude-sonnet-5-5 in agy');
   }
   if (
-    !['claude-opus-5-5', 'gemini-4-argon'].includes(table.lanes['code-hard']?.lane) ||
+    !['claude-opus-5-5', 'gemini-4-carbon', 'gemini-4-neon', 'gemini-pro-orchestrator-argon'].includes(table.lanes['code-hard']?.lane) ||
     table.lanes['code-hard']?.harness !== 'agy'
   ) {
-    errors.push('code-hard must go to claude-opus-5-5 in agy or gemini-4-argon');
+    errors.push('code-hard must go to claude-opus-5-5 in agy or gemini-pro-orchestrator-argon');
   }
-  if (table.lanes.engine?.lane !== 'gemini-4-argon') {
-    errors.push('engine must go to gemini-4-argon');
+  if (table.lanes.engine?.lane !== 'gemini-pro-orchestrator-argon') {
+    errors.push('engine must go to gemini-pro-orchestrator-argon');
   }
   if (
-    !['claude-opus-5-5', 'gemini-4-argon'].includes(table.lanes['design-visual']?.lane) ||
+    !['claude-opus-5-5', 'gemini-4-neon', 'gemini-4-carbon', 'gemini-pro-orchestrator-argon'].includes(table.lanes['design-visual']?.lane) ||
     table.lanes['design-visual']?.postGate !== 'eyes'
   ) {
-    errors.push('design-visual must go to claude-opus-5-5 or gemini-4-argon and be followed by the Eyes gate');
+    errors.push('design-visual must go to claude-opus-5-5 or gemini-pro-orchestrator-argon and be followed by the Eyes gate');
   }
   if (
-    !['claude-opus-5-5', 'gemini-4-argon'].includes(table.lanes.research?.lane) ||
+    !['claude-opus-5-5', 'gemini-4-neon', 'gemini-4-carbon', 'gemini-pro-orchestrator-argon'].includes(table.lanes.research?.lane) ||
     !table.lanes.research?.officialOnly
   ) {
     errors.push('research must go to Opus or Argon through official lanes only');
+  }
+  if (
+    table.lanes.review?.lane !== 'codex' ||
+    table.lanes.review?.harness !== 'codex-cli' ||
+    table.lanes.review?.ladder?.[0] !== 'codex' ||
+    table.lanes.review?.ladder?.[1] !== 'gemini-cli'
+  ) {
+    errors.push('review must go to codex on codex-cli with ladder codex, then gemini-cli');
   }
   if (
     table.lanes.judge?.lane !== 'fable' ||
@@ -1488,12 +1534,21 @@ export class JevRouter {
     const markedAt = now.toISOString();
     const until = untilDate.toISOString();
 
-    // Determine whether this lane belongs to the shared agy-claude quota group
+    const rawReason =
+      typeof errorInput === 'string'
+        ? errorInput
+        : errorInput instanceof Error
+          ? errorInput.message
+          : errorInput?.message ?? `HTTP 429 quota cooldown (${hours}h)`;
+    const isInvalidModelError = INVALID_MODEL_ERROR_REGEX.test(rawReason);
+
+    // Determine whether this lane belongs to the shared agy-claude quota group.
+    // An invalid/unknown model error marks only that single lane cold, not sibling lanes.
     const agyClaudeGroup = table.quotaGroups?.['agy-claude'];
     const isSharedAgyClaude =
-      agyClaudeGroup?.sharedQuota && agyClaudeGroup.lanes.includes(lane);
+      !isInvalidModelError && Boolean(agyClaudeGroup?.sharedQuota && agyClaudeGroup.lanes.includes(lane));
 
-    const affectedLanes = isSharedAgyClaude ? [...agyClaudeGroup.lanes] : [lane];
+    const affectedLanes = isSharedAgyClaude ? [...agyClaudeGroup!.lanes] : [lane];
     const quotaGroup = isSharedAgyClaude ? 'agy-claude' : this.findQuotaGroupForLane(table, lane);
 
     const logLine = sanitizeDecisionLogText(
@@ -1505,12 +1560,6 @@ export class JevRouter {
       })
     );
 
-    const rawReason =
-      typeof errorInput === 'string'
-        ? errorInput
-        : errorInput instanceof Error
-          ? errorInput.message
-          : errorInput?.message ?? `HTTP 429 quota cooldown (${hours}h)`;
     const cleanReason = sanitizeDecisionLogText(`${logLine} | ${rawReason}`);
 
     for (const targetLane of affectedLanes) {
@@ -1640,7 +1689,7 @@ export class JevRouter {
         options?.requestedTargetLane === 'fable' ||
         options?.requestedTargetLane === 'judge')
     ) {
-      candidateLane = row.lane; // gemini-3.8-flash in agy
+      candidateLane = row.lane; // gemini-4-hydrogen-low in agy
       reasonParts.push(
         'Guard enforced: judge (fable on signed-in Claude Code) never receives a route task or the router own routing decisions.'
       );
@@ -1651,8 +1700,11 @@ export class JevRouter {
       candidateLane = 'youtube-data-api';
     }
 
-    // Enforce research uses official lanes only (claude-opus-5-5 or gemini-4-argon in agy)
-    if (jobClass === 'research' && !['claude-opus-5-5', 'gemini-4-argon'].includes(candidateLane)) {
+    // Enforce research uses official lanes only (claude-opus-5-5, gemini-4-neon, gemini-4-carbon, or gemini-pro-orchestrator-argon in agy)
+    if (
+      jobClass === 'research' &&
+      !['claude-opus-5-5', 'gemini-4-neon', 'gemini-4-carbon', 'gemini-pro-orchestrator-argon'].includes(candidateLane)
+    ) {
       candidateLane = row.lane;
       reasonParts.push('Guard enforced: research uses official Opus or Argon lanes only.');
     }
@@ -1710,6 +1762,7 @@ export class JevRouter {
       };
     }
 
+    const selectedHarness = resolveLaneHarness(table, selectedLane);
     const decision: DecisionRecord = {
       timestamp: now.toISOString(),
       task_hash: taskHash,
@@ -1718,7 +1771,7 @@ export class JevRouter {
       jobClass,
       lane: selectedLane,
       node: row.node,
-      harness: row.harness,
+      harness: selectedHarness,
       headless: row.headless,
       post_gate: row.postGate,
       reason: sanitizedReason,
@@ -1759,6 +1812,12 @@ export class JevRouter {
       if (options?.adapter) return options.adapter;
       if (options?.adapters?.[decision.lane]) return options.adapters[decision.lane]!;
       if (options?.adapters?.[decision.harness]) return options.adapters[decision.harness]!;
+      if (decision.harness === 'codex-cli') {
+        return new CodexCliDispatchAdapter();
+      }
+      if (decision.harness === 'gemini-cli') {
+        return new GeminiCliDispatchAdapter();
+      }
       if (decision.harness === 'hermes') {
         return new HermesDispatchAdapter();
       }

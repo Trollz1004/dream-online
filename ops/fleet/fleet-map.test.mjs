@@ -51,16 +51,17 @@ const FORBIDDEN_OLD_IP = ['192', '168', '0', '8'].join('.');
 const FORBIDDEN_OLD_NODE_RE = new RegExp(['sabre' + 'tooth', 'saber' + 'tooth'].join('|'), 'i');
 const LOOPBACK_HOST = ['127', '0', '0', '1'].join('.');
 
-test('fleet-map.json defines only alienware (192.168.0.40) and t5500 (192.168.0.15) with zero retired node references', () => {
+test('fleet-map.json defines alienware (192.168.0.40), t5500 (192.168.0.15), and i9 (192.168.0.74) with zero retired node references', () => {
   const raw = fs.readFileSync(FLEET_MAP_PATH, 'utf8');
   assert.ok(!FORBIDDEN_OLD_NODE_RE.test(raw), 'fleet-map.json must never mention the retired third node');
   assert.ok(!raw.includes(FORBIDDEN_OLD_IP), 'fleet-map.json must never contain the retired third-node IP');
 
   const map = loadFleetMap();
-  assert.deepEqual(Object.keys(map.nodes).sort(), ['alienware', 't5500']);
+  assert.deepEqual(Object.keys(map.nodes).sort(), ['alienware', 'i9', 't5500']);
   assert.equal(getNodeHost('alienware'), '192.168.0.40');
   assert.equal(getNodeHost('t5500'), '192.168.0.15');
-  assert.deepEqual(getAllowedNodeHosts().sort(), ['192.168.0.15', '192.168.0.40']);
+  assert.equal(getNodeHost('i9'), '192.168.0.74');
+  assert.deepEqual(getAllowedNodeHosts().sort(), ['192.168.0.15', '192.168.0.40', '192.168.0.74']);
 });
 
 test('every service in fleet-map.json has all required fields and valid node/scope/bind', () => {
@@ -71,7 +72,7 @@ test('every service in fleet-map.json has all required fields and valid node/sco
     for (const key of REQUIRED_SERVICE_KEYS) {
       assert.ok(Object.hasOwn(svc, key), `service ${svc.id} is missing key ${key}`);
     }
-    assert.ok(svc.node === 'alienware' || svc.node === 't5500', `invalid node on ${svc.id}`);
+    assert.ok(['alienware', 't5500', 'i9'].includes(svc.node), `invalid node on ${svc.id}`);
     assert.equal(typeof svc.port, 'number');
     assert.ok(svc.port > 0 && svc.port <= 65535);
     assert.ok(
@@ -178,11 +179,13 @@ test('PowerShell fleet scripts print [DRY RUN] by default without modifying the 
   }
 });
 
-test('docs/house/ADDRESS-DOCTRINE.md exists and documents 192.168.0.XX:XXXX, fleet-map.json, lan-guarded, and 127.0.0.1 exceptions', () => {
+test('docs/house/ADDRESS-DOCTRINE.md exists and documents 192.168.0.XX:XXXX, all three active nodes, fleet-map.json, lan-guarded, and 127.0.0.1 exceptions', () => {
   const docPath = path.join(REPO_ROOT, 'docs', 'house', 'ADDRESS-DOCTRINE.md');
   const text = fs.readFileSync(docPath, 'utf8');
   assert.match(text, /192\.168\.0\.40/);
   assert.match(text, /192\.168\.0\.15/);
+  assert.match(text, /192\.168\.0\.74/);
+  assert.doesNotMatch(text, /Only two nodes exist/i);
   assert.match(text, /ops\/fleet\/fleet-map\.json/);
   assert.match(text, /lan-guarded/);
   assert.match(text, /5432/);
@@ -193,7 +196,7 @@ test('docs/house/ADDRESS-DOCTRINE.md exists and documents 192.168.0.XX:XXXX, fle
   assert.ok(!text.includes(LOOPBACK_HOST + ':8000'));
 });
 
-test('Stage E1: fleet-map.json includes spine and githubAccount/repos/harnesses on alienware and t5500', () => {
+test('Stage E1: fleet-map.json includes spine and githubAccount/repos/harnesses on alienware, t5500, and i9 (Trollz1004 lane only)', () => {
   const map = loadFleetMap();
   assert.equal(map.spine, 'docs/house/SPINE.md');
 
@@ -205,6 +208,9 @@ test('Stage E1: fleet-map.json includes spine and githubAccount/repos/harnesses 
   const expectedT5500Repos = [
     'Trollz1004/ANTIGRAVITY',
     'Trollz1004/dream-online',
+  ];
+  const expectedI9Repos = [
+    'Trollz1004/ANTIGRAVITY',
   ];
   const expectedAlienwareHarnesses = [
     'agy',
@@ -225,6 +231,14 @@ test('Stage E1: fleet-map.json includes spine and githubAccount/repos/harnesses 
     'openclaw',
     'omniroute',
   ];
+  const expectedI9Harnesses = [
+    'claude-code',
+    'hermes',
+    'freebuff',
+    'codex',
+    'ollama',
+    'pinokio',
+  ];
 
   const aw = getNode('alienware');
   assert.equal(aw.name, 'Alienware');
@@ -243,6 +257,26 @@ test('Stage E1: fleet-map.json includes spine and githubAccount/repos/harnesses 
   assert.equal(t5.githubAccount, 'Trollz1004');
   assert.deepEqual(t5.repos, expectedT5500Repos);
   assert.deepEqual(t5.harnesses, expectedT5500Harnesses);
+
+  const i9 = getNode('i9');
+  assert.equal(i9.id, 'i9');
+  assert.equal(i9.name, 'i9 (RTX 4070 Ti)');
+  assert.equal(i9.host, '192.168.0.74');
+  assert.equal(i9.ip, '192.168.0.74');
+  assert.equal(i9.role, 'mission-os-and-streaming');
+  assert.equal(i9.githubAccount, 'Trollz1004');
+  assert.deepEqual(i9.repos, expectedI9Repos);
+  assert.deepEqual(i9.harnesses, expectedI9Harnesses);
+  assert.deepEqual(Object.keys(i9).sort(), [
+    'githubAccount',
+    'harnesses',
+    'host',
+    'id',
+    'ip',
+    'name',
+    'repos',
+    'role',
+  ]);
 });
 
 test('Stage E1: ESM and CJS loaders export getSpinePath, getNodeRepos, getNodeHarnesses and snake_case aliases', () => {
@@ -276,6 +310,11 @@ test('Stage E1: ESM and CJS loaders export getSpinePath, getNodeRepos, getNodeHa
     'Trollz1004/dream-online',
   ]);
   assert.deepEqual(cjsFleet.get_node_repos('t5500'), esmFleet.get_node_repos('t5500'));
+  assert.deepEqual(esmFleet.getNodeRepos('i9'), [
+    'Trollz1004/ANTIGRAVITY',
+  ]);
+  assert.deepEqual(cjsFleet.getNodeRepos('i9'), esmFleet.getNodeRepos('i9'));
+  assert.deepEqual(cjsFleet.get_node_repos('i9'), esmFleet.get_node_repos('i9'));
 
   assert.deepEqual(esmFleet.getNodeHarnesses('alienware'), [
     'agy',
@@ -298,6 +337,16 @@ test('Stage E1: ESM and CJS loaders export getSpinePath, getNodeRepos, getNodeHa
     'omniroute',
   ]);
   assert.deepEqual(cjsFleet.get_node_harnesses('t5500'), esmFleet.get_node_harnesses('t5500'));
+  assert.deepEqual(esmFleet.getNodeHarnesses('i9'), [
+    'claude-code',
+    'hermes',
+    'freebuff',
+    'codex',
+    'ollama',
+    'pinokio',
+  ]);
+  assert.deepEqual(cjsFleet.getNodeHarnesses('i9'), esmFleet.getNodeHarnesses('i9'));
+  assert.deepEqual(cjsFleet.get_node_harnesses('i9'), esmFleet.get_node_harnesses('i9'));
 
   // Defensive copy check: mutating returned arrays must not mutate cached map
   const reposCopy = esmFleet.getNodeRepos('alienware');
@@ -310,18 +359,18 @@ test('Stage E1: ESM and CJS loaders export getSpinePath, getNodeRepos, getNodeHa
 
 test('loader test: every service in fleet-map.json has node, 192.168.0.x address, port, owner task name, and unconfirmed 2026-11-20 markers', () => {
   const map = loadFleetMap();
-  assert.equal(map.updated, '2026-11-20');
+  assert.equal(map.updated, '2026-12-01');
   assert.equal(map.services.length, 31, 'all 31 existing services must be retained without deletion');
 
   const forbiddenEntryRe = /sabretooth|sabertooth|grin-droid|grindroid|mira|trolly/i;
   for (const svc of map.services) {
     assert.ok(!forbiddenEntryRe.test(svc.id) && !forbiddenEntryRe.test(svc.name), `forbidden entry ${svc.id}`);
-    assert.ok(svc.node === 'alienware' || svc.node === 't5500', `${svc.id} must declare valid node`);
+    assert.ok(['alienware', 't5500', 'i9'].includes(svc.node), `${svc.id} must declare valid node`);
 
-    const expectedIp = svc.node === 'alienware' ? '192.168.0.40' : '192.168.0.15';
+    const expectedIp = getNodeHost(svc.node);
     assert.equal(svc.host, expectedIp, `${svc.id} host must be ${expectedIp}, never localhost or loopback`);
     assert.equal(svc.address, expectedIp, `${svc.id} address must be ${expectedIp}, never localhost or loopback`);
-    assert.match(svc.address, /^192\.168\.0\.(40|15)$/, `${svc.id} address must be 192.168.0.40 or 192.168.0.15`);
+    assert.match(svc.address, /^192\.168\.0\.(40|15|74)$/, `${svc.id} address must be 192.168.0.40, 192.168.0.15, or 192.168.0.74`);
 
     assert.equal(typeof svc.port, 'number', `${svc.id} port must be a number`);
     assert.ok(Number.isInteger(svc.port) && svc.port > 0 && svc.port <= 65535, `${svc.id} port must be valid TCP port`);

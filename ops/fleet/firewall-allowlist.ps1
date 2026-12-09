@@ -2,11 +2,11 @@
 <#
 .SYNOPSIS
     Configures inbound Windows Firewall rules for LAN fleet ports limited to
-    Alienware (192.168.0.40) and T5500 (192.168.0.15).
+    Alienware (192.168.0.40), T5500 (192.168.0.15), and i9 (192.168.0.74).
 
 .DESCRIPTION
     Reads ops/fleet/fleet-map.json and creates one inbound TCP allow rule per LAN
-    service port, scoped strictly to -RemoteAddress 192.168.0.15,192.168.0.40.
+    service port, scoped strictly to -RemoteAddress 192.168.0.15,192.168.0.40,192.168.0.74.
     Services marked "this machine only" (Postgres 5432, Redis 6379, Obsidian REST 27123)
     bind 127.0.0.1 and never receive an inbound LAN firewall rule.
 
@@ -15,7 +15,7 @@
 [CmdletBinding()]
 param(
     [switch]$Apply,
-    [ValidateSet('all', 'alienware', 't5500')]
+    [ValidateSet('all', 'alienware', 't5500', 'i9')]
     [string]$Node = 'all',
     [string]$FleetMapPath = '',
     [switch]$NoRun
@@ -31,7 +31,7 @@ function Get-FleetFirewallPlan {
         [string]$TargetNode = $Node
     )
     $map = Get-Content -LiteralPath $MapPath -Raw | ConvertFrom-Json
-    $remoteAddresses = @('192.168.0.15', '192.168.0.40')
+    $remoteAddresses = @($map.nodes.PSObject.Properties | ForEach-Object { [string]$_.Value.host } | Where-Object { $_ } | Sort-Object -Unique)
     $rules = @()
     $skippedLoopback = @()
 

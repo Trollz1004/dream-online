@@ -11,7 +11,7 @@ export const HOUSE_MOTION_RULE_PATH = 'docs/house/HOUSE-MOTION-RULE.md';
 export const HOUSE_MOTION_RULE_HEADER =
   'Canonical copy. The drop box copy is the draft; this file is what lanes read.';
 export const HOUSE_MOTION_RULE_SHA256 =
-  '823d60135160daa8f514e85622958063d3a8626eb3feffc1adeaaacc5f2c22e9';
+  'a97f82e5eab300b97ebc1717ff7bea81bb29715d63d6ef7c9c97616cde32170a';
 
 export const PAYMENT_ACCOUNTS_RULE_PATH = 'docs/house/PAYMENT-ACCOUNTS-RULE.md';
 export const PAYMENT_ACCOUNTS_RULE_HEADER =
@@ -171,7 +171,6 @@ export function checkDefinitionContent(relPath: string, content: string): string
     'docs/house/PAYMENT-ACCOUNTS-RULE.md',
     'Read before any design, site, dashboard or header job. Pointers only; do not restate rules here.',
     'Current beats existing: fetch and pull main first; origin main wins over clone, cache, journal and definition file; a clone that cannot fast-forward stops and reports',
-    'ops/handoffs/FABLE-HANDOFFS-2026-11-06.md',
   ];
 
   for (const needle of requiredSubstrings) {

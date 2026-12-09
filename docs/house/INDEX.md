@@ -2,7 +2,7 @@
 
 The one front door. Any Claude, any lane, any session: read this page first, then open only what the job needs. This page holds pointers, never rule text.
 
-Checked 2026-11-24 by Fable. Backticks mark a path in this repository and nothing else, so a check can prove every one exists.
+Checked 2026-12-01 by Gemini 4 Carbon. Backticks mark a path in this repository and nothing else, so a check can prove every one exists.
 
 ## How to use this page
 
@@ -21,6 +21,7 @@ One fact has one home. If the same fact sits in two places, keep the home, repla
 ## Rules
 
 - `docs/house/SPINE.md`: pointers to every rule file (the House, addresses, nodes, pipeline, trusted models, motion, payment accounts).
+- `docs/house/MOTION-GRAMMAR.md`: how the reference page moves, in numbers; read with the motion rule before any site or dashboard build.
 - `docs/standards/AGENT-STANDARD.md`: the standard every agent follows.
 - `AGENTS.md` and `CLAUDE.md`: the short routers each agent program loads.
 - Payments are settled and are not re-audited. The record is docs/PAYMENTS-TRUTH.md in the repository Trollz1004/ANTIGRAVITY.
@@ -28,7 +29,7 @@ One fact has one home. If the same fact sits in two places, keep the home, repla
 ## Nodes, addresses, ports, repositories
 
 - `ops/fleet/fleet-map.json`: the only source for nodes, services and ports. Never copy an address out of it into another doc.
-- `docs/house/NODES.md` and `docs/house/ADDRESS-DOCTRINE.md`: what each node is for and how addresses are written.
+- `docs/house/NODES.md` and `docs/house/ADDRESS-DOCTRINE.md`: what each of the three fleet nodes (Alienware, T5500, and the i9 Mission OS and live-stream node) is for and how addresses are written.
 - `ops/router/repos.json`: the repositories the wheel may work in.
 - Platform code (the date app and OnlineRecycle) is in Trollz1004/ANTIGRAVITY. Lane reports are in Trollz1004/dream-intake. Private lanes are not indexed here on purpose.
 
@@ -43,7 +44,7 @@ One fact has one home. If the same fact sits in two places, keep the home, repla
 
 ## Finding code without reading all of it
 
-- The starter kit connection, named kit: `ops/kit/server.mjs`, with its method card `ops/kit/METHOD.md`. Ask it first: map_search and map_section find code, memory_search and memory_add keep notes, role_get and method_get load one role and one method.
+- The house and starter kit connection, named kit: `ops/kit/server.mjs`, with its method card `ops/kit/METHOD.md` (stdio by default, or LAN streamable HTTP on the Alienware house address when HOUSE_MCP_HTTP is on and HOUSE_MCP_KEY is set). Ask it first: house_index and house_search read house rules and standards, map_search and map_section find code, skills_list and skills_get read repo and OneDrive AGENCY SKILLS, memory_search and memory_add keep notes, role_get and method_get load one role and one method, and wheel_status and wheel_queue check or queue wheel inbox tickets.
 - `ops/codemap`: the code map the kit searches, with its tests.
 - Open a file only after the map has named it.
 
@@ -76,6 +77,8 @@ The live list is the session's own tool list. Used so far: the link to the Alien
 - LOG.md and the session-logs folder in claude-to-claude are the record of each session.
 - The router's decisions log: written at run time into ops/router on the Alienware as decisions.log. It is not tracked in this repository.
 - `ops/node/JOURNAL.md`: the Alienware node's journal.
+- The marketing team log: marketing/team/README.md in Trollz1004/ANTIGRAVITY.
+- `ops/handoffs/SCOUT-MCP-TASKS-2026-11-25.md`: read-only scout of whether the kitchen can hand results back through the MCP Tasks extension instead of a timer (2026-11-25).
 
 ## Products
 

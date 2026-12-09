@@ -48,6 +48,24 @@ export interface BuiltAgyCommand {
   command: string;
   args: string[];
   sanitizedPrompt: string;
+  modelId: string;
+}
+
+/**
+ * Turns a lane name and an effort into the effective model id agy uses
+ * (for example `gemini-4-carbon` with effort `high` -> `gemini-4-carbon-high`,
+ * `gemini-4-neon` with effort `high` -> `gemini-4-neon-high`,
+ * `gemini-4-hydrogen-low` with no `--effort` -> `gemini-4-hydrogen-low`,
+ * `gemini-pro-orchestrator-argon` with no `--effort` -> `gemini-pro-orchestrator-argon`).
+ */
+export function resolveAgyModelId(
+  lane: string,
+  effort?: 'low' | 'medium' | 'high' | null
+): string {
+  const trimmed = lane.trim();
+  if (!effort) return trimmed;
+  const suffix = `-${effort}`;
+  return trimmed.endsWith(suffix) ? trimmed : `${trimmed}${suffix}`;
 }
 
 /**
@@ -57,6 +75,7 @@ export interface BuiltAgyCommand {
 export function buildAgyCommand(input: BuildAgyCommandInput): BuiltAgyCommand {
   const sanitizedPrompt = replaceDoubleQuotesWithSingle(input.prompt).replace(/\0/g, '');
   const printTimeout = input.printTimeout ?? '20m';
+  const modelId = resolveAgyModelId(input.lane, input.effort);
   const args = [
     '--model',
     input.lane,
@@ -72,6 +91,7 @@ export function buildAgyCommand(input: BuildAgyCommandInput): BuiltAgyCommand {
     command: input.agyExecutable ?? 'agy.exe',
     args,
     sanitizedPrompt,
+    modelId,
   };
 }
 
@@ -95,12 +115,41 @@ export const defaultCommandRunner: CommandRunner = (
   req: CommandExecRequest
 ): Promise<CommandExecResult> => {
   return new Promise((resolve) => {
-    const effectiveArgs =
+    let commandToRun = req.command;
+    let effectiveArgs =
       req.command === 'git' && req.args[0] === 'worktree'
         ? ['-c', 'core.longpaths=true', ...req.args]
         : req.args;
-    execFile(
-      req.command,
+
+    if (process.platform === 'win32' && /\.(?:cmd|bat)$/i.test(commandToRun)) {
+      let unwrappedScript: string | null = null;
+      try {
+        if (fs.existsSync(commandToRun)) {
+          const shimText = fs.readFileSync(commandToRun, 'utf8');
+          const m = shimText.match(/"%dp0%\\([^"\r\n]+\.(?:js|mjs|cjs))"/i);
+          if (m && m[1]) {
+            const candidateScript = path.join(path.dirname(commandToRun), m[1]);
+            if (fs.existsSync(candidateScript)) {
+              unwrappedScript = candidateScript;
+            }
+          }
+        }
+      } catch {
+        unwrappedScript = null;
+      }
+      if (unwrappedScript) {
+        commandToRun = process.execPath;
+        effectiveArgs = [unwrappedScript, ...effectiveArgs];
+      } else {
+        effectiveArgs = ['/d', '/s', '/c', commandToRun, ...effectiveArgs];
+        commandToRun = process.env.ComSpec || 'cmd.exe';
+      }
+    }
+
+    // Headless runs take no input. Close stdin at once: Codex CLI 0.164 reads piped stdin
+    // until end-of-input, so an open pipe left it idle until the timeout killed it.
+    const child = execFile(
+      commandToRun,
       effectiveArgs,
       {
         cwd: req.cwd,
@@ -128,6 +177,8 @@ export const defaultCommandRunner: CommandRunner = (
         });
       }
     );
+    child.stdin?.on('error', () => undefined);
+    child.stdin?.end();
   });
 };
 
@@ -198,6 +249,11 @@ export class AgyDispatchAdapter implements DispatchAdapter {
       return resolveLaneEffort({ laneSettings: this.laneSettings }, lane);
     }
     return this.fallbackEffort;
+  }
+
+  /** The effective agy model id for a lane and its configured effort (e.g. `gemini-4-carbon-high`, `gemini-4-neon-high`). */
+  public modelIdForLane(lane: string): string {
+    return resolveAgyModelId(lane, this.effortForLane(lane));
   }
 
   public async dispatch(input: DispatchJobInput): Promise<DispatchHandle> {

@@ -12,9 +12,9 @@ This is the public copy of the House rules, ruled by Joshua Coleman on 2026-09-3
 
 ## The nodes
 
-- **Alienware (`192.168.0.40`) is the workshop**: the game, the engine in AI Studio, the studios, the wheel inbox runner, the judge lanes, everything in development.
-- **T5500 (`192.168.0.15`) is front-of-house**: finished, shipped, always-running products, customer support, and Mission OS (`192.168.0.15:3130`). Heavy builds are never compiled on T5500; finished work routes through the Alienware wheel. Its bootstrap is `ops/t5500/` in this repository.
-- **Third machine boundary**: the third machine is a separate test node under a separate GitHub account and is never named or reached from `Trollz1004` code.
+- **Alienware (`192.168.0.40`) is the workshop, kitchen, and wheel**: the game, the engine in AI Studio, the studios, the wheel inbox runner, the judge lanes, everything in development.
+- **T5500 (`192.168.0.15`) is production front-of-house**: finished, shipped, always-running products, customer support, and Mission OS (`192.168.0.15:3130`). Heavy builds are never compiled on T5500; finished work routes through the Alienware wheel. Its bootstrap is `ops/t5500/` in this repository.
+- **i9 (RTX 4070 Ti) (`192.168.0.74`) is 3D Mission OS and streaming**: builds and runs the 3D Mission OS and its live stream, in its own Claude session, on the safe-for-work `Trollz1004` lane (`Trollz1004/ANTIGRAVITY`). Any separate account, repository, folder, or retired test node is never named or reached from `Trollz1004` code.
 
 ## The rules that stand above everything
 
@@ -31,7 +31,7 @@ This is the public copy of the House rules, ruled by Joshua Coleman on 2026-09-3
 
 ## Monitoring
 
-Mission OS on T5500 (`192.168.0.15:3130`) is the one place: every repository's checks and pull requests, every public link, the shipped products' notification paths proven in test mode, both nodes' services by identity string, the AI Studio stage state, and the founder's voice. Validators and their target lists are in this repository's records; the API contract is `docs/ops/MISSION-OS-API.md` and canonical addresses live in `docs/house/ADDRESS-DOCTRINE.md`.
+Mission OS on T5500 (`192.168.0.15:3130`) is the one place: every repository's checks and pull requests, every public link, the shipped products' notification paths proven in test mode, fleet nodes' services by identity string, the AI Studio stage state, and the founder's voice. Validators and their target lists are in this repository's records; the API contract is `docs/ops/MISSION-OS-API.md` and canonical addresses live in `docs/house/ADDRESS-DOCTRINE.md`.
 
 ## The tribute
 
