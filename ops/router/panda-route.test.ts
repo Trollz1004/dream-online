@@ -910,6 +910,77 @@ test('a quota error mid-run never retries on a lane that is already cold', async
   }
 });
 
+test('gemini-cli sign-in failure moves to the next lane without failing', async () => {
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'jev-panda-quota-retry-'));
+  try {
+    const now = new Date('2026-11-23T03:35:00.000Z');
+    const inboxDir = path.join(tmpRoot, 'antigravity', '.fable-kitchen', 'inbox');
+    const folders = ensureInboxFolders(inboxDir);
+    fs.writeFileSync(
+      path.join(folders.queued, '01-code-hard-quota.md'),
+      ['# Fix the scheduler race', 'lane: mechanical', '', 'Fix the race in src/scheduler/queue.ts.'].join('\n'),
+      'utf8'
+    );
+
+    const seen: DispatchJobInput[] = [];
+    const quotaOutput =
+      'Please set an Auth method in your %USERPROFILE%\\.gemini\\settings.json or specify one of the following environment variables before running: GEMINI_API_KEY, GOOGLE_GENAI_USE_VERTEXAI, GOOGLE_GENAI_USE_GCA';
+    const { runner } = createMockInboxCommandRunner();
+    const inboxRunner = new InboxRunner({
+      inboxDir,
+      worktreeParentDir: path.join(tmpRoot, 'antigravity'),
+      decisionsLogPath: path.join(tmpRoot, 'decisions.log'),
+      adapter: {
+        name: 'agy',
+        async dispatch(input: DispatchJobInput): Promise<DispatchHandle> {
+          seen.push(input);
+          const exhausted = seen.length === 1;
+          return {
+            jobId: input.jobId ?? 'mock-job',
+            adapter: 'agy',
+            lane: input.lane,
+            harness: 'agy',
+            promptPath: path.join(tmpRoot, 'prompt.txt'),
+            sanitizedPrompt: input.prompt,
+            mode: 'headless-cli',
+            httpSessionSupported: false,
+            note: 'mock lane run without agy',
+            poll: async () => ({
+              done: true,
+              prUrl: exhausted ? null : parsePrUrlFromOutput(`Opened pull request ${MOCK_PR_URL}`),
+              output: exhausted ? quotaOutput : `Opened pull request ${MOCK_PR_URL}`,
+              error: exhausted ? quotaOutput : null,
+              exitCode: exhausted ? 41 : 0,
+            }),
+          };
+        },
+      },
+      commandRunner: runner,
+      now: () => now,
+      pandaPool: { ...DEFAULT_PANDA_POOL },
+      pandaFetch: (async () => {
+        throw new Error('connect ECONNREFUSED 192.168.0.40:8765');
+      }) as unknown as typeof fetch,
+    });
+
+    // claude-opus-5-5 is already cold, so the first attempt lands on gemini-4-carbon and then
+    // that lane reports its own quota. The retry must not go back to the cold lane.
+    inboxRunner.getRouter().reportQuotaError('gemini-4-hydrogen-low', 'HTTP 429 quota exceeded', now);
+    const tick = await inboxRunner.tick();
+    assert.equal(tick.status, 'done');
+    assert.equal(tick.quotaFallbackTriggered, true);
+    assert.equal(seen.length, 2);
+    assert.equal(seen[0].lane, 'gemini-cli');
+    assert.equal(seen[1].lane, 'claude-sonnet-5-5');
+    assert.equal(inboxRunner.getRouter().getActiveColdLanes(now)['gemini-cli'].source, 'default');
+    const cold = inboxRunner.getRouter().getActiveColdLanes(now);
+    assert.equal(Boolean(cold[seen[1].lane]), false, `retry used cold lane ${seen[1].lane}`);
+    assert.notEqual(seen[1].lane, seen[0].lane);
+  } finally {
+    fs.rmSync(tmpRoot, { recursive: true, force: true });
+  }
+});
+
 test('quota group warms again once reset time + 5m has passed and is then picked by Panda instead of the fallback', async () => {
   const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'jev-panda-rewarm-'));
   try {

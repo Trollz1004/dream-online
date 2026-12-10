@@ -25,6 +25,7 @@ import {
   DEFAULT_RUNNER_GH_CONFIG_DIR,
   defaultCommandRunner,
   detectQuotaOr429Error,
+  GEMINI_AUTH_METHOD_ERROR_REGEX,
   type DispatchAdapter,
   type DispatchPollResult,
   parseEyesGateVerdictFromOutput,
@@ -3508,9 +3509,14 @@ export class InboxRunner {
 
             const quotaReport = this.router.reportQuotaError(
               decision.lane,
-              [pollResult.output, pollResult.error, quotaCheck.errorSummary]
-                .filter(Boolean)
-                .join("\n"),
+              decision.lane === "gemini-cli" &&
+                GEMINI_AUTH_METHOD_ERROR_REGEX.test(
+                  `${pollResult.output}\n${pollResult.error ?? ""}`,
+                )
+                ? "Gemini CLI authentication method unavailable"
+                : [pollResult.output, pollResult.error, quotaCheck.errorSummary]
+                    .filter(Boolean)
+                    .join("\n"),
               this.now(),
             );
             combinedLogs.push(quotaReport.logLine);
