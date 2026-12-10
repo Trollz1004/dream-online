@@ -1,7 +1,7 @@
 /**
  * Demo route and reference sheet for the in-house DREAM Space dashboard shell.
  *
- * - ShellDemo mounts DashboardShell with Mission Control, the Sabretooth desk
+ * - ShellDemo mounts DashboardShell with Mission Control, the Lead-Gen desk
  *   and DREAM Studio in the sidebar, the AI lane switcher in the header, sample
  *   content in every dock tab (Terminal, Files, Git, Browser, Previews), a
  *   phone layout where the dock becomes a bottom sheet, and the front-facing
@@ -38,8 +38,8 @@ export const DEMO_SIDEBAR_ITEMS: readonly ShellSidebarItem[] = [
     badge: '3130',
   },
   {
-    id: 'sabretooth',
-    label: 'Sabretooth Desk',
+    id: 'leadgen-desk',
+    label: 'Lead-Gen Desk',
     group: 'Desks',
     icon: <IconChat />,
     badge: '8392',
@@ -88,8 +88,8 @@ export const DEMO_LANES: readonly ShellLane[] = [
     status: 'ready',
   },
   {
-    id: 'sabretooth-local',
-    label: 'Sabretooth Local · Ollama',
+    id: 'studio-4070ti-local',
+    label: 'STUDIO-4070TI Local · Ollama',
     detail: 'Local GPU vision judge and voice synthesis',
     status: 'ready',
   },
@@ -149,7 +149,7 @@ function TerminalPanelContent() {
         </span>
       </div>
       <p>
-        Headless verification runner for Mission Control, the Sabretooth desk, and DREAM Studio. Every command masks secrets before writing to logs.
+        Headless verification runner for Mission Control, the Lead-Gen desk, and DREAM Studio. Every command masks secrets before writing to logs.
       </p>
       <pre className="ds-code">
         {lines.map((line, idx) => (
@@ -260,7 +260,7 @@ function BrowserPanelContent() {
           <p>OmniRoute gateway, production domains, and shared fleet memory online · probed 22:20 ET.</p>
         </article>
         <article className="ds-card">
-          <h3 className="ds-card-title">Sabretooth Desk · :8392</h3>
+          <h3 className="ds-card-title">Lead-Gen Desk · :8392</h3>
           <p>Lead studio, shorts podcast engine, and local Ollama vision judge online · probed 22:20 ET.</p>
         </article>
         <article className="ds-card">
@@ -336,10 +336,10 @@ export const DEMO_DOCK_PANELS: readonly ShellDockPanel[] = [
 const DESK_DESCRIPTIONS: Record<string, { heading: string; sub: string }> = {
   'mission-control': {
     heading: 'Mission Control',
-    sub: 'In-house DREAM Space shell shared by Mission Control (:3130), Sabretooth (:8392), and DREAM Studio (:9180).',
+    sub: 'In-house DREAM Space shell shared by Mission Control (:3130), the Lead-Gen desk (:8392), and DREAM Studio (:9180).',
   },
-  sabretooth: {
-    heading: 'Sabretooth Desk',
+  'leadgen-desk': {
+    heading: 'Lead-Gen Desk',
     sub: 'Lead studio (/gtm-studio/), shorts podcast engine (<=59.0s, local Kokoro female voices), and local Ollama vision judge.',
   },
   'dream-studio': {
@@ -400,7 +400,7 @@ export function ShellDemo({
       <link rel="stylesheet" href={fontStylesheetHref} />
       <DashboardShell
         title="Antigravity Shell"
-        subtitle="Mission Control · Sabretooth · Studio"
+        subtitle="Mission Control · Lead-Gen · Studio"
         sidebarItems={DEMO_SIDEBAR_ITEMS}
         activeItemId={activeItemId}
         onSelectItem={(item) => setActiveItemId(item.id)}
@@ -455,7 +455,7 @@ export function ShellDemo({
             </span>
             <span className="ds-pill">
               <span className="ds-dot ds-dot-green" aria-hidden="true" />
-              <span>Sabretooth :8392 · 22:20</span>
+              <span>Lead-Gen :8392 · 22:20</span>
             </span>
             <span className="ds-pill">
               <span className="ds-dot ds-dot-green" aria-hidden="true" />
@@ -482,7 +482,7 @@ export function ShellDemo({
             </article>
 
             <article className="ds-card">
-              <h2 className="ds-card-title">Sabretooth Desk · (:8392)</h2>
+              <h2 className="ds-card-title">Lead-Gen Desk · (:8392)</h2>
               <p>
                 Runs the lead generation desk, the under-59-second shorts engine with local Kokoro female voices, and the local Ollama vision judge.
               </p>

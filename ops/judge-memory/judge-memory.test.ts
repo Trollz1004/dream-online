@@ -212,10 +212,10 @@ test('Section 7 & 9: Deny-list, sanitizeDecisionLogText redaction, <private> tag
       'ops/payments/transactions.json',
       '%USERPROFILE%/OneDrive/Personal Vault/keys.txt',
       '%USERPROFILE%/Obsidian/Alienware/gemini-to-gemini.md',
-      '%USERPROFILE%/Obsidian/Sabretooth/hermes-to-hermes.md',
+      '%USERPROFILE%/Obsidian/T5500/hermes-to-hermes.md',
       '%USERPROFILE%/Obsidian/Alienware/codex-to-codex.md',
       '%USERPROFILE%/Obsidian/Alienware/agy-argon/2026-11-04_note.md',
-      '%USERPROFILE%/Obsidian/Sabretooth/opsis/2026-11-04_note.md',
+      '%USERPROFILE%/Obsidian/T5500/opsis/2026-11-04_note.md',
     ];
 
     for (const dp of deniedPaths) {

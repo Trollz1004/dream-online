@@ -40,7 +40,7 @@ You are running the weekly Jev router model ranking refresh in a live official s
    - judge is always fable on signed-in Claude Code and never receives route tasks.
    - research uses official Opus (claude-opus-5-5) or Argon (gemini-4-argon) lanes only.
    - design-visual uses claude-opus-5-5 or gemini-4-argon and is always followed by the mandatory Eyes gate.
-   - post-x uses grok through Hermes on Sabretooth.
+   - post-x uses grok through Hermes.
    - youtube-upload uses youtube-data-api (private only, never a model).
 
 4. Write the new weekly ranking file to ops/router/rankings/<YYYY-MM-DD>.json using today's UTC date in strict YYYY-MM-DD format and this exact JSON shape:

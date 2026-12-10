@@ -23,7 +23,7 @@ $explicitFiles = @(
   ".gitignore",
   ".specify/extensions.yml",
   "README.md",
-  "SABRETOOTH-GEMINI-EASY-BUTTON.bat",
+  "ALIENWARE-GEMINI-EASY-BUTTON.bat",
   "index.html",
   "launch.bat",
   "main.js",

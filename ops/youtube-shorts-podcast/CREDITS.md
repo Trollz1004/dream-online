@@ -22,9 +22,9 @@ Joshua's ruling (2026-11-01): platforms that give us real free access get named 
 
 ## Locally generated art (ComfyUI)
 
-- Text-to-image and text-to-video output generated on our own machines (Alienware `.40` light jobs, Sabretooth `.8` heavy jobs) counts as in-house assets.
+- Text-to-image and text-to-video output generated on our own machines (Alienware `.40` light jobs, STUDIO-4070TI `.74` heavy jobs) counts as in-house assets.
 - Keep the prompt and model name next to each saved asset so credits stay accurate.
 
 ## Voices
 
-- Natural female voices only (Gemini TTS `Aoede` / `Kore`, or Kokoro / F5-TTS / Chatterbox on Sabretooth). No robotic system TTS.
+- Natural female voices only (Gemini TTS `Aoede` / `Kore`, or Kokoro / F5-TTS / Chatterbox on a local GPU). No robotic system TTS.

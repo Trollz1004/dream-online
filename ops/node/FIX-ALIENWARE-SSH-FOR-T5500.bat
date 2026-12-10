@@ -1,7 +1,7 @@
 @echo off
-title Fix Alienware SSH for T5500 and Sabretooth (Admin Auto-Elevate)
+title Fix Alienware SSH for T5500 (Admin Auto-Elevate)
 echo ======================================================================
-echo  ALIENWARE (.40) SSH AUTHORIZED KEYS FIX FOR T5500 (.15) ^& SABRETOOTH (.8)
+echo  ALIENWARE (.40) SSH AUTHORIZED KEYS FIX FOR T5500 (.15)
 echo ======================================================================
 
 if "%~1"=="" (

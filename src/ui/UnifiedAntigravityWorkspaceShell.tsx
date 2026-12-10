@@ -39,7 +39,7 @@ export type WorkspaceCenterView =
   | 'my-work'
   | 'automations'
   | 'game-dev-3d'
-  | 'sabretooth-8392'
+  | 'leadgen-8392'
   | 't5500-3130';
 
 export type RightInspectorTool = 'Review' | 'Open File' | 'Terminal' | 'Browser';
@@ -115,15 +115,12 @@ export function UnifiedAntigravityWorkspaceShell({
 - Always Ultrathink: Maximum reasoning depth across every model.
 - Clean-Room Method: REA (reverse-engineer-anything) + Remake 100% Yours Validation Gate (>= 98% parity).
 - Rule One Screenshot Comparison: Compare reference/before screenshot against new feature screenshot (200 OK is not OK).
-- Unified 3-Pane Shell: Identical Left Sidebar, Center Canvas + 5-Hour Cap Model Switcher, and Right Dock (Review / Open File / Terminal / Browser / Artifacts / Subagents) across Alienware :9180, Sabretooth :8392, and T5500 :3130.
+- Unified 3-Pane Shell: Identical Left Sidebar, Center Canvas + 5-Hour Cap Model Switcher, and Right Dock (Review / Open File / Terminal / Browser / Artifacts / Subagents) across Alienware :9180, Lead-Gen Studio :8392, and T5500 :3130.
 - Secrets Redacted: GEMINI_API_KEY=[REDACTED:XXXX] · GITHUB_TOKEN=[REDACTED:XXXX]`,
     'docs/standards/ALIENWARE-SOUL.md': `# OPSis · Alienware (.40) · 100% In-House DREAM Engine Workshop
 - Hardware: Alienware Aurora R12 · RTX 3070 8GB CUDA · 40GB RAM · %USERPROFILE%\\antigravity\\DREAM-Engine
 - Hard Separation Rule: DREAM Online (all-ages open-world MMORPG) and other private projects on this node stay in strictly separated folders, repos, and sessions.
 - Headless Watchdogs Only: wscript.exe //B //Nologo ops/node/boot-alienware-services.vbs (Hidden=True, zero window flash).`,
-    'docs/standards/SABRETOOTH-SOUL.md': `# OPSis · Sabretooth (.8) · YouTube Studio (<=59.0s) & Lead Generation Desk
-- Rule Zero: Never scrape YouTube or any Google property by any tool. Official YouTube Data API v3 only, uploads always private.
-- Voices: 100% Natural Neural Female Voices (Gemini Aoede/Kore, Kokoro af_heart/af_bella). Zero robotic SAPI TTS.`,
     '.agents/skills/agent-workflow/SKILL.md': `name: agent-workflow (v2.1.0)
 Mandatory Skills: caveman, i-have-adhd, find-skills, create-skills, brainstorming, superpowers, tdd, verification-before-completion, obsidian-save, openviking, supabase, remake (100% Yours Validation Gate), reverse-engineer-anything (REA Clean-Room).`,
   };
@@ -229,7 +226,7 @@ Mandatory Skills: caveman, i-have-adhd, find-skills, create-skills, brainstormin
             })}
           </div>
 
-          {/* Node Dashboards Switcher (.40 Game Dev, .8 Sabretooth YouTube/LeadGen, .15 T5500 Mission OS) */}
+          {/* Node Dashboards Switcher (.40 Game Dev, .40 Lead-Gen Studio, .15 T5500 Mission OS) */}
           <div style={{ marginTop: '14px', padding: '0 6px' }}>
             <div
               style={{
@@ -245,7 +242,7 @@ Mandatory Skills: caveman, i-have-adhd, find-skills, create-skills, brainstormin
             </div>
             {[
               { id: 'game-dev-3d', badge: '.40', label: 'Game Dev Studio (:9180)' },
-              { id: 'sabretooth-8392', badge: '.8', label: 'Sabretooth Studio (:8392)' },
+              { id: 'leadgen-8392', badge: '.40', label: 'Lead-Gen Studio (:8392)' },
               { id: 't5500-3130', badge: '.15', label: 'T5500 Mission Control (:3130)' },
             ].map((nd) => {
               const isAct = centerView === nd.id;
@@ -342,7 +339,7 @@ Mandatory Skills: caveman, i-have-adhd, find-skills, create-skills, brainstormin
             {[
               { name: 'DREAM Engine (Alienware .40)', sub: 'Active · Shadowblade + Myth@s' },
               { name: 'Claude-Code-Game-Studios', sub: 'Synced · Remake 100% Yours' },
-              { name: 'Sabretooth-OPSis (:8392)', sub: 'YouTube <=59s + Harvey Leads' },
+              { name: 'Lead-Gen-Studio (:8392)', sub: 'YouTube <=59s + Harvey Leads' },
               { name: 'T5500-Mission-OS (:3130)', sub: 'ai-memory :49374 + Domains' },
             ].map((s, i) => (
               <div
@@ -446,7 +443,7 @@ Mandatory Skills: caveman, i-have-adhd, find-skills, create-skills, brainstormin
               { id: 'my-work', label: '⊞ My Work' },
               { id: 'automations', label: '◷ Automations' },
               { id: 'game-dev-3d', label: '🎮 Game Dev :9180' },
-              { id: 'sabretooth-8392', label: '🎬 Sabretooth :8392' },
+              { id: 'leadgen-8392', label: '🎬 Lead-Gen :8392' },
               { id: 't5500-3130', label: '🛰️ T5500 :3130' },
             ].map((tab) => (
               <button
@@ -507,7 +504,7 @@ Mandatory Skills: caveman, i-have-adhd, find-skills, create-skills, brainstormin
                     <span>🟠</span>
                     <span>Trollz1004/ANTIGRAVITY</span>
                     <span style={{ fontSize: '11px', color: '#8b949e' }}>
-                      (Platform & Operations Monorepo · T5500 .15 :3130 & Sabretooth .8 :8392)
+                      (Platform & Operations Monorepo · T5500 .15 :3130 & Lead-Gen Studio .40 :8392)
                     </span>
                   </div>
                 </div>
@@ -533,7 +530,7 @@ Mandatory Skills: caveman, i-have-adhd, find-skills, create-skills, brainstormin
               </div>
 
               <div style={{ fontSize: '13.5px', color: '#e6edf3', marginBottom: '14px', lineHeight: 1.5 }}>
-                <strong>Trollz1004/dream-online</strong> and <strong>Trollz1004/ANTIGRAVITY</strong> are synchronized across the 1-and-only-1 $5/mo Obsidian Vault. Hit a 5-hour rate limit on any provider? Click the model selector pill below to swap instantaneously between Claude, Gemini, OpenAI Codex, Grok, Free Claude Code (:8082), or Sabretooth Local GPU without losing session state.
+                <strong>Trollz1004/dream-online</strong> and <strong>Trollz1004/ANTIGRAVITY</strong> are synchronized across the 1-and-only-1 $5/mo Obsidian Vault. Hit a 5-hour rate limit on any provider? Click the model selector pill below to swap instantaneously between Claude, Gemini, OpenAI Codex, Grok, Free Claude Code (:8082), or the STUDIO-4070TI local GPU without losing session state.
               </div>
 
               {/* 5-Hour Cap Warning & Instant Swap Banner (Matches Screenshot 3) */}
@@ -738,7 +735,7 @@ Mandatory Skills: caveman, i-have-adhd, find-skills, create-skills, brainstormin
               >
                 {[
                   { title: 'Issue & PR triage', badge: 'Daily', desc: 'Review latest GitHub PRs across dream-online and ANTIGRAVITY with Rule One screenshot checks.' },
-                  { title: 'YouTube <=59s Shorts Queue', badge: '4h Cadence', desc: 'Sabretooth (.8) AMF render with Natural Female Voices (Aoede/Kore) uploaded as Private only.' },
+                  { title: 'YouTube <=59s Shorts Queue', badge: '4h Cadence', desc: 'Media worker render with Natural Female Voices (Aoede/Kore) uploaded as Private only.' },
                   { title: 'Repo duplicate & REA audit', badge: 'Manual', desc: 'Codex AST Graphy scan ensuring zero duplicate files and 100% Yours Remake compliance.' },
                   { title: 'Headless Watchdog Self-Heal', badge: '15m Hidden', desc: 'wscript.exe //B boot-alienware-services.vbs checks :9180, :8082, :8390, :8392, :9127, :27123.' },
                   { title: 'Performance & VRAM guard', badge: 'Weekly', desc: 'Keep 100% of RTX 3070 8GB VRAM dedicated to 3D WebGPU rendering on Alienware (.40).' },
@@ -833,11 +830,11 @@ Mandatory Skills: caveman, i-have-adhd, find-skills, create-skills, brainstormin
             </div>
           )}
 
-          {/* VIEW 5: SABRETOOTH YOUTUBE & LEAD-GEN (:8392 SABRETOOTH .8) */}
-          {centerView === 'sabretooth-8392' && (
+          {/* VIEW 5: YOUTUBE & LEAD-GEN (:8392, Alienware .40) */}
+          {centerView === 'leadgen-8392' && (
             <div>
               <div style={{ fontSize: '15px', fontWeight: 800, color: '#f0f6fc', marginBottom: '4px' }}>
-                Node 3: Sabretooth (.8) — OPSis YouTube Studio (&lt;=59.0s Shorts) & Harvey Lead-Gen Desk (:8392)
+                Lead-Gen Studio (.40) — OPSis YouTube Studio (&lt;=59.0s Shorts) & Harvey Lead-Gen Desk (:8392)
               </div>
               <div style={{ fontSize: '12px', color: '#8b949e', marginBottom: '12px' }}>
                 Same 3-Pane Antigravity/GitHub Desktop Shell · Official YouTube Data API v3 (Private Uploads Only) · Natural Neural Female Voices Only
@@ -849,8 +846,8 @@ Mandatory Skills: caveman, i-have-adhd, find-skills, create-skills, brainstormin
                     d: 'DREAM Online Sunken Bastion <=58.4s Short (Aoede Female Voice · privacyStatus=private · containsSyntheticMedia=true)',
                   },
                   {
-                    n: '2. AMD AMF Render Queue (:8391)',
-                    d: 'RX 6800 16GB VRAM h264_amf hardware encoder · 0 robotic SAPI TTS permitted',
+                    n: '2. Media Render Queue (:8391)',
+                    d: 'Hardware-encoded render queue · 0 robotic SAPI TTS permitted',
                   },
                   {
                     n: '3. Outreach Drafts Waiting for Approval',
@@ -901,7 +898,7 @@ Mandatory Skills: caveman, i-have-adhd, find-skills, create-skills, brainstormin
                     Shared Fleet Memory MCP (:49374) & Single $5/mo Obsidian Vault
                   </div>
                   <div style={{ fontSize: '11.5px', color: '#c9d1d9' }}>
-                    scope=&apos;global&apos; synced across Alienware (.40), T5500 (.15), and Sabretooth (.8) with [REDACTED:XXXX] guard.
+                    scope=&apos;global&apos; synced across Alienware (.40), T5500 (.15), and STUDIO-4070TI (.74) with [REDACTED:XXXX] guard.
                   </div>
                 </div>
               </div>
@@ -1438,7 +1435,7 @@ Mandatory Skills: caveman, i-have-adhd, find-skills, create-skills, brainstormin
             'Tidewater Clean-Room Technique Analyst',
             'Elemental Skill VFX and Game GUI Researcher',
             'WebGPU Stylized-Realistic Rendering Researcher',
-            'Sabretooth Hermes YouTube Shorts & Female Voice...',
+            'Hermes YouTube Shorts & Female Voice...',
           ].map((sa) => (
             <div
               key={sa}

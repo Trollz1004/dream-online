@@ -3,13 +3,13 @@
  * gemini_female_voice_tts.mjs
  *
  * Natural Female Voice Podcast & YouTube Shorts TTS Engine
- * Governed by Google Gemini (GM #1 — Marketing Lead) & Executed by Hermes (OPSis) on Sabretooth (.8)
+ * Governed by Google Gemini (GM #1 — Marketing Lead) & Executed by Hermes (OPSis)
  *
  * Strictly enforces:
  *  - ZERO robotic bot TTS (bans pyttsx3, espeak, sapi, sam, robotic-default)
  *  - Primary Cloud Engine: Google Gemini Native Audio / TTS (`gemini-2.5-flash-preview-tts`)
  *    with natural expressive female voices `Aoede` (Lead Host) and `Kore` (Co-Host / Shorts Narrator)
- *  - Local 16 GB AMD GPU Fallback on Sabretooth (.8): `kokoro-82m` (`af_heart`, `af_bella`), `f5-tts`, `chatterbox`
+ *  - Local GPU fallback: `kokoro-82m` (`af_heart`, `af_bella`), `f5-tts`, `chatterbox`
  *  - Mandatory XXXX secret redaction (never logs raw API keys)
  */
 
@@ -66,7 +66,7 @@ export function assertNaturalFemaleVoice({
   for (const bannedEngine of banned) {
     if (normalizedEngine === bannedEngine || normalizedEngine.includes(bannedEngine)) {
       throw new Error(
-        `BANNED_ROBOTIC_TTS_ENGINE: "${engine}" is strictly forbidden. Use Google Gemini TTS (gemini-2.5-flash-preview-tts: Aoede/Kore) or Sabretooth Kokoro-82M (af_heart/af_bella).`
+        `BANNED_ROBOTIC_TTS_ENGINE: "${engine}" is strictly forbidden. Use Google Gemini TTS (gemini-2.5-flash-preview-tts: Aoede/Kore) or local Kokoro-82M (af_heart/af_bella).`
       );
     }
   }
@@ -95,7 +95,7 @@ export function assertNaturalFemaleVoice({
       );
     }
     return {
-      provider: 'sabretooth-local-amd-gpu',
+      provider: 'local-gpu',
       model: normalizedEngine,
       voiceName,
       profile: localVoices[voiceName]
@@ -397,7 +397,7 @@ export async function runSelfTests() {
     'Expected unapproved Gemini voice to be rejected'
   );
 
-  // 3. Verify approved Gemini female voices (Aoede, Kore) and Sabretooth local female voices (af_heart, af_bella) pass
+  // 3. Verify approved Gemini female voices (Aoede, Kore) and local female voices (af_heart, af_bella) pass
   const aoede = assertNaturalFemaleVoice({ engine: 'gemini-2.5-flash-preview-tts', voiceName: 'Aoede', config });
   assert.equal(aoede.voiceName, 'Aoede');
   assert.equal(aoede.profile.gender, 'female');

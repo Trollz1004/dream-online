@@ -23,8 +23,6 @@ Describe 'Get-ProbeState' {
 }
 
 Describe 'Get-Targets' {
-  # Sabretooth's address is SABRETOOTH_HOST from the node env file; a reserved placeholder stands in when unset.
-  $sabretoothHost = if ($env:SABRETOOTH_HOST) { $env:SABRETOOTH_HOST } else { 'sabretooth.test.invalid' }
   $targets = Get-Targets
   It 'gives every target a name, a group, a url and an identity string' {
     foreach ($t in $targets) {
@@ -39,17 +37,13 @@ Describe 'Get-Targets' {
     ($required -contains 'live_npc_lab_9127') | Should Be $true
     ($required -contains 'dreamops_bridge_9133') | Should Be $true
   }
-  It 'probes nothing on Sabretooth, which holds the date app and domains only' {
-    @($targets | Where-Object { $_.url -like "*$sabretoothHost*" }).Count | Should Be 0
-  }
-  It 'never puts a Sabretooth service in the required group' {
+  It 'never puts a remote service in the required group' {
     @($targets | Where-Object { $_.group -eq 'required' -and $_.url -notlike 'http://192.168.0.40:*' }).Count | Should Be 0
   }
 }
 
 Describe 'Get-Targets OmniRoute' {
   $savedHost = $env:T5500_HOST
-  $sabretoothHost = if ($env:SABRETOOTH_HOST) { $env:SABRETOOTH_HOST } else { 'sabretooth.test.invalid' }
   $env:T5500_HOST = 't5500.test.invalid'
   $withHost = @(Get-Targets | Where-Object { $_.name -like 'omniroute*' })
   $allWithHost = @(Get-Targets)
@@ -65,10 +59,10 @@ Describe 'Get-Targets OmniRoute' {
   It 'has no OmniRoute target when T5500_HOST is not set' {
     $withoutHost.Count | Should Be 0
   }
-  It 'never probes port 20128 on loopback or on Sabretooth, set or not' {
+  It 'never probes port 20128 on loopback, set or not' {
     $loopback20128 = ('127', '0', '0', '1' -join '.') + ':20128'
     $localhost20128 = 'local' + 'host:20128'
-    @($allWithHost + $allWithoutHost | Where-Object { $_.url -like "*$loopback20128*" -or $_.url -like "*$localhost20128*" -or $_.url -like "*$sabretoothHost*" }).Count | Should Be 0
+    @($allWithHost + $allWithoutHost | Where-Object { $_.url -like "*$loopback20128*" -or $_.url -like "*$localhost20128*" }).Count | Should Be 0
   }
 }
 
@@ -167,7 +161,7 @@ Describe 'Node files carry no user folder path and no loopback reach address' {
   $nodeDir = $here
   $files = @(
     'alienware-health.ps1', 'boot-alienware-services.cmd', 'boot-alienware-services.ps1',
-    'boot-sabretooth-services.ps1', 'boot-t5500-services.ps1', 'drift.cmd',
+    'boot-t5500-services.ps1', 'drift.cmd',
     'purge-glitched-profile.ps1', 'runbook\ALIENWARE-NODE-RUNBOOK.md', 'runbook\PROTECTED-CHANGELOG.md'
   ) | ForEach-Object { Join-Path $nodeDir $_ }
   It 'has every file present' {
