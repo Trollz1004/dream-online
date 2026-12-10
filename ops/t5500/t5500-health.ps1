@@ -47,7 +47,7 @@ $script:HealthLogPath  = Join-Path $script:OpsStateRoot 'health.log'
 $script:MarketingGatewayUrl = 'http://192.168.0.15:8377/health'
 $script:MarketingGatewayIdentity = '"platform":"hermes-agent"'
 # OmniRoute lives on the T5500. Its address is T5500_HOST from the node env file; with no value
-# set there is no URL, and nothing falls back to loopback or to Sabretooth.
+# set there is no URL, and nothing falls back to loopback.
 function Get-OmniRouteUrl {
     if ([string]::IsNullOrWhiteSpace($env:T5500_HOST)) { return '' }
     return "http://$($env:T5500_HOST):20128/v1/models"

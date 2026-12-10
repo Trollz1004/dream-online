@@ -8,7 +8,7 @@ Every service in the House has one canonical address. Plain sentences by design 
 - Three `Trollz1004` nodes exist in active configuration:
   - **Alienware**: `192.168.0.40` (kitchen, wheel, workshop, game engine, router, and studios).
   - **T5500**: `192.168.0.15` (production front of house, domains, OmniRoute, marketing gateway, and shared memory).
-  - **i9 (RTX 4070 Ti)**: `192.168.0.74` (3D Mission OS and its live stream, in its own Claude session).
+  - **STUDIO-4070TI**: `192.168.0.74` (Intel Core i9-11900K, 64 GB RAM, 2 TB M.2; Mission OS and the Yesterday's News Today pipeline). Its entry in the fleet map still carries the id `i9` until the fleet-map pull request renames it.
 - Retired test nodes and legacy non-fleet addresses are never referenced in active configuration or service code.
 
 ## 2. Single source of truth: `ops/fleet/fleet-map.json`

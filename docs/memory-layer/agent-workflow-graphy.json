@@ -64,15 +64,11 @@
           "3200": "Date App local dev frontend (production runs on Google Cloud Run behind api.youandinotai.com)"
         }
       },
-      "Sabretooth": {
-        "address": "in the node env file",
-        "user": "see the node env file",
-        "hardware": "16 GB AMD Radeon RX 6800 GPU (DirectML/Vulkan, never CUDA), 64 GB RAM, 1 TB SATA SSD",
-        "autoBootTask": "DREAM-Sabretooth-BootAll (C:\\Ai-Dream-Team\\Antigravity\\youtube-shorts-podcast-engine\\boot-sabretooth-services.cmd — runs at Logon + every 15 min)",
-        "ports": {
-          "11434": "Local Ollama (http://<node address from env file>:11434)",
-          "8391": "Sabretooth OPSis Shorts (<= 59.0s), Female Voice Podcast & 4h Social Strike Worker (http://<node address from env file>:8391/health)"
-        }
+      "STUDIO-4070TI": {
+        "address": "192.168.0.74",
+        "hardware": "Intel Core i9-11900K (11th gen), RTX 4070 Ti, 64 GB RAM, 2 TB M.2",
+        "runsToday": "Mission OS (this machine only until the fleet token is set), the Yesterday's News Today pipeline, Freebuff, Ollama; parked copies do not run",
+        "dueToMove": "media/TTS worker (:8391) and lead-gen desk (:8392); not claimed to run here until they move"
       }
     }
   },
@@ -109,11 +105,9 @@
       "type": "Obsidian Vault + Git",
       "alienwareVault": "C:\\DREAM\\Antigravity",
       "t5500Vault": "C:\\ANTIGRAVITY\\Antigravity",
-      "sabretoothVault": "C:\\Ai-Dream-Team\\Antigravity",
       "perAgentNotes": [
         "T5500/gemini-to-gemini.md",
         "Alienware/gemini-to-gemini.md",
-        "Sabretooth/gemini-to-gemini.md",
         "Alienware/claude-to-claude.md",
         "Alienware/hermes-to-hermes.md",
         "Alienware/codex-to-codex.md"
@@ -123,7 +117,7 @@
     "crossNodeMemoryMcp": {
       "serverName": "ai-memory",
       "url": "http://<node address from env file>:49374",
-      "note": "Always pass scope='global' on memory_query / memory_recent so pages written on Alienware, T5500, and Sabretooth are visible across all nodes regardless of local folder path."
+      "note": "Always pass scope='global' on memory_query / memory_recent so pages written on Alienware, T5500, and STUDIO-4070TI are visible across all nodes regardless of local folder path."
     },
     "backups": {
       "graphy": "http://127.0.0.1:9180/api/graphy/codebase & docs/memory-layer/agent-workflow-graphy.json",

@@ -145,9 +145,9 @@ export const FIVE_HOUR_CAP_MODELS: readonly WorkspaceModelOption[] = [
     fiveHourCapSafeFallback: true,
   },
   {
-    id: 'sabretooth-ollama-gemma4-12b',
-    label: 'Sabretooth Gemma4 12B ($0 Unlimited)',
-    provider: 'Sabretooth .8 16GB AMD GPU (:11434)',
+    id: 'studio-4070ti-ollama-gemma4-12b',
+    label: 'STUDIO-4070TI Gemma4 12B ($0 Unlimited)',
+    provider: 'STUDIO-4070TI .74 RTX 4070 Ti (:11434)',
     effort: 'High',
     contextWindow: '256K',
     fiveHourCapSafeFallback: true,

@@ -15,7 +15,7 @@ const LOOPBACK = ['127', '0', '0', '1'].join('.');
 const LEGACY_VAULT_ENV = ['SABRE', 'TOOTH_VAULT_ROOT'].join('');
 const FORBIDDEN_OLD_NODE_RE = new RegExp(['sabre' + 'tooth', 'saber' + 'tooth'].join('|'), 'i');
 const FORBIDDEN_OLD_IP = ['192', '168', '0', '8'].join('.');
-const EASY_BUTTON_FILENAME = ['SABRE', 'TOOTH-GEMINI-EASY-BUTTON.bat'].join('');
+const EASY_BUTTON_FILENAME = 'ALIENWARE-GEMINI-EASY-BUTTON.bat';
 
 const TEMP_ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-leadgen-isolated-'));
 const VAULT_DIR = path.join(TEMP_ROOT, 'vault');

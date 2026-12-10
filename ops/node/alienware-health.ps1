@@ -19,8 +19,8 @@
   local and only reported. "remote" holds the one LAN target, OmniRoute, which lives on the T5500
   (judge lane, 2026-11-03, correcting the 2026-10-03 line that put it on this node). Its address
   is the T5500_HOST variable from the node env file; it is probed only when that variable is set,
-  never on loopback. JARVIS lives on this node, and Sabretooth holds the date app and the other
-  domains only, so nothing there is probed.
+  never on loopback. JARVIS lives on this node, and the T5500 holds the date app and the other
+  domains, so only OmniRoute is probed there.
 
   There is deliberately no unattended model run and no command read from a flag file here.
 
@@ -55,7 +55,7 @@ function Get-Targets {
     [pscustomobject]@{ name = 'crosslisting_3000';      group = 'optional'; url = 'http://192.168.0.40:3000/';              mustContain = '<div id="root">' }
   )
   # OmniRoute lives on the T5500. The address is T5500_HOST from the node env file. With no
-  # address there is no target: nothing falls back to loopback or to Sabretooth.
+  # address there is no target: nothing falls back to loopback.
   if ($env:T5500_HOST) {
     $targets += [pscustomobject]@{ name = 'omniroute_t5500_20128'; group = 'remote'; url = "http://$($env:T5500_HOST):20128/v1/models"; mustContain = '"data":[' }
   }

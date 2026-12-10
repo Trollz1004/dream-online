@@ -300,7 +300,7 @@ function Write-BootstrapDoneFile {
     if ($skipped.Count -eq 0) { $lines.Add('- none') | Out-Null }
     foreach ($s in ($skipped | Sort-Object)) { $lines.Add("- $s") | Out-Null }
     $lines.Add('') | Out-Null
-    $lines.Add('Give the Sabretooth operator this exact line, with the key read from') | Out-Null
+    $lines.Add('Give the operator of the other Hermes machine this exact line, with the key read from') | Out-Null
     $lines.Add('this machine''s own profile .env file (never paste the key into chat,') | Out-Null
     $lines.Add('email, or this file):') | Out-Null
     $lines.Add('') | Out-Null

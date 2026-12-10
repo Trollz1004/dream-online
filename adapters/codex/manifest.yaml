@@ -20,7 +20,7 @@ decisions_api:
   use_cases:
     - "live-npc-lab structured combat/dialogue action classification"
     - "onlinerecycle.net e-waste photo & intake form classification"
-    - "YouTube Shorts <=59s hook & retention scoring on Sabretooth (.8)"
+    - "YouTube Shorts <=59s hook & retention scoring"
 muscle_memory_sync:
   enabled: true
   framework: "MuscleMemory (open-source GitHub skill bridge)"

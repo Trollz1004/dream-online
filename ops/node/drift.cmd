@@ -23,7 +23,7 @@ rem    drift ground   print the true state of the work: unfinished changes,
 rem                   stale records, drifted copies, integrations by handshake
 rem    drift ue       open the Unreal Editor (UE 5.8) on the DREAM project,
 rem                   or the project browser while no .uproject exists
-rem    drift jarvis   open Mission Control on Sabretooth in the browser
+rem    drift jarvis   open Mission Control on this node in the browser
 rem    drift voice    open Hermes (JARVIS) at C:\DREAM in its own window for
 rem                   the microphone loop: type /voice on inside it. The Echo
 rem                   Show pairs to this PC as a Bluetooth speaker. Added
@@ -145,11 +145,11 @@ start "" "%UE%"
 exit /b 0
 
 :jarvis
-if not defined SABRETOOTH_HOST (
-  echo [drift] SABRETOOTH_HOST is not set. Its address is in the node env file. Nothing opened.
+if not defined ALIENWARE_HOST (
+  echo [drift] ALIENWARE_HOST is not set. Its address is in the node env file. Nothing opened.
   exit /b 1
 )
-start "" http://%SABRETOOTH_HOST%:9150/
+start "" http://%ALIENWARE_HOST%:9150/
 exit /b 0
 
 rem JARVIS by voice on this node (spec 006, T205). Hermes carries its own voice
@@ -185,7 +185,7 @@ echo   drift house    stack up, then the health table
 echo   drift health   run the health probe now
 echo   drift ground   true state of the work (records, copies, integrations)
 echo   drift ue       open the Unreal Editor
-echo   drift jarvis   open Mission Control on Sabretooth
+echo   drift jarvis   open Mission Control on this node
 echo   drift voice    open Hermes (JARVIS) at C:\DREAM; type /voice on inside
 echo   drift duo      one terminal tab, split: Claude left, Hermes right
 echo.

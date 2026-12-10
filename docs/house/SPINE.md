@@ -5,7 +5,7 @@ Canonical pointer index for the House. Read the linked file before acting; do no
 ## Doctrine
 - [The House](docs/house/THE-HOUSE.md) — seats, node overview, standing rules, and tribute
 - [Address Doctrine](docs/house/ADDRESS-DOCTRINE.md) — LAN IPv4 rule, guarded ports, and local binds
-- [Nodes](docs/house/NODES.md) — Alienware workshop, T5500 production, i9 Mission OS, and boundaries
+- [Nodes](docs/house/NODES.md) — Alienware workshop, T5500 production, STUDIO-4070TI Mission OS, and boundaries
 - [Pipeline](docs/house/PIPELINE.md) — brainstorm, routing, dual build, upgrades, and merge
 - [Trusted Models](docs/house/TRUSTED-MODELS.md) — model families, tool gates, and official browsers
 

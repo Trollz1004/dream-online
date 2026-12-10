@@ -205,11 +205,10 @@ test('Stage E1: docs/house/NODES.md covers all three fleet nodes, heavy-build wh
   assert.match(text, /:20128/);
   assert.match(text, /:49374/);
   assert.match(text, /:8643/);
-  assert.match(text, /i9 \(RTX 4070 Ti\)/);
+  assert.match(text, /STUDIO-4070TI/);
   assert.match(text, /192\.168\.0\.74/);
-  assert.match(text, /3D Mission OS/);
-  assert.match(text, /live stream/i);
-  assert.match(text, /Claude session/i);
+  assert.match(text, /i9-11900K/);
+  assert.match(text, /Yesterday's News Today/);
   assert.match(text, /inbox/i);
   assert.match(text, /wheel/i);
   assert.doesNotMatch(
@@ -227,10 +226,10 @@ test('docs/house/ADDRESS-DOCTRINE.md, SPINE.md, and INDEX.md agree on the three-
   assert.match(doctrineText, /192\.168\.0\.40/);
   assert.match(doctrineText, /192\.168\.0\.15/);
   assert.match(doctrineText, /192\.168\.0\.74/);
-  assert.match(doctrineText, /i9 \(RTX 4070 Ti\)/);
+  assert.match(doctrineText, /STUDIO-4070TI/);
 
   const spineText = readRepoFile('docs/house/SPINE.md');
-  assert.match(spineText, /\[Nodes\]\(docs\/house\/NODES\.md\).*i9/);
+  assert.match(spineText, /\[Nodes\]\(docs\/house\/NODES\.md\).*STUDIO-4070TI/);
 
   const indexText = readRepoFile('docs/house/INDEX.md');
   assert.equal(LOOPBACK_REACH_RE.test(indexText), false);
@@ -291,7 +290,7 @@ test('Stage E1: docs/house/THE-HOUSE.md preserves the 10 House rules and tribute
   assert.match(text, /192\.168\.0\.40/);
   assert.match(text, /192\.168\.0\.15/);
   assert.match(text, /192\.168\.0\.74/);
-  assert.match(text, /i9 \(RTX 4070 Ti\)/);
+  assert.match(text, /STUDIO-4070TI/);
   assert.doesNotMatch(text, /the third machine is a separate test node/i);
   assert.doesNotMatch(text, /both nodes' services/i);
   assert.match(text, /Mission OS/);

@@ -48,7 +48,7 @@ export function loadNodeEnv(repoRoot: string): NodeEnv {
     }
   }
   for (const [k, v] of Object.entries(process.env)) {
-    if (v !== undefined && /OLLAMA|SABRETOOTH_IP|^EYES_/.test(k)) values[k] = v;
+    if (v !== undefined && /OLLAMA|STUDIO_4070TI_IP|SABRETOOTH_IP|^EYES_/.test(k)) values[k] = v;
   }
   return { values, file };
 }

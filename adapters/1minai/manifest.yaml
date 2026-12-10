@@ -1,7 +1,7 @@
 name: 1minai
 display_name: 1min.AI
 type: cloud-api
-node: sabretooth
+node: alienware
 access: desktop-app
 description: All-in-one AI platform — chat, image, audio, video, code via cloud API and Windows desktop app
 paperclip_adapter_type: "cloud_api"
@@ -35,5 +35,5 @@ capabilities:
   - music-generation (Lyria 3)
 
 use_case: DREAM ONLINE — fast cloud AI for real-time game events, NPC dialogue, world generation
-installed_on: Sabretooth only (Windows desktop app)
+installed_on: one Windows desktop app
 

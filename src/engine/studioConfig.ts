@@ -208,13 +208,13 @@ export const DEFAULT_AGENT_SDK_LANES: AgentSdkLane[] = [
   },
   {
     id: 'gemma4-comfyui-mcp-lane',
-    name: 'Google AI Ultra Flow + Offloaded 16GB AMD ComfyUI MCP',
-    modelOrRuntime: 'Google Ultra Flow + LAN 16GB AMD (artokun/gemma4-comfyui-mcp:12b/e4b)',
+    name: 'Google AI Ultra Flow + Offloaded GPU ComfyUI MCP',
+    modelOrRuntime: 'Google Ultra Flow + LAN STUDIO-4070TI GPU (artokun/gemma4-comfyui-mcp:12b/e4b)',
     protocol: 'mcp-tool',
     maxConcurrency: 8,
     activeRequests: 1,
     circuitBreaker: 'closed-healthy',
-    note: 'Keeps .40 RTX 3070 8GB 100% pure 3D Game Engine; routes heavy LLM/ComfyUI MCP to Google Ultra & 16GB AMD Worker',
+    note: 'Keeps .40 RTX 3070 8GB 100% pure 3D Game Engine; routes heavy LLM/ComfyUI MCP to Google Ultra & the STUDIO-4070TI worker',
   },
   {
     id: 'opendesign-ui-marketing-lane',

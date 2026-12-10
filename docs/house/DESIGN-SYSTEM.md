@@ -47,4 +47,4 @@ Ruled by Joshua on 2026-10-01 and drawn by the Claude judge lane the same night 
 
 ## Where it goes
 
-DREAM Engine's HUD, settings and combo registry; the in-house dashboard shell (`src/shell/`, tokens in `src/shell/tokens.ts`) shared by Mission Control, the Sabretooth desk and DREAM Studio; Mission Control's tabs, lights and the voice log; the DREAM Space screen saver for streams; the public pages of the House.
+DREAM Engine's HUD, settings and combo registry; the in-house dashboard shell (`src/shell/`, tokens in `src/shell/tokens.ts`) shared by Mission Control, the Lead-Gen desk and DREAM Studio; Mission Control's tabs, lights and the voice log; the DREAM Space screen saver for streams; the public pages of the House.

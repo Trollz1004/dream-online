@@ -70,7 +70,7 @@ test('Stage B5: GET / and GET /api/node/status return "Alienware Lead-Gen Comman
     assert.ok(!FORBIDDEN_RETIRED_NODE_RE.test(statusRaw), 'GET /api/node/status must contain zero retired-node strings');
     assert.ok(!LOOPBACK_REACH_RE.test(statusRaw), 'GET /api/node/status must contain zero loopback-reach strings');
 
-    const workerPath = path.join(REPO_ROOT, 'ops', 'opsis-cut-and-reach-studio', 'sabretooth_opsis_worker.mjs');
+    const workerPath = path.join(REPO_ROOT, 'ops', 'opsis-cut-and-reach-studio', 'opsis_worker.mjs');
     const workerRaw = fs.readFileSync(workerPath, 'utf8');
     assert.ok(workerRaw.includes('Alienware (192.168.0.40)'), 'Worker script must identify Alienware (192.168.0.40)');
     assert.ok(!FORBIDDEN_RETIRED_NODE_RE.test(workerRaw), 'Worker script must contain zero retired-node strings');

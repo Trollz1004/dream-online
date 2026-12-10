@@ -1,7 +1,7 @@
 /**
  * The one in-house dashboard shell: left sidebar, main view with the model
  * switcher in its header, and a right dock of tabs. Mission Control, the
- * Sabretooth desk and DREAM Studio all mount this. No game code, no UI kit;
+ * Lead-Gen desk and DREAM Studio all mount this. No game code, no UI kit;
  * every value comes from src/shell/tokens.ts.
  *
  * Regions a screen reader hears: "Sidebar", "Main view", "Dock", and one
