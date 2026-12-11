@@ -1966,6 +1966,18 @@ test("web official retries a queued ticket using its existing worktree", async (
   assert.equal(result.worktreeAdds, 1);
 });
 
+test("web official stays queued when all agy search lanes are cold", async () => {
+  const result = await runOfficialWebTicket(
+    "lane: mechanical",
+    new Set(),
+    false,
+    true,
+  );
+  assert.equal(result.status, "busy");
+  assert.equal(result.queued, true);
+  assert.deepEqual(result.called, []);
+});
+
 test("codex search flag is exclusive to web official tickets", async () => {
   const { buildCodexCliCommand } = await import("./adapters/codex-cli.ts");
   assert.ok(
@@ -1982,6 +1994,7 @@ async function runOfficialWebTicket(
   header: string,
   quota: Set<string>,
   retry = false,
+  preCold = false,
 ) {
   const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "web-official-"));
   try {
@@ -2064,6 +2077,22 @@ async function runOfficialWebTicket(
       commandRunner,
       now: () => new Date("2026-12-08T12:00:00Z"),
     });
+    if (preCold) {
+      for (const lane of [
+        "gemini-4-hydrogen-low",
+        "gemini-pro-orchestrator-argon",
+        "gemini-4-carbon",
+        "gemini-4-neon",
+      ]) {
+        runner
+          .getRouter()
+          .reportQuotaError(
+            lane,
+            "HTTP 429 quota exceeded",
+            new Date("2026-12-08T12:00:00Z"),
+          );
+      }
+    }
     const result = await runner.tick();
     let retryStatus: string | undefined;
     if (retry) {

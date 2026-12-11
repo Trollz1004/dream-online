@@ -363,6 +363,9 @@ export function parseEyesGateVerdictFromOutput(
   };
 }
 
+export const GEMINI_AUTH_METHOD_ERROR_REGEX =
+  /please set an auth method in your .+?\.gemini[\\/]settings\.json or specify one of the following environment variables before running/i;
+
 export const INVALID_MODEL_ERROR_REGEX =
   /invalid model selection|not recognized as a known model/i;
 
@@ -385,7 +388,11 @@ export function detectQuotaOr429Error(
 
   const quotaRegex =
     /\b429\b|\b401\b|too many requests|quota exceeded|exceeded your current quota|insufficient_quota|usage[ _-]?limit|hit your usage limit|plan limit|rate[ -]?limit(?:ed| reached| exceeded)?|resource_exhausted|5-hour cap|cooldown|not logged in|not signed in|please (?:sign|log) in|login required|sign-in required|run codex login|run gemini|authentication (?:failed|required)|unauthenticated|unauthorized|credentials not found|session expired|invalid model selection|not recognized as a known model/i;
-  if (exitCode === 429 || quotaRegex.test(combined)) {
+  if (
+    exitCode === 429 ||
+    quotaRegex.test(combined) ||
+    GEMINI_AUTH_METHOD_ERROR_REGEX.test(combined)
+  ) {
     const matchingLine =
       combined
         .split(/\r?\n/)

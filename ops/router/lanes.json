@@ -19,7 +19,7 @@
       "note": "Exact cheapest Gemini model id from agy models; effort is already in the model id so the adapter omits --effort."
     },
     "codex": {
-      "officialWeb": true,
+      "officialWeb": false,
       "effort": "none",
       "note": "Official signed-in Codex CLI (codex on PATH) run headless in the ticket worktree."
     },
