@@ -331,9 +331,9 @@ test('Stage E1: ops/fleet/fleet-map.json, .mjs, and .cjs expose spine, repos, ha
   assert.equal(aw.githubAccount, 'Trollz1004');
   assert.equal(t5.githubAccount, 'Trollz1004');
   assert.equal(i9.githubAccount, 'Trollz1004');
-  assert.equal(i9.name, 'i9 (RTX 4070 Ti)');
-  assert.equal(i9.host, '192.168.0.74');
-  assert.equal(i9.ip, '192.168.0.74');
+  assert.equal(i9.name, 'STUDIO-4070TI');
+  assert.equal(i9.host, '192.168.0.78');
+  assert.equal(i9.ip, '192.168.0.78');
   assert.equal(i9.role, 'mission-os-and-streaming');
 
   assert.deepEqual(getNodeReposMjs!('alienware'), [

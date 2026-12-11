@@ -47,7 +47,7 @@
     },
     "i9": {
       "id": "i9",
-      "name": "STUDIO-4070TI (i9, RTX 4070 Ti)",
+      "name": "STUDIO-4070TI",
       "host": "192.168.0.78",
       "ip": "192.168.0.78",
       "role": "mission-os-and-streaming",
