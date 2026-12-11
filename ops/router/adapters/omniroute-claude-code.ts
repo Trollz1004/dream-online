@@ -1,6 +1,6 @@
 /**
  * Last-resort lane: the Claude Code program pointed at OmniRoute's own messages
- * endpoint, with model "auto" so OmniRoute's router picks. An executor lane only:
+ * endpoint, with model "auto/best-reasoning" for the reasoning route. An executor lane only:
  * PR only, never merges, never the tools reserved for the trusted three.
  *
  * The signed-in login is never forwarded. ANTHROPIC_AUTH_TOKEN is a placeholder.
@@ -18,7 +18,7 @@ import {
   scrubLaneEnv,
 } from './types.ts';
 
-export const LAST_RESORT_MODEL = 'auto';
+export const LAST_RESORT_MODEL = 'auto/best-reasoning';
 export const LAST_RESORT_CONCURRENCY = 2;
 export const LAST_RESORT_TIMEOUT_MS = 40 * 60 * 1000;
 export const LAST_RESORT_AUTH_TOKEN = 'omniroute-local';
