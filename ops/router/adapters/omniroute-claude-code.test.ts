@@ -28,7 +28,7 @@ test('LAST_RESORT_ENABLED defaults to on and turns off only on an explicit false
   assert.equal(resolveLastResortEnabled({ LAST_RESORT_ENABLED: '0' }), false);
 });
 
-test('the last-resort command runs claude headless against OmniRoute with a placeholder token and model auto', () => {
+test('the last-resort command runs claude headless against OmniRoute with a placeholder token and model auto/best-reasoning', () => {
   const built = buildOmnirouteClaudeCodeCommand({
     prompt: 'Fix the race in src/scheduler/queue.ts',
     cwd: 'C:/work/ticket',
@@ -37,7 +37,7 @@ test('the last-resort command runs claude headless against OmniRoute with a plac
   assert.equal(built.command, 'claude');
   assert.equal(built.cwd, 'C:/work/ticket');
   assert.ok(built.args.includes('--model'));
-  assert.ok(built.args.includes('auto'));
+  assert.ok(built.args.includes('auto/best-reasoning'));
   assert.ok(built.args.includes('--permission-mode'));
   assert.ok(built.args.includes('acceptEdits'));
   assert.equal(built.stdin, 'ignore');
@@ -45,7 +45,8 @@ test('the last-resort command runs claude headless against OmniRoute with a plac
   assert.equal(built.timeoutMs, LAST_RESORT_TIMEOUT_MS);
   assert.equal(built.env.ANTHROPIC_BASE_URL, 'http://192.168.0.15:20128');
   assert.equal(built.env.ANTHROPIC_AUTH_TOKEN, 'omniroute-local');
-  assert.equal(built.env.ANTHROPIC_MODEL, LAST_RESORT_MODEL);
+  assert.equal(LAST_RESORT_MODEL, 'auto/best-reasoning');
+  assert.equal(built.env.ANTHROPIC_MODEL, 'auto/best-reasoning');
   assert.equal(built.env.ANTHROPIC_SMALL_FAST_MODEL, 'auto/best-fast');
   // The signed-in login must never be forwarded.
   assert.equal('ANTHROPIC_API_KEY' in built.env, false);
