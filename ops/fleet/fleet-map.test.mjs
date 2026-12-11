@@ -128,7 +128,7 @@ test("bind (lan or local) matches what each service binds: local means 127.0.0.1
       getNodeHost(svc.node),
       `${svc.id} must have node 192.168.0.x address`,
     );
-    if (svc.bind === "local") {
+    if (svc.reach === "local") {
       assert.equal(
         svc.scope,
         "this machine only",
@@ -284,7 +284,7 @@ test("docs/house/ADDRESS-DOCTRINE.md exists and documents 192.168.0.XX:XXXX, all
   assert.ok(!text.includes(LOOPBACK_HOST + ":8000"));
 });
 
-test("Stage E1: fleet-map.json includes spine and githubAccount/repos/harnesses on alienware, t5500, and i9 (Trollz1004 lane only)", () => {
+test("Stage E1: fleet-map.json includes spine and githubAccount/repos/harnesses on alienware, t5500, and studio-4070ti (Trollz1004 lane only)", () => {
   const map = loadFleetMap();
   assert.equal(map.spine, "docs/house/SPINE.md");
 
@@ -450,11 +450,16 @@ test("Stage E1: ESM and CJS loaders export getSpinePath, getNodeRepos, getNodeHa
     cjsFleet.get_node_repos("t5500"),
     esmFleet.get_node_repos("t5500"),
   );
-  assert.deepEqual(esmFleet.getNodeRepos("i9"), ["Trollz1004/ANTIGRAVITY"]);
-  assert.deepEqual(cjsFleet.getNodeRepos("i9"), esmFleet.getNodeRepos("i9"));
+  assert.deepEqual(esmFleet.getNodeRepos("studio-4070ti"), [
+    "Trollz1004/ANTIGRAVITY",
+  ]);
   assert.deepEqual(
-    cjsFleet.get_node_repos("i9"),
-    esmFleet.get_node_repos("i9"),
+    cjsFleet.getNodeRepos("studio-4070ti"),
+    esmFleet.getNodeRepos("studio-4070ti"),
+  );
+  assert.deepEqual(
+    cjsFleet.get_node_repos("studio-4070ti"),
+    esmFleet.get_node_repos("studio-4070ti"),
   );
 
   assert.deepEqual(esmFleet.getNodeHarnesses("alienware"), [
@@ -484,7 +489,7 @@ test("Stage E1: ESM and CJS loaders export getSpinePath, getNodeRepos, getNodeHa
     cjsFleet.get_node_harnesses("t5500"),
     esmFleet.get_node_harnesses("t5500"),
   );
-  assert.deepEqual(esmFleet.getNodeHarnesses("i9"), [
+  assert.deepEqual(esmFleet.getNodeHarnesses("studio-4070ti"), [
     "claude-code",
     "hermes",
     "freebuff",
@@ -493,12 +498,12 @@ test("Stage E1: ESM and CJS loaders export getSpinePath, getNodeRepos, getNodeHa
     "pinokio",
   ]);
   assert.deepEqual(
-    cjsFleet.getNodeHarnesses("i9"),
-    esmFleet.getNodeHarnesses("i9"),
+    cjsFleet.getNodeHarnesses("studio-4070ti"),
+    esmFleet.getNodeHarnesses("studio-4070ti"),
   );
   assert.deepEqual(
-    cjsFleet.get_node_harnesses("i9"),
-    esmFleet.get_node_harnesses("i9"),
+    cjsFleet.get_node_harnesses("studio-4070ti"),
+    esmFleet.get_node_harnesses("studio-4070ti"),
   );
 
   // Defensive copy check: mutating returned arrays must not mutate cached map
@@ -608,7 +613,7 @@ test("loader test: every service in fleet-map.json has node, 192.168.0.x address
   );
   assert.equal(
     cjsFleet.get_service_owner_task("date-app-web"),
-    "ANTIGRAVITY T5500 Keepalive",
+    "no start step found",
   );
 });
 
@@ -672,9 +677,5 @@ test("fm1: every service says how it starts and how to check it", () => {
   assert.ok(
     map.services.some((s) => s.start.task),
     "some service must start from a scheduled task",
-  );
-  assert.ok(
-    map.services.some((s) => s.start.command),
-    "some service must start from a command",
   );
 });
