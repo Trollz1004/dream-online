@@ -1,4 +1,4 @@
-﻿# House Index
+# House Index
 
 The one front door. Any Claude, any lane, any session: read this page first, then open only what the job needs. This page holds pointers, never rule text.
 
