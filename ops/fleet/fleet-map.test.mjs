@@ -56,7 +56,7 @@ const FORBIDDEN_OLD_NODE_RE = new RegExp(
 const LOOPBACK_HOST = ["127", "0", "0", "1"].join(".");
 const USER_FOLDER_RE = /[A-Z]:\\Users\\/i;
 
-test("fleet-map.json defines alienware (192.168.0.40), t5500 (192.168.0.15), and studio-4070ti (192.168.0.78) with zero retired node references", () => {
+test("fleet-map.json defines alienware (192.168.0.40), t5500 (192.168.0.15), and i9 (STUDIO-4070TI at 192.168.0.78) with zero retired node references", () => {
   const raw = fs.readFileSync(FLEET_MAP_PATH, "utf8");
   assert.ok(
     !FORBIDDEN_OLD_NODE_RE.test(raw),
@@ -72,15 +72,11 @@ test("fleet-map.json defines alienware (192.168.0.40), t5500 (192.168.0.15), and
   );
 
   const map = loadFleetMap();
-  assert.deepEqual(Object.keys(map.nodes).sort(), [
-    "alienware",
-    "studio-4070ti",
-    "t5500",
-  ]);
+  assert.deepEqual(Object.keys(map.nodes).sort(), ["alienware", "i9", "t5500"]);
   assert.equal(getNodeHost("alienware"), "192.168.0.40");
   assert.equal(getNodeHost("t5500"), "192.168.0.15");
-  assert.equal(getNodeHost("studio-4070ti"), "192.168.0.78");
-  assert.equal(getNode("studio-4070ti").name, "STUDIO-4070TI");
+  assert.equal(getNodeHost("i9"), "192.168.0.78");
+  assert.match(getNode("i9").name, /STUDIO-4070TI/);
   assert.deepEqual(getAllowedNodeHosts().sort(), [
     "192.168.0.15",
     "192.168.0.40",
@@ -112,12 +108,12 @@ test("every service in fleet-map.json has all required fields and valid node/sco
   }
 });
 
-test("bind (lan or local) matches what each service binds: local means 127.0.0.1 and this machine only", () => {
-  for (const svc of loadFleetMap().services) {
-    assert.ok(
-      ["lan", "local"].includes(svc.reach),
-      `${svc.id} reach must be "lan" or "local", got "${svc.reach}"`,
-    );
+test('Postgres 5432, Redis 6379, and Obsidian REST 27123 are marked "this machine only" with bind "127.0.0.1"', () => {
+  const localOnly = getServicesByScope("this machine only");
+  const ports = localOnly.map((s) => s.port).sort((a, b) => a - b);
+  assert.deepEqual(ports, [5432, 6379, 27123, 27123]);
+  for (const svc of localOnly) {
+    assert.equal(svc.bind, "127.0.0.1", `${svc.id} must bind 127.0.0.1`);
     assert.equal(
       svc.host,
       getNodeHost(svc.node),
@@ -128,48 +124,7 @@ test("bind (lan or local) matches what each service binds: local means 127.0.0.1
       getNodeHost(svc.node),
       `${svc.id} must have node 192.168.0.x address`,
     );
-    if (svc.reach === "local") {
-      assert.equal(
-        svc.scope,
-        "this machine only",
-        `${svc.id} must be this machine only`,
-      );
-      assert.equal(svc.bind, LOOPBACK_HOST, `${svc.id} listens on 127.0.0.1`);
-      assert.ok(
-        svc.check.address.startsWith(`${LOOPBACK_HOST}:${svc.port}`),
-        `${svc.id} is checked on its own PC`,
-      );
-      assert.ok(
-        svc.check.on === svc.node,
-        `${svc.id} check must name its own node`,
-      );
-    } else {
-      assert.ok(
-        ["lan", "lan-guarded"].includes(svc.scope),
-        `${svc.id} must be on the LAN`,
-      );
-      assert.ok(
-        ["0.0.0.0", "::", getNodeHost(svc.node)].includes(svc.bind),
-        `${svc.id} listens on all interfaces or the node address`,
-      );
-      assert.ok(
-        svc.check.address.includes(`${getNodeHost(svc.node)}:${svc.port}`),
-        `${svc.id} is checked on the node address`,
-      );
-    }
   }
-  const localPorts = getServicesByScope("this machine only")
-    .map((s) => s.port)
-    .sort((a, b) => a - b);
-  assert.ok(
-    localPorts.includes(5432),
-    "Postgres 5432 stays on its own machine",
-  );
-  assert.ok(localPorts.includes(6379), "Redis 6379 stays on its own machine");
-  assert.ok(
-    localPorts.includes(27123),
-    "Obsidian REST 27123 stays on its own machine",
-  );
 });
 
 test("OmniRoute 20128 binds 192.168.0.15 and lan-guarded services + fleet-status 9165 are present", () => {
@@ -182,12 +137,22 @@ test("OmniRoute 20128 binds 192.168.0.15 and lan-guarded services + fleet-status
     "http://192.168.0.15:20128/v1/models",
   );
 
-  const guardedIds = ["swarm-command", "hermes-leadgen", "dream-engine"];
+  const guardedIds = [
+    "swarm-command",
+    "free-claude-code",
+    "hermes-leadgen",
+    "panda-router",
+    "dream-engine",
+    "alienware-obsidian-mcp",
+    "mission-os",
+    "hermes-api",
+    "alienware-ollama",
+    "t5500-ollama",
+  ];
   for (const id of guardedIds) {
     const svc = getService(id);
     assert.equal(svc.scope, "lan-guarded", `${id} must be lan-guarded`);
-    assert.equal(svc.reach, "lan", `${id} must reach lan`);
-    assert.equal(svc.bind, "0.0.0.0", `${id} must listen 0.0.0.0`);
+    assert.equal(svc.bind, "0.0.0.0", `${id} must bind 0.0.0.0`);
     assert.ok(
       svc.authTokenEnv && svc.authTokenEnv.length > 0,
       `${id} must declare authTokenEnv`,
@@ -284,7 +249,7 @@ test("docs/house/ADDRESS-DOCTRINE.md exists and documents 192.168.0.XX:XXXX, all
   assert.ok(!text.includes(LOOPBACK_HOST + ":8000"));
 });
 
-test("Stage E1: fleet-map.json includes spine and githubAccount/repos/harnesses on alienware, t5500, and studio-4070ti (Trollz1004 lane only)", () => {
+test("Stage E1: fleet-map.json includes spine and githubAccount/repos/harnesses on alienware, t5500, and i9 (Trollz1004 lane only)", () => {
   const map = loadFleetMap();
   assert.equal(map.spine, "docs/house/SPINE.md");
 
@@ -344,16 +309,16 @@ test("Stage E1: fleet-map.json includes spine and githubAccount/repos/harnesses 
   assert.deepEqual(t5.repos, expectedT5500Repos);
   assert.deepEqual(t5.harnesses, expectedT5500Harnesses);
 
-  const studio = getNode("studio-4070ti");
-  assert.equal(studio.id, "studio-4070ti");
-  assert.equal(studio.name, "STUDIO-4070TI");
-  assert.equal(studio.host, "192.168.0.78");
-  assert.equal(studio.ip, "192.168.0.78");
-  assert.equal(studio.role, "mission-os-and-streaming");
-  assert.equal(studio.githubAccount, "Trollz1004");
-  assert.deepEqual(studio.repos, expectedI9Repos);
-  assert.deepEqual(studio.harnesses, expectedI9Harnesses);
-  assert.deepEqual(Object.keys(studio).sort(), [
+  const i9 = getNode("i9");
+  assert.equal(i9.id, "i9");
+  assert.match(i9.name, /STUDIO-4070TI/);
+  assert.equal(i9.host, "192.168.0.78");
+  assert.equal(i9.ip, "192.168.0.78");
+  assert.equal(i9.role, "mission-os-and-streaming");
+  assert.equal(i9.githubAccount, "Trollz1004");
+  assert.deepEqual(i9.repos, expectedI9Repos);
+  assert.deepEqual(i9.harnesses, expectedI9Harnesses);
+  assert.deepEqual(Object.keys(i9).sort(), [
     "githubAccount",
     "harnesses",
     "host",
@@ -450,16 +415,11 @@ test("Stage E1: ESM and CJS loaders export getSpinePath, getNodeRepos, getNodeHa
     cjsFleet.get_node_repos("t5500"),
     esmFleet.get_node_repos("t5500"),
   );
-  assert.deepEqual(esmFleet.getNodeRepos("studio-4070ti"), [
-    "Trollz1004/ANTIGRAVITY",
-  ]);
+  assert.deepEqual(esmFleet.getNodeRepos("i9"), ["Trollz1004/ANTIGRAVITY"]);
+  assert.deepEqual(cjsFleet.getNodeRepos("i9"), esmFleet.getNodeRepos("i9"));
   assert.deepEqual(
-    cjsFleet.getNodeRepos("studio-4070ti"),
-    esmFleet.getNodeRepos("studio-4070ti"),
-  );
-  assert.deepEqual(
-    cjsFleet.get_node_repos("studio-4070ti"),
-    esmFleet.get_node_repos("studio-4070ti"),
+    cjsFleet.get_node_repos("i9"),
+    esmFleet.get_node_repos("i9"),
   );
 
   assert.deepEqual(esmFleet.getNodeHarnesses("alienware"), [
@@ -489,7 +449,7 @@ test("Stage E1: ESM and CJS loaders export getSpinePath, getNodeRepos, getNodeHa
     cjsFleet.get_node_harnesses("t5500"),
     esmFleet.get_node_harnesses("t5500"),
   );
-  assert.deepEqual(esmFleet.getNodeHarnesses("studio-4070ti"), [
+  assert.deepEqual(esmFleet.getNodeHarnesses("i9"), [
     "claude-code",
     "hermes",
     "freebuff",
@@ -498,12 +458,12 @@ test("Stage E1: ESM and CJS loaders export getSpinePath, getNodeRepos, getNodeHa
     "pinokio",
   ]);
   assert.deepEqual(
-    cjsFleet.getNodeHarnesses("studio-4070ti"),
-    esmFleet.getNodeHarnesses("studio-4070ti"),
+    cjsFleet.getNodeHarnesses("i9"),
+    esmFleet.getNodeHarnesses("i9"),
   );
   assert.deepEqual(
-    cjsFleet.get_node_harnesses("studio-4070ti"),
-    esmFleet.get_node_harnesses("studio-4070ti"),
+    cjsFleet.get_node_harnesses("i9"),
+    esmFleet.get_node_harnesses("i9"),
   );
 
   // Defensive copy check: mutating returned arrays must not mutate cached map
@@ -524,7 +484,7 @@ test("Stage E1: ESM and CJS loaders export getSpinePath, getNodeRepos, getNodeHa
   );
 });
 
-test("loader test: every service in fleet-map.json has node, 192.168.0.x address, port, owner task name, and unconfirmed 2026-11-20 markers", () => {
+test("loader test: every service in fleet-map.json has node, 192.168.0.x address, port, owner task name, and a status with the day it was read", () => {
   const map = loadFleetMap();
   assert.equal(map.updated, "2026-12-11");
   assert.equal(
@@ -613,61 +573,143 @@ test("loader test: every service in fleet-map.json has node, 192.168.0.x address
   );
   assert.equal(
     cjsFleet.get_service_owner_task("date-app-web"),
-    "no start step found",
+    "ANTIGRAVITY T5500 Keepalive",
   );
 });
 
-test("fm1: every service says how it starts and how to check it", () => {
+test("fm1: bind and scope say what the map wants, reach, status and note say what the PC showed, and every service has a start and a check", () => {
   const map = loadFleetMap();
   assert.match(map.home, /one home/i);
+  const localIds = [
+    "alienware-obsidian-rest",
+    "t5500-postgres",
+    "t5500-redis",
+    "t5500-obsidian-rest",
+  ];
+  const guardedIds = [
+    "swarm-command",
+    "free-claude-code",
+    "hermes-leadgen",
+    "panda-router",
+    "dream-engine",
+    "alienware-obsidian-mcp",
+    "mission-os",
+    "hermes-api",
+    "alienware-ollama",
+    "t5500-ollama",
+  ];
+  let byTask = 0;
   for (const svc of map.services) {
-    const start = svc.start;
-    assert.ok(start && typeof start === "object", `${svc.id} needs a start`);
-    const forms = ["task", "command", "none"].filter((k) =>
-      Object.hasOwn(start, k),
+    const wantsLan = svc.scope !== "this machine only";
+    const isLocal = localIds.includes(svc.id);
+
+    // What the map wants: bind and scope are as they were on main.
+    const wantedBind =
+      svc.id === "omniroute"
+        ? "192.168.0.15"
+        : isLocal
+          ? "127.0.0.1"
+          : "0.0.0.0";
+    assert.equal(
+      svc.bind,
+      wantedBind,
+      `${svc.id} bind must say what the map wants`,
     );
+    const wantedScope = isLocal
+      ? "this machine only"
+      : guardedIds.includes(svc.id)
+        ? "lan-guarded"
+        : "lan";
+    assert.equal(
+      svc.scope,
+      wantedScope,
+      `${svc.id} scope must say what the map wants`,
+    );
+
+    // What the PC showed: reach, status and note.
+    assert.ok(
+      ["lan", "local"].includes(svc.reach),
+      `${svc.id} reach must be lan or local, got "${svc.reach}"`,
+    );
+    assert.match(
+      svc.status,
+      /^(running|not running) \(\d{4}-\d{2}-\d{2}\)$/,
+      `${svc.id} status must say running or not running with the day, got "${svc.status}"`,
+    );
+    if (svc.reach !== (wantsLan ? "lan" : "local")) {
+      assert.ok(
+        typeof svc.note === "string" && svc.note.includes("House status board"),
+        `${svc.id} listens where the map does not want it, so note must name it a fix item for the House status board`,
+      );
+    }
+    if (svc.status.startsWith("not running")) {
+      assert.ok(
+        typeof svc.note === "string" && svc.note.trim(),
+        `${svc.id} was not running, so note must say what was seen`,
+      );
+    }
+
+    // How it starts.
+    const start = svc.start;
+    const forms = ["task", "none"].filter((k) => Object.hasOwn(start, k));
     assert.equal(
       forms.length,
       1,
-      `${svc.id} start must have one of task, command or none, got ${forms}`,
+      `${svc.id} start must have task or none, got ${forms}`,
     );
     if (forms[0] === "task") {
+      assert.ok(start.task.trim(), `${svc.id} start task must be a task name`);
       assert.ok(
-        start.task.trim().length > 0,
-        `${svc.id} start task must be a task name`,
+        start.runs.trim(),
+        `${svc.id} start must say what the task starts`,
+      );
+      assert.equal(
+        svc.ownerTask,
+        start.task,
+        `${svc.id} owner must be its task`,
+      );
+      byTask += 1;
+    } else {
+      assert.ok(start.none.trim(), `${svc.id} start none must say why`);
+      assert.equal(
+        svc.ownerTask,
+        "no start step found",
+        `${svc.id} owner when no start step was found`,
+      );
+    }
+
+    // How to check it: the check tests what the map wants.
+    const base = wantsLan
+      ? `http://${svc.host}:${svc.port}`
+      : `127.0.0.1:${svc.port}`;
+    assert.ok(
+      svc.check.address.startsWith(base),
+      `${svc.id} check address must start with ${base}, got "${svc.check.address}"`,
+    );
+    if (wantsLan) {
+      assert.ok(
+        !svc.check.address.startsWith(LOOPBACK_HOST),
+        `${svc.id} is wanted on the LAN, so its check never uses 127.0.0.1`,
       );
       assert.ok(
-        start.runs.trim().length > 0,
-        `${svc.id} start must say what the task runs`,
+        svc.check.address.includes(svc.healthPath),
+        `${svc.id} check uses its health path`,
       );
-    } else if (forms[0] === "command") {
-      assert.ok(
-        start.command.trim().length > 0,
-        `${svc.id} start command must be the exact command`,
-      );
-      assert.ok(
-        start.workingDirectory.trim().length > 0,
-        `${svc.id} start must name the working folder`,
+      assert.equal(
+        svc.check.on,
+        undefined,
+        `${svc.id} is checked from other PCs`,
       );
     } else {
-      assert.ok(
-        start.none.trim().length > 0,
-        `${svc.id} start none must say why`,
+      assert.equal(
+        svc.check.on,
+        svc.node,
+        `${svc.id} check must name its own node`,
       );
     }
     assert.ok(
-      svc.check &&
-        typeof svc.check.address === "string" &&
-        svc.check.address.trim(),
-      `${svc.id} check address`,
-    );
-    assert.ok(
-      svc.check.address.includes(`:${svc.port}`),
-      `${svc.id} check address must name port ${svc.port}`,
-    );
-    assert.ok(
       typeof svc.check.answers === "string" && svc.check.answers.trim(),
-      `${svc.id} check answers`,
+      `${svc.id} check must say what it answers`,
     );
     assert.ok(
       !USER_FOLDER_RE.test(JSON.stringify(svc)),
@@ -675,7 +717,22 @@ test("fm1: every service says how it starts and how to check it", () => {
     );
   }
   assert.ok(
-    map.services.some((s) => s.start.task),
-    "some service must start from a scheduled task",
+    byTask >= 20,
+    `at least 20 services start from a scheduled task, got ${byTask}`,
   );
+  for (const id of [
+    "date-app-api",
+    "date-app-web",
+    "hermes-api",
+    "t5500-ollama",
+  ]) {
+    const svc = getService(id);
+    assert.equal(svc.ownerTask, "ANTIGRAVITY T5500 Keepalive", `${id} owner`);
+    assert.equal(
+      svc.ownerTaskName,
+      "ANTIGRAVITY T5500 Keepalive",
+      `${id} owner name`,
+    );
+    assert.equal(svc.start.task, "ANTIGRAVITY T5500 Keepalive", `${id} start`);
+  }
 });
