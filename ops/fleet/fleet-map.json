@@ -34,10 +34,7 @@
       "ip": "192.168.0.15",
       "role": "front-of-house",
       "githubAccount": "Trollz1004",
-      "repos": [
-        "Trollz1004/ANTIGRAVITY",
-        "Trollz1004/dream-online"
-      ],
+      "repos": ["Trollz1004/ANTIGRAVITY", "Trollz1004/dream-online"],
       "harnesses": [
         "agy",
         "claude-code",
@@ -55,9 +52,7 @@
       "ip": "192.168.0.78",
       "role": "mission-os-and-streaming",
       "githubAccount": "Trollz1004",
-      "repos": [
-        "Trollz1004/ANTIGRAVITY"
-      ],
+      "repos": ["Trollz1004/ANTIGRAVITY"],
       "harnesses": [
         "claude-code",
         "hermes",
