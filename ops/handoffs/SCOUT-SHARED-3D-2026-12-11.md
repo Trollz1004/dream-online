@@ -31,3 +31,44 @@ Put the shared in-house runtime and format contracts in a versioned package insi
 - Package in DREAM: one authoritative implementation and explicit version updates; costs package build/versioning, API ownership, cross-repo CI and deliberate upgrades in Mission.
 - Git subtree: source is present and builds offline; costs manual subtree pulls, conflict resolution, provenance and a check that both copies match a chosen upstream revision.
 - Copied folder plus check: easiest initial setup; costs duplicated ownership and a required CI hash/revision check in both repositories, plus coordinated fixes and conflict handling. It risks silent drift when the check is bypassed. The package is preferred because its pinned interface makes updates explicit without making two source copies authoritative.
+
+## Alienware development checkout
+
+The specified checkout reports branch `ai/smoke/2026-11-04-codex` and commit `aeeee134b2bf35374b9eedab85e8797044013419` (`smoke: lane check 2026-11-04 codex`). This is Git state, not a process inspection; the server was not touched. The following names are from `git status --short --untracked-files=all`. For each, the working-file bytes do not equal the corresponding file on fetched DREAM main, or main has no file at that path. This byte comparison does not prove whether an equivalent change was independently incorporated on main, especially where line endings or other edits differ. No environment-file contents were read.
+- `Sabretooth/gemini-to-gemini.md` — not byte-identical to main or absent there; equivalent change not determined.
+- `Sabretooth/hermes-to-hermes.md` — not byte-identical to main or absent there; equivalent change not determined.
+- `apps/hermes-leadgen/data/circular-hooks-loop.json` — not byte-identical to main or absent there; equivalent change not determined.
+- `apps/hermes-leadgen/data/harvey-leads.json` — not byte-identical to main or absent there; equivalent change not determined.
+- `memory/obsidian-vault/Alienware/claude-to-claude.md` — not byte-identical to main or absent there; equivalent change not determined.
+- `memory/obsidian-vault/Alienware/gemini-to-gemini.md` — not byte-identical to main or absent there; equivalent change not determined.
+- `ops/node/alienware-health.Tests.ps1` — not byte-identical to main or absent there; equivalent change not determined.
+- `ops/node/alienware-health.ps1` — not byte-identical to main or absent there; equivalent change not determined.
+- `ops/node/boot-sabretooth-services.ps1` — not byte-identical to main or absent there; equivalent change not determined.
+- `ops/t5500/Bootstrap-T5500.Tests.ps1` — not byte-identical to main or absent there; equivalent change not determined.
+- `src/ui/AaaVisualWorldCanvas.tsx` — not byte-identical to main or absent there; equivalent change not determined.
+- `src/ui/UnifiedAntigravityWorkspaceShell.tsx` — not byte-identical to main or absent there; equivalent change not determined.
+- `tests/gemini-lane-off.test.ts` — not byte-identical to main or absent there; equivalent change not determined.
+- `ops/node/.fable-host-bridge/requests-stale-judge/req_1793701388521_c7n7q1.json` — not byte-identical to main or absent there; equivalent change not determined.
+- `ops/node/.fable-host-bridge/status.json` — not byte-identical to main or absent there; equivalent change not determined.
+- `ops/node/security/founder-vault-hashes.json` — not byte-identical to main or absent there; equivalent change not determined.
+- `scripts/founder-vault-hash.ts` — not byte-identical to main or absent there; equivalent change not determined.
+- `src/engine/safety/founder-vault-guard.ts` — not byte-identical to main or absent there; equivalent change not determined.
+- `src/shell/DashboardShell.tsx` — not byte-identical to main or absent there; equivalent change not determined.
+- `src/shell/Dock.tsx` — not byte-identical to main or absent there; equivalent change not determined.
+- `src/shell/ModelSwitcher.tsx` — not byte-identical to main or absent there; equivalent change not determined.
+- `src/shell/ShellDemo.tsx` — not byte-identical to main or absent there; equivalent change not determined.
+- `src/shell/Sidebar.tsx` — not byte-identical to main or absent there; equivalent change not determined.
+- `src/shell/icons.tsx` — not byte-identical to main or absent there; equivalent change not determined.
+- `src/shell/index.ts` — not byte-identical to main or absent there; equivalent change not determined.
+- `src/shell/keyboard.ts` — not byte-identical to main or absent there; equivalent change not determined.
+- `src/shell/styles.ts` — not byte-identical to main or absent there; equivalent change not determined.
+- `src/shell/tokens.ts` — not byte-identical to main or absent there; equivalent change not determined.
+- `src/shell/types.ts` — not byte-identical to main or absent there; equivalent change not determined.
+- `src/shell/workspaceConfig.ts` — not byte-identical to main or absent there; equivalent change not determined.
+- `tests/founder-vault-leak-guard.test.ts` — not byte-identical to main or absent there; equivalent change not determined.
+
+`git diff --stat` named these tracked files: `Sabretooth/gemini-to-gemini.md`, `Sabretooth/hermes-to-hermes.md`, `apps/hermes-leadgen/data/circular-hooks-loop.json`, `apps/hermes-leadgen/data/harvey-leads.json`, `memory/obsidian-vault/Alienware/claude-to-claude.md`, `memory/obsidian-vault/Alienware/gemini-to-gemini.md`, `src/ui/AaaVisualWorldCanvas.tsx`, and `src/ui/UnifiedAntigravityWorkspaceShell.tsx`. Status also reported other modifications; status and diff can differ with index and worktree state. This scout does not inspect vault contents or infer that differing bytes prove a different semantic change.
+
+## Verification and limits
+
+The focused DREAM test command could not start because `tsx` was not installed in this checkout. The sandbox `node --test scripts/studio-glb.test.mjs scripts/studio-resource-policy.test.mjs` run passed five resource-policy cases but the GLB suite could not start because `@gltf-transform/core` was absent. No dependency installation or live-server test was performed. The inventory and library list cover the identified direct 3D paths and declared pipeline tools, not an exhaustive transitive dependency licence audit. Library versions/licences are from the checked-in lockfiles. The full semantic comparison of every dirty server file against main and a fresh visual/runtime validation remain open.
