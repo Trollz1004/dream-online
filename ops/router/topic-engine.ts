@@ -56,7 +56,7 @@ export async function refillTopics(options: RefillOptions): Promise<{kept: numbe
     const statePath = path.join(kitchenDir, 'idle-routines-state.json');
     const state = fs.existsSync(statePath) ? JSON.parse(fs.readFileSync(statePath, 'utf8')) : {};
     const used: string[] = state.used?.[fileName] ?? [];
-    if (lines.filter(x => !/\b(?:used|done|skip)\b/i.test(x) && !used.includes(x)).length >= 15) { status = 'enough'; return {kept, dropped, status}; }
+    if (lines.filter(x => !/(?:[:,]\s*)(?:used|done|skip)(?:\s*,\s*(?:used|done|skip))*\s*$/i.test(x) && !used.includes(x)).length >= 15) { status = 'enough'; return {kept, dropped, status}; }
     const signal = AbortSignal.timeout(options.timeoutMs ?? 60_000);
     const titles = options.titles ?? await existingTitles(site.dir, signal);
     const map = options.modelUrl ? null : JSON.parse(fs.readFileSync(options.fleetMapPath ?? path.join(process.cwd(), 'ops', 'fleet', 'fleet-map.json'), 'utf8'));

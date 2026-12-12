@@ -1117,7 +1117,7 @@ export function extractTestSummaryFromLog(logText: string): string {
     .filter(Boolean);
 
   const summaryLines = lines.filter((line) =>
-    /^(?:â„¹\s*(?:tests|suites|pass|fail|duration_ms)\b|tests?\s+\d+|pass(?:ed)?\s*[:=]?\s*\d+|fail(?:ed)?\s*[:=]?\s*\d+|\d+\s+passing|\d+\/\d+\s+passed|Test Files\b|Tests\b)/i.test(
+    /^(?:ℹ\s*(?:tests|suites|pass|fail|duration_ms)\b|tests?\s+\d+|pass(?:ed)?\s*[:=]?\s*\d+|fail(?:ed)?\s*[:=]?\s*\d+|\d+\s+passing|\d+\/\d+\s+passed|Test Files\b|Tests\b)/i.test(
       line,
     ),
   );
@@ -2276,7 +2276,7 @@ export class InboxRunner {
       };
     }
 
-    // 1. Task header model line wins over Panda â€” when a header decides the model, do not call Panda at all
+    // 1. Task header model line wins over Panda — when a header decides the model, do not call Panda at all
     if (
       routed.headerModelClampedByFloor &&
       !this.router.isLaneCold(routed.decision.lane, now)
