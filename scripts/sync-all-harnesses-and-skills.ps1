@@ -3,7 +3,7 @@
 # across Alienware (.40), T5500 (.15), and Sabretooth (.8).
 
 $ErrorActionPreference = "Stop"
-$repoRoot = "C:\Users\joshl\antigravity\DREAM-Engine"
+$repoRoot = "$env:USERPROFILE\antigravity\DREAM-Engine"
 $vaultRoot = "C:\DREAM\Antigravity"
 
 $skills = @(
@@ -198,8 +198,8 @@ $skillRoots = @(
     "$repoRoot\.claude\skills",
     "$repoRoot\agent\skills",
     "$repoRoot\ops\node\skills",
-    "C:\Users\joshl\.claude\skills",
-    "C:\Users\joshl\.gemini\skills"
+    "$env:USERPROFILE\.claude\skills",
+    "$env:USERPROFILE\.gemini\skills"
 )
 
 foreach ($s in $skills) {
