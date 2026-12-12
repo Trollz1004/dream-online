@@ -103,6 +103,7 @@ import {
   resolveAgyModelFromPool,
 } from "./panda-route.ts";
 import { RoutineScheduler } from "./routines.ts";
+import { TopicEngine } from "./topic-engine.ts";
 import { pollFixRequests } from "./fix-requests.ts";
 
 export {
@@ -1226,6 +1227,7 @@ export class InboxRunner {
   private readonly rosterPath?: string;
   /** Queues due routines from the kitchen folder's orders\routines (see routines.ts). */
   private readonly routineScheduler: RoutineScheduler;
+  private readonly topicEngine: TopicEngine;
 
   private claimChain: Promise<void> = Promise.resolve();
   private startupGhChecked = false;
@@ -1327,6 +1329,7 @@ export class InboxRunner {
     this.lanesNowPath = options?.lanesNowPath ?? lanesNowPath(kitchenDir);
     this.initHarnessNowEntries();
     // Routines: the kitchen folder is the inbox's parent, so a test inbox in a temp folder never reaches the real kitchen.
+    this.topicEngine = new TopicEngine(kitchenDir, options?.fleetMapPath ?? DEFAULT_FLEET_MAP_PATH);
     this.routineScheduler = new RoutineScheduler({
       kitchenDir,
       queuedDir: path.join(this.inboxDir, "queued"),
@@ -2519,6 +2522,11 @@ export class InboxRunner {
       }
 
       const folders = ensureInboxFolders(this.inboxDir);
+
+      // Start refills only while the wheel is idle; model requests never block ticket dispatch.
+      if (this.activeTaskFiles.size === 0 && !fs.readdirSync(folders.queued).some((name) => name.endsWith(".md")) && !fs.readdirSync(folders.running).some((name) => name.endsWith(".md"))) {
+        this.topicEngine.runDue();
+      }
 
       // Routines: queue any that are due and have no copy queued or running. Never stops the runner.
       this.routineScheduler.runDue();
