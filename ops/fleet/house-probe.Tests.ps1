@@ -151,9 +151,9 @@ Describe 'New-HouseProbeReport' {
 
 Describe 'Get-HouseProbeNodeNote' {
   It 'says whether the wheel runs on this PC, and nothing when it could not look' {
-    Get-HouseProbeNodeNote -Reading @{ wheel = $true } -Local | Should Be 'The wheel is running'
-    Get-HouseProbeNodeNote -Reading @{ wheel = $false } -Local | Should Be 'The wheel is stopped'
-    Get-HouseProbeNodeNote -Reading @{ wheel = $null } -Local | Should Be ''
+    Get-HouseProbeNodeNote -Reading @{ online = $true; wheel = $true } -Local | Should Be 'The wheel is running'
+    Get-HouseProbeNodeNote -Reading @{ online = $true; wheel = $false } -Local | Should Be 'The wheel is stopped'
+    Get-HouseProbeNodeNote -Reading @{ online = $true; wheel = $null } -Local | Should Be ''
   }
 
   It 'says since when a PC that was read over ssh started' {
