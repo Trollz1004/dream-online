@@ -83,3 +83,13 @@ The FastAPI app mounts server routes and the dashboard, lanes and shell routers.
 - `GET /api/shell/files/report/{name}` Returns bounded, cleaned text from a checked report file. Stay as the report reader.
 - `GET /api/shell/log` Tails the newest running inbox log or falls back to done. Stay as the log reader.
 - `GET /api/shell/git` Uses gh to collect open PRs and check states from GitHub. Retire in favor of GitHub PR and Checks pages.
+
+## Guards for every move
+
+Keep the request box, every `/api/wheel/*` call including reads, and every POST, PUT, PATCH or DELETE under `/api` behind the Swarm rules. With `FLEET_SHARED_TOKEN` set, Swarm requires it in `X-Fleet-Token` or an Authorization Bearer header. Reject missing or invalid credentials. Keep the token on the server. Authenticate and authorize the Mission OS caller before forwarding any allowed operation.
+
+Without the token, keep protected actions on Swarm’s own page. Allow only the PC or fleet nodes with the permitted Origin or Referer, or a same-origin fetch with a valid Host when both headers are absent. Other LAN viewers get no wheel access and no changes. Preserve host and forwarded-address checks. Never forge page headers for a cross-origin call from port 3130.
+
+The current tokenless middleware explicitly checks page evidence only for wheel paths. It can pass other fleet writes after the general network and header checks. Require page evidence for every tokenless change before exposing it through a panel. Leave the Mission OS controls disabled when that guarantee is missing. Keep appliance wheel access off.
+
+Keep paid direct execution off, including the legacy streaming client. The execute handler must still refuse with 403. Only the free inbox accepts requests for ANTIGRAVITY or dream-online. Never retry a refused request through a paid provider. Preserve file name checks, output limits and redaction. A verdict records a decision and grants no merge authority.
