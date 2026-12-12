@@ -103,6 +103,7 @@ import {
   resolveAgyModelFromPool,
 } from "./panda-route.ts";
 import { RoutineScheduler } from "./routines.ts";
+import { pollFixRequests } from "./fix-requests.ts";
 
 export {
   askPandaRoute,
@@ -4097,6 +4098,18 @@ if (isMainModule) {
   };
 
   const runner = new InboxRunner();
+  let fixPollRunning = false;
+  const pollFixIssues = async () => {
+    if (fixPollRunning) return;
+    fixPollRunning = true;
+    try {
+      await pollFixRequests({ kitchenDir: path.dirname(DEFAULT_INBOX_DIR), repoRoot: DEFAULT_REPO_ROOT,
+        run: (req) => defaultCommandRunner({ ...req, env: scrubLaneEnv(process.env, resolveRunnerGhConfigDir(process.env)) }) });
+    } catch (err) { writeSanitizedError(err); }
+    finally { fixPollRunning = false; }
+  };
+  void pollFixIssues();
+  if (!once) setInterval(() => { void pollFixIssues(); }, 5 * 60_000);
   if (once) {
     runner.tick().catch((err) => {
       writeSanitizedError(err);
