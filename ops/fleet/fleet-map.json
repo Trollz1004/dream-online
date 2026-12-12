@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0",
-  "updated": "2026-12-01",
+  "version": "1.1.0",
+  "updated": "2026-12-11",
   "doctrine": "docs/house/ADDRESS-DOCTRINE.md",
   "spine": "docs/house/SPINE.md",
   "nodes": {
@@ -34,10 +34,7 @@
       "ip": "192.168.0.15",
       "role": "front-of-house",
       "githubAccount": "Trollz1004",
-      "repos": [
-        "Trollz1004/ANTIGRAVITY",
-        "Trollz1004/dream-online"
-      ],
+      "repos": ["Trollz1004/ANTIGRAVITY", "Trollz1004/dream-online"],
       "harnesses": [
         "agy",
         "claude-code",
@@ -50,14 +47,12 @@
     },
     "i9": {
       "id": "i9",
-      "name": "i9 (RTX 4070 Ti)",
-      "host": "192.168.0.74",
-      "ip": "192.168.0.74",
+      "name": "STUDIO-4070TI",
+      "host": "192.168.0.78",
+      "ip": "192.168.0.78",
       "role": "mission-os-and-streaming",
       "githubAccount": "Trollz1004",
-      "repos": [
-        "Trollz1004/ANTIGRAVITY"
-      ],
+      "repos": ["Trollz1004/ANTIGRAVITY"],
       "harnesses": [
         "claude-code",
         "hermes",
@@ -85,7 +80,17 @@
       "ownerLane": "claude-code",
       "ownerTask": "DREAM-Alienware-BootAll",
       "ownerTaskName": "DREAM-Alienware-BootAll",
-      "status": "confirmed"
+      "status": "running (2026-12-11)",
+      "reach": "lan",
+      "start": {
+        "task": "DREAM-Alienware-BootAll",
+        "runs": "boot-alienware-services.ps1, which the task runs from %USERPROFILE%\\antigravity\\DREAM-Engine-runner\\ops\\node, starts it with python.exe -c \"import server; server.run_server(port=8000)\" in %USERPROFILE%\\antigravity\\tools\\swarm-command\\backend when port 8000 is closed."
+      },
+      "check": {
+        "address": "http://192.168.0.40:8000/api/health",
+        "answers": "HTTP 200 with \"status\":\"ok\" and \"service\":\"swarm-command\"."
+      },
+      "note": "Opens from the T5500. python.exe is .venv\\Scripts\\python.exe in that folder or one folder up."
     },
     {
       "id": "free-claude-code",
@@ -103,7 +108,17 @@
       "ownerLane": "fcc",
       "ownerTask": "DREAM-Alienware-BootAll",
       "ownerTaskName": "DREAM-Alienware-BootAll",
-      "status": "confirmed"
+      "status": "running (2026-12-11)",
+      "reach": "local",
+      "start": {
+        "task": "DREAM-Alienware-BootAll",
+        "runs": "boot-alienware-services.ps1, which the task runs from %USERPROFILE%\\antigravity\\DREAM-Engine-runner\\ops\\node, starts it with \"%USERPROFILE%\\AppData\\Roaming\\uv\\python\\cpython-3.14.10-windows-x86_64-none\\python.exe\" -c \"import sys; sys.path.insert(0, r''%USERPROFILE%\\AppData\\Roaming\\uv\\tools\\free-claude-code\\Lib\\site-packages''); from free_claude_code.cli.entrypoints import serve; serve([''--auto-started''])\" in %USERPROFILE%\\antigravity\\DREAM-Engine when port 8082 is closed."
+      },
+      "check": {
+        "address": "http://192.168.0.40:8082/admin",
+        "answers": "When it listens where the map wants: HTTP 200 with the admin page, titled Free Claude Code Admin. On 2026-12-11 this address did not answer; only 127.0.0.1 on the Alienware did."
+      },
+      "note": "On 2026-12-11 the Alienware showed it on 127.0.0.1 only, so the check at the LAN address fails until it is fixed. A fix item for the House status board."
     },
     {
       "id": "opsis-studio",
@@ -121,7 +136,17 @@
       "ownerLane": "opsis",
       "ownerTask": "DREAM-Alienware-BootAll",
       "ownerTaskName": "DREAM-Alienware-BootAll",
-      "status": "confirmed"
+      "status": "running (2026-12-11)",
+      "reach": "local",
+      "start": {
+        "task": "DREAM-Alienware-BootAll",
+        "runs": "boot-alienware-services.ps1, which the task runs from %USERPROFILE%\\antigravity\\DREAM-Engine-runner\\ops\\node, starts it with \"C:\\Program Files\\nodejs\\node.exe\" \"%USERPROFILE%\\antigravity\\DREAM-Engine\\ops\\opsis-cut-and-reach-studio\\server.mjs\" in %USERPROFILE%\\antigravity\\DREAM-Engine when port 8390 is closed."
+      },
+      "check": {
+        "address": "http://192.168.0.40:8390/api/session",
+        "answers": "When it listens where the map wants: HTTP 200 with JSON that has a \"token\" field. On 2026-12-11 this address did not answer; only 127.0.0.1 on the Alienware did."
+      },
+      "note": "On 2026-12-11 the Alienware showed it on 127.0.0.1 only, so the check at the LAN address fails until it is fixed. A fix item for the House status board."
     },
     {
       "id": "media-worker",
@@ -137,10 +162,18 @@
       "healthPath": "/health",
       "expectedIdentity": "ok",
       "ownerLane": "opsis",
-      "ownerTask": "unconfirmed (2026-11-20)",
-      "ownerTaskName": "unconfirmed (2026-11-20)",
-      "status": "unconfirmed (2026-11-20)",
-      "unconfirmed": "2026-11-20"
+      "ownerTask": "no start step found",
+      "ownerTaskName": "no start step found",
+      "status": "not running (2026-12-11)",
+      "reach": "lan",
+      "start": {
+        "none": "No scheduled task, Run key or Startup folder entry on the Alienware names this port, and boot-alienware-services.ps1, which the task runs from %USERPROFILE%\\antigravity\\DREAM-Engine-runner\\ops\\node, starts nothing for it. apps/hermes-leadgen names port 8391, but no launcher was found."
+      },
+      "check": {
+        "address": "http://192.168.0.40:8391/health",
+        "answers": " No answer on 2026-12-11: nothing listens on the port. The expectedIdentity in this map is \"ok\"."
+      },
+      "note": "Not running on 2026-12-11, so reach is what the map wants, not something seen."
     },
     {
       "id": "hermes-leadgen",
@@ -158,7 +191,17 @@
       "ownerLane": "opsis",
       "ownerTask": "DREAM-Alienware-BootAll",
       "ownerTaskName": "DREAM-Alienware-BootAll",
-      "status": "confirmed"
+      "status": "running (2026-12-11)",
+      "reach": "lan",
+      "start": {
+        "task": "DREAM-Alienware-BootAll",
+        "runs": "boot-alienware-services.ps1, which the task runs from %USERPROFILE%\\antigravity\\DREAM-Engine-runner\\ops\\node, starts it with \"C:\\Program Files\\nodejs\\node.exe\" \"%USERPROFILE%\\antigravity\\DREAM-Engine\\apps\\hermes-leadgen\\server.js\" in %USERPROFILE%\\antigravity\\DREAM-Engine\\apps\\hermes-leadgen when port 8392 is closed."
+      },
+      "check": {
+        "address": "http://192.168.0.40:8392/api/node/status",
+        "answers": "HTTP 200 with JSON that has a \"node\" field."
+      },
+      "note": "Opens from the T5500."
     },
     {
       "id": "panda-router",
@@ -176,7 +219,17 @@
       "ownerLane": "router",
       "ownerTask": "DreamPandaRouter",
       "ownerTaskName": "DreamPandaRouter",
-      "status": "confirmed"
+      "status": "running (2026-12-11)",
+      "reach": "local",
+      "start": {
+        "task": "DreamPandaRouter",
+        "runs": "powershell.exe, hidden: Set-Location -LiteralPath ''%USERPROFILE%\\antigravity\\tools\\panda-router''; & ''%USERPROFILE%\\antigravity\\tools\\panda-router\\.venv\\Scripts\\panda-router-serve.exe'' --host 127.0.0.1 --port 8765 --artifacts artifacts\\panda-router-v4"
+      },
+      "check": {
+        "address": "http://192.168.0.40:8765/health",
+        "answers": "When it listens where the map wants: HTTP 200 with \"ok\": true and \"version\": \"panda-router-0.1.0\". On 2026-12-11 this address did not answer; only 127.0.0.1 on the Alienware did."
+      },
+      "note": "On 2026-12-11 the Alienware showed it on 127.0.0.1 only, so the check at the LAN address fails until it is fixed. A fix item for the House status board. The task itself starts it on 127.0.0.1."
     },
     {
       "id": "alienware-hermes-dashboard",
@@ -192,10 +245,18 @@
       "healthPath": "/api/health",
       "expectedIdentity": "\"ok\":true",
       "ownerLane": "opsis",
-      "ownerTask": "unconfirmed (2026-11-20)",
-      "ownerTaskName": "unconfirmed (2026-11-20)",
-      "status": "unconfirmed (2026-11-20)",
-      "unconfirmed": "2026-11-20"
+      "ownerTask": "no start step found",
+      "ownerTaskName": "no start step found",
+      "status": "not running (2026-12-11)",
+      "reach": "lan",
+      "start": {
+        "none": "Not listening on 2026-12-11. No scheduled task, Run key or Startup folder entry on the Alienware names port 9119. The task Hermes_Gateway was not opened: its folder is off limits to this lane."
+      },
+      "check": {
+        "address": "http://192.168.0.40:9119/api/health",
+        "answers": " No answer on 2026-12-11: nothing listens on the port. The expectedIdentity in this map is \"\\\"ok\\\":true\"."
+      },
+      "note": "Not running on 2026-12-11, so reach is what the map wants, not something seen."
     },
     {
       "id": "live-npc-lab",
@@ -213,7 +274,17 @@
       "ownerLane": "dream-engine",
       "ownerTask": "DREAM-Alienware-BootAll",
       "ownerTaskName": "DREAM-Alienware-BootAll",
-      "status": "confirmed"
+      "status": "running (2026-12-11)",
+      "reach": "local",
+      "start": {
+        "task": "DREAM-Alienware-BootAll",
+        "runs": "boot-alienware-services.ps1, which the task runs from %USERPROFILE%\\antigravity\\DREAM-Engine-runner\\ops\\node, starts it with \"C:\\Program Files\\nodejs\\node.exe\" \"%USERPROFILE%\\antigravity\\DREAM-Engine\\game\\server\\live-npc-lab\\src\\server.js\" in %USERPROFILE%\\antigravity\\DREAM-Engine\\game\\server\\live-npc-lab when port 9127 is closed."
+      },
+      "check": {
+        "address": "http://192.168.0.40:9127/health",
+        "answers": "When it listens where the map wants: HTTP 200 with \"service\": \"dream-live-npc-lab\". On 2026-12-11 this address did not answer; only 127.0.0.1 on the Alienware did."
+      },
+      "note": "On 2026-12-11 the Alienware showed it on 127.0.0.1 only, so the check at the LAN address fails until it is fixed. A fix item for the House status board."
     },
     {
       "id": "dreamops-bridge",
@@ -231,7 +302,17 @@
       "ownerLane": "dream-engine",
       "ownerTask": "DREAM-Alienware-BootAll",
       "ownerTaskName": "DREAM-Alienware-BootAll",
-      "status": "confirmed"
+      "status": "running (2026-12-11)",
+      "reach": "local",
+      "start": {
+        "task": "DREAM-Alienware-BootAll",
+        "runs": "boot-alienware-services.ps1, which the task runs from %USERPROFILE%\\antigravity\\DREAM-Engine-runner\\ops\\node, starts it with \"C:\\Program Files\\nodejs\\node.exe\" \"%USERPROFILE%\\antigravity\\DREAM-Engine\\game\\server\\dreamops-bridge\\src\\server.js\" in %USERPROFILE%\\antigravity\\DREAM-Engine\\game\\server\\dreamops-bridge when port 9133 is closed."
+      },
+      "check": {
+        "address": "http://192.168.0.40:9133/health",
+        "answers": "When it listens where the map wants: HTTP 200 with \"status\": \"ok\", \"service\": \"dreamops-bridge\" and \"localOnly\": true. On 2026-12-11 this address did not answer; only 127.0.0.1 on the Alienware did."
+      },
+      "note": "Its own answer says localOnly. On 2026-12-11 the Alienware showed it on 127.0.0.1 only, so the check at the LAN address fails until it is fixed. A fix item for the House status board."
     },
     {
       "id": "airi-dashboard",
@@ -247,10 +328,18 @@
       "healthPath": "/health",
       "expectedIdentity": "airi-dashboard",
       "ownerLane": "opsis",
-      "ownerTask": "unconfirmed (2026-11-20)",
-      "ownerTaskName": "unconfirmed (2026-11-20)",
-      "status": "unconfirmed (2026-11-20)",
-      "unconfirmed": "2026-11-20"
+      "ownerTask": "no start step found",
+      "ownerTaskName": "no start step found",
+      "status": "not running (2026-12-11)",
+      "reach": "lan",
+      "start": {
+        "none": "No scheduled task, Run key or Startup folder entry on the Alienware names this port, and boot-alienware-services.ps1, which the task runs from %USERPROFILE%\\antigravity\\DREAM-Engine-runner\\ops\\node, starts nothing for it. docs/tech/local-prototype-ports.md calls port 9150 the older JARVIS HUD copy, optional."
+      },
+      "check": {
+        "address": "http://192.168.0.40:9150/health",
+        "answers": " No answer on 2026-12-11: nothing listens on the port. The expectedIdentity in this map is \"airi-dashboard\"."
+      },
+      "note": "Not running on 2026-12-11, so reach is what the map wants, not something seen."
     },
     {
       "id": "alienware-fleet-status",
@@ -268,8 +357,17 @@
       "ownerLane": "opsis",
       "ownerTask": "DREAM-Alienware-BootAll",
       "ownerTaskName": "DREAM-Alienware-BootAll",
-      "status": "unconfirmed (2026-11-20)",
-      "unconfirmed": "2026-11-20"
+      "status": "not running (2026-12-11)",
+      "reach": "lan",
+      "start": {
+        "task": "DREAM-Alienware-BootAll",
+        "runs": "boot-alienware-services.ps1, which the task runs from %USERPROFILE%\\antigravity\\DREAM-Engine-runner\\ops\\node, starts it with \"C:\\Program Files\\nodejs\\node.exe\" \"%USERPROFILE%\\antigravity\\DREAM-Engine\\ops\\fleet\\fleet-status-server.mjs\" in %USERPROFILE%\\antigravity\\DREAM-Engine when port 9165 is closed."
+      },
+      "check": {
+        "address": "http://192.168.0.40:9165/health",
+        "answers": " No answer on 2026-12-11: nothing listens on the port. The expectedIdentity in this map is \"alienware-fleet-status\"."
+      },
+      "note": "Not running on 2026-12-11, so reach is what the map wants, not something seen. The task last ran at 17:15 on 2026-12-11 with result 0, yet the port stayed closed, and boot.log has no line since 2026-12-04. Why it does not start was not found."
     },
     {
       "id": "dream-engine",
@@ -287,7 +385,17 @@
       "ownerLane": "gemini-studio",
       "ownerTask": "DREAM-Alienware-BootAll",
       "ownerTaskName": "DREAM-Alienware-BootAll",
-      "status": "confirmed"
+      "status": "running (2026-12-11)",
+      "reach": "lan",
+      "start": {
+        "task": "DREAM-Alienware-BootAll",
+        "runs": "boot-alienware-services.ps1, which the task runs from %USERPROFILE%\\antigravity\\DREAM-Engine-runner\\ops\\node, starts it with \"C:\\Program Files\\nodejs\\node.exe\" --import tsx \"%USERPROFILE%\\antigravity\\DREAM-Engine\\server.ts\" in %USERPROFILE%\\antigravity\\DREAM-Engine when port 9180 is closed."
+      },
+      "check": {
+        "address": "http://192.168.0.40:9180/api/gm/health",
+        "answers": "HTTP 200 with \"status\":\"ok\"."
+      },
+      "note": "Opens from the T5500."
     },
     {
       "id": "crosslisting",
@@ -303,10 +411,18 @@
       "healthPath": "/",
       "expectedIdentity": "<div id=\"root\">",
       "ownerLane": "opsis",
-      "ownerTask": "unconfirmed (2026-11-20)",
-      "ownerTaskName": "unconfirmed (2026-11-20)",
-      "status": "unconfirmed (2026-11-20)",
-      "unconfirmed": "2026-11-20"
+      "ownerTask": "no start step found",
+      "ownerTaskName": "no start step found",
+      "status": "not running (2026-12-11)",
+      "reach": "lan",
+      "start": {
+        "none": "No scheduled task, Run key or Startup folder entry on the Alienware names this port, and boot-alienware-services.ps1, which the task runs from %USERPROFILE%\\antigravity\\DREAM-Engine-runner\\ops\\node, starts nothing for it. docs/tech/local-prototype-ports.md calls port 3000 optional."
+      },
+      "check": {
+        "address": "http://192.168.0.40:3000/",
+        "answers": " No answer on 2026-12-11: nothing listens on the port. The expectedIdentity in this map is \"<div id=\\\"root\\\">\"."
+      },
+      "note": "Not running on 2026-12-11, so reach is what the map wants, not something seen."
     },
     {
       "id": "alienware-ollama",
@@ -322,10 +438,18 @@
       "healthPath": "/api/tags",
       "expectedIdentity": "\"models\":[",
       "ownerLane": "local-inference",
-      "ownerTask": "unconfirmed (2026-11-20)",
-      "ownerTaskName": "unconfirmed (2026-11-20)",
-      "status": "unconfirmed (2026-11-20)",
-      "unconfirmed": "2026-11-20"
+      "ownerTask": "no start step found",
+      "ownerTaskName": "no start step found",
+      "status": "not running (2026-12-11)",
+      "reach": "lan",
+      "start": {
+        "none": "No scheduled task, Run key or Startup folder entry on the Alienware names this port, and boot-alienware-services.ps1, which the task runs from %USERPROFILE%\\antigravity\\DREAM-Engine-runner\\ops\\node, starts nothing for it. No scheduled task, Run key or Startup folder entry on the Alienware starts Ollama."
+      },
+      "check": {
+        "address": "http://192.168.0.40:11434/api/tags",
+        "answers": " No answer on 2026-12-11: nothing listens on the port. The expectedIdentity in this map is \"\\\"models\\\":[\"."
+      },
+      "note": "Not running on 2026-12-11, so reach is what the map wants, not something seen."
     },
     {
       "id": "alienware-obsidian-rest",
@@ -343,8 +467,18 @@
       "ownerLane": "obsidian",
       "ownerTask": "DREAM-Alienware-BootAll",
       "ownerTaskName": "DREAM-Alienware-BootAll",
-      "status": "unconfirmed (2026-11-20)",
-      "unconfirmed": "2026-11-20"
+      "status": "not running (2026-12-11)",
+      "reach": "local",
+      "start": {
+        "task": "DREAM-Alienware-BootAll",
+        "runs": "boot-alienware-services.ps1, which the task runs from %USERPROFILE%\\antigravity\\DREAM-Engine-runner\\ops\\node, starts nothing directly. On the first run after a boot only it opens Obsidian (obsidian://open?vault=9f7e513d0604b00d, or Obsidian.exe); the Local REST API plugin in Obsidian serves port 27123. A later run leaves it alone."
+      },
+      "check": {
+        "address": "127.0.0.1:27123/mcp",
+        "answers": "No answer on 2026-12-11: nothing listens on the port.",
+        "on": "alienware"
+      },
+      "note": "Not running on 2026-12-11, so reach is what the map wants, not something seen. Obsidian was not open on 2026-12-11."
     },
     {
       "id": "alienware-obsidian-mcp",
@@ -360,10 +494,18 @@
       "healthPath": "/health",
       "expectedIdentity": "obsidian-mcp",
       "ownerLane": "obsidian",
-      "ownerTask": "unconfirmed (2026-11-20)",
-      "ownerTaskName": "unconfirmed (2026-11-20)",
-      "status": "unconfirmed (2026-11-20)",
-      "unconfirmed": "2026-11-20"
+      "ownerTask": "no start step found",
+      "ownerTaskName": "no start step found",
+      "status": "not running (2026-12-11)",
+      "reach": "lan",
+      "start": {
+        "none": "No scheduled task, Run key or Startup folder entry on the Alienware names this port, and boot-alienware-services.ps1, which the task runs from %USERPROFILE%\\antigravity\\DREAM-Engine-runner\\ops\\node, starts nothing for it. ops/node/dream-ground-truth.ps1 only probes it."
+      },
+      "check": {
+        "address": "http://192.168.0.40:27200/health",
+        "answers": " No answer on 2026-12-11: nothing listens on the port. The expectedIdentity in this map is \"obsidian-mcp\"."
+      },
+      "note": "Not running on 2026-12-11, so reach is what the map wants, not something seen."
     },
     {
       "id": "mission-os",
@@ -381,7 +523,17 @@
       "ownerLane": "opsis",
       "ownerTask": "ANTIGRAVITY Mission Control",
       "ownerTaskName": "ANTIGRAVITY Mission Control",
-      "status": "confirmed"
+      "status": "running (2026-12-11)",
+      "reach": "local",
+      "start": {
+        "task": "ANTIGRAVITY Mission Control",
+        "runs": "powershell.exe, hidden: & ''C:\\Program Files\\nodejs\\node.exe'' ''C:\\ANTIGRAVITY\\mission-os\\server.mjs'' >> ''C:\\ANTIGRAVITY\\logs\\mission-os.log''"
+      },
+      "check": {
+        "address": "http://192.168.0.15:3130/live",
+        "answers": "When it listens where the map wants: HTTP 200 with the Mission Control page. On 2026-12-11 this address did not answer; only 127.0.0.1 on the T5500 did."
+      },
+      "note": "On 2026-12-11 the T5500 showed it on 127.0.0.1 only, so the check at the LAN address fails until it is fixed. A fix item for the House status board. The task itself starts it without a host, and the server listens on 127.0.0.1."
     },
     {
       "id": "date-app-web",
@@ -399,7 +551,16 @@
       "ownerLane": "date-app",
       "ownerTask": "ANTIGRAVITY T5500 Keepalive",
       "ownerTaskName": "ANTIGRAVITY T5500 Keepalive",
-      "status": "confirmed"
+      "status": "running (2026-12-11)",
+      "reach": "lan",
+      "start": {
+        "task": "ANTIGRAVITY T5500 Keepalive",
+        "runs": "keepalive.ps1 (C:\\ANTIGRAVITY\\ops\\t5500\\keepalive.ps1). Its stage \"Date-app frontend :3200\" runs scripts\\fables-house\\tab-dateapp.cmd in C:\\ANTIGRAVITY, which builds and starts the front end on port 3200."
+      },
+      "check": {
+        "address": "http://192.168.0.15:3200/",
+        "answers": "HTTP 200 with an HTML page that starts with <!doctype html>."
+      }
     },
     {
       "id": "date-app-api",
@@ -417,7 +578,17 @@
       "ownerLane": "date-app",
       "ownerTask": "ANTIGRAVITY T5500 Keepalive",
       "ownerTaskName": "ANTIGRAVITY T5500 Keepalive",
-      "status": "confirmed"
+      "status": "running (2026-12-11)",
+      "reach": "local",
+      "start": {
+        "task": "ANTIGRAVITY T5500 Keepalive",
+        "runs": "keepalive.ps1 (C:\\ANTIGRAVITY\\ops\\t5500\\keepalive.ps1). Its stage \"Date-app API :8000\" runs powershell.exe -File C:\\ANTIGRAVITY\\scripts\\fables-house\\tab-dateapp-api.ps1, hidden."
+      },
+      "check": {
+        "address": "http://192.168.0.15:8000/health",
+        "answers": "When it listens where the map wants: HTTP 200 with \"status\":\"ok\". On 2026-12-11 this address did not answer; only 127.0.0.1 on the T5500 did."
+      },
+      "note": "On 2026-12-11 the T5500 showed it on 127.0.0.1 only, so the check at the LAN address fails until it is fixed. A fix item for the House status board."
     },
     {
       "id": "t5500-marketing-gateway",
@@ -433,10 +604,18 @@
       "healthPath": "/health",
       "expectedIdentity": "\"platform\":\"hermes-agent\"",
       "ownerLane": "opsis",
-      "ownerTask": "unconfirmed (2026-11-20)",
-      "ownerTaskName": "unconfirmed (2026-11-20)",
-      "status": "unconfirmed (2026-11-20)",
-      "unconfirmed": "2026-11-20"
+      "ownerTask": "no start step found",
+      "ownerTaskName": "no start step found",
+      "status": "not running (2026-12-11)",
+      "reach": "lan",
+      "start": {
+        "none": "Not listening on 2026-12-11. No scheduled task on the T5500 names port 8377. The task Hermes_Gateway is Ready and not running; its folder was not opened."
+      },
+      "check": {
+        "address": "http://192.168.0.15:8377/health",
+        "answers": " No answer on 2026-12-11: nothing listens on the port. The expectedIdentity in this map is \"\\\"platform\\\":\\\"hermes-agent\\\"\"."
+      },
+      "note": "Not running on 2026-12-11, so reach is what the map wants, not something seen."
     },
     {
       "id": "hermes-api",
@@ -454,7 +633,17 @@
       "ownerLane": "opsis",
       "ownerTask": "ANTIGRAVITY T5500 Keepalive",
       "ownerTaskName": "ANTIGRAVITY T5500 Keepalive",
-      "status": "confirmed"
+      "status": "running (2026-12-11)",
+      "reach": "local",
+      "start": {
+        "task": "ANTIGRAVITY T5500 Keepalive",
+        "runs": "keepalive.ps1 (C:\\ANTIGRAVITY\\ops\\t5500\\keepalive.ps1). Its stage \"Hermes API gateway :8643\" starts python.exe -m hermes_cli.main gateway run in %LOCALAPPDATA%\\hermes, hidden."
+      },
+      "check": {
+        "address": "http://192.168.0.15:8643/health",
+        "answers": "When it listens where the map wants: HTTP 200 with \"status\": \"ok\" and \"platform\": \"hermes-agent\". On 2026-12-11 this address did not answer; only 127.0.0.1 on the T5500 did."
+      },
+      "note": "On 2026-12-11 the T5500 showed it on 127.0.0.1 only, so the check at the LAN address fails until it is fixed. A fix item for the House status board."
     },
     {
       "id": "t5500-hermes-dashboard",
@@ -470,10 +659,19 @@
       "healthPath": "/api/health",
       "expectedIdentity": "\"ok\":true",
       "ownerLane": "opsis",
-      "ownerTask": "unconfirmed (2026-11-20)",
-      "ownerTaskName": "unconfirmed (2026-11-20)",
-      "status": "unconfirmed (2026-11-20)",
-      "unconfirmed": "2026-11-20"
+      "ownerTask": "ANTIGRAVITY Hermes Dashboard",
+      "ownerTaskName": "ANTIGRAVITY Hermes Dashboard",
+      "status": "running (2026-12-11)",
+      "reach": "local",
+      "start": {
+        "task": "ANTIGRAVITY Hermes Dashboard",
+        "runs": "powershell.exe, hidden: & ''%USERPROFILE%\\AppData\\Local\\hermes\\bin\\hermes.exe'' dashboard >> ''C:\\ANTIGRAVITY\\logs\\hermes-dashboard.log''. It listens on 9119."
+      },
+      "check": {
+        "address": "http://192.168.0.15:9119/api/health",
+        "answers": "When it listens where the map wants: HTTP 200 with \"ok\":true. On 2026-12-11 this address did not answer; only 127.0.0.1 on the T5500 did."
+      },
+      "note": "On 2026-12-11 the T5500 showed it on 127.0.0.1 only, so the check at the LAN address fails until it is fixed. A fix item for the House status board."
     },
     {
       "id": "t5500-live-npc-lab",
@@ -489,10 +687,19 @@
       "healthPath": "/health",
       "expectedIdentity": "dream-live-npc-lab",
       "ownerLane": "dream-engine",
-      "ownerTask": "unconfirmed (2026-11-20)",
-      "ownerTaskName": "unconfirmed (2026-11-20)",
-      "status": "unconfirmed (2026-11-20)",
-      "unconfirmed": "2026-11-20"
+      "ownerTask": "DREAM-Live-NPC-Lab",
+      "ownerTaskName": "DREAM-Live-NPC-Lab",
+      "status": "running (2026-12-11)",
+      "reach": "local",
+      "start": {
+        "task": "DREAM-Live-NPC-Lab",
+        "runs": "powershell.exe -File C:\\ANTIGRAVITY\\Antigravity\\dream\\game\\server\\live-npc-lab\\start-live-npc-lab.ps1, hidden, in that folder. The running process is node.exe src\\server.js."
+      },
+      "check": {
+        "address": "http://192.168.0.15:9127/health",
+        "answers": "When it listens where the map wants: HTTP 200 with \"service\": \"dream-live-npc-lab\". On 2026-12-11 this address did not answer; only 127.0.0.1 on the T5500 did."
+      },
+      "note": "On 2026-12-11 the T5500 showed it on 127.0.0.1 only, so the check at the LAN address fails until it is fixed. A fix item for the House status board."
     },
     {
       "id": "domains-server",
@@ -510,7 +717,17 @@
       "ownerLane": "opsis",
       "ownerTask": "ANTIGRAVITY T5500 Keepalive",
       "ownerTaskName": "ANTIGRAVITY T5500 Keepalive",
-      "status": "confirmed"
+      "status": "running (2026-12-11)",
+      "reach": "local",
+      "start": {
+        "task": "ANTIGRAVITY T5500 Keepalive",
+        "runs": "keepalive.ps1 (C:\\ANTIGRAVITY\\ops\\t5500\\keepalive.ps1). It starts node.exe with the arguments ops\\domains-server\\server.mjs and the working folder C:\\ANTIGRAVITY, after it reads this service from the fleet map."
+      },
+      "check": {
+        "address": "http://192.168.0.15:9160/health",
+        "answers": "When it listens where the map wants: HTTP 200 with \"service\":\"domains-server\". On 2026-12-11 this address did not answer; only 127.0.0.1 on the T5500 did."
+      },
+      "note": "On 2026-12-11 the T5500 showed it on 127.0.0.1 only, so the check at the LAN address fails until it is fixed. A fix item for the House status board."
     },
     {
       "id": "t5500-fleet-status",
@@ -526,10 +743,18 @@
       "healthPath": "/health",
       "expectedIdentity": "t5500-fleet-status",
       "ownerLane": "opsis",
-      "ownerTask": "unconfirmed (2026-11-20)",
-      "ownerTaskName": "unconfirmed (2026-11-20)",
-      "status": "unconfirmed (2026-11-20)",
-      "unconfirmed": "2026-11-20"
+      "ownerTask": "no start step found",
+      "ownerTaskName": "no start step found",
+      "status": "not running (2026-12-11)",
+      "reach": "lan",
+      "start": {
+        "none": "Not listening on 2026-12-11. No scheduled task on the T5500 names port 9165."
+      },
+      "check": {
+        "address": "http://192.168.0.15:9165/health",
+        "answers": " No answer on 2026-12-11: nothing listens on the port. The expectedIdentity in this map is \"t5500-fleet-status\"."
+      },
+      "note": "Not running on 2026-12-11, so reach is what the map wants, not something seen."
     },
     {
       "id": "t5500-ollama",
@@ -547,7 +772,17 @@
       "ownerLane": "local-inference",
       "ownerTask": "ANTIGRAVITY T5500 Keepalive",
       "ownerTaskName": "ANTIGRAVITY T5500 Keepalive",
-      "status": "confirmed"
+      "status": "running (2026-12-11)",
+      "reach": "local",
+      "start": {
+        "task": "ANTIGRAVITY T5500 Keepalive",
+        "runs": "keepalive.ps1 (C:\\ANTIGRAVITY\\ops\\t5500\\keepalive.ps1). Its stage \"Ollama (Fable pinned)\" starts ollama.exe serve with OLLAMA_HOST set to 0.0.0.0:11434 when a fleet token is set, and to 127.0.0.1:11434 when it is not."
+      },
+      "check": {
+        "address": "http://192.168.0.15:11434/api/tags",
+        "answers": "When it listens where the map wants: HTTP 200 with \"models\":[. On 2026-12-11 this address did not answer; only 127.0.0.1 on the T5500 did."
+      },
+      "note": "On 2026-12-11 the T5500 showed it on 127.0.0.1 only, so the check at the LAN address fails until it is fixed. A fix item for the House status board."
     },
     {
       "id": "omniroute",
@@ -565,7 +800,16 @@
       "ownerLane": "router",
       "ownerTask": "ANTIGRAVITY OmniRoute",
       "ownerTaskName": "ANTIGRAVITY OmniRoute",
-      "status": "confirmed"
+      "status": "running (2026-12-11)",
+      "reach": "lan",
+      "start": {
+        "task": "ANTIGRAVITY OmniRoute",
+        "runs": "powershell.exe -File C:\\ANTIGRAVITY\\ops\\omniroute\\start-omniroute.ps1, hidden. The running process is node.exe ...npm\\node_modules\\omniroute\\dist\\server-ws.mjs."
+      },
+      "check": {
+        "address": "http://192.168.0.15:20128/v1/models",
+        "answers": "HTTP 200 with \"object\":\"list\" and \"data\":[."
+      }
     },
     {
       "id": "ai-memory",
@@ -581,10 +825,18 @@
       "healthPath": "/health",
       "expectedIdentity": "ai-memory",
       "ownerLane": "memory",
-      "ownerTask": "unconfirmed (2026-11-20)",
-      "ownerTaskName": "unconfirmed (2026-11-20)",
-      "status": "unconfirmed (2026-11-20)",
-      "unconfirmed": "2026-11-20"
+      "ownerTask": "no start step found",
+      "ownerTaskName": "no start step found",
+      "status": "running (2026-12-11)",
+      "reach": "lan",
+      "start": {
+        "none": "Not found as a start step. The running process is %USERPROFILE%\\AppData\\Local\\Programs\\ai-memory\\ai-memory.exe --data-dir %USERPROFILE%\\AppData\\Local\\ai-memory --config %USERPROFILE%\\AppData\\Local\\ai-memory\\config.toml serve --transport http --enable-web. No scheduled task on the T5500 names port 49374."
+      },
+      "check": {
+        "address": "http://192.168.0.15:49374/health",
+        "answers": "HTTP 404 on /health on 2026-12-11; the port is open, so this health path is wrong."
+      },
+      "note": "The port answers on the LAN address, but /health is not its health path. A fix item for the House status board."
     },
     {
       "id": "t5500-postgres",
@@ -602,7 +854,17 @@
       "ownerLane": "database",
       "ownerTask": "ANTIGRAVITY Postgres",
       "ownerTaskName": "ANTIGRAVITY Postgres",
-      "status": "confirmed"
+      "status": "running (2026-12-11)",
+      "reach": "local",
+      "start": {
+        "task": "ANTIGRAVITY Postgres",
+        "runs": "powershell.exe -File C:\\ANTIGRAVITY\\ops\\postgres\\start-postgres.ps1, hidden, in C:\\ANTIGRAVITY. keepalive.ps1 also starts pg_ctl.exe from pgsql16\\bin under %USERPROFILE%."
+      },
+      "check": {
+        "address": "127.0.0.1:5432",
+        "answers": "TCP connection accepted; no command was sent.",
+        "on": "t5500"
+      }
     },
     {
       "id": "t5500-redis",
@@ -620,7 +882,17 @@
       "ownerLane": "database",
       "ownerTask": "ANTIGRAVITY T5500 Keepalive",
       "ownerTaskName": "ANTIGRAVITY T5500 Keepalive",
-      "status": "confirmed"
+      "status": "running (2026-12-11)",
+      "reach": "local",
+      "start": {
+        "task": "ANTIGRAVITY T5500 Keepalive",
+        "runs": "keepalive.ps1 (C:\\ANTIGRAVITY\\ops\\t5500\\keepalive.ps1). It starts redis-server.exe from %USERPROFILE%\\redis8-win with --bind 127.0.0.1 --port 6379 --maxmemory 256mb --maxmemory-policy allkeys-lru."
+      },
+      "check": {
+        "address": "127.0.0.1:6379",
+        "answers": "TCP connection accepted; no command was sent.",
+        "on": "t5500"
+      }
     },
     {
       "id": "t5500-obsidian-rest",
@@ -636,10 +908,30 @@
       "healthPath": "/",
       "expectedIdentity": "obsidian",
       "ownerLane": "obsidian",
-      "ownerTask": "unconfirmed (2026-11-20)",
-      "ownerTaskName": "unconfirmed (2026-11-20)",
-      "status": "unconfirmed (2026-11-20)",
-      "unconfirmed": "2026-11-20"
+      "ownerTask": "ANTIGRAVITY Agent Windows",
+      "ownerTaskName": "ANTIGRAVITY Agent Windows",
+      "status": "not running (2026-12-11)",
+      "reach": "local",
+      "start": {
+        "task": "ANTIGRAVITY Agent Windows",
+        "runs": "agent-windows.ps1 (C:\\ANTIGRAVITY\\ops\\t5500\\agent-windows.ps1) opens the one Obsidian vault at sign-in; its Local REST API plugin serves port 27123. keepalive.ps1 says so in its stage \"Obsidian vault REST :27123\" and does not open it itself."
+      },
+      "check": {
+        "address": "127.0.0.1:27123/",
+        "answers": "No answer on 2026-12-11: nothing listens on the port.",
+        "on": "t5500"
+      },
+      "note": "Not running on 2026-12-11, so reach is what the map wants, not something seen. Obsidian was not open on 2026-12-11."
     }
-  ]
+  ],
+  "checked": "2026-12-11",
+  "home": "This file is the one home of the fleet map. The copies in ANTIGRAVITY and swarm-command are made from it by ops/fleet/copy-fleet-map.mjs and are never edited.",
+  "fields": {
+    "scope": "What the map wants: lan, lan-guarded (lan behind a token) or this machine only.",
+    "bind": "What the map wants the service to listen on. It is not a reading of the PC. reach, status and note say what the PC showed.",
+    "reach": "What the PC showed on the day of the last read: lan (other PCs can open it) or local (only its own PC can). For a service that was not running it is what the map wants, and note says so.",
+    "start": "How it starts. task is a scheduled task name and runs says what that task starts for this service. Or none, when no start step was found, with the reason.",
+    "check": "Tests what the map wants. For a service the map wants on the LAN the address is the LAN address, so the check fails until the service listens there. 127.0.0.1 is used only for services meant to stay local, opened on the PC named in on.",
+    "status": "What the PC showed on the day this file was last read."
+  }
 }
