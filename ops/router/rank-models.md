@@ -16,7 +16,7 @@ This job is never run by a wrapper, an unattended harness, or a local model (`He
 ## Prompt to Paste into a Live Fable or Argon Session
 
 ```text
-Use your highest reasoning level. Read docs/standards/AGENT-STANDARD.md, ops/router/lanes.json, and ops/router/dream-task-router.ts before anything else. Never push to main or master, never merge, never use --no-verify or --force. Never type a Windows user folder name in any file; write %USERPROFILE%. Never print an environment variable value, a secret, or a private LAN address. Never scrape YouTube or any Google site.
+Use your highest reasoning level. Read docs/standards/AGENT-STANDARD.md, docs/house/ADDRESS-DOCTRINE.md, ops/router/lanes.json, and ops/router/dream-task-router.ts before anything else. Never push to main or master, never merge, never use --no-verify or --force. Never type a Windows user folder name in any file; write %USERPROFILE%. Never print an environment variable value or a secret; use 192.168.0.40 and 192.168.0.15 from ops/fleet/fleet-map.json for reach addresses. Never scrape YouTube or any Google site.
 
 You are running the weekly Jev router model ranking refresh in a live official session (Fable or Gemini 4 Argon). Do the following steps in order:
 
@@ -40,7 +40,7 @@ You are running the weekly Jev router model ranking refresh in a live official s
    - judge is always fable on signed-in Claude Code and never receives route tasks.
    - research uses official Opus (claude-opus-5-5) or Argon (gemini-4-argon) lanes only.
    - design-visual uses claude-opus-5-5 or gemini-4-argon and is always followed by the mandatory Eyes gate.
-   - post-x uses grok through Hermes on Sabretooth.
+   - post-x uses grok through Hermes.
    - youtube-upload uses youtube-data-api (private only, never a model).
 
 4. Write the new weekly ranking file to ops/router/rankings/<YYYY-MM-DD>.json using today's UTC date in strict YYYY-MM-DD format and this exact JSON shape:

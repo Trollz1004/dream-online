@@ -36,30 +36,149 @@ export function getDefaultFableKitchenDir(): string {
   return path.join(os.homedir(), 'antigravity', '.fable-kitchen');
 }
 
+export interface BuildAgyCommandInput {
+  lane: string;
+  prompt: string;
+  effort?: 'low' | 'medium' | 'high' | null;
+  printTimeout?: string;
+  agyExecutable?: string;
+}
+
+export interface BuiltAgyCommand {
+  command: string;
+  args: string[];
+  sanitizedPrompt: string;
+  modelId: string;
+}
+
+/**
+ * Turns a lane name and an effort into the effective model id agy uses
+ * (for example `gemini-4-carbon` with effort `high` -> `gemini-4-carbon-high`,
+ * `gemini-4-neon` with effort `high` -> `gemini-4-neon-high`,
+ * `gemini-4-hydrogen-low` with no `--effort` -> `gemini-4-hydrogen-low`,
+ * `gemini-pro-orchestrator-argon` with no `--effort` -> `gemini-pro-orchestrator-argon`).
+ */
+export function resolveAgyModelId(
+  lane: string,
+  effort?: 'low' | 'medium' | 'high' | null
+): string {
+  const trimmed = lane.trim();
+  if (!effort) return trimmed;
+  const suffix = `-${effort}`;
+  return trimmed.endsWith(suffix) ? trimmed : `${trimmed}${suffix}`;
+}
+
+/**
+ * Pure command builder for headless agy.exe execution.
+ * Never spawns a process; used by both AgyDispatchAdapter.dispatch and dry-run round-trip tests.
+ */
+export function buildAgyCommand(input: BuildAgyCommandInput): BuiltAgyCommand {
+  const sanitizedPrompt = replaceDoubleQuotesWithSingle(input.prompt).replace(/\0/g, '');
+  const printTimeout = input.printTimeout ?? '20m';
+  const modelId = resolveAgyModelId(input.lane, input.effort);
+  const args = [
+    '--model',
+    input.lane,
+    ...(input.effort ? ['--effort', input.effort] : []),
+    '--dangerously-skip-permissions',
+    '--output-format',
+    'text',
+    '--print-timeout',
+    printTimeout,
+    `--print=${sanitizedPrompt}`,
+  ];
+  return {
+    command: input.agyExecutable ?? 'agy.exe',
+    args,
+    sanitizedPrompt,
+    modelId,
+  };
+}
+
+/**
+ * Extracts the prompt payload from an agy.exe argument vector built by buildAgyCommand.
+ */
+export function extractPromptFromAgyArgs(args: readonly string[]): string | null {
+  for (let i = 0; i < args.length; i += 1) {
+    const arg = args[i];
+    if (arg.startsWith('--print=')) {
+      return arg.slice('--print='.length);
+    }
+    if ((arg === '--print' || arg === '-p' || arg === '--prompt') && i + 1 < args.length) {
+      return args[i + 1];
+    }
+  }
+  return null;
+}
+
 export const defaultCommandRunner: CommandRunner = (
   req: CommandExecRequest
 ): Promise<CommandExecResult> => {
   return new Promise((resolve) => {
-    execFile(
-      req.command,
-      req.args,
+    let commandToRun = req.command;
+    let effectiveArgs =
+      req.command === 'git' && req.args[0] === 'worktree'
+        ? ['-c', 'core.longpaths=true', ...req.args]
+        : req.args;
+
+    if (process.platform === 'win32' && /\.(?:cmd|bat)$/i.test(commandToRun)) {
+      let unwrappedScript: string | null = null;
+      try {
+        if (fs.existsSync(commandToRun)) {
+          const shimText = fs.readFileSync(commandToRun, 'utf8');
+          const m = shimText.match(/"%dp0%\\([^"\r\n]+\.(?:js|mjs|cjs))"/i);
+          if (m && m[1]) {
+            const candidateScript = path.join(path.dirname(commandToRun), m[1]);
+            if (fs.existsSync(candidateScript)) {
+              unwrappedScript = candidateScript;
+            }
+          }
+        }
+      } catch {
+        unwrappedScript = null;
+      }
+      if (unwrappedScript) {
+        commandToRun = process.execPath;
+        effectiveArgs = [unwrappedScript, ...effectiveArgs];
+      } else {
+        effectiveArgs = ['/d', '/s', '/c', commandToRun, ...effectiveArgs];
+        commandToRun = process.env.ComSpec || 'cmd.exe';
+      }
+    }
+
+    // Headless runs take no input. Close stdin at once: Codex CLI 0.164 reads piped stdin
+    // until end-of-input, so an open pipe left it idle until the timeout killed it.
+    const child = execFile(
+      commandToRun,
+      effectiveArgs,
       {
         cwd: req.cwd,
         env: req.env,
-        timeout: req.timeoutMs ?? 20 * 60 * 1000,
+        timeout: req.timeoutMs ?? 22 * 60 * 1000,
         maxBuffer: 16 * 1024 * 1024,
         windowsHide: true,
       },
       (err, stdout, stderr) => {
         const rawCode = err ? (err as unknown as { code?: unknown }).code : 0;
         const exitCode = typeof rawCode === 'number' ? rawCode : err ? 1 : 0;
+        const stdoutStr = String(stdout ?? '');
+        const rawStderr = String(stderr ?? '');
+        const cwdMissingNote =
+          err && req.cwd && !fs.existsSync(req.cwd) ? ' (target cwd does not exist)' : '';
+        const errMessage = err ? `${String(err.message || err)}${cwdMissingNote}` : '';
+        const stderrStr =
+          rawStderr.trim().length > 0
+            ? rawStderr
+            : errMessage;
         resolve({
           exitCode,
-          stdout: String(stdout ?? ''),
-          stderr: String(stderr ?? (err ? err.message : '')),
+          stdout: stdoutStr,
+          stderr: stderrStr,
         });
       }
     );
+    child.stdin?.on('error', () => undefined);
+    child.stdin?.end();
   });
 };
 
@@ -132,6 +251,11 @@ export class AgyDispatchAdapter implements DispatchAdapter {
     return this.fallbackEffort;
   }
 
+  /** The effective agy model id for a lane and its configured effort (e.g. `gemini-4-carbon-high`, `gemini-4-neon-high`). */
+  public modelIdForLane(lane: string): string {
+    return resolveAgyModelId(lane, this.effortForLane(lane));
+  }
+
   public async dispatch(input: DispatchJobInput): Promise<DispatchHandle> {
     fs.mkdirSync(this.kitchenDir, { recursive: true });
 
@@ -142,41 +266,41 @@ export class AgyDispatchAdapter implements DispatchAdapter {
     const promptPath = path.join(this.kitchenDir, `${jobId}.txt`);
     const logPath = path.join(this.kitchenDir, `${jobId}.log`);
 
-    // Prompts have their double quotes replaced by single quotes before the call
-    const sanitizedPrompt = replaceDoubleQuotesWithSingle(input.prompt);
+    // agy 1.5.0 rejects --effort for some models, so the flag is passed only for lanes that accept it
+    const effort = this.effortForLane(input.lane);
+    const built = buildAgyCommand({
+      lane: input.lane,
+      prompt: input.prompt,
+      effort,
+      printTimeout: this.printTimeout,
+      agyExecutable: this.agyExecutable,
+    });
+    const { sanitizedPrompt, args } = built;
     fs.writeFileSync(promptPath, sanitizedPrompt, 'utf8');
 
     const startedIso = this.now().toISOString();
     fs.writeFileSync(logPath, `started ${startedIso}\n`, 'utf8');
 
-    // agy 1.5.0 rejects --effort for some models, so the flag is passed only for lanes that accept it
-    const effort = this.effortForLane(input.lane);
-    const args = [
-      '--model',
-      input.lane,
-      ...(effort ? ['--effort', effort] : []),
-      '--dangerously-skip-permissions',
-      '--output-format',
-      'text',
-      '--print-timeout',
-      this.printTimeout,
-      `--print=${sanitizedPrompt}`,
-    ];
-
     let execResult: CommandExecResult | null = null;
+    const targetCwd = input.cwd ?? process.cwd();
     const runPromise = this.runner({
       command: this.agyExecutable,
       args,
-      cwd: input.cwd ?? process.cwd(),
+      cwd: targetCwd,
       // GH_TOKEN, GITHUB_TOKEN and GH_ENTERPRISE_TOKEN never reach a lane, GH_CONFIG_DIR is set to the runner's dedicated folder, and no .env file is loaded for it
       env: scrubLaneEnv(input.env ?? process.env, this.ghConfigDir),
     }).then((res) => {
       execResult = res;
       const combined = [res.stdout, res.stderr].filter(Boolean).join('\n');
+      const fallbackDiagnostic =
+        !combined && res.exitCode !== 0
+          ? `agy exited with code ${res.exitCode} without stdout/stderr output`
+          : '';
+      const bodyToLog = combined || fallbackDiagnostic;
       const finishedIso = this.now().toISOString();
       fs.appendFileSync(
         logPath,
-        `${combined ? `${combined}\n` : ''}agy exit ${res.exitCode} at ${finishedIso}\n`,
+        `${bodyToLog ? `${bodyToLog}\n` : ''}agy exit ${res.exitCode} at ${finishedIso}\n`,
         'utf8'
       );
       return res;

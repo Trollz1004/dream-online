@@ -707,9 +707,9 @@ export const GOOGLE_FLOW_VISION_ZONES: readonly GoogleFlowVisionZone[] = [
     signatureVisuals: [
       'Wet reflective flagstones with gothic cathedral spires and vertical cyan/magenta/gold neon signs',
       'Dual-Soul Founder/Hero in glowing-sigil trenchcoat & cyan visor with #UntilNoKidInNeed child-spirit link',
-      'Floating GeminEYE water/plasma orb and Goblin Storage/Market Runner on a motorized treasure-chest trike',
+      'Floating OpenAeYe water/plasma orb and Goblin Storage/Market Runner on a motorized treasure-chest trike',
     ],
-    gameplayFeatures: ['GeminEYE Companion Orb', 'Storage Runner & Market Runner Treasure-Chest Trike Logistics'],
+    gameplayFeatures: ['OpenAeYe Companion Orb', 'Storage Runner & Market Runner Treasure-Chest Trike Logistics'],
   },
 ];
 
@@ -871,9 +871,9 @@ export const FIVE_HOUR_CAP_MODELS: readonly WorkspaceModelOption[] = [
     fiveHourCapSafeFallback: true,
   },
   {
-    id: 'sabretooth-ollama-gemma4-12b',
-    label: 'Sabretooth Gemma4 12B ($0 Unlimited)',
-    provider: 'Sabretooth .8 16GB AMD GPU (:11434)',
+    id: 'studio-4070ti-ollama-gemma4-12b',
+    label: 'STUDIO-4070TI Gemma4 12B ($0 Unlimited)',
+    provider: 'STUDIO-4070TI .74 RTX 4070 Ti (:11434)',
     effort: 'High',
     contextWindow: '256K',
     fiveHourCapSafeFallback: true,
@@ -890,7 +890,7 @@ export const UNIFIED_WORKSPACE_SHELL_SPEC = {
       repo: 'Trollz1004/dream-online',
     },
     {
-      node: 'Sabretooth (.8)',
+      node: 'Alienware (.40)',
       port: 8392,
       name: 'YouTube Studio (<=59s Shorts) & Hermes Lead-Gen Dashboard',
       repo: 'Trollz1004/ANTIGRAVITY',

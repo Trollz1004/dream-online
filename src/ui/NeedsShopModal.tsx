@@ -337,7 +337,7 @@ export const NEEDS_SHOP_CATALOG: readonly NeedsShopCatalogEntry[] = Object.freez
     category: 'pets',
     item: defineSkin({
       id: 'gemineye-lantern-owl',
-      name: 'GeminEYE Lantern Owl',
+      name: 'OpenAeYe Lantern Owl',
       slot: 'pet',
       firstSaleDate: '2026-02-10',
     }),
@@ -374,7 +374,7 @@ export const NEEDS_SHOP_CATALOG: readonly NeedsShopCatalogEntry[] = Object.freez
     category: 'convenience',
     item: defineConvenienceItem({
       id: 'gemineye-auto-loot-lens',
-      name: 'GeminEYE Auto-Gather Cadence',
+      name: 'OpenAeYe Auto-Gather Cadence',
       saves: 'attention',
     }),
     firstSaleDate: '2026-03-15',
@@ -893,16 +893,6 @@ export const NeedsShopModal: React.FC<NeedsShopModalProps> = ({
           >
             WARDROBE · NEEDS SHOP
           </h1>
-          <div
-            style={{
-              fontSize: '14px',
-              fontWeight: 300,
-              letterSpacing: '0.06em',
-              color: '#D1D1D6',
-            }}
-          >
-            CLAUDE&apos;s N Joshua&apos;s · #TeamClaudeForLife
-          </div>
         </div>
         <div
           style={{

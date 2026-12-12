@@ -58,11 +58,11 @@ test('screen reader region names: Sidebar, Main view, Dock, and every dock tab p
   // Custom region labels override
   const customHtml = renderToStaticMarkup(
     React.createElement(DashboardShell, {
-      title: 'Sabretooth',
+      title: 'Lead-Gen',
       sidebarItems: DEMO_SIDEBAR_ITEMS,
       lanes: DEMO_LANES,
       dockPanels: DEMO_DOCK_PANELS,
-      mainTitle: 'Sabretooth Desk',
+      mainTitle: 'Lead-Gen Desk',
       labels: { sidebar: 'Desk Navigation', main: 'Desk Workspace', dock: 'Inspector Dock', lane: 'AI Lane' },
     }),
   );

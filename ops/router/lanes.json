@@ -2,13 +2,42 @@
   "house_rules": "docs/house/HOUSE-MOTION-RULE.md, docs/house/THE-HOUSE.md and docs/house/PAYMENT-ACCOUNTS-RULE.md. Read before any design, site, dashboard or header job. Pointers only; do not restate rules here.",
   "current_beats_existing": "Current beats existing: fetch and pull main first; origin main wins over clone, cache, journal and definition file; a clone that cannot fast-forward stops and reports (ops/handoffs/FABLE-HANDOFFS-2026-11-06.md section 0).",
   "version": "jev-router-v1",
-  "defaultCooldownHours": 24,
+  "defaultCooldownHours": 2,
   "laneSettings": {
-    "gemini-4-argon": { "effort": "high" },
-    "claude-opus-5-5": { "effort": "high" },
-    "claude-sonnet-5-5": { "effort": "high" },
-    "gemini-3.8-flash": { "effort": "none", "note": "agy 1.5.0 rejects --effort for this model, so the adapter omits the flag." },
-    "fable": { "effort": "none", "note": "agy 1.5.0 rejects --effort for this model; fable is a judge lane and never runs through agy." }
+    "gemini-pro-orchestrator-argon": {
+      "officialWeb": true,
+      "effort": "none",
+      "note": "agy 1.5.20 lists Argon only as Orchestrator (Argon) and rejects --effort for this model, so the adapter omits the flag."
+    },
+    "gemini-4-carbon": { "officialWeb": true, "effort": "high" },
+    "gemini-4-neon": { "officialWeb": true, "effort": "high" },
+    "claude-opus-5-5": { "officialWeb": false, "effort": "high" },
+    "claude-sonnet-5-5": { "officialWeb": false, "effort": "high" },
+    "gemini-4-hydrogen-low": {
+      "officialWeb": true,
+      "effort": "none",
+      "note": "Exact cheapest Gemini model id from agy models; effort is already in the model id so the adapter omits --effort."
+    },
+    "codex": {
+      "officialWeb": false,
+      "effort": "none",
+      "note": "Official signed-in Codex CLI (codex on PATH) run headless in the ticket worktree."
+    },
+    "gemini-cli": {
+      "officialWeb": false,
+      "effort": "none",
+      "note": "Official signed-in Gemini CLI (gemini on PATH) run headless in the ticket worktree. Separate quota from agy."
+    },
+    "last-resort": {
+      "officialWeb": false,
+      "effort": "none",
+      "note": "The Claude Code program pointed at OmniRoute with model auto. An executor lane: PR only, never merges, never the tools reserved for the trusted three. Takes a job only when every rung above it is cold. LAST_RESORT_ENABLED defaults to on."
+    },
+    "fable": {
+      "officialWeb": false,
+      "effort": "none",
+      "note": "agy 1.5.0 rejects --effort for this model; fable is a judge lane and never runs through agy."
+    }
   },
   "quotaGroups": {
     "agy-claude": {
@@ -20,21 +49,47 @@
     },
     "agy-gemini": {
       "harness": "agy",
-      "lanes": ["gemini-4-argon", "gemini-3.8-flash"],
+      "lanes": [
+        "gemini-4-carbon",
+        "gemini-4-neon",
+        "gemini-pro-orchestrator-argon",
+        "gemini-4-hydrogen-low"
+      ],
       "sharedQuota": false,
       "fallbackMustBeFamily": "gemini",
       "note": "Gemini models in agy have their own quota separate from Claude models in agy."
+    },
+    "codex-cli": {
+      "harness": "codex-cli",
+      "lanes": ["codex"],
+      "sharedQuota": false,
+      "fallbackMustBeFamily": "gemini",
+      "note": "Signed-in Codex CLI on the Alienware has its own quota separate from agy and Gemini CLI."
+    },
+    "gemini-cli": {
+      "harness": "gemini-cli",
+      "lanes": ["gemini-cli"],
+      "sharedQuota": false,
+      "fallbackMustBeFamily": "gemini",
+      "note": "Signed-in Gemini CLI on the Alienware has its own quota separate from agy."
     }
   },
   "lanes": {
     "route": {
       "jobClass": "route",
-      "lane": "gemini-3.8-flash",
-      "ladder": ["gemini-3.8-flash", "gemini-4-argon"],
+      "lane": "gemini-4-hydrogen-low",
+      "officialWeb": true,
+      "ladder": [
+        "gemini-4-hydrogen-low",
+        "gemini-cli",
+        "claude-sonnet-5-5",
+        "gemini-pro-orchestrator-argon",
+        "last-resort"
+      ],
       "node": "Alienware",
       "harness": "agy",
       "headless": true,
-      "fallback": "gemini-4-argon",
+      "fallback": "claude-sonnet-5-5",
       "quotaGroup": "agy-gemini",
       "postGate": null,
       "officialOnly": true,
@@ -44,12 +99,19 @@
     },
     "mechanical": {
       "jobClass": "mechanical",
-      "lane": "gemini-3.8-flash",
-      "ladder": ["gemini-3.8-flash", "gemini-4-argon"],
+      "lane": "gemini-4-hydrogen-low",
+      "officialWeb": true,
+      "ladder": [
+        "gemini-4-hydrogen-low",
+        "gemini-cli",
+        "claude-sonnet-5-5",
+        "gemini-pro-orchestrator-argon",
+        "last-resort"
+      ],
       "node": "Alienware",
       "harness": "agy",
       "headless": true,
-      "fallback": "gemini-4-argon",
+      "fallback": "claude-sonnet-5-5",
       "quotaGroup": "agy-gemini",
       "postGate": null,
       "officialOnly": true,
@@ -60,11 +122,21 @@
     "code-bulk": {
       "jobClass": "code-bulk",
       "lane": "claude-sonnet-5-5",
-      "ladder": ["claude-sonnet-5-5", "gemini-4-argon"],
+      "officialWeb": false,
+      "ladder": [
+        "claude-sonnet-5-5",
+        "gemini-4-carbon",
+        "gemini-pro-orchestrator-argon",
+        "gemini-cli",
+        "codex",
+        "claude-opus-5-5",
+        "gemini-4-hydrogen-low",
+        "last-resort"
+      ],
       "node": "Alienware",
       "harness": "agy",
       "headless": true,
-      "fallback": "gemini-4-argon",
+      "fallback": "gemini-4-carbon",
       "quotaGroup": "agy-claude",
       "postGate": null,
       "officialOnly": true,
@@ -75,11 +147,21 @@
     "code-hard": {
       "jobClass": "code-hard",
       "lane": "claude-opus-5-5",
-      "ladder": ["claude-opus-5-5", "gemini-4-argon"],
+      "officialWeb": false,
+      "ladder": [
+        "claude-opus-5-5",
+        "gemini-4-carbon",
+        "gemini-4-neon",
+        "gemini-pro-orchestrator-argon",
+        "codex",
+        "claude-sonnet-5-5",
+        "gemini-4-hydrogen-low",
+        "last-resort"
+      ],
       "node": "Alienware",
       "harness": "agy",
       "headless": true,
-      "fallback": "gemini-4-argon",
+      "fallback": "gemini-4-carbon",
       "quotaGroup": "agy-claude",
       "postGate": null,
       "officialOnly": true,
@@ -89,12 +171,18 @@
     },
     "engine": {
       "jobClass": "engine",
-      "lane": "gemini-4-argon",
-      "ladder": ["gemini-4-argon", "gemini-3.8-flash"],
+      "lane": "gemini-pro-orchestrator-argon",
+      "officialWeb": true,
+      "ladder": [
+        "gemini-pro-orchestrator-argon",
+        "claude-opus-5-5",
+        "claude-sonnet-5-5",
+        "last-resort"
+      ],
       "node": "Alienware",
       "harness": "agy",
       "headless": true,
-      "fallback": "gemini-3.8-flash",
+      "fallback": "gemini-4-hydrogen-low",
       "quotaGroup": "agy-gemini",
       "postGate": null,
       "officialOnly": true,
@@ -105,11 +193,19 @@
     "design-visual": {
       "jobClass": "design-visual",
       "lane": "claude-opus-5-5",
-      "ladder": ["claude-opus-5-5", "gemini-4-argon"],
+      "officialWeb": false,
+      "ladder": [
+        "claude-opus-5-5",
+        "gemini-4-neon",
+        "gemini-4-carbon",
+        "gemini-pro-orchestrator-argon",
+        "claude-sonnet-5-5",
+        "last-resort"
+      ],
       "node": "Alienware",
       "harness": "agy",
       "headless": false,
-      "fallback": "gemini-4-argon",
+      "fallback": "gemini-4-neon",
       "quotaGroup": "agy-claude",
       "postGate": "eyes",
       "officialOnly": true,
@@ -120,12 +216,73 @@
     "research": {
       "jobClass": "research",
       "lane": "claude-opus-5-5",
-      "ladder": ["claude-opus-5-5", "gemini-4-argon"],
+      "officialWeb": false,
+      "ladder": [
+        "claude-opus-5-5",
+        "gemini-4-neon",
+        "gemini-4-carbon",
+        "gemini-pro-orchestrator-argon",
+        "claude-sonnet-5-5",
+        "last-resort"
+      ],
       "node": "Alienware",
       "harness": "agy",
       "headless": true,
-      "fallback": "gemini-4-argon",
+      "fallback": "gemini-4-neon",
       "quotaGroup": "agy-claude",
+      "postGate": null,
+      "officialOnly": true,
+      "neverModel": false,
+      "visibility": null,
+      "neverReceivesJobClasses": []
+    },
+    "review": {
+      "jobClass": "review",
+      "lane": "codex",
+      "officialWeb": true,
+      "ladder": ["codex", "gemini-cli"],
+      "node": "Alienware",
+      "harness": "codex-cli",
+      "headless": true,
+      "fallback": "gemini-cli",
+      "quotaGroup": "codex-cli",
+      "postGate": null,
+      "officialOnly": true,
+      "neverModel": false,
+      "visibility": null,
+      "neverReceivesJobClasses": []
+    },
+    "codex": {
+      "jobClass": "code-hard",
+      "lane": "codex",
+      "officialWeb": true,
+      "ladder": ["codex", "gemini-cli", "last-resort"],
+      "node": "Alienware",
+      "harness": "codex-cli",
+      "headless": true,
+      "fallback": "gemini-cli",
+      "quotaGroup": "codex-cli",
+      "postGate": null,
+      "officialOnly": true,
+      "neverModel": false,
+      "visibility": null,
+      "neverReceivesJobClasses": []
+    },
+    "gemini-cli": {
+      "jobClass": "mechanical",
+      "lane": "gemini-cli",
+      "officialWeb": false,
+      "ladder": [
+        "gemini-cli",
+        "claude-sonnet-5-5",
+        "gemini-pro-orchestrator-argon",
+        "last-resort"
+      ],
+      "node": "Alienware",
+      "harness": "gemini-cli",
+      "headless": true,
+      "fallback": "gemini-pro-orchestrator-argon",
+      "quotaGroup": "gemini-cli",
       "postGate": null,
       "officialOnly": true,
       "neverModel": false,
@@ -135,11 +292,12 @@
     "judge": {
       "jobClass": "judge",
       "lane": "fable",
-      "ladder": ["fable", "gemini-4-argon"],
+      "officialWeb": false,
+      "ladder": ["fable", "gemini-pro-orchestrator-argon"],
       "node": "Alienware",
       "harness": "claude-code-signed-in",
       "headless": false,
-      "fallback": "gemini-4-argon",
+      "fallback": "gemini-pro-orchestrator-argon",
       "quotaGroup": "claude-code-signed-in",
       "postGate": null,
       "officialOnly": true,
@@ -150,11 +308,12 @@
     "post-x": {
       "jobClass": "post-x",
       "lane": "grok",
-      "ladder": ["grok", "gemini-3.8-flash"],
+      "officialWeb": false,
+      "ladder": ["grok", "gemini-4-hydrogen-low"],
       "node": "Sabretooth",
       "harness": "hermes",
       "headless": true,
-      "fallback": "gemini-3.8-flash",
+      "fallback": "gemini-4-hydrogen-low",
       "quotaGroup": "hermes-grok",
       "postGate": null,
       "officialOnly": true,
@@ -162,9 +321,26 @@
       "visibility": null,
       "neverReceivesJobClasses": []
     },
+    "last-resort": {
+      "jobClass": "mechanical",
+      "lane": "last-resort",
+      "officialWeb": false,
+      "ladder": ["last-resort"],
+      "node": "Alienware",
+      "harness": "omniroute-claude-code",
+      "headless": true,
+      "fallback": "last-resort",
+      "quotaGroup": "omniroute",
+      "postGate": null,
+      "officialOnly": false,
+      "neverModel": false,
+      "visibility": null,
+      "neverReceivesJobClasses": []
+    },
     "youtube-upload": {
       "jobClass": "youtube-upload",
       "lane": "youtube-data-api",
+      "officialWeb": false,
       "ladder": ["youtube-data-api"],
       "node": "Sabretooth",
       "harness": "youtube-data-api",

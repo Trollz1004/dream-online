@@ -1,6 +1,17 @@
 # What a crowdfunding-ready slice still needs
 
-Status: honest state check, written 2026-09-22 by the Claude judge lane at Joshua's direction, after research into what backers of an indie RPG campaign actually look at and what a combo-driven action combat hotbar system does. Read this before promising anything to a backer, and update it every time a session changes what is built rather than letting it go stale.
+Status: updated 2026-11-12 with founder rulings on funding slice priorities and visual gates; original state check written 2026-09-22 by the Claude judge lane at Joshua's direction. Read this before promising anything to a backer, and update it every time a session changes what is built rather than letting it go stale.
+
+## What the funding slice shows: pitch order and rules (founder rulings 2026-11-11 and 2026-11-12)
+
+1. **Stop leading with AI memory.** Games with AI memory are everywhere now, so it is no longer a first or a differentiator.
+2. **Lead with, in this exact order:**
+   1. **The visuals and feel of play.**
+   2. **The world that shifts between a fantasy day and a city night** (a high-fantasy day and a neon metropolis night).
+   3. **No pay to win and free to play** (free to play for all; cosmetics and convenience only).
+   4. **Real AI that speaks back** (AI that speaks back to the player).
+3. **The equipment and costume window belongs in the slice** (`docs/gdd/13-equipment-and-costume-slots.md`).
+4. **The Eyes gate and funding boundary:** No crowdfunding and no funding ask goes out until a slice passes the Eyes gate against Josh's references. The visuals of the in-house game are what separates it, and the crowdfunding and playable-slice plans stay parked until this visual standard is met.
 
 ## What "ready" means, and where that came from
 
@@ -19,7 +30,7 @@ Be plain about this with anyone deciding whether to show the slice. As of 2026-0
 - A real character: a rigged CC0 rig with animations, wearing the hooded ranger outfit Joshua chose on 2026-09-25 over the knight look. The knight and the other class looks are still design (`specs/003-production-look/spec.md`, `docs/gdd/02-action-combat.md`).
 - Combat: the dash with invulnerability frames, a three-step light attack chain, a heavy attack on right mouse, a guard stance on Q, the Dream Lunge and the Nightveil Burst (spec 002). That is six working moves out of the roughly eighty the grammar makes room for; every other key combination still falls through to a stub that prints its name. The hotbar is now a movable keyboard panel with a keycap readout, red and blue potions and food on 1 to 3; its icons are plain coloured dots.
 - One enemy: the Sentinel training dummy that telegraphs a beam and can be perfect-dodged or fought down. One friendly NPC, Mireth, who reacts to the player's perfect dodges and, at Nightfall, recalls them from world memory written to the Live NPC Lab (with a local fallback when the lab is down). There is still no dialogue tree or quest beyond that.
-- A companion: the GeminEYE timed looting pet, bought from a demo NEEDs shop on P (convenience only).
+- A companion: the OpenAeYe timed looting pet, bought from a demo NEEDs shop on P (convenience only).
 - Two environments: the Day Dream field (CC0 textures, shaped terrain, wind grass, trees, ruins, a ridged mountain) and the Night Dream city (rain, crowds, traffic, lit windows, wet streets), both with depth fog and a desktop-only bloom and ambient-occlusion pass. Mountains still read pale and the ground plain in places.
 - No character creation (design draft only, `docs/gdd/07-character-creation.md`); the five classes and their awakening paths are ruled in `02-action-combat.md` but only the ranger look exists on the rig.
 - No server: invulnerability is decided on the client, which `02-action-combat.md` already flags as wrong for player-versus-player and files under "later."

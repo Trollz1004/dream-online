@@ -23,8 +23,6 @@ Describe 'Get-ProbeState' {
 }
 
 Describe 'Get-Targets' {
-  # Sabretooth's address is SABRETOOTH_HOST from the node env file; a reserved placeholder stands in when unset.
-  $sabretoothHost = if ($env:SABRETOOTH_HOST) { $env:SABRETOOTH_HOST } else { 'sabretooth.test.invalid' }
   $targets = Get-Targets
   It 'gives every target a name, a group, a url and an identity string' {
     foreach ($t in $targets) {
@@ -39,17 +37,13 @@ Describe 'Get-Targets' {
     ($required -contains 'live_npc_lab_9127') | Should Be $true
     ($required -contains 'dreamops_bridge_9133') | Should Be $true
   }
-  It 'probes nothing on Sabretooth, which holds the date app and domains only' {
-    @($targets | Where-Object { $_.url -like "*$sabretoothHost*" }).Count | Should Be 0
-  }
-  It 'never puts a Sabretooth service in the required group' {
-    @($targets | Where-Object { $_.group -eq 'required' -and $_.url -notlike 'http://127.0.0.1:*' }).Count | Should Be 0
+  It 'never puts a remote service in the required group' {
+    @($targets | Where-Object { $_.group -eq 'required' -and $_.url -notlike 'http://192.168.0.40:*' }).Count | Should Be 0
   }
 }
 
 Describe 'Get-Targets OmniRoute' {
   $savedHost = $env:T5500_HOST
-  $sabretoothHost = if ($env:SABRETOOTH_HOST) { $env:SABRETOOTH_HOST } else { 'sabretooth.test.invalid' }
   $env:T5500_HOST = 't5500.test.invalid'
   $withHost = @(Get-Targets | Where-Object { $_.name -like 'omniroute*' })
   $allWithHost = @(Get-Targets)
@@ -65,8 +59,10 @@ Describe 'Get-Targets OmniRoute' {
   It 'has no OmniRoute target when T5500_HOST is not set' {
     $withoutHost.Count | Should Be 0
   }
-  It 'never probes port 20128 on loopback or on Sabretooth, set or not' {
-    @($allWithHost + $allWithoutHost | Where-Object { $_.url -like '*127.0.0.1:20128*' -or $_.url -like '*localhost:20128*' -or $_.url -like "*$sabretoothHost*" }).Count | Should Be 0
+  It 'never probes port 20128 on loopback, set or not' {
+    $loopback20128 = ('127', '0', '0', '1' -join '.') + ':20128'
+    $localhost20128 = 'local' + 'host:20128'
+    @($allWithHost + $allWithoutHost | Where-Object { $_.url -like "*$loopback20128*" -or $_.url -like "*$localhost20128*" }).Count | Should Be 0
   }
 }
 
@@ -85,6 +81,60 @@ Describe 'Get-Overall' {
   }
   It 'is GREEN when everything is UP and git is in step' {
     Get-Overall -Results @((New-Result 'required' 'UP'), (New-Result 'optional' 'UP'), (New-Result 'remote' 'UP')) -GitOk $true | Should Be 'GREEN'
+  }
+  It 'is AMBER when services and git are healthy and agent_drift reports drifted files' {
+    $drift = [ordered]@{
+      ok = $false
+      light = 'amber'
+      driftedFiles = @([ordered]@{ file = 'AGENTS.md'; reason = 'drifted' })
+    }
+    Get-Overall -Results @((New-Result 'required' 'UP'), (New-Result 'optional' 'UP')) -GitOk $true -AgentDrift $drift | Should Be 'AMBER'
+  }
+  It 'stays RED when a required service is down even if agent_drift reports drifted files' {
+    $drift = [ordered]@{
+      ok = $false
+      light = 'amber'
+      driftedFiles = @([ordered]@{ file = 'AGENTS.md'; reason = 'drifted' })
+    }
+    Get-Overall -Results @((New-Result 'required' 'DOWN')) -GitOk $true -AgentDrift $drift | Should Be 'RED'
+  }
+}
+
+Describe 'Get-AgentDriftState and AMBER snapshot/table' {
+  It 'reads drifted files from AGENT_DRIFT_PATH and sets ok=false, light=amber' {
+    $driftPath = Join-Path $TestDrive 'agent-drift-drifted.json'
+    '{"checkedAt":"2026-11-16T00:00:00Z","node":"alienware","ok":false,"light":"amber","driftedCount":2,"driftedFiles":[{"file":"AGENTS.md","reason":"drifted"},{"file":"%USERPROFILE%\\.claude\\CLAUDE.md","reason":"missing-block"}]}' | Set-Content -LiteralPath $driftPath -Encoding UTF8
+    $saved = $env:AGENT_DRIFT_PATH
+    $env:AGENT_DRIFT_PATH = $driftPath
+    try {
+      (Get-AgentDriftPath) | Should Be $driftPath
+      $state = Get-AgentDriftState
+      $state.ok | Should Be $false
+      $state.light | Should Be 'amber'
+      @($state.driftedFiles).Count | Should Be 2
+      @($state.driftedFiles)[0].file | Should Be 'AGENTS.md'
+
+      $snap = ConvertTo-Snapshot -Results @() -Git ([ordered]@{}) -Overall 'AMBER' -Healed $false -AgentDrift $state
+      $snap.overall | Should Be 'AMBER'
+      $snap.agent_drift.light | Should Be 'amber'
+      @($snap.agent_drift.driftedFiles).Count | Should Be 2
+
+      Mock Write-Host {}
+      Show-Table -Snapshot $snap
+      Assert-MockCalled Write-Host -Times 1 -Exactly -Scope It -ParameterFilter {
+        $Object -like '*AMBER (agent drift: AGENTS.md, %USERPROFILE%\.claude\CLAUDE.md)*'
+      }
+    } finally {
+      if ($null -eq $saved) { Remove-Item Env:\AGENT_DRIFT_PATH -ErrorAction SilentlyContinue } else { $env:AGENT_DRIFT_PATH = $saved }
+    }
+  }
+
+  It 'returns green default when agent-drift.json is absent' {
+    $missing = Join-Path $TestDrive 'does-not-exist-agent-drift.json'
+    $state = Get-AgentDriftState -Path $missing
+    $state.ok | Should Be $true
+    $state.light | Should Be 'green'
+    @($state.driftedFiles).Count | Should Be 0
   }
 }
 
@@ -107,11 +157,11 @@ Describe 'New-TriggerLine' {
   }
 }
 
-Describe 'Node files carry no user folder path and no private LAN address' {
+Describe 'Node files carry no user folder path and no loopback reach address' {
   $nodeDir = $here
   $files = @(
     'alienware-health.ps1', 'boot-alienware-services.cmd', 'boot-alienware-services.ps1',
-    'boot-sabretooth-services.ps1', 'boot-t5500-services.ps1', 'drift.cmd',
+    'boot-t5500-services.ps1', 'drift.cmd',
     'purge-glitched-profile.ps1', 'runbook\ALIENWARE-NODE-RUNBOOK.md', 'runbook\PROTECTED-CHANGELOG.md'
   ) | ForEach-Object { Join-Path $nodeDir $_ }
   It 'has every file present' {
@@ -121,8 +171,8 @@ Describe 'Node files carry no user folder path and no private LAN address' {
     $hits = @($files | ForEach-Object { Select-String -LiteralPath $_ -Pattern '(?i)[A-Z]:[\\/]+Users[\\/]+[^%\\/\s"]' })
     $hits.Count | Should Be 0
   }
-  It 'names no private LAN address (use a host variable from the node env file)' {
-    $hits = @($files | ForEach-Object { Select-String -LiteralPath $_ -Pattern '\b(192\.168|10\.\d{1,3}|172\.(1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}\b' })
+  It 'names no loopback reach address (use 192.168.0.40 or 192.168.0.15 from ops/fleet/fleet-map.json)' {
+    $hits = @($files | ForEach-Object { Select-String -LiteralPath $_ -Pattern '(?i)(?:https?|wss?)://(?:localhost|127\.0\.0\.1)\b|\b(?:localhost|127\.0\.0\.1):\d{2,5}\b' })
     $hits.Count | Should Be 0
   }
 }

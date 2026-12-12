@@ -34,7 +34,7 @@ npm run eyes -- --target http://localhost:4180/ --spec docs/house/SITE-BRIEF-dre
 
 ## The judge
 
-Only an Ollama vision model is ever called. The gate tries, in order: `EYES_OLLAMA_URL`, any env variable whose name contains `OLLAMA` and holds a URL, the Sabretooth node (`SABRETOOTH_IP` port 11434), then Ollama cloud with `OLLAMA_API_KEY`. Values are read by name from the node's env file (this checkout's `.env`, or the main checkout's `.env` for a git worktree, or `EYES_ENV_FILE`) and are never printed. A candidate counts only if it lists a model with the vision capability and actually answers. `EYES_NO_CLOUD=1` skips the cloud step.
+Only an Ollama vision model is ever called. The gate tries, in order: `EYES_OLLAMA_URL`, any env variable whose name contains `OLLAMA` and holds a URL, the STUDIO-4070TI node (`STUDIO_4070TI_IP` port 11434; the old `SABRETOOTH_IP` name still works as a fallback), then Ollama cloud with `OLLAMA_API_KEY`. Values are read by name from the node's env file (this checkout's `.env`, or the main checkout's `.env` for a git worktree, or `EYES_ENV_FILE`) and are never printed. A candidate counts only if it lists a model with the vision capability and actually answers. `EYES_NO_CLOUD=1` skips the cloud step.
 
 ## Report format
 

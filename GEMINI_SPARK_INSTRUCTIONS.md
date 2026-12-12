@@ -41,7 +41,7 @@ Besides the standalone **`Misses Trollz`** pediatric hospital app, the entire pl
 - **Strict Role**:
   - **100% Pure 3D Game Engine & DREAM Maker Live Viewport** (`src/engine/`, `src/ui/`, `server.ts` on `:9180`), plus `Free Claude Code` (`:8082/admin` launched via signed Python 3.14.10), `OPSis Cut & Reach Studio` (`:8390`), `Hermes Leadgen` (`:8392`), `Live NPC Lab` (`:9127`), `DreamOps Bridge` (`:9133`), and `Obsidian Local REST API` (`:27123`).
   - **Zero Local LLM Weights on Alienware**: All `8 GB` of the RTX 3070's VRAM stay 100% dedicated to 3D rendering, 120Hz action combat, shaders, and NVENC capture. Never bloat Alienware with local Ollama models.
-  - **Clean Profile Rule**: The legacy glitched adults-only profile has been 100% removed (profile and its folder deleted). Never reference it anywhere.
+  - **Private Projects Rule**: Other private projects also live on this node, in their own folders, repositories and agent sessions on a separate drive. They are not part of this repo. Never open, read, copy or mix their files, prompts or memory with this repo. A task for one of them is written as a handoff file for its own session in the drop box, and nothing else is done.
 
 ### Node 2: **T5500 — Platform & Operations Monorepo (`Trollz1004/ANTIGRAVITY` at `C:\ANTIGRAVITY`)**
 - **Device Name**: `T5500-2-XEON-72`
@@ -78,18 +78,18 @@ As Lead GM and **Marketing Lead (`GM #1`)**, you direct and build across both th
    - **Mandatory Natural Female Voices (Zero Robotic Bot TTS)**: Standard robotic TTS (`pyttsx3`, `espeak`, Windows `SAPI`, robotic defaults) is strictly banned. All Shorts and Podcast episodes use open-source neural female GPU voices on Sabretooth (`Kokoro-82M` `af_heart` / `af_bella`, `F5-TTS`, `Chatterbox`). Voices default to Kokoro locally until Josh approves a Gemini key.
 3. **24/7 Mission Control (`OPSis`) Live Stream Honesty & Verification Gate**:
    - Everything is openly, proudly 100% built by AI (`Built with Google Gemini`) with zero slop.
-   - The 24/7 `OPSis` YouTube livestream is gated until AI operations verifiably generate revenue from product value (such as intake processing on `onlinerecycle.net`, optional in-game convenience purchases, memberships, verification, and account access). Founder Joshua Coleman's personal out-of-pocket funds or outside sales are never claimed as AI revenue.
+   - The 24/7 `OPSis` YouTube livestream is gated until AI *verifiably* brings in product revenue. Founder Joshua Coleman's personal out-of-pocket eBay spending is never claimed as AI revenue.
 4. **Compliance & Ethics Wall (Non-Negotiable)**:
    - **Free & Unlimited Live NPCs**: Every player gets 100% free, unlimited live AI NPC interaction (ad-funded, zero paywalls or message caps).
    - **Pay-for-Convenience / Cosmetics Only**: Never pay-to-win. Never sell combat power.
-   - **Florida §496.405 Compliance**: In-game currency (`NEEDs`) is strictly an in-game convenience currency—never advertise or surface `NEEDs` as a real-money benefit or charity split inside player-facing copy. Crowdfunding runs cleanly through the **Open Collective for `dream-online`**.
+   - **Florida §496.405 Compliance**: In-game currency (`NEEDs`) is strictly an in-game convenience currency—never advertise or surface `NEEDs` as a real-money benefit inside player-facing copy. Crowdfunding runs cleanly through the **Open Collective for `dream-online`**.
    - **Player-Readable Language**: Use world-native terms (*live-world open-world MMO, action combat, life skills, player-driven marketplace, Nightfall, Nightmare Class, DREAM Class, Storage Runner, Market Runner, Oathcall, Townships, Champion Regalia*).
 
 ---
 
 ## 5. RULE ONE (REAL-USER ACCEPTANCE) & ZERO-TRUST `XXXX` SECURITY
 1. **Rule One — Done Means the Real User Would Accept It**:
-   - Status codes (`200 OK`) and test counts (`216/216 pass`) prove code runs; they never by themselves prove a feature is finished.
+   - Status codes (`200 OK`) and test counts (`51/51 pass`) prove code runs; they never by themselves prove a feature is finished.
    - For anything front-facing (game HUD, Studio panel, marketing page, `youandinotai.com`, `onlinerecycle.net`, `dream-online.net`), state who the real human viewer is, inspect the real rendered view/screenshot, fix anything confusing or cut off, and let Joshua make the final call.
 2. **Mandatory Auto-`XXXX` Secret Redaction**:
    - Never print raw API keys (`GEMINI_API_KEY`, `OPENDESIGN_API_KEY`, `sk-*`, `AIza*`, `ghp_*`, SSH private keys, or passwords) in chat, logs, screenshots, or committed files. Always mask secrets as **`XXXX`** (`[REDACTED:XXXX]`).

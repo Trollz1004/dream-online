@@ -1,7 +1,7 @@
-// Sabretooth (.8) Command Studio — Separated Tabs + Natural Female Neural Voice Renderer (Zero Robotic SAPI TTS)
+// Alienware Lead-Gen Command Studio — Separated Tabs + Natural Female Neural Voice Renderer (Zero Robotic SAPI TTS)
 let activeLeadType = 'ALL';
 let activeLeadSource = 'ALL';
-let lastOrchestratorReply = 'Welcome back Joshua. Sabretooth Studio is online with separated tabs and one hundred percent natural female neural voice narration.';
+let lastOrchestratorReply = 'Welcome back Joshua. Alienware Lead-Gen Command Studio is online with separated tabs and one hundred percent natural female neural voice narration.';
 
 function escapeHtml(str) {
   return String(str || '')
@@ -34,7 +34,7 @@ document.querySelectorAll('.tab-btn').forEach((btn) => {
 });
 
 // ============================================================================
-// 2. RED LIGHT / GREEN LIGHT PORT STATUS BAR & SELF-HEAL
+// 2. RED / AMBER / GREEN LIGHT PORT STATUS BAR & SELF-HEAL
 // ============================================================================
 async function refreshNodeStatus() {
   try {
@@ -42,15 +42,96 @@ async function refreshNodeStatus() {
     const data = await res.json();
     const strip = document.getElementById('service-lights-strip');
     if (!strip || !Array.isArray(data.services)) return;
-    strip.innerHTML = data.services
-      .map(
-        (s) => `
-        <div class="light-pill ${s.up ? 'green' : 'red'}" title="${escapeHtml(s.url)}">
+    const hasDriftPill = data.services.some((s) => s.id === 'agent-drift');
+    const hasEnvPill = data.services.some((s) => s.id === 'env-settings');
+    const items = [...data.services];
+    if (!hasDriftPill && data.agentDrift) {
+      const drifted = Array.isArray(data.agentDrift.driftedFiles) ? data.agentDrift.driftedFiles : [];
+      const names = drifted.map((d) => (typeof d === 'string' ? d : d.file)).filter(Boolean);
+      items.push({
+        id: 'agent-drift',
+        name: 'Agent Files Sync',
+        up: names.length === 0,
+        light: names.length > 0 ? 'AMBER' : 'GREEN',
+        detail: names.length > 0 ? `Drifted: ${names.join(', ')}` : '0 drifted',
+        url: 'ops/agents/check-agent-drift.ps1'
+      });
+    }
+    const missingEnvNames = Array.isArray(data.serviceMissingEnv)
+      ? data.serviceMissingEnv
+      : Array.isArray(data.missingEnv)
+        ? data.missingEnv
+        : [];
+    if (!hasEnvPill && (Array.isArray(data.missingEnv) || Array.isArray(data.serviceMissingEnv))) {
+      items.push({
+        id: 'env-settings',
+        name: 'Env Settings',
+        up: missingEnvNames.length === 0,
+        light: missingEnvNames.length > 0 ? 'AMBER' : 'GREEN',
+        detail:
+          missingEnvNames.length > 0
+            ? `Missing settings: ${missingEnvNames.join(', ')}`
+            : 'All required setting names set',
+        url: 'ops/agents/env-names-check.ps1'
+      });
+    }
+    strip.innerHTML = items
+      .map((s) => {
+        const pillClass = s.light === 'AMBER' ? 'amber' : s.up ? 'green' : 'red';
+        const labelHtml =
+          s.light === 'AMBER' && s.detail
+            ? `${escapeHtml(s.name)}: <strong>AMBER</strong> (${escapeHtml(s.detail)})`
+            : `${escapeHtml(s.name)}: <strong>${escapeHtml(s.light)}</strong>`;
+        return `
+        <div class="light-pill ${pillClass}" title="${escapeHtml(s.detail || s.url || '')}">
           <span class="led"></span>
-          <span>${escapeHtml(s.name)}: <strong>${s.light}</strong></span>
-        </div>`
-      )
+          <span>${labelHtml}</span>
+        </div>`;
+      })
       .join('');
+
+    const topBar = document.querySelector('.top-status-bar');
+    if (topBar) {
+      topBar.classList.remove('status-amber', 'status-red', 'status-green');
+      if (data.nodeLight === 'RED') topBar.classList.add('status-red');
+      else if (data.nodeLight === 'AMBER') topBar.classList.add('status-amber');
+      else topBar.classList.add('status-green');
+    }
+
+    const banner = document.getElementById('node-status-banner');
+    if (banner) {
+      const driftedFiles =
+        data.agentDrift && Array.isArray(data.agentDrift.driftedFiles)
+          ? data.agentDrift.driftedFiles.map((d) => (typeof d === 'string' ? d : d.file)).filter(Boolean)
+          : [];
+      const downServices = items
+        .filter((s) => s.id !== 'agent-drift' && s.id !== 'env-settings' && !s.up)
+        .map((s) => s.name)
+        .filter(Boolean);
+
+      if (data.nodeLight === 'AMBER' || data.nodeLight === 'RED') {
+        const parts = [];
+        if (downServices.length > 0) {
+          parts.push(`Services offline: ${downServices.map((n) => `<code>${escapeHtml(n)}</code>`).join(', ')}.`);
+        }
+        if (missingEnvNames.length > 0) {
+          parts.push(
+            `Missing required setting names: ${missingEnvNames.map((n) => `<code>${escapeHtml(n)}</code>`).join(', ')}.`
+          );
+        }
+        if (driftedFiles.length > 0) {
+          parts.push(`Drifted agent files: ${driftedFiles.map((f) => `<code>${escapeHtml(f)}</code>`).join(', ')}.`);
+        }
+        parts.push('Only setting names are shown; values are never read or displayed.');
+        const badgeText = data.nodeLight === 'RED' ? 'RED LIGHT' : 'AMBER LIGHT';
+        const bannerMode = data.nodeLight === 'RED' ? 'red' : 'amber';
+        banner.className = `node-status-banner ${bannerMode}`;
+        banner.innerHTML = `<span class="node-status-banner-badge">${badgeText}</span><span>${parts.join(' ')}</span>`;
+      } else {
+        banner.className = 'node-status-banner hidden';
+        banner.innerHTML = '';
+      }
+    }
   } catch (err) {
     console.error('Status check error:', err);
   }
@@ -428,9 +509,9 @@ document.getElementById('btn-trigger-hook-loop')?.addEventListener('click', asyn
         runGitPushPr: true,
         agent: 'gemini',
         profile: 'default',
-        source: 'sabretooth-gui-8392',
+        source: 'alienware-gui-8392',
         repo: 'Trollz1004/ANTIGRAVITY',
-        summary: 'Mandatory Post-Work Auto-Commit, Branch Push (sabretooth/hermes-leadgen) & GitHub PR Creation for Cloud Judges (Gemini / Jules / Claude / Codex).'
+        summary: 'Mandatory Post-Work Auto-Commit, Branch Push (alienware/hermes-leadgen) & GitHub PR Creation for Cloud Judges (Gemini / Jules / Claude / Codex).'
       })
     });
     await refreshHookLoop();
@@ -600,9 +681,9 @@ async function triggerObsidianSync() {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       agent: 'gemini',
-      useCase: 'Sabretooth :8392 Separated-Tabs Studio + :8391/health Rules + YouTube Studio UCJnFUOdEfSOJiXLnx6lXSzg + Gemini Notebook 9hNDPCQa3kw Remaster + Natural Female Voice',
+      useCase: 'Alienware Lead-Gen Command Studio (:8392) + :8391/health Rules + YouTube Studio UCJnFUOdEfSOJiXLnx6lXSzg + Gemini Notebook 9hNDPCQa3kw Remaster + Natural Female Voice',
       summary: 'Separated :8392 into 9 dedicated single-purpose tabs, banned robotic Windows SAPI/speechSynthesis in favor of server-side Natural Neural Female Voice (Aoede/AvaNeural), updated :8391/health with Official API Prospecting + YouTube Data API v3 Made-with-AI rules, and built Gemini Notebook remaster for 9hNDPCQa3kw.',
-      proof: 'http://127.0.0.1:8392/ | http://127.0.0.1:8391/health | https://studio.youtube.com/channel/UCJnFUOdEfSOJiXLnx6lXSzg'
+      proof: 'http://192.168.0.40:8392/ | http://192.168.0.40:8391/health | https://studio.youtube.com/channel/UCJnFUOdEfSOJiXLnx6lXSzg'
     })
   });
   await res.json();
@@ -616,8 +697,8 @@ async function loadObsidianLedgers() {
     const data = await res.json();
     const gBox = document.getElementById('ledger-gemini-box');
     const hBox = document.getElementById('ledger-hermes-box');
-    if (gBox) gBox.textContent = data.sabretoothGeminiLedger || 'No entries yet.';
-    if (hBox) hBox.textContent = data.sabretoothHermesLedger || 'No entries yet.';
+    if (gBox) gBox.textContent = data.alienwareGeminiLedger || 'No entries yet.';
+    if (hBox) hBox.textContent = data.alienwareHermesLedger || 'No entries yet.';
   } catch (_) {}
 }
 

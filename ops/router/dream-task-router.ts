@@ -12,6 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   AgyDispatchAdapter,
+  CodexCliDispatchAdapter,
   ConsoleCreditAdapter,
   type ConsoleCreditAdapterOptions,
   detectQuotaOr429Error,
@@ -20,7 +21,9 @@ import {
   type DispatchJobInput,
   type DispatchPollResult,
   FreeClaudeCodeDispatchAdapter,
+  GeminiCliDispatchAdapter,
   HermesDispatchAdapter,
+  INVALID_MODEL_ERROR_REGEX,
   LANE_EFFORT_VALUES,
   type LaneSetting,
   parseEyesGateVerdictFromOutput,
@@ -47,6 +50,7 @@ export const JEV_JOB_CLASSES = [
   'engine',
   'design-visual',
   'research',
+  'review',
   'judge',
   'post-x',
   'youtube-upload',
@@ -61,6 +65,7 @@ export const EXECUTOR_JOB_CLASSES = [
   'code-hard',
   'design-visual',
   'research',
+  'review',
 ] as const;
 
 export type ExecutorJobClass = (typeof EXECUTOR_JOB_CLASSES)[number];
@@ -70,10 +75,14 @@ export function isExecutorJobClass(value: string): value is ExecutorJobClass {
 }
 
 const KNOWN_EXECUTOR_MODEL_LANES = new Set([
-  'gemini-4-argon',
-  'gemini-3.8-flash',
+  'gemini-pro-orchestrator-argon',
+  'gemini-4-carbon',
+  'gemini-4-neon',
+  'gemini-4-hydrogen-low',
   'claude-sonnet-5-5',
   'claude-opus-5-5',
+  'codex',
+  'gemini-cli',
   'grok',
   'youtube-data-api',
 ]);
@@ -267,6 +276,18 @@ const DOC_GUARD_WORK_REGEX = /\b(optimi[sz]e|implement|rewrite|render|animate|si
 
 /** A title starting with Fable: (with optional markdown heading or brackets) is a Fable-class signal. */
 const FABLE_TITLE_PREFIX_REGEX = /^(?:#+\s*)?\[?fable\]?\s*:/i;
+
+/** A title starting with Review: (with optional markdown heading or brackets) or a read-only comment review ticket. */
+const REVIEW_TITLE_PREFIX_REGEX = /^(?:#+\s*)?\[?review\]?\s*:/i;
+const REVIEW_TICKET_KEYWORDS = [
+  'leave one comment',
+  'leaves one comment',
+  'only reads a pull request',
+  'only reads pull request',
+  'never pushes, merges or approves',
+  'read-only pr review',
+  'comment on pull request',
+] as const;
 
 interface ExtractedTaskParts {
   title: string;
@@ -580,6 +601,23 @@ export function profileTask(
     }
   }
 
+  // 4b. Review (read-only PR review that leaves one comment and never pushes, merges or approves)
+  const reviewHits = [
+    ...(REVIEW_TITLE_PREFIX_REGEX.test(parts.title.trim()) ? ['review:'] : []),
+    ...matchKeywordList(lower, REVIEW_TICKET_KEYWORDS),
+  ];
+  if (reviewHits.length > 0) {
+    return {
+      jobClass: 'review',
+      reason: toSingleSentence(
+        `The task is a pull request review that leaves one comment without pushing, merging or approving (${reviewHits.join(', ')}) and is classified as review for Codex CLI then Gemini CLI`
+      ),
+      keywordsMatched: reviewHits,
+      fileTypesNamed,
+      screenshotRequired: false,
+    };
+  }
+
   // 5. Judge (Fable on signed-in Claude Code; when no lane header is given, Fable-class signals are matched against the task title / first line only, never the body)
   if (!hasExplicitExecutorModelLane) {
     const judgeHits = matchJudgeSignals(parts.title);
@@ -824,35 +862,43 @@ export function validateLaneTable(table: LaneTable): { valid: boolean; errors: s
   }
 
   // Verify specific ladder assignments required by Recipe 6
-  if (table.lanes.route?.lane !== 'gemini-3.8-flash' || table.lanes.route?.harness !== 'agy') {
-    errors.push('route must go to gemini-3.8-flash in agy');
+  if (table.lanes.route?.lane !== 'gemini-4-hydrogen-low' || table.lanes.route?.harness !== 'agy') {
+    errors.push('route must go to gemini-4-hydrogen-low in agy');
   }
-  if (table.lanes.mechanical?.lane !== 'gemini-3.8-flash' || table.lanes.mechanical?.harness !== 'agy') {
-    errors.push('mechanical must go to gemini-3.8-flash in agy');
+  if (table.lanes.mechanical?.lane !== 'gemini-4-hydrogen-low' || table.lanes.mechanical?.harness !== 'agy') {
+    errors.push('mechanical must go to gemini-4-hydrogen-low in agy');
   }
   if (table.lanes['code-bulk']?.lane !== 'claude-sonnet-5-5' || table.lanes['code-bulk']?.harness !== 'agy') {
     errors.push('code-bulk must go to claude-sonnet-5-5 in agy');
   }
   if (
-    !['claude-opus-5-5', 'gemini-4-argon'].includes(table.lanes['code-hard']?.lane) ||
+    !['claude-opus-5-5', 'gemini-4-carbon', 'gemini-4-neon', 'gemini-pro-orchestrator-argon'].includes(table.lanes['code-hard']?.lane) ||
     table.lanes['code-hard']?.harness !== 'agy'
   ) {
-    errors.push('code-hard must go to claude-opus-5-5 in agy or gemini-4-argon');
+    errors.push('code-hard must go to claude-opus-5-5 in agy or gemini-pro-orchestrator-argon');
   }
-  if (table.lanes.engine?.lane !== 'gemini-4-argon') {
-    errors.push('engine must go to gemini-4-argon');
+  if (table.lanes.engine?.lane !== 'gemini-pro-orchestrator-argon') {
+    errors.push('engine must go to gemini-pro-orchestrator-argon');
   }
   if (
-    !['claude-opus-5-5', 'gemini-4-argon'].includes(table.lanes['design-visual']?.lane) ||
+    !['claude-opus-5-5', 'gemini-4-neon', 'gemini-4-carbon', 'gemini-pro-orchestrator-argon'].includes(table.lanes['design-visual']?.lane) ||
     table.lanes['design-visual']?.postGate !== 'eyes'
   ) {
-    errors.push('design-visual must go to claude-opus-5-5 or gemini-4-argon and be followed by the Eyes gate');
+    errors.push('design-visual must go to claude-opus-5-5 or gemini-pro-orchestrator-argon and be followed by the Eyes gate');
   }
   if (
-    !['claude-opus-5-5', 'gemini-4-argon'].includes(table.lanes.research?.lane) ||
+    !['claude-opus-5-5', 'gemini-4-neon', 'gemini-4-carbon', 'gemini-pro-orchestrator-argon'].includes(table.lanes.research?.lane) ||
     !table.lanes.research?.officialOnly
   ) {
     errors.push('research must go to Opus or Argon through official lanes only');
+  }
+  if (
+    table.lanes.review?.lane !== 'codex' ||
+    table.lanes.review?.harness !== 'codex-cli' ||
+    table.lanes.review?.ladder?.[0] !== 'codex' ||
+    table.lanes.review?.ladder?.[1] !== 'gemini-cli'
+  ) {
+    errors.push('review must go to codex on codex-cli with ladder codex, then gemini-cli');
   }
   if (
     table.lanes.judge?.lane !== 'fable' ||
@@ -876,23 +922,110 @@ export function validateLaneTable(table: LaneTable): { valid: boolean; errors: s
 }
 
 /**
- * Parses the cooldown hours stated in a quota or 429 error (defaulting to 24 hours).
+ * Default quota cooldown in hours when a 429 / quota error carries no reset time.
  */
-export function parseQuotaCooldownHours(
+export const DEFAULT_QUOTA_COOLDOWN_HOURS = 2;
+
+/**
+ * Default quota cooldown in milliseconds (2 hours).
+ */
+export const DEFAULT_QUOTA_COOLDOWN_MS = DEFAULT_QUOTA_COOLDOWN_HOURS * 3_600_000;
+
+/**
+ * Five-minute buffer added to a parsed "Resets in ..." duration on 429.
+ */
+export const QUOTA_RESET_BUFFER_MS = 5 * 60_000;
+
+/**
+ * Minimum allowed quota cooldown duration (5 minutes).
+ */
+export const MIN_QUOTA_COOLDOWN_MS = 5 * 60_000;
+
+/**
+ * Maximum allowed quota cooldown duration (14 days). A reset the harness states itself
+ * is kept even past this; the cap only bounds a time that was not in the message.
+ */
+export const MAX_QUOTA_COOLDOWN_MS = 14 * 24 * 3_600_000;
+
+export type QuotaCooldownSource = 'message' | 'default';
+
+export interface ParsedQuotaCooldown {
+  durationMs: number;
+  hours: number;
+  source: QuotaCooldownSource;
+}
+
+function clampQuotaCooldownMs(durationMs: number): number {
+  return Math.min(MAX_QUOTA_COOLDOWN_MS, Math.max(MIN_QUOTA_COOLDOWN_MS, durationMs));
+}
+
+function parseResetsInTokenMs(token: string): number | null {
+  const cleaned = token.trim().replace(/[.,;:!?)}"'\]]+$/g, '');
+  if (!cleaned) return null;
+  const match = cleaned.match(/^(?:(\d+(?:\.\d+)?)h)?(?:(\d+(?:\.\d+)?)m)?(?:(\d+(?:\.\d+)?)s)?$/i);
+  if (!match) return null;
+  const [, hStr, mStr, sStr] = match;
+  if (hStr === undefined && mStr === undefined && sStr === undefined) {
+    return null;
+  }
+  const hours = hStr !== undefined ? Number(hStr) : 0;
+  const minutes = mStr !== undefined ? Number(mStr) : 0;
+  const seconds = sStr !== undefined ? Number(sStr) : 0;
+  if (!Number.isFinite(hours) || !Number.isFinite(minutes) || !Number.isFinite(seconds)) {
+    return null;
+  }
+  const totalMs = Math.round(hours * 3_600_000 + minutes * 60_000 + seconds * 1_000);
+  if (!Number.isFinite(totalMs) || totalMs < 0) {
+    return null;
+  }
+  return totalMs;
+}
+
+/**
+ * Parses the cooldown duration and source ('message' or 'default') from a quota or 429 error.
+ * - Reads "Resets in 1h20m9s", "Resets in 29m23s", "Resets in 45s", "Resets in 127h" and adds 5 minutes.
+ * - A reset time the message states itself is kept as written, even past a day.
+ * - When the text carries no valid time, defaults to DEFAULT_QUOTA_COOLDOWN_HOURS (2 hours),
+ *   and a time that was not in the message is clamped to [5m, 14d].
+ */
+export function parseQuotaCooldown(
   errorInput?: string | Error | { hours?: number; retryAfterHours?: number; message?: string; status?: number },
-  defaultHours = 24
-): number {
-  if (!errorInput) return defaultHours;
+  defaultHours = DEFAULT_QUOTA_COOLDOWN_HOURS
+): ParsedQuotaCooldown {
+  const fallbackHours =
+    typeof defaultHours === 'number' && Number.isFinite(defaultHours) && defaultHours > 0
+      ? defaultHours
+      : DEFAULT_QUOTA_COOLDOWN_HOURS;
+  const defaultDurationMs = clampQuotaCooldownMs(Math.round(fallbackHours * 3_600_000));
+
+  if (!errorInput) {
+    return {
+      durationMs: defaultDurationMs,
+      hours: defaultDurationMs / 3_600_000,
+      source: 'default',
+    };
+  }
+
   if (typeof errorInput === 'object' && !(errorInput instanceof Error)) {
     if (typeof errorInput.hours === 'number' && Number.isFinite(errorInput.hours) && errorInput.hours > 0) {
-      return errorInput.hours;
+      const durationMs = clampQuotaCooldownMs(Math.round(errorInput.hours * 3_600_000));
+      return {
+        durationMs,
+        hours: durationMs / 3_600_000,
+        source: 'message',
+      };
     }
     if (
       typeof errorInput.retryAfterHours === 'number' &&
       Number.isFinite(errorInput.retryAfterHours) &&
       errorInput.retryAfterHours > 0
     ) {
-      return errorInput.retryAfterHours;
+      const durationMs = clampQuotaCooldownMs(Math.round(errorInput.retryAfterHours * 3_600_000));
+      return {
+        durationMs,
+        hours: durationMs / 3_600_000,
+        source: 'message',
+      };
     }
   }
 
@@ -903,14 +1036,70 @@ export function parseQuotaCooldownHours(
         ? errorInput.message
         : errorInput.message ?? '';
 
-  const match = rawMessage.match(/\b(\d+(?:\.\d+)?)\s*(?:hours?|hrs?|h)\b/i);
+  const resetsMatches = [...rawMessage.matchAll(/\bresets\s+in\s+(\S+)/gi)];
+  if (resetsMatches.length > 0) {
+    for (let i = resetsMatches.length - 1; i >= 0; i -= 1) {
+      const token = resetsMatches[i]?.[1] ?? '';
+      const parsedResetMs = parseResetsInTokenMs(token);
+      if (parsedResetMs !== null) {
+        // The harness said when it resets, so that time wins even when it is longer than the cap.
+        const durationMs = Math.max(MIN_QUOTA_COOLDOWN_MS, parsedResetMs + QUOTA_RESET_BUFFER_MS);
+        return {
+          durationMs,
+          hours: durationMs / 3_600_000,
+          source: 'message',
+        };
+      }
+    }
+    return {
+      durationMs: defaultDurationMs,
+      hours: defaultDurationMs / 3_600_000,
+      source: 'default',
+    };
+  }
+
+  const match = rawMessage.match(/(?:^|[\s(])(\d+(?:\.\d+)?)\s*(?:hours?|hrs?|h)\b/i);
   if (match && match[1]) {
     const parsed = Number(match[1]);
     if (Number.isFinite(parsed) && parsed > 0) {
-      return parsed;
+      const durationMs = clampQuotaCooldownMs(Math.round(parsed * 3_600_000));
+      return {
+        durationMs,
+        hours: durationMs / 3_600_000,
+        source: 'message',
+      };
     }
   }
-  return defaultHours;
+
+  return {
+    durationMs: defaultDurationMs,
+    hours: defaultDurationMs / 3_600_000,
+    source: 'default',
+  };
+}
+
+/**
+ * Formats the log line that marks a quota group cold, stating until when and where
+ * the time came from (the message, or the default).
+ */
+export function formatQuotaColdLogLine(params: {
+  quotaGroup: string;
+  affectedLanes: string[];
+  until: string;
+  source: QuotaCooldownSource;
+}): string {
+  const sourcePhrase = params.source === 'message' ? 'from the message (message)' : 'from the default (default)';
+  return `[quota] Marked quota group ${params.quotaGroup} (${params.affectedLanes.join(', ')}) cold until ${params.until} (${sourcePhrase}).`;
+}
+
+/**
+ * Parses the cooldown hours stated in a quota or 429 error (defaulting to DEFAULT_QUOTA_COOLDOWN_HOURS = 2 hours).
+ */
+export function parseQuotaCooldownHours(
+  errorInput?: string | Error | { hours?: number; retryAfterHours?: number; message?: string; status?: number },
+  defaultHours = DEFAULT_QUOTA_COOLDOWN_HOURS
+): number {
+  return parseQuotaCooldown(errorInput, defaultHours).hours;
 }
 
 // ============================================================================
@@ -1171,6 +1360,8 @@ export interface ColdLaneInfo {
   markedAt: string;
   until: string;
   hours: number;
+  source?: QuotaCooldownSource;
+  logLine?: string;
   reason: string;
 }
 
@@ -1231,10 +1422,10 @@ export function sanitizeDecisionLogText(text: string, extraSecrets: string[] = [
   }
   out = out.replace(/[A-Za-z]:[\\/]{1,2}[U]sers[\\/]{1,2}[^\\/\s"'`]+/g, '%USERPROFILE%');
 
-  // Redact private LAN IPv4 addresses
+  // Redact private LAN IPv4 addresses except canonical fleet node addresses (192.168.0.40 and 192.168.0.15)
   out = out.replace(
     /\b(?:192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})\b/g,
-    '[REDACTED:XXXX]'
+    (m) => (m === '192.168.0.40' || m === '192.168.0.15' ? m : '[REDACTED:XXXX]')
   );
 
   // Redact common API key / token patterns
@@ -1284,15 +1475,35 @@ export class JevRouter {
   private readonly lanesPath: string;
   private readonly rankingsDir: string;
   private readonly decisionsLogPath: string;
+  private readonly lanesStatePath: string | null;
 
   constructor(config?: {
     lanesPath?: string;
     rankingsDir?: string;
     decisionsLogPath?: string;
+    lanesStatePath?: string | null;
   }) {
     this.lanesPath = config?.lanesPath ?? DEFAULT_LANES_PATH;
     this.rankingsDir = config?.rankingsDir ?? DEFAULT_RANKINGS_DIR;
     this.decisionsLogPath = config?.decisionsLogPath ?? DEFAULT_DECISIONS_LOG_PATH;
+    this.lanesStatePath = config?.lanesStatePath ?? null;
+  }
+
+  /** Rewrites the cold-lanes summary the dashboard reads. One entry per lane still cold. */
+  private writeLanesState(now: Date): void {
+    if (!this.lanesStatePath) return;
+    const active = this.getActiveColdLanes(now);
+    const lanes = Object.entries(active).map(([lane, info]) => ({
+      lane,
+      coldUntil: info.until,
+      reason: info.reason,
+    }));
+    try {
+      fs.mkdirSync(path.dirname(this.lanesStatePath), { recursive: true });
+      fs.writeFileSync(this.lanesStatePath, JSON.stringify({ updatedAt: now.toISOString(), lanes }, null, 2), 'utf8');
+    } catch {
+      // The summary is for the dashboard; a write failure must not stop routing.
+    }
   }
 
   /**
@@ -1304,10 +1515,22 @@ export class JevRouter {
     lane: string,
     errorInput?: string | Error | { hours?: number; retryAfterHours?: number; message?: string; status?: number },
     now: Date = new Date()
-  ): { affectedLanes: string[]; hours: number; until: string; quotaGroup: string } {
+  ): {
+    affectedLanes: string[];
+    hours: number;
+    durationMs: number;
+    until: string;
+    quotaGroup: string;
+    source: QuotaCooldownSource;
+    logLine: string;
+  } {
     const table = loadLaneTable(this.lanesPath);
-    const hours = parseQuotaCooldownHours(errorInput, table.defaultCooldownHours ?? 24);
-    const untilDate = new Date(now.getTime() + hours * 3_600_000);
+    const parsedCooldown = parseQuotaCooldown(
+      errorInput,
+      table.defaultCooldownHours ?? DEFAULT_QUOTA_COOLDOWN_HOURS
+    );
+    const { durationMs, hours, source } = parsedCooldown;
+    const untilDate = new Date(now.getTime() + durationMs);
     const markedAt = now.toISOString();
     const until = untilDate.toISOString();
 
@@ -1317,15 +1540,27 @@ export class JevRouter {
         : errorInput instanceof Error
           ? errorInput.message
           : errorInput?.message ?? `HTTP 429 quota cooldown (${hours}h)`;
-    const cleanReason = sanitizeDecisionLogText(rawReason);
+    const isInvalidModelError = INVALID_MODEL_ERROR_REGEX.test(rawReason);
 
-    // Determine whether this lane belongs to the shared agy-claude quota group
+    // Determine whether this lane belongs to the shared agy-claude quota group.
+    // An invalid/unknown model error marks only that single lane cold, not sibling lanes.
     const agyClaudeGroup = table.quotaGroups?.['agy-claude'];
     const isSharedAgyClaude =
-      agyClaudeGroup?.sharedQuota && agyClaudeGroup.lanes.includes(lane);
+      !isInvalidModelError && Boolean(agyClaudeGroup?.sharedQuota && agyClaudeGroup.lanes.includes(lane));
 
-    const affectedLanes = isSharedAgyClaude ? [...agyClaudeGroup.lanes] : [lane];
+    const affectedLanes = isSharedAgyClaude ? [...agyClaudeGroup!.lanes] : [lane];
     const quotaGroup = isSharedAgyClaude ? 'agy-claude' : this.findQuotaGroupForLane(table, lane);
+
+    const logLine = sanitizeDecisionLogText(
+      formatQuotaColdLogLine({
+        quotaGroup,
+        affectedLanes,
+        until,
+        source,
+      })
+    );
+
+    const cleanReason = sanitizeDecisionLogText(`${logLine} | ${rawReason}`);
 
     for (const targetLane of affectedLanes) {
       this.coldLanes.set(targetLane, {
@@ -1334,11 +1569,14 @@ export class JevRouter {
         markedAt,
         until,
         hours,
+        source,
+        logLine,
         reason: cleanReason,
       });
     }
 
-    return { affectedLanes, hours, until, quotaGroup };
+    this.writeLanesState(now);
+    return { affectedLanes, hours, durationMs, until, quotaGroup, source, logLine };
   }
 
   private findQuotaGroupForLane(table: LaneTable, lane: string): string {
@@ -1357,8 +1595,8 @@ export class JevRouter {
 
   public getActiveColdLanes(
     now: Date = new Date()
-  ): Record<string, { until: string; hours: number; quotaGroup: string; reason: string }> {
-    const active: Record<string, { until: string; hours: number; quotaGroup: string; reason: string }> = {};
+  ): Record<string, { until: string; hours: number; quotaGroup: string; source?: QuotaCooldownSource; reason: string }> {
+    const active: Record<string, { until: string; hours: number; quotaGroup: string; source?: QuotaCooldownSource; reason: string }> = {};
     const nowMs = now.getTime();
     for (const [lane, info] of this.coldLanes.entries()) {
       if (Date.parse(info.until) > nowMs) {
@@ -1366,6 +1604,7 @@ export class JevRouter {
           until: info.until,
           hours: info.hours,
           quotaGroup: info.quotaGroup,
+          source: info.source,
           reason: info.reason,
         };
       } else {
@@ -1378,6 +1617,33 @@ export class JevRouter {
   public isLaneCold(lane: string, now: Date = new Date()): boolean {
     const active = this.getActiveColdLanes(now);
     return Boolean(active[lane]);
+  }
+
+  /**
+   * First lane of the job class ladder that is not cold right now.
+   * The preferred lane leads when it is warm; a null result means every rung is cold.
+   */
+  public firstWarmRung(
+    jobClass: string,
+    now: Date = new Date(),
+    preferredLane?: string | null
+  ): string | null {
+    const table = loadLaneTable(this.lanesPath);
+    const row = table.lanes[jobClass as JevJobClass];
+    if (!row) return null;
+    const ordered = [
+      ...(preferredLane ? [preferredLane] : []),
+      row.lane,
+      ...(row.ladder ?? []),
+      row.fallback,
+    ];
+    const seen = new Set<string>();
+    for (const candidate of ordered) {
+      if (!candidate || seen.has(candidate)) continue;
+      seen.add(candidate);
+      if (!this.isLaneCold(candidate, now)) return candidate;
+    }
+    return null;
   }
 
   public route(taskDescription: string, options?: RouteJevTaskOptions): DecisionRecord {
@@ -1423,7 +1689,7 @@ export class JevRouter {
         options?.requestedTargetLane === 'fable' ||
         options?.requestedTargetLane === 'judge')
     ) {
-      candidateLane = row.lane; // gemini-3.8-flash in agy
+      candidateLane = row.lane; // gemini-4-hydrogen-low in agy
       reasonParts.push(
         'Guard enforced: judge (fable on signed-in Claude Code) never receives a route task or the router own routing decisions.'
       );
@@ -1434,8 +1700,11 @@ export class JevRouter {
       candidateLane = 'youtube-data-api';
     }
 
-    // Enforce research uses official lanes only (claude-opus-5-5 or gemini-4-argon in agy)
-    if (jobClass === 'research' && !['claude-opus-5-5', 'gemini-4-argon'].includes(candidateLane)) {
+    // Enforce research uses official lanes only (claude-opus-5-5, gemini-4-neon, gemini-4-carbon, or gemini-pro-orchestrator-argon in agy)
+    if (
+      jobClass === 'research' &&
+      !['claude-opus-5-5', 'gemini-4-neon', 'gemini-4-carbon', 'gemini-pro-orchestrator-argon'].includes(candidateLane)
+    ) {
       candidateLane = row.lane;
       reasonParts.push('Guard enforced: research uses official Opus or Argon lanes only.');
     }
@@ -1447,17 +1716,23 @@ export class JevRouter {
 
     if (coldInfo) {
       quotaFallbackUsed = true;
-      let fallbackLane = row.fallback;
-
-      // Tonight's fact: Claude models inside agy share one quota separate from Gemini models,
-      // so a Claude fallback is always a Gemini lane and never another Claude lane in agy.
-      if (isAgyClaudeLane(candidateLane, row.harness) && !isGeminiLane(fallbackLane)) {
-        fallbackLane = 'gemini-4-argon';
+      const ordered = [row.lane, ...(row.ladder ?? []), row.fallback];
+      let fallbackLane: string | null = null;
+      for (const candidate of ordered) {
+        if (candidate === candidateLane || activeColdLanes[candidate]) continue;
+        // Tonight's fact: Claude models inside agy share one quota separate from Gemini models,
+        // so a Claude fallback is never another Claude lane in agy.
+        // That rule skips other Claude lanes in agy only; the last-resort rung stays reachable.
+        if (isAgyClaudeLane(candidateLane, row.harness) && isAgyClaudeLane(candidate, row.harness)) continue;
+        fallbackLane = candidate;
+        break;
       }
-
-      selectedLane = fallbackLane;
+      // Every rung cold: keep the cold lane only when nothing warm exists at all,
+      // and never substitute one cold lane for another.
+      selectedLane = fallbackLane ?? candidateLane;
+      const sourceLabel = coldInfo.source ?? 'default';
       reasonParts.push(
-        `Quota fallback: ${candidateLane} (${coldInfo.quotaGroup}) is cold for ${coldInfo.hours}h until ${coldInfo.until}, routed to fallback ${selectedLane}.`
+        `Quota fallback: ${candidateLane} (${coldInfo.quotaGroup}) is cold for ${coldInfo.hours}h until ${coldInfo.until} (time from ${sourceLabel}), routed to fallback ${selectedLane}.`
       );
     }
 
@@ -1487,6 +1762,7 @@ export class JevRouter {
       };
     }
 
+    const selectedHarness = resolveLaneHarness(table, selectedLane);
     const decision: DecisionRecord = {
       timestamp: now.toISOString(),
       task_hash: taskHash,
@@ -1495,7 +1771,7 @@ export class JevRouter {
       jobClass,
       lane: selectedLane,
       node: row.node,
-      harness: row.harness,
+      harness: selectedHarness,
       headless: row.headless,
       post_gate: row.postGate,
       reason: sanitizedReason,
@@ -1536,6 +1812,12 @@ export class JevRouter {
       if (options?.adapter) return options.adapter;
       if (options?.adapters?.[decision.lane]) return options.adapters[decision.lane]!;
       if (options?.adapters?.[decision.harness]) return options.adapters[decision.harness]!;
+      if (decision.harness === 'codex-cli') {
+        return new CodexCliDispatchAdapter();
+      }
+      if (decision.harness === 'gemini-cli') {
+        return new GeminiCliDispatchAdapter();
+      }
       if (decision.harness === 'hermes') {
         return new HermesDispatchAdapter();
       }
@@ -1606,7 +1888,7 @@ export class JevRouter {
         // Mark lane cold through core's reportQuotaError and route retry to fallback lane
         this.reportQuotaError(
           decision.lane,
-          pollResult.output || pollResult.error || quotaCheck.errorSummary,
+          [pollResult.output, pollResult.error, quotaCheck.errorSummary].filter(Boolean).join('\n'),
           now
         );
         quotaFallbackTriggered = true;
@@ -1832,7 +2114,15 @@ export function reportLaneQuotaError(
   lane: string,
   errorInput?: string | Error | { hours?: number; retryAfterHours?: number; message?: string; status?: number },
   now?: Date
-): { affectedLanes: string[]; hours: number; until: string; quotaGroup: string } {
+): {
+  affectedLanes: string[];
+  hours: number;
+  durationMs: number;
+  until: string;
+  quotaGroup: string;
+  source: QuotaCooldownSource;
+  logLine: string;
+} {
   return defaultJevRouter.reportQuotaError(lane, errorInput, now);
 }
 
@@ -1842,7 +2132,7 @@ export function clearColdLanes(): void {
 
 export function getColdLaneState(
   now?: Date
-): Record<string, { until: string; hours: number; quotaGroup: string; reason: string }> {
+): Record<string, { until: string; hours: number; quotaGroup: string; source?: QuotaCooldownSource; reason: string }> {
   return defaultJevRouter.getActiveColdLanes(now);
 }
 

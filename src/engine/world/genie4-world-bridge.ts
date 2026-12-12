@@ -11,7 +11,7 @@
  *    - Native ambient audio cues & speaking NPC character hooks
  *    - Direct compilation into in-house `DREAM Engine` `EvolutionPhase` scenes
  *      (`day_dream_3d`, `nightmare_3d`, and `circle_16bit` 16-Bit Circle-Craft cylinders/discs)
- *    - `<= 58.5s` (`<= 59s` hard gate) YouTube Shorts 3D scene steering for Hermes on Sabretooth (`.8`)
+ *    - `<= 58.5s` (`<= 59s` hard gate) YouTube Shorts 3D scene steering for Hermes
  * 2. MuscleMemory Cross-GM Skill Translator:
  *    - Syncs learned coding patterns and debugging workflows between OpenAI (Codex),
  *      Claude Code (Fable), and Google Gemini (Argon 4 / Ultra).
@@ -104,7 +104,7 @@ export const POST_TAX_LAW_REVENUE_POLICY: PostTaxLawRevenuePolicy = {
   activeRevenuePillars: [
     'onlinerecycle.net (AI-graded e-waste intake, breakdown, and component resale)',
     'dream-online.net (100% In-House AI-Built 3D Action MMORPG & DREAM Maker convenience/cosmetics + Open Collective)',
-    'Multi-Channel YouTube Shorts (<= 59s) & Natural Female Voice Podcast Network on Sabretooth (.8)',
+    'Multi-Channel YouTube Shorts (<= 59s) & Natural Female Voice Podcast Network',
     'youandinotai.com / youandinotai.online (LIVE active human-verified dating platform on T5500 .15 — $1 Bot-Shield Square verification, subscriptions, and Link Forge affiliate engine; NOT for sale)',
   ],
   taxLawNote:
@@ -207,10 +207,10 @@ export const MUSCLE_MEMORY_SHARED_SKILLS: readonly MuscleMemorySkillRule[] = [
   },
 ] as const;
 
-export interface Local16GbGpuToolSpec {
+export interface LocalGpuToolSpec {
   id: 'lfm3-omni-2b' | 'hob-local-mcp' | 'graph-mind-local';
   name: string;
-  nodeIp: '192.168.0.8' | '192.168.0.40' | '192.168.0.15';
+  nodeIp: '192.168.0.74' | '192.168.0.40' | '192.168.0.15';
   vramBudgetGb: number;
   contextWindow: number;
   capabilities: readonly string[];
@@ -218,15 +218,15 @@ export interface Local16GbGpuToolSpec {
 }
 
 /**
- * Canonical Local 16 GB GPU & Zero-LLM-Overhead Coding/Voice Stack
- * (Sabretooth 192.168.0.8 16 GB AMD Radeon RX 6800 + 3-Node Fleet).
+ * Canonical Local GPU & Zero-LLM-Overhead Coding/Voice Stack
+ * (STUDIO-4070TI 192.168.0.74, Intel Core i9-11900K, RTX 4070 Ti, 64 GB RAM + 3-Node Fleet).
  */
-export const LOCAL_16GB_GPU_FLEET_TOOLS: readonly Local16GbGpuToolSpec[] = [
+export const LOCAL_GPU_FLEET_TOOLS: readonly LocalGpuToolSpec[] = [
   {
     id: 'lfm3-omni-2b',
     name: 'Liquid AI LFM3-Omni-2B (GGUF / ONNX / 32K Context)',
-    nodeIp: '192.168.0.8',
-    vramBudgetGb: 16,
+    nodeIp: '192.168.0.74',
+    vramBudgetGb: 12,
     contextWindow: 32768,
     capabilities: [
       'text-in',
@@ -242,8 +242,8 @@ export const LOCAL_16GB_GPU_FLEET_TOOLS: readonly Local16GbGpuToolSpec[] = [
   {
     id: 'hob-local-mcp',
     name: 'Hob (MIT Open-Source On-Device Gemma 4 & GPT-OSS + MCP Desktop Processor)',
-    nodeIp: '192.168.0.8',
-    vramBudgetGb: 16,
+    nodeIp: '192.168.0.74',
+    vramBudgetGb: 12,
     contextWindow: 131072,
     capabilities: [
       'offline-document-analysis',

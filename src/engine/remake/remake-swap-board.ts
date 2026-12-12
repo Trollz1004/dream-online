@@ -10,7 +10,7 @@
  *   on likeness, so this board never reports a pixel or frame score
  * - Live `content.json` Swap Board (`/_remake/swap/`) for one-click theme, skybox, hero copy, and
  *   voxel-mode customization
- * - Non-negotiable FL §496.405 Clean-Copy Gate (zero prohibited solicitation words in public copy)
+ * - Non-negotiable FL §496.405 Clean-Copy Gate (zero flagged wording in public copy)
  */
 
 import { StudioConfigManager } from '../studioConfig.ts';
@@ -154,7 +154,7 @@ export interface Fl496405AuditResult {
 
 /**
  * Audits public-facing content.json or UI copy to ensure none of the 7 prohibited
- * Florida §496.405 solicitation words appear in customer-facing game/engine copy.
+ * Florida §496.405 flagged words appear in customer-facing game/engine copy.
  */
 export function verifyFl496405PublicCopyGate(textOrJson: string): Fl496405AuditResult {
   // Construct patterns cleanly so this source file never trips literal grep checks

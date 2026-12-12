@@ -16,12 +16,19 @@ import {
   validateWeeklyRankingFile,
   validateWeeklyRankingFileOnDisk,
   DEFAULT_RANK_MODELS_PROMPT_PATH,
+  DEFAULT_QUOTA_COOLDOWN_HOURS,
+  DEFAULT_QUOTA_COOLDOWN_MS,
+  MIN_QUOTA_COOLDOWN_MS,
+  MAX_QUOTA_COOLDOWN_MS,
+  QUOTA_RESET_BUFFER_MS,
+  parseQuotaCooldown,
   parseQuotaCooldownHours,
   JevRouter,
   routeJevTask,
   clearColdLanes,
   DEFAULT_DECISIONS_LOG_PATH,
   readDecisionLog,
+  sanitizeDecisionLogText,
   type WeeklyRankingFile,
   AgyDispatchAdapter,
   FreeClaudeCodeDispatchAdapter,
@@ -125,6 +132,10 @@ test('Jev Task Profiler: classifies every one of the 10 fixed job classes with p
       description: 'Research and literature survey on WebRTC congestion control RFC whitepaper options',
     },
     {
+      expectedClass: 'review',
+      description: 'Read pull request #120 and leave one comment; never pushes, merges or approves',
+    },
+    {
       expectedClass: 'judge',
       description: 'AI lanes disagree on PR #61 architecture so Fable judge must issue final ruling',
     },
@@ -165,40 +176,105 @@ test('Jev Lane Table (ops/router/lanes.json): validates ladder, node/harness/hea
   const validation = validateLaneTable(table);
   assert.equal(validation.valid, true, validation.errors.join('; '));
 
+  // Verify quotaGroups.agy-gemini includes gemini-4-carbon and gemini-4-neon
+  assert.ok(table.quotaGroups['agy-gemini'].lanes.includes('gemini-4-carbon'));
+  assert.ok(table.quotaGroups['agy-gemini'].lanes.includes('gemini-4-neon'));
+  assert.ok(table.quotaGroups['agy-gemini'].lanes.includes('gemini-pro-orchestrator-argon'));
+  assert.ok(table.quotaGroups['agy-gemini'].lanes.includes('gemini-4-hydrogen-low'));
+
   // Verify exact ladder assignments
-  assert.equal(table.lanes.route.lane, 'gemini-3.8-flash');
+  assert.equal(table.lanes.route.lane, 'gemini-4-hydrogen-low');
   assert.equal(table.lanes.route.harness, 'agy');
-  assert.equal(table.lanes.mechanical.lane, 'gemini-3.8-flash');
+  assert.deepEqual(table.lanes.route.ladder, [
+    'gemini-4-hydrogen-low',
+    'gemini-cli',
+    'claude-sonnet-5-5',
+    'gemini-pro-orchestrator-argon',
+    'last-resort',
+  ]);
+  assert.equal(table.lanes.mechanical.lane, 'gemini-4-hydrogen-low');
   assert.equal(table.lanes.mechanical.harness, 'agy');
+  assert.deepEqual(table.lanes.mechanical.ladder, [
+    'gemini-4-hydrogen-low',
+    'gemini-cli',
+    'claude-sonnet-5-5',
+    'gemini-pro-orchestrator-argon',
+    'last-resort',
+  ]);
 
   assert.equal(table.lanes['code-bulk'].lane, 'claude-sonnet-5-5');
   assert.equal(table.lanes['code-bulk'].harness, 'agy');
-  assert.equal(table.lanes['code-bulk'].fallback, 'gemini-4-argon');
+  assert.equal(table.lanes['code-bulk'].fallback, 'gemini-4-carbon');
+  assert.deepEqual(table.lanes['code-bulk'].ladder, [
+    'claude-sonnet-5-5',
+    'gemini-4-carbon',
+    'gemini-pro-orchestrator-argon',
+    'gemini-cli',
+    'codex',
+    'claude-opus-5-5',
+    'gemini-4-hydrogen-low',
+    'last-resort',
+  ]);
 
   assert.equal(table.lanes['code-hard'].lane, 'claude-opus-5-5');
   assert.equal(table.lanes['code-hard'].harness, 'agy');
-  assert.equal(table.lanes['code-hard'].fallback, 'gemini-4-argon');
+  assert.equal(table.lanes['code-hard'].fallback, 'gemini-4-carbon');
+  assert.deepEqual(table.lanes['code-hard'].ladder, [
+    'claude-opus-5-5',
+    'gemini-4-carbon',
+    'gemini-4-neon',
+    'gemini-pro-orchestrator-argon',
+    'codex',
+    'claude-sonnet-5-5',
+    'gemini-4-hydrogen-low',
+    'last-resort',
+  ]);
 
-  assert.equal(table.lanes.engine.lane, 'gemini-4-argon');
+  assert.equal(table.lanes.engine.lane, 'gemini-pro-orchestrator-argon');
+  assert.deepEqual(table.lanes.engine.ladder, [
+    'gemini-pro-orchestrator-argon',
+    'claude-opus-5-5',
+    'claude-sonnet-5-5',
+    'last-resort',
+  ]);
 
   assert.equal(table.lanes['design-visual'].lane, 'claude-opus-5-5');
-  assert.equal(table.lanes['design-visual'].fallback, 'gemini-4-argon');
+  assert.equal(table.lanes['design-visual'].fallback, 'gemini-4-neon');
   assert.equal(table.lanes['design-visual'].postGate, 'eyes');
+  assert.deepEqual(table.lanes['design-visual'].ladder, [
+    'claude-opus-5-5',
+    'gemini-4-neon',
+    'gemini-4-carbon',
+    'gemini-pro-orchestrator-argon',
+    'claude-sonnet-5-5',
+    'last-resort',
+  ]);
 
   assert.equal(table.lanes.research.lane, 'claude-opus-5-5');
-  assert.equal(table.lanes.research.fallback, 'gemini-4-argon');
+  assert.equal(table.lanes.research.fallback, 'gemini-4-neon');
   assert.equal(table.lanes.research.officialOnly, true);
+  assert.deepEqual(table.lanes.research.ladder, [
+    'claude-opus-5-5',
+    'gemini-4-neon',
+    'gemini-4-carbon',
+    'gemini-pro-orchestrator-argon',
+    'claude-sonnet-5-5',
+    'last-resort',
+  ]);
 
   assert.equal(table.lanes.judge.lane, 'fable');
   assert.equal(table.lanes.judge.harness, 'claude-code-signed-in');
   assert.ok(table.lanes.judge.neverReceivesJobClasses.includes('route'));
+  assert.deepEqual(table.lanes.judge.ladder, ['fable', 'gemini-pro-orchestrator-argon']);
 
   assert.equal(table.lanes['post-x'].lane, 'grok');
   assert.equal(table.lanes['post-x'].harness, 'hermes');
+  assert.deepEqual(table.lanes['post-x'].ladder, ['grok', 'gemini-4-hydrogen-low']);
 
   assert.equal(table.lanes['youtube-upload'].lane, 'youtube-data-api');
   assert.equal(table.lanes['youtube-upload'].visibility, 'private');
   assert.equal(table.lanes['youtube-upload'].neverModel, true);
+  assert.deepEqual(table.lanes['youtube-upload'].ladder, ['youtube-data-api']);
 
   // Every Claude row in agy must have a Gemini fallback and never another Claude lane
   for (const jobClass of JEV_JOB_CLASSES) {
@@ -326,7 +402,7 @@ test('Rule that judge never receives a route task or the router own routing deci
 
     assert.equal(decision.job_class, 'route');
     assert.notEqual(decision.lane, 'fable');
-    assert.equal(decision.lane, 'gemini-3.8-flash');
+    assert.equal(decision.lane, 'gemini-4-hydrogen-low');
     assert.equal(decision.harness, 'agy');
     assert.ok(decision.reason.includes('never receives a route task'));
   } finally {
@@ -341,9 +417,10 @@ test('Quota and 429 cold-lane fallback with shared agy Claude quota and secret-f
     const logPath = path.join(tmpRoot, 'decisions.log');
     const router = new JevRouter({ decisionsLogPath: logPath });
 
-    // Verify hour parsing (explicit hours vs default 24h)
+    // Verify hour parsing (explicit hours vs default DEFAULT_QUOTA_COOLDOWN_HOURS = 2h)
+    assert.equal(DEFAULT_QUOTA_COOLDOWN_HOURS, 2);
     assert.equal(parseQuotaCooldownHours('HTTP 429 Too Many Requests: retry in 5 hours'), 5);
-    assert.equal(parseQuotaCooldownHours('HTTP 429 quota exceeded'), 24);
+    assert.equal(parseQuotaCooldownHours('HTTP 429 quota exceeded'), DEFAULT_QUOTA_COOLDOWN_HOURS);
 
     // Report a 5-hour quota error on claude-opus-5-5 in agy
     const report = router.reportQuotaError(
@@ -359,52 +436,62 @@ test('Quota and 429 cold-lane fallback with shared agy Claude quota and secret-f
     assert.equal(router.isLaneCold('claude-opus-5-5', now), true);
     assert.equal(router.isLaneCold('claude-sonnet-5-5', now), true);
     // Gemini lanes in agy have a separate quota and stay warm
-    assert.equal(router.isLaneCold('gemini-4-argon', now), false);
-    assert.equal(router.isLaneCold('gemini-3.8-flash', now), false);
+    assert.equal(router.isLaneCold('gemini-4-carbon', now), false);
+    assert.equal(router.isLaneCold('gemini-4-neon', now), false);
+    assert.equal(router.isLaneCold('gemini-pro-orchestrator-argon', now), false);
+    assert.equal(router.isLaneCold('gemini-4-hydrogen-low', now), false);
 
-    // Routing a code-hard task falls back from claude-opus-5-5 to gemini-4-argon
+    // Routing a code-hard task falls back from claude-opus-5-5 to gemini-4-carbon
     const hardDecision = router.route(
       'Fix concurrency deadlock in state machine protocol design',
       { now }
     );
     assert.equal(hardDecision.job_class, 'code-hard');
-    assert.equal(hardDecision.lane, 'gemini-4-argon');
+    assert.equal(hardDecision.lane, 'gemini-4-carbon');
     assert.equal(hardDecision.quota_fallback, true);
     assert.ok(hardDecision.reason.includes('Quota fallback: claude-opus-5-5'));
     assert.ok(hardDecision.cold_lanes['claude-opus-5-5']);
     assert.ok(hardDecision.cold_lanes['claude-sonnet-5-5']);
 
-    // Routing a code-bulk task ALSO falls back from claude-sonnet-5-5 to gemini-4-argon (shared agy-claude quota)
+    // Routing a code-bulk task ALSO falls back from claude-sonnet-5-5 to gemini-4-carbon (shared agy-claude quota)
     const bulkDecision = router.route(
       'Implement CRUD endpoints and write tests across src/services/orders.ts',
       { now }
     );
     assert.equal(bulkDecision.job_class, 'code-bulk');
-    assert.equal(bulkDecision.lane, 'gemini-4-argon');
+    assert.equal(bulkDecision.lane, 'gemini-4-carbon');
     assert.equal(bulkDecision.quota_fallback, true);
     assert.ok(bulkDecision.reason.includes('Quota fallback: claude-sonnet-5-5'));
 
-    // Report a 429 without explicit hours on grok -> defaults to 24 hours cold
+    // Report a 429 without explicit hours on grok -> defaults to DEFAULT_QUOTA_COOLDOWN_HOURS (2 hours) cold
     const fakeSecretValue = ['sk', 'redactiontest999999'].join('-');
     const grokReport = router.reportQuotaError(
       'grok',
       `HTTP 429 rate limit reached with token=${fakeSecretValue}`,
       now
     );
-    assert.equal(grokReport.hours, 24);
+    assert.equal(grokReport.hours, DEFAULT_QUOTA_COOLDOWN_HOURS);
+    assert.equal(grokReport.source, 'default');
+    assert.ok(grokReport.logLine.includes(grokReport.until));
+    assert.ok(grokReport.logLine.includes('default'));
     const postXDecision = router.route(
       `Post to X our new release announcement thread with token=${fakeSecretValue}`,
       { now, extraSecretsToRedact: [fakeSecretValue] }
     );
     assert.equal(postXDecision.job_class, 'post-x');
-    assert.equal(postXDecision.lane, 'gemini-3.8-flash');
+    assert.equal(postXDecision.lane, 'gemini-4-hydrogen-low');
     assert.equal(postXDecision.quota_fallback, true);
 
-    // Advance clock by 6 hours: 5-hour agy-claude cooldown has expired, 24-hour grok cooldown is still active
+    // At 1 hour, both the 5-hour agy-claude cooldown and 2-hour default grok cooldown are still active
+    const oneHourLater = new Date(now.getTime() + 1 * 3_600_000);
+    assert.equal(router.isLaneCold('claude-opus-5-5', oneHourLater), true);
+    assert.equal(router.isLaneCold('grok', oneHourLater), true);
+
+    // Advance clock by 6 hours: both 5-hour agy-claude and 2-hour grok cooldowns have expired
     const sixHoursLater = new Date(now.getTime() + 6 * 3_600_000);
     assert.equal(router.isLaneCold('claude-opus-5-5', sixHoursLater), false);
     assert.equal(router.isLaneCold('claude-sonnet-5-5', sixHoursLater), false);
-    assert.equal(router.isLaneCold('grok', sixHoursLater), true);
+    assert.equal(router.isLaneCold('grok', sixHoursLater), false);
 
     const warmedHardDecision = router.route(
       'Fix concurrency deadlock in state machine protocol design',
@@ -418,6 +505,13 @@ test('Quota and 429 cold-lane fallback with shared agy Claude quota and secret-f
     assert.equal(logged.length, 4);
     const rawLogText = fs.readFileSync(logPath, 'utf8');
     assert.ok(!rawLogText.includes(fakeSecretValue));
+    const retiredNodeIp = ['192', '168', '0', '8'].join('.');
+    const sanitizedFleetLine = sanitizeDecisionLogText(
+      `Alienware http://192.168.0.40:8765/route T5500 http://192.168.0.15:20128/v1 retired ${retiredNodeIp}`
+    );
+    assert.ok(sanitizedFleetLine.includes('192.168.0.40'));
+    assert.ok(sanitizedFleetLine.includes('192.168.0.15'));
+    assert.ok(!sanitizedFleetLine.includes(retiredNodeIp));
     for (const entry of logged) {
       assert.equal(typeof entry.task_hash, 'string');
       assert.equal(entry.task_hash.length, 16);
@@ -771,13 +865,99 @@ test('Recipe 7 Item 2 & 5c: A lane returning 429 marks the lane cold through rep
     assert.equal(outcome.ok, true);
     assert.equal(outcome.status, 'passed');
     assert.equal(outcome.quotaFallbackTriggered, true);
-    assert.deepEqual(dispatchedLanes, ['claude-opus-5-5', 'gemini-4-argon']);
-    assert.equal(outcome.finalDecision.lane, 'gemini-4-argon');
+    assert.deepEqual(dispatchedLanes, ['claude-opus-5-5', 'gemini-4-carbon']);
+    assert.equal(outcome.finalDecision.lane, 'gemini-4-carbon');
     assert.equal(outcome.finalDecision.quota_fallback, true);
     assert.equal(outcome.prUrl, 'https://github.com/Trollz1004/dream-online/pull/92');
     // Both claude-opus-5-5 and claude-sonnet-5-5 are marked cold via shared agy-claude quota
     assert.equal(router.isLaneCold('claude-opus-5-5', now), true);
     assert.equal(router.isLaneCold('claude-sonnet-5-5', now), true);
+  } finally {
+    fs.rmSync(tmpRoot, { recursive: true, force: true });
+  }
+});
+
+test('Gemini 4 Carbon and Neon ladders: with both agy Claude lanes cold, code-hard and code-bulk land on gemini-4-carbon and research and design-visual land on gemini-4-neon; with all three Gemini 4 lanes cold they fall through to the next rung', () => {
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'jev-router-carbon-neon-'));
+  try {
+    const now = new Date('2026-11-25T15:00:00Z');
+    const router = new JevRouter({
+      decisionsLogPath: path.join(tmpRoot, 'decisions.log'),
+    });
+
+    // 1. Mark agy-claude cold (marks both claude-opus-5-5 and claude-sonnet-5-5 cold)
+    router.reportQuotaError('claude-opus-5-5', 'Individual quota reached. Resets in 134h.', now);
+    assert.equal(router.isLaneCold('claude-opus-5-5', now), true);
+    assert.equal(router.isLaneCold('claude-sonnet-5-5', now), true);
+
+    const codeHardWarmG4 = router.route(
+      'Fix distributed state machine concurrency deadlock and race condition',
+      { now }
+    );
+    assert.equal(codeHardWarmG4.job_class, 'code-hard');
+    assert.equal(codeHardWarmG4.lane, 'gemini-4-carbon');
+
+    const codeBulkWarmG4 = router.route(
+      'Implement CRUD endpoints and write unit tests across src/api/handlers.ts',
+      { now }
+    );
+    assert.equal(codeBulkWarmG4.job_class, 'code-bulk');
+    assert.equal(codeBulkWarmG4.lane, 'gemini-4-carbon');
+
+    const researchWarmG4 = router.route(
+      'Research and literature survey on WebRTC congestion control RFC whitepaper options',
+      { now }
+    );
+    assert.equal(researchWarmG4.job_class, 'research');
+    assert.equal(researchWarmG4.lane, 'gemini-4-neon');
+
+    const designWarmG4 = router.route(
+      'Redesign hero section layout in src/styles/hud.css with side-by-side screenshot for Eyes gate',
+      { now, screenshotRequired: true }
+    );
+    assert.equal(designWarmG4.job_class, 'design-visual');
+    assert.equal(designWarmG4.lane, 'gemini-4-neon');
+
+    // 2. Mark all three Gemini 4 lanes (gemini-4-carbon, gemini-4-neon, gemini-pro-orchestrator-argon) cold and verify fall-through to next rung
+    router.reportQuotaError('gemini-4-carbon', 'Individual quota reached. Resets in 24h.', now);
+    router.reportQuotaError('gemini-4-neon', 'Individual quota reached. Resets in 24h.', now);
+    router.reportQuotaError('gemini-pro-orchestrator-argon', 'Individual quota reached. Resets in 24h.', now);
+
+    assert.equal(router.isLaneCold('gemini-4-carbon', now), true);
+    assert.equal(router.isLaneCold('gemini-4-neon', now), true);
+    assert.equal(router.isLaneCold('gemini-pro-orchestrator-argon', now), true);
+
+    // With agy-claude and all three Gemini 4 lanes cold:
+    // code-hard falls through to codex (and then gemini-4-hydrogen-low once codex is cold);
+    // code-bulk falls through to gemini-cli (and then codex -> gemini-4-hydrogen-low);
+    // research and design-visual fall through past claude-sonnet-5-5 to last-resort.
+    const codeHardAfterG4 = router.route(
+      'Fix distributed state machine concurrency deadlock and race condition',
+      { now }
+    );
+    assert.equal(codeHardAfterG4.job_class, 'code-hard');
+    assert.equal(codeHardAfterG4.lane, 'codex');
+
+    const codeBulkAfterG4 = router.route(
+      'Implement CRUD endpoints and write unit tests across src/api/handlers.ts',
+      { now }
+    );
+    assert.equal(codeBulkAfterG4.job_class, 'code-bulk');
+    assert.equal(codeBulkAfterG4.lane, 'gemini-cli');
+
+    const researchAfterG4 = router.route(
+      'Research and literature survey on WebRTC congestion control RFC whitepaper options',
+      { now }
+    );
+    assert.equal(researchAfterG4.job_class, 'research');
+    assert.equal(researchAfterG4.lane, 'last-resort');
+
+    const designAfterG4 = router.route(
+      'Redesign hero section layout in src/styles/hud.css with side-by-side screenshot for Eyes gate',
+      { now, screenshotRequired: true }
+    );
+    assert.equal(designAfterG4.job_class, 'design-visual');
+    assert.equal(designAfterG4.lane, 'last-resort');
   } finally {
     fs.rmSync(tmpRoot, { recursive: true, force: true });
   }
@@ -828,7 +1008,7 @@ test('Recipe 7 Item 3 & 5d: Console-credit adapter refuses to run when disabled 
     const enabledAdapter = new ConsoleCreditAdapter({
       env: {
         ROUTER_CONSOLE_ENABLED: 'true',
-        ROUTER_CONSOLE_DAILY_CAP: '1',
+        ROUTER_CONSOLE_DAILY_CAP: '1', ROUTER_CONSOLE_TOKEN_BUDGET: '100000',
         CLAUDE_CONSOLE_KEY: fakeKey,
       },
       decisionsLogPath: logPath,

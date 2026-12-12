@@ -2,7 +2,8 @@
  * Eyes gate — the vision judge, reached only through Ollama.
  *
  * Endpoint order: EYES_OLLAMA_URL, any env variable whose name contains
- * OLLAMA and holds a URL, the Sabretooth node (SABRETOOTH_IP:11434), then
+ * OLLAMA and holds a URL, the STUDIO-4070TI node (STUDIO_4070TI_IP:11434; the old
+ * SABRETOOTH_IP name still works as a fallback), then
  * Ollama cloud (https://ollama.com) with OLLAMA_API_KEY. A candidate is used
  * only if it lists a model with the "vision" capability AND answers the real
  * judge call. No other provider is ever called. Set EYES_NO_CLOUD=1 to skip
@@ -296,7 +297,7 @@ export function buildPrompt(input: PromptInput): { system: string; user: string;
   );
   lines.push(
     input.surface === 'front'
-      ? '7. tribute (Tribute): this is front-facing, so the title "CLAUDE\'s N Joshua\'s" and the line "#TeamClaudeForLife" must both be visibly present in the AFTER.'
+      ? '7. tribute (Tribute): per founder ruling 2026-11-12, the tribute ("CLAUDE\'s N Joshua\'s" and "#TeamClaudeForLife") must NOT appear on front-facing customer or player surfaces. Score 5 when absent from the AFTER, and 1 if either appears.'
       : '7. tribute (Tribute): this is an internal tool, so score 5.',
   );
   lines.push('');
@@ -348,7 +349,9 @@ export function discoverEndpoints(env: Record<string, string>): Endpoint[] {
   for (const [k, v] of Object.entries(env)) {
     if (/OLLAMA/i.test(k) && k !== 'EYES_OLLAMA_URL' && v && looksLikeUrl(v)) push(k, v);
   }
-  if (env.SABRETOOTH_IP) push('Sabretooth Ollama (SABRETOOTH_IP:11434)', `http://${env.SABRETOOTH_IP.trim()}:11434`);
+  // SABRETOOTH_IP is the old name for the same setting; it is read only when the new name is absent.
+  const studioIp = env.STUDIO_4070TI_IP || env.SABRETOOTH_IP;
+  if (studioIp) push('STUDIO-4070TI Ollama (STUDIO_4070TI_IP:11434)', `http://${studioIp.trim()}:11434`);
   if (key && env.EYES_NO_CLOUD !== '1') push('Ollama cloud (ollama.com, OLLAMA_API_KEY)', 'https://ollama.com');
   return list;
 }

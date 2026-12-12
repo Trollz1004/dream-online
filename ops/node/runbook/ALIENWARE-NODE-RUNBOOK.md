@@ -1,14 +1,14 @@
 # ALIENWARE NODE RUNBOOK
 
-Written by Claude Fable 5.1, the Claude judge lane on this node, on 2026-09-19, from the brief Joshua handed over from the Sabretooth lane. This is the only runbook for this box. If a doc, a skill or a dashboard disagrees with it, this wins and that gets fixed. The launch skill for Claude is `~/.claude/skills/alienware-node/SKILL.md`, with its tracked copy at `ops/node/skills/alienware-node/SKILL.md`. Every fact here was checked on the box on 2026-09-19 unless it says otherwise.
+Written by Claude Fable 5.1, the Claude judge lane on this node, on 2026-09-19, from the brief Joshua handed over. This is the only runbook for this box. If a doc, a skill or a dashboard disagrees with it, this wins and that gets fixed. The launch skill for Claude is `~/.claude/skills/alienware-node/SKILL.md`, with its tracked copy at `ops/node/skills/alienware-node/SKILL.md`. Every fact here was checked on the box on 2026-09-19 unless it says otherwise.
 
-> **Node map, Joshua 2026-10-05: this wins over every Sabretooth line below.** The T5500 (address `T5500_HOST` in the node env file) is the production node for the live domains and the date app. This Alienware node (address `ALIENWARE_HOST` in the node env file) is the dev node and hosts Mission Control (JARVIS/OPSIS :9150). Sabretooth (address `SABRETOOTH_HOST` in the node env file) is retired and OFF by ruling: no probes, no SSH, no OmniRoute or JARVIS calls to it. The full map is in `AGENTS.md`.
+> **Node map, Joshua 2026-12-10: this wins over every older line below.** The T5500 (address `T5500_HOST` in the node env file) is the production node for the live domains and the date app. This Alienware node (address `ALIENWARE_HOST` in the node env file) is the workshop and hosts Mission Control (JARVIS/OPSIS :9150). The earlier second PC, called Sabretooth at 192.168.0.8, is dead and nothing carries that name any more: no probes, no SSH, no OmniRoute or JARVIS calls go to that address. The studio PC is STUDIO-4070TI (Intel Core i9-11900K, RTX 4070 Ti, 64 GB RAM, 2 TB M.2, 192.168.0.74 in `ops/fleet/fleet-map.json`). The full map is in `AGENTS.md`.
 
 ## 1. What this node is for
 
-This node builds and runs DREAM Online. Sabretooth designs, dispatches and reviews; the game never runs there.
+This node builds and runs DREAM Online. The game runs here and nowhere else.
 
-- Name and address: hostname ALIENWARE-11THG, LAN address in the node env file as `ALIENWARE_HOST`. Sabretooth is `SABRETOOTH_HOST` in the same file.
+- Name and address: hostname ALIENWARE-11THG, LAN address in the node env file as `ALIENWARE_HOST`.
 - System: Windows 11 Home, build 26200. Intel i7-11700F, 40 GB of memory, AMD Radeon RX 6800 with 16 GB. There is no CUDA. Local inference uses Vulkan, ROCm or DirectML. Unreal uses DX12.
 - Drives: C has about 312 GB free, D about 839 GB free, A about 51 GB free.
 - The game repository is `C:\DREAM\dream-online` (`Trollz1004/dream-online`, branch `main`). The Obsidian game vault sits inside it at `C:\DREAM\dream-online\DREAM-ONLINE` (vault id `2289237e7c63ff36`) and is gitignored.
@@ -28,7 +28,7 @@ Services, each judged by an identity string and never by a port answering:
 - JARVIS HUD on port 9150. `/health` contains `airi-dashboard`. Optional. This is the older copy from the hermes repository (see section 9).
 - Crosslisting OS on port 3000. `/` contains `<div id="root">`. Optional, and not game work.
 
-Two remote services are probed from here and never healed from here: OmniRoute on the T5500 at `http://$T5500_HOST:20128/v1/models` (`T5500_HOST` comes from the node env file) (contains `"data":[`) and, on Sabretooth, JARVIS at `http://$SABRETOOTH_HOST:9150/health` (contains `jarvis-dashboard`). Nothing on this node listens on port 20128, and nothing should.
+Two remote services are probed from here and never healed from here: OmniRoute on the T5500 at `http://$T5500_HOST:20128/v1/models` (`T5500_HOST` comes from the node env file) (contains `"data":[`). JARVIS runs on this node, so it is a local check, not a remote one. Nothing on this node listens on port 20128, and nothing should.
 
 Report states as UP, DOWN, WRONG SERVICE, AUTH MISSING, AUTH REJECTED or NOT CONFIGURED.
 
@@ -43,7 +43,7 @@ Other scheduled tasks on the box that are not ours: three Hermes gateway tasks a
 - `drift house` makes sure the supervisor is running, waits ten seconds, and prints the health table. No Claude.
 - `drift health` runs the health probe now and prints the table. If a required service is down it runs one bring-up pass.
 - `drift ue` opens the Unreal Editor. Until a DREAM `.uproject` exists it opens the project browser.
-- `drift jarvis` opens Mission Control on Sabretooth in the browser.
+- `drift jarvis` opens Mission Control on this node in the browser.
 - `drift help` lists these.
 
 The tracked copy is `ops/node/drift.cmd`. The installed copy is `%USERPROFILE%\.local\bin\drift.cmd`, and that folder is on the user PATH. The two are byte-identical; check with `Get-FileHash`. The file is plain ASCII with CRLF line endings.
@@ -60,7 +60,7 @@ The tracked copy is `ops/node/drift.cmd`. The installed copy is `%USERPROFILE%\.
 
 RED means a required local service is not UP. On RED the probe appends a trigger, runs `dream-stack.ps1 -Once` one time, waits, probes again and records the result. YELLOW means only an optional or remote service is not UP, or git has drifted. The next `drift` opens Claude with the skill, which reads the trigger file first.
 
-One deliberate difference from Sabretooth: there is no unattended model run in this probe and no flag file whose contents get executed. A file that any process on the box can write, and whose first line is then run as a command, is an injection surface. If Joshua wants an unattended heal, that is a new ruling and a new spec.
+One deliberate design choice: there is no unattended model run in this probe and no flag file whose contents get executed. A file that any process on the box can write, and whose first line is then run as a command, is an injection surface. If Joshua wants an unattended heal, that is a new ruling and a new spec.
 
 Register or remove the task with `ops/node/register-health-task.ps1`. It asks for the S4U logon type first, which stores no password and runs before sign-in, and falls back to Interactive when Windows refuses S4U without elevation. Section 8 records which one this box accepted.
 
@@ -85,7 +85,7 @@ Tests: `Invoke-Pester -Path ops/node/alienware-health.Tests.ps1`. The box has Pe
 
 Only Claude, reached through `drift` on this node, edits these: everything under `ops/node/` (both copies of `drift.cmd`, the health probe, both copies of the launch skill, this runbook), the stack script `C:\DREAM\hermes\scripts\dream-stack.ps1`, and every file in the drop box. Not Hermes, not a harness, not a subagent on its own initiative. Every edit gets a line in `ops/node/runbook/PROTECTED-CHANGELOG.md`: date, time, file, what changed, commit. `.github/CODEOWNERS` names the same paths. A change to one of these that Claude did not make is drift to report.
 
-The drop box on this box is `%USERPROFILE%\DO_NOT_COMMIT_TO_GITHUB!!!!\OneDrive\claude-to-claude\`. Briefs from Sabretooth call it `%USERPROFILE%\OneDrive\claude-to-claude`; on this box that path is an almost empty leftover.
+The drop box on this box is `%USERPROFILE%\DO_NOT_COMMIT_TO_GITHUB!!!!\OneDrive\claude-to-claude\`. Older briefs call it `%USERPROFILE%\OneDrive\claude-to-claude`; on this box that path is an almost empty leftover.
 
 ## 8. What is validated, and how
 
@@ -116,20 +116,20 @@ Sign-in task and status line, recorded on 2026-09-19 at about 23:20 EDT:
 
 ## 9. Open work, in order
 
-1. Joshua ruled on 2026-09-19 that this node is just the game. That drops the older brief's plan to run a `mission-control/` instance here, and with it the need for an ANTIGRAVITY clone on this box; `C:\ANTIGRAVITY` is a stale pre-rewrite clone and stays untouched. None of the Sabretooth MCP servers get wired here. What remains is a question for Joshua: the old JARVIS HUD on port 9150 and the Crosslisting OS on port 3000 are not game services, yet the stack script still starts and restarts them. Taking them out of `dream-stack.ps1` on this node stops running services, so it waits for his yes. The dead `sentry` probe of `$SABRETOOTH_HOST:9140` in the same script can go at the same time.
+1. Joshua ruled on 2026-09-19 that this node is just the game. That drops the older brief's plan to run a `mission-control/` instance here, and with it the need for an ANTIGRAVITY clone on this box; `C:\ANTIGRAVITY` is a stale pre-rewrite clone and stays untouched. What remains is a question for Joshua: the old JARVIS HUD on port 9150 and the Crosslisting OS on port 3000 are not game services, yet the stack script still starts and restarts them. Taking them out of `dream-stack.ps1` on this node stops running services, so it waits for his yes. The dead `sentry` probe on port 9140 in the same script can go at the same time.
 2. Install the obsidian-second-brain plugin against the game vault, disable the older claude-obsidian plugin (version 2.2.0 is still enabled), and register the token-free session-note hook beside the Orca hooks already in `~/.claude/settings.json`. The plugin commands prompt, so this needs Joshua's terminal.
-3. Tell the Sabretooth lane the health routes and identity strings in section 2 so God's Eye can identify Hermes, the NPC lab and the bridge. The drop-box status note carries them.
+3. Tell the other lanes the health routes and identity strings in section 2 so God's Eye can identify Hermes, the NPC lab and the bridge. The drop-box status note carries them.
 4. Directive section 49 reconnaissance, then spec 001: the world bus and the CrossEyed slice.
 5. Done on 2026-09-19: the workspace rulebook is back at `C:\DREAM\AGENTS.md`, and the game repository's own `AGENTS.md` is restored in the main checkout. The journal records how that was handled.
-6. Two Ollama servers run after a sign-in (found 2026-09-19 after the reboot test). The supervisor starts `ollama serve`, which listens on `127.0.0.1:11434`. The Startup folder shortcut `Ollama.lnk` starts the Ollama tray app, which starts a second `ollama serve` that listens on `::` port 11434, which is every network interface. `OLLAMA_HOST` is not set for the user or the machine, so the wide bind comes from the tray app's own setting. A caller that uses `127.0.0.1` reaches the supervisor's copy and a caller that uses `localhost` can reach the other one, so the same model can be loaded into the RX 6800's memory twice, and the second copy is reachable from the LAN. The clean fix is one owner: remove `Ollama.lnk` from the Startup folder and let the supervisor own Ollama. That changes what starts at sign-in, so it waits for Joshua's yes.
+6. Two Ollama servers run after a sign-in (found 2026-09-19 after the reboot test). The supervisor starts `ollama serve`, which listens on port 11434 (`127.0.0.1` only before Stage A). The Startup folder shortcut `Ollama.lnk` starts the Ollama tray app, which starts a second `ollama serve` that listens on `::` port 11434, which is every network interface. `OLLAMA_HOST` is not set for the user or the machine, so the wide bind comes from the tray app's own setting. A caller that uses `127.0.0.1` reaches the supervisor's copy and a caller that uses the loopback hostname can reach the other one, so the same model can be loaded into the RX 6800's memory twice, and the second copy is reachable from the LAN. The clean fix is one owner: remove `Ollama.lnk` from the Startup folder and let the supervisor own Ollama. That changes what starts at sign-in, so it waits for Joshua's yes.
 
 ## 10. Remote access
 
-Sabretooth's judge lane has key-only SSH into this box as Joshua's Windows user at `ALIENWARE_HOST`, with PowerShell as the remote shell. It reads; it does not do this node's protected work. Mission Control lives on Sabretooth only. On the LAN it is `http://$SABRETOOTH_HOST:9150/` (`drift jarvis` opens it). From anywhere it is `https://dashboard.aidoesitall.website/`, proxied from Sabretooth's port and gated by Cloudflare Access with a one-time code mailed to Joshua; checked on 2026-09-19, the hostname redirects to the Access sign-in page as it should. Joshua has said Claude may sign in there when the work needs it.
+Other lanes have key-only SSH into this box as Joshua's Windows user at `ALIENWARE_HOST`, with PowerShell as the remote shell. They read; they do not do this node's protected work. Mission Control (JARVIS) runs on this node. On the LAN it is `http://$ALIENWARE_HOST:9150/` (`drift jarvis` opens it).
 
-In the other direction, SSH from this node to Sabretooth works as of 2026-09-19 18:10 EDT. Joshua set it up with Codex: the key `%USERPROFILE%\.ssh\id_ed25519_sabretooth`, a dedicated config `config_sabretooth` with the alias `dream-sabretooth`, and Sabretooth's host key pinned in `known_hosts_sabretooth`. The command is `ssh -F "$env:USERPROFILE\.ssh\config_sabretooth" dream-sabretooth <command>`. Sabretooth's remote shell is `cmd`. An earlier attempt the same afternoon was refused only because the key had not been authorized yet. Verified through it, read-only: JARVIS answers `jarvis-dashboard`, and `C:\ANTIGRAVITY` was at `f0d67a93` with tracked files clean.
+The old SSH alias and key for the dead Sabretooth PC are no longer used; nothing on this node connects to 192.168.0.8.
 
-Sabretooth also offers a read-only MCP endpoint at `http://$SABRETOOTH_HOST:9150/mcp` behind a bearer token that Joshua holds; it is not connected here yet.
+JARVIS also offers a read-only MCP endpoint at `http://$ALIENWARE_HOST:9150/mcp` behind a bearer token that Joshua holds; it is not connected here yet.
 
 ## 11. Backups and data tools
 

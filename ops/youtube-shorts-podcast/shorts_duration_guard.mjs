@@ -5,7 +5,7 @@
  * Hard Algorithm Gate (`<= 59.0s`, target `45.0s-58.5s`), Multi-Channel Metadata Validator,
  * and 24/7 OPSis/Jarvis Live Stream Honesty Gate.
  *
- * Governed by Google Gemini (GM #1 — Marketing Lead) & Executed by Hermes (OPSis) on Sabretooth (.8).
+ * Governed by Google Gemini (GM #1 — Marketing Lead) & Executed by Hermes (OPSis).
  */
 
 import fs from 'node:fs';
