@@ -93,3 +93,20 @@ Without the token, keep protected actions on Swarm’s own page. Allow only the 
 The current tokenless middleware explicitly checks page evidence only for wheel paths. It can pass other fleet writes after the general network and header checks. Require page evidence for every tokenless change before exposing it through a panel. Leave the Mission OS controls disabled when that guarantee is missing. Keep appliance wheel access off.
 
 Keep paid direct execution off, including the legacy streaming client. The execute handler must still refuse with 403. Only the free inbox accepts requests for ANTIGRAVITY or dream-online. Never retry a refused request through a paid provider. Preserve file name checks, output limits and redaction. A verdict records a decision and grants no merge authority.
+
+## Proposed pull requests in order
+
+Each estimate covers one lane. Split repeated items into separate PRs as indicated. Keep the old page available until the replacement passes its checks.
+
+1. In Swarm, test the access matrix and close the tokenless write gap. Check denied viewers, valid fleet calls, appliance isolation and the paid 403. Allow four hours.
+2. In the sandbox, map one Vue workspace to the shared shell slots. Verify keyboard access, the switcher and all four dock tabs. Allow five hours.
+3. On the T5500, add an authenticated read adapter for wheel status only. Verify denial and offline states against recorded fixtures. Allow four hours.
+4. In the sandbox, show the Alienware task list and ticket detail from that snapshot. Check counts against the source and keep Board unchanged. Allow four hours.
+5. Connect the roster picker and observed lanes. Verify one lead and up to two companions. Allow three hours.
+6. Add the guarded request box and enqueue forwarding. Verify one file for a single request and two for a pair in a temporary inbox. Allow five hours.
+7. Show judge packets in Review, then add verdict submission in a second PR. Check rejected decisions and recorded history. Allow three hours each.
+8. Add the file index, safe previews and read-only log in separate PRs. Test denied paths and empty output. Link PRs to GitHub. Allow three hours each.
+9. Add one feed per PR for leads, funding, media, Panda and console links. Check stale, unavailable and empty states separately. Allow three hours each.
+10. Compare fleet status and the House status board against the Nodes fields. Keep any missing drift detail until covered. Allow three hours.
+11. Once the shared package is pinned, map the same status records to Studio, then test demo redaction in a separate PR. Allow four hours each.
+12. Retire one duplicate at a time after checking consumers and preserving legacy tasks. Verify links, appliance behavior and rollback to the prior page. Allow two hours per PR.
