@@ -14,7 +14,7 @@ function runPowerShell(args) {
   return spawnSync(
     POWERSHELL,
     ["-NoProfile", "-ExecutionPolicy", "Bypass", ...args],
-    { encoding: "utf8", cwd: here },
+    { encoding: "utf8", cwd: here }
   );
 }
 
@@ -37,7 +37,7 @@ test("start-ollama.ps1 keeps no list of its own: it names no address of the hous
   for (const svc of map.services) {
     assert.ok(
       !new RegExp(`\\b${svc.port}\\b`).test(src),
-      `the port ${svc.port} of ${svc.id} must come from the map`,
+      `the port ${svc.port} of ${svc.id} must come from the map`
     );
   }
 });
@@ -48,14 +48,18 @@ test("start-ollama.ps1 prints its plan by default and starts nothing", () => {
   const ollama = map.services.find((svc) => svc.id === "alienware-ollama");
   const before = listenersOn(ollama.port);
   const res = runPowerShell(["-File", scriptPath]);
-  assert.equal(res.status, 0, `the script failed:\n${res.stdout}\n${res.stderr}`);
+  assert.equal(
+    res.status,
+    0,
+    `the script failed:\n${res.stdout}\n${res.stderr}`
+  );
   assert.match(res.stdout, /\[PRINT\]/);
   assert.match(res.stdout, /Nothing is started without -Apply\./);
   assert.doesNotMatch(res.stdout, /\[STARTED\]/);
   assert.equal(
     listenersOn(ollama.port),
     before,
-    "the run without -Apply changed what listens on the port",
+    "the run without -Apply changed what listens on the port"
   );
 });
 
@@ -72,12 +76,12 @@ test("start-ollama.ps1 passes its Pester tests", () => {
   assert.ok(passed, `Pester reported no count:\n${res.stdout}\n${res.stderr}`);
   assert.ok(
     Number(passed[1]) >= 8,
-    `Pester ran only ${passed[1]} tests, so its path is wrong or the tests are gone`,
+    `Pester ran only ${passed[1]} tests, so its path is wrong or the tests are gone`
   );
   assert.equal(
     res.status,
     0,
-    `Pester failed or did not run:\n${res.stdout}\n${res.stderr}`,
+    `Pester failed or did not run:\n${res.stdout}\n${res.stderr}`
   );
   assert.match(res.stdout, /Failed:\s*0/i);
 });
