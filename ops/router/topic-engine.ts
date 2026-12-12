@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const MODEL_ALLOWLIST = ['joshlcoleman/Fable'] as const;
+const MODEL_ALLOWLIST = ['fable-house'] as const;
 const SITES: Record<string, {dir: string; audience: string}> = {
   'dateapp-topics.txt': {dir: 'domains/youandinotai.com/frontend/public/blog', audience: 'adults on a dating site that blocks bots'},
   'recycle-howtos.txt': {dir: 'domains/onlinerecycle.net/site/blog', audience: 'Central Florida businesses and homes getting rid of electronics'},
@@ -41,7 +41,7 @@ async function existingTitles(dir: string, signal: AbortSignal): Promise<string[
   }
   return posts.sort((a, b) => a.date.localeCompare(b.date)).map(post => post.title);
 }
-export interface RefillOptions { kitchenDir: string; fileName: string; modelUrl?: string; model?: string; titles?: string[]; timeoutMs?: number; fleetMapPath?: string }
+export interface RefillOptions { kitchenDir: string; fileName: string; modelUrl?: string; model?: string; titles?: string[]; timeoutMs?: number; modelFile?: string; fleetMapPath?: string }
 export async function refillTopics(options: RefillOptions): Promise<{kept: number; dropped: number; status: string}> {
   const {kitchenDir, fileName} = options;
   const site = SITES[fileName];
@@ -58,16 +58,32 @@ export async function refillTopics(options: RefillOptions): Promise<{kept: numbe
     const used: string[] = state.used?.[fileName] ?? [];
     if (lines.filter(x => !/(?:[:,]\s*)(?:used|done|skip)(?:\s*,\s*(?:used|done|skip))*\s*$/i.test(x) && !used.includes(x)).length >= 15) { status = 'enough'; return {kept, dropped, status}; }
     const signal = AbortSignal.timeout(options.timeoutMs ?? 60_000);
-    const titles = options.titles ?? await existingTitles(site.dir, signal);
     const map = options.modelUrl ? null : JSON.parse(fs.readFileSync(options.fleetMapPath ?? path.join(process.cwd(), 'ops', 'fleet', 'fleet-map.json'), 'utf8'));
     const service = map?.services?.find((x: {id: string}) => x.id === 'alienware-ollama');
     if (!options.modelUrl && (!service || service.protocol !== 'http' || !service.host || !service.port)) throw new Error('Ollama service unavailable in fleet map');
     const url = options.modelUrl ?? `${service.protocol}://${service.host}:${service.port}`;
+    const post = (action: string, body: object = {}) => fetch(`${url}/api/${action}`, {
+      method: 'POST', signal,
+      headers: {'content-type': 'application/json', ...(process.env.FLEET_SHARED_TOKEN ? {'Authorization': `Bearer ${process.env.FLEET_SHARED_TOKEN}`} : {})},
+      body: JSON.stringify({model, ...body}),
+    });
+    const source = fs.readFileSync(options.modelFile ?? new URL('../models/fable-house.Modelfile', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    const definition = /^FROM (joshlcoleman\/Fable)\nPARAMETER num_ctx (16384)\nSYSTEM """([\s\S]+)"""\n?$/.exec(source);
+    if (!definition) throw new Error('Invalid house Modelfile');
+    const [, from, context, system] = definition;
+    const parameters = {num_ctx: Number(context)};
+    const shown = await post('show');
+    if (!shown.ok && shown.status !== 404) throw new Error('Model lookup failed');
+    if (!shown.ok || (await shown.json()).system !== system) {
+      const created = await post('create', {from, system, parameters, stream: false});
+      if (!created.ok || (await created.json()).status !== 'success') throw new Error('Model creation failed');
+    }
+    const titles = options.titles ?? await existingTitles(site.dir, signal);
     // Reserve most of the context for instructions and generated output. Posts are ordered by their published dates;
     // the complete title list is still checked locally.
     const promptTitles = titles.slice(-100).join('\n').slice(-14000);
     asked = 25;
-    const response = await fetch(`${url}/api/generate`, {method: 'POST', headers: {'content-type': 'application/json', ...(process.env.FLEET_SHARED_TOKEN ? {'Authorization': `Bearer ${process.env.FLEET_SHARED_TOKEN}`} : {})}, body: JSON.stringify({model, prompt: `Give 25 specific, useful post topic ideas for ${site.audience}. One topic per line. These are internal notes, not posts. Avoid these existing titles:\n${promptTitles}`, stream: false, options: {num_ctx: 8192}}), signal});
+    const response = await post('generate', {prompt: `Give 25 specific, useful post topic ideas for ${site.audience}. One topic per line. These are internal notes, not posts. Avoid these existing titles:\n${promptTitles}`, stream: false, options: parameters});
     if (!response.ok) throw new Error('model unavailable');
     const data = await response.json() as {response?: string};
     if (typeof data.response !== 'string') throw new Error('model response invalid');
