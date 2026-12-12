@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Headless inbox runner ("the wheel") on the Alienware node.
  *
  * Turns a dropped Markdown task file in %USERPROFILE%\antigravity\.fable-kitchen\inbox\queued\
@@ -103,6 +103,7 @@ import {
   resolveAgyModelFromPool,
 } from "./panda-route.ts";
 import { RoutineScheduler } from "./routines.ts";
+import { TopicEngine } from "./topic-engine.ts";
 import { pollFixRequests } from "./fix-requests.ts";
 
 export {
@@ -1116,7 +1117,7 @@ export function extractTestSummaryFromLog(logText: string): string {
     .filter(Boolean);
 
   const summaryLines = lines.filter((line) =>
-    /^(?:ℹ\s*(?:tests|suites|pass|fail|duration_ms)\b|tests?\s+\d+|pass(?:ed)?\s*[:=]?\s*\d+|fail(?:ed)?\s*[:=]?\s*\d+|\d+\s+passing|\d+\/\d+\s+passed|Test Files\b|Tests\b)/i.test(
+    /^(?:â„¹\s*(?:tests|suites|pass|fail|duration_ms)\b|tests?\s+\d+|pass(?:ed)?\s*[:=]?\s*\d+|fail(?:ed)?\s*[:=]?\s*\d+|\d+\s+passing|\d+\/\d+\s+passed|Test Files\b|Tests\b)/i.test(
       line,
     ),
   );
@@ -1226,6 +1227,7 @@ export class InboxRunner {
   private readonly rosterPath?: string;
   /** Queues due routines from the kitchen folder's orders\routines (see routines.ts). */
   private readonly routineScheduler: RoutineScheduler;
+  private readonly topicEngine: TopicEngine;
 
   private claimChain: Promise<void> = Promise.resolve();
   private startupGhChecked = false;
@@ -1327,6 +1329,7 @@ export class InboxRunner {
     this.lanesNowPath = options?.lanesNowPath ?? lanesNowPath(kitchenDir);
     this.initHarnessNowEntries();
     // Routines: the kitchen folder is the inbox's parent, so a test inbox in a temp folder never reaches the real kitchen.
+    this.topicEngine = new TopicEngine(kitchenDir, options?.fleetMapPath ?? DEFAULT_FLEET_MAP_PATH);
     this.routineScheduler = new RoutineScheduler({
       kitchenDir,
       queuedDir: path.join(this.inboxDir, "queued"),
@@ -2273,7 +2276,7 @@ export class InboxRunner {
       };
     }
 
-    // 1. Task header model line wins over Panda — when a header decides the model, do not call Panda at all
+    // 1. Task header model line wins over Panda â€” when a header decides the model, do not call Panda at all
     if (
       routed.headerModelClampedByFloor &&
       !this.router.isLaneCold(routed.decision.lane, now)
@@ -2519,6 +2522,11 @@ export class InboxRunner {
       }
 
       const folders = ensureInboxFolders(this.inboxDir);
+
+      // Start refills only while the wheel is idle; model requests never block ticket dispatch.
+      if (this.activeTaskFiles.size === 0 && !fs.readdirSync(folders.queued).some((name) => name.endsWith(".md")) && !fs.readdirSync(folders.running).some((name) => name.endsWith(".md"))) {
+        this.topicEngine.runDue();
+      }
 
       // Routines: queue any that are due and have no copy queued or running. Never stops the runner.
       this.routineScheduler.runDue();
