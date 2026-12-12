@@ -79,6 +79,7 @@ The live list is the session's own tool list. Used so far: the link to the Alien
 - `ops/node/JOURNAL.md`: the Alienware node's journal.
 - The marketing team log: marketing/team/README.md in Trollz1004/ANTIGRAVITY.
 - `ops/handoffs/SCOUT-MCP-TASKS-2026-11-25.md`: read-only scout of whether the kitchen can hand results back through the MCP Tasks extension instead of a timer (2026-11-25).
+- `ops/handoffs/SCOUT-SHARED-3D-2026-12-11.md`: read-only scout of shared DREAM Engine and Mission OS 3D work (2026-12-11).
 
 ## Products
 
