@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Headless inbox runner ("the wheel") on the Alienware node.
  *
  * Turns a dropped Markdown task file in %USERPROFILE%\antigravity\.fable-kitchen\inbox\queued\

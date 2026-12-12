@@ -1,4 +1,4 @@
-﻿import fs from 'node:fs';
+import fs from 'node:fs';
 import path from 'node:path';
 
 const MODEL_ALLOWLIST = ['joshlcoleman/Fable'] as const;
@@ -25,19 +25,21 @@ async function existingTitles(dir: string, signal: AbortSignal): Promise<string[
   const tree = await treeResponse.json() as {truncated?: boolean; tree: Array<{path: string; type: string}>};
   if (tree.truncated) throw new Error('post tree truncated');
   const files = tree.tree.filter(x => x.type === 'blob' && x.path.startsWith(dir + '/') && /\.(md|html)$/i.test(x.path) && !/\/index\.html$/i.test(x.path));
-  const titles: string[] = [];
+  const posts: Array<{title: string; date: string}> = [];
   // Fetch all files so the comparison includes titles beyond the prompt budget.
   for (let i = 0; i < files.length; i += 12) {
     const batch = await Promise.all(files.slice(i, i + 12).map(async file => {
       const response = await fetch(`https://raw.githubusercontent.com/Trollz1004/ANTIGRAVITY/main/${file.path}`, {signal});
       if (!response.ok) throw new Error('post unavailable');
-      const title = titleOf(await response.text());
+      const content = await response.text();
+      const title = titleOf(content);
+      const date = content.match(/^date:\s*["']?(\d{4}-\d{2}-\d{2})/im)?.[1] ?? content.match(/(?:datePublished|datetime)["'=:\s]+(\d{4}-\d{2}-\d{2})/i)?.[1] ?? ''; 
       if (!title) throw new Error('post title missing');
-      return title;
+      return {title, date};
     }));
-    titles.push(...batch);
+    posts.push(...batch);
   }
-  return titles;
+  return posts.sort((a, b) => a.date.localeCompare(b.date)).map(post => post.title);
 }
 export interface RefillOptions { kitchenDir: string; fileName: string; modelUrl?: string; model?: string; titles?: string[]; timeoutMs?: number; fleetMapPath?: string }
 export async function refillTopics(options: RefillOptions): Promise<{kept: number; dropped: number; status: string}> {
@@ -61,7 +63,7 @@ export async function refillTopics(options: RefillOptions): Promise<{kept: numbe
     const service = map?.services?.find((x: {id: string}) => x.id === 'alienware-ollama');
     if (!options.modelUrl && (!service || service.protocol !== 'http' || !service.host || !service.port)) throw new Error('Ollama service unavailable in fleet map');
     const url = options.modelUrl ?? `${service.protocol}://${service.host}:${service.port}`;
-    // Reserve most of the context for instructions and generated output. Tree order is stable;
+    // Reserve most of the context for instructions and generated output. Posts are ordered by their published dates;
     // the complete title list is still checked locally.
     const promptTitles = titles.slice(-100).join('\n').slice(-14000);
     asked = 25;
