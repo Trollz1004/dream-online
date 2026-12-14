@@ -7,13 +7,47 @@ const SITES: Record<string, {dir: string; audience: string}> = {
   'recycle-howtos.txt': {dir: 'domains/onlinerecycle.net/site/blog', audience: 'Central Florida businesses and homes getting rid of electronics'},
 };
 const HOUR = 60 * 60 * 1000;
-const words = (s: string) => new Set(s.toLowerCase().replace(/\b(?:skip|done|used)\b/g, '').match(/[a-z0-9]+/g)?.filter(w => !['a','an','the','to','for','of','in','on','and','how','what','your','you','is','when','with'].includes(w)) ?? []);
-function similar(a: string, b: string): boolean {
-  const x = words(a), y = words(b);
-  if (!x.size || !y.size) return false;
-  let common = 0; for (const w of x) if (y.has(w)) common++;
-  return common / Math.max(x.size, y.size) >= 0.75;
+const smallWords = new Set('a an the to for of in on and how what where your you is when with do from at or by can are if old out'.split(' '));
+
+function singular(word: string): string {
+  if (word === 'gaming') return 'game';
+  if (word.endsWith('ies')) return word.slice(0, -3) + 'y';
+  if (/(?:sses|ches|shes|xes|zes)$/.test(word)) return word.slice(0, -2);
+  return word.replace(/(?<![siu])s$/, '');
 }
+
+function words(text: string): Set<string> {
+  const clean = text.toLowerCase().replace(/\.(?:html|md)$/, '').replace(/(?:[:,]\s*(?:skip|done|used)\s*)+$/, '');
+  return new Set((clean.match(/[a-z0-9]+/g) ?? []).filter(w => !smallWords.has(w)).map(singular));
+}
+
+function subjectReader(names: string[]) {
+  const counts = new Map<string, number>();
+  for (const name of names) {
+    for (const word of words(name)) counts.set(word, (counts.get(word) ?? 0) + 1);
+  }
+  // Ignore recurring folder vocabulary, but never erase a whole subject.
+  return (text: string) => {
+    const all = words(text);
+    const specific = new Set([...all].filter(w => (counts.get(w) ?? 0) < Math.max(3, names.length * 0.6)));
+    return specific.size ? specific : all;
+  };
+}
+
+function similar(x: Set<string>, y: Set<string>): boolean {
+  if (!x.size || !y.size) return false;
+  let common = 0;
+  for (const w of x) if (y.has(w)) common++;
+  // A narrower suggestion can add accessories or supplies to an already covered subject.
+  return common === Math.min(x.size, y.size) || common / Math.max(x.size, y.size) >= 0.75;
+}
+
+function cleanTopic(line: string): string {
+  const text = line.replace(/^\s*(?:\d+[.)]|[-*])\s*/, '').trim().replace(/^["']|["']$/g, '').trim();
+  if (text.length > 110 || /!|:$|^here are\b|^\w+(?:\s+\w+)?\s*:/i.test(text)) return '';
+  return text.split(' - ', 1)[0].trim();
+}
+
 function titleOf(text: string): string | null {
   const value = text.match(/^title:\s*["']?(.+?)["']?\s*$/im)?.[1] ?? text.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? text.match(/^#\s+(.+)$/m)?.[1];
   return value?.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').trim() || null;
@@ -92,11 +126,20 @@ export async function refillTopics(options: RefillOptions): Promise<{kept: numbe
     if (!response.ok) throw new Error('model unavailable');
     const data = await response.json() as {response?: string};
     if (typeof data.response !== 'string') throw new Error('model response invalid');
-    const candidates = data.response.split(/\r?\n/).map(x => x.replace(/^\s*(?:\d+[.)]|[-*])\s*/, '').trim()).filter(Boolean).slice(0, 25);
+    const subject = subjectReader(names);
+    const seen = [...names, ...titles, ...lines].map(subject);
     const accepted: string[] = [];
-    for (const candidate of candidates) {
-      if ([...lines, ...titles, ...accepted].some(x => similar(candidate, x))) dropped++;
-      else accepted.push(candidate);
+    for (const line of data.response.split(/\r?\n/)) {
+      if (!line.trim()) continue;
+      const candidate = cleanTopic(line);
+      const key = subject(candidate);
+      if (!key.size || seen.some(previous => similar(key, previous))) {
+        dropped++;
+        continue;
+      }
+      seen.push(key);
+      accepted.push(candidate);
+      if (accepted.length === asked) break;
     }
     if (accepted.length) {
       const eol = raw.includes('\r\n') ? '\r\n' : '\n';
