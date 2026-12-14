@@ -1,0 +1,12 @@
+[
+  {"id":"retired-node","pattern":"\\bSabretooth\\b|(?<![\\w.])192\\.168\\.0\\.8(?![\\w.])","flags":"i","why":"Sabretooth is retired and 192.168.0.8 was its address."},
+  {"id":"deleted-profile","pattern":"NSFW[_\\- ]?BOTS","flags":"i","why":"That profile was deleted and must not be named."},
+  {"id":"old-drive","pattern":"C:\\\\DREAM(?![\\w-])","flags":"i","why":"The old C:\\DREAM drive path no longer exists."},
+  {"id":"stale-clone","pattern":"DREAM-Engine(?!-runner|-wt)","flags":"","why":"The bare DREAM-Engine folder is a stale clone; only the runner and worktree folders are live."},
+  {"id":"retired-tool","pattern":"\\b(?:Paperclip|Memmy)\\b","flags":"i","why":"These tools are retired or not installed."},
+  {"id":"old-name","pattern":"\\bJARVIS\\b","flags":"i","why":"The agent is called OPSis, never JARVIS."},
+  {"id":"lapsed-domain","pattern":"onlinerecycle\\.org","flags":"i","why":"That domain lapsed; the live site is onlinerecycle.net."},
+  {"id":"typed-user-folder","pattern":"[A-Za-z]:[\\\\/]+Users[\\\\/]+(?!%)[^\\\\/\\s`'\"]+|/Users/[^/\\s`'\"]+|/home/[^/\\s`'\"]+","flags":"","why":"A typed user folder name belongs in an environment variable such as %USERPROFILE%."},
+  {"id":"loopback-url","pattern":"\\b(?:localhost|127\\.0\\.0\\.1):\\d+","flags":"i","why":"Reach services by their fleet-map address, never a loopback URL."},
+  {"id":"model-version","pattern":"\\b(?:Opus|Sonnet|Haiku|Mythos) ?\\d|\\bGemini \\d|\\bGPT-\\d","flags":"","why":"Model version numbers go stale; say what your own runtime says."}
+]
