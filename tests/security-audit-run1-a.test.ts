@@ -47,7 +47,16 @@ function withEnv(vars: Record<string, string | undefined>, fn: () => Promise<voi
   return Promise.resolve(result).finally(restore);
 }
 
-test('Finding 4.1, 4.4, 4.5 (apps/hermes-leadgen/server.js): default 0.0.0.0 bind from fleet-map.json, LAN fail-closed, HERMES_LEADGEN_TOKEN / FLEET_SHARED_TOKEN auth on agent/state/proxy/memory routes, Origin check, and agent validation', async () => {
+test('Finding 4.1, 4.4, 4.5 (apps/hermes-leadgen/server.js): default 0.0.0.0 bind from fleet-map.json, LAN fail-closed, HERMES_LEADGEN_TOKEN / FLEET_SHARED_TOKEN auth on agent/state/proxy/memory routes, Origin check, and agent validation', async (t) => {
+  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), 'leadgen-audit-'));
+  const previousState = process.env.LEADGEN_STATE_DIR;
+  process.env.LEADGEN_STATE_DIR = stateDir;
+  t.after(() => {
+    if (previousState === undefined) delete process.env.LEADGEN_STATE_DIR;
+    else process.env.LEADGEN_STATE_DIR = previousState;
+    fs.rmSync(stateDir, { recursive: true, force: true });
+  });
+
   const leadgen = require('../apps/hermes-leadgen/server.js');
 
   // 1. No-token defaults to 127.0.0.1; token present resolves 0.0.0.0 from ops/fleet/fleet-map.json; explicit binds are respected
@@ -128,6 +137,7 @@ test('Finding 4.1, 4.4, 4.5 (apps/hermes-leadgen/server.js): default 0.0.0.0 bin
           body: JSON.stringify({ id: 'non-existent-lead-id' }),
         });
         assert.equal(authedPost.status, 200);
+        assert.ok(fs.existsSync(path.join(stateDir, 'harvey-leads.json')));
 
         // With valid FLEET_SHARED_TOKEN succeeds
         const sharedTokenPost = await fetch(`${base}/api/leads/approve`, {
