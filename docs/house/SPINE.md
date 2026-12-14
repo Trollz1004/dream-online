@@ -16,7 +16,7 @@ Canonical pointer index for the House. Read the linked file before acting; do no
 
 ## Stage E2–E4 Tooling
 - `ops/agents/house-sync.mjs` — render and check the root agent files and the house skill from `ops/agents/house`
-- `ops/agents/render-agent-files.ps1` — stamp the older pointer block into skill files and node agent files; skips house-sync files
-- `ops/agents/check-agent-drift.ps1` — detect drift of that older block
+- `ops/agents/render-agent-files.ps1` — render PC agent files
+- `ops/agents/check-agent-drift.ps1` — check PC agent files
 - `ops/agents/env-names-check.ps1` — check required env variable names only
 - `env.required.json` — required environment variable name manifest
