@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -328,32 +329,6 @@ test('silent edit to HOUSE-MOTION-RULE.md or missing pointer in a definition fil
   assert.ok(errNote && errNote.includes('.agents/skills/hallmark/HOUSE-NOTE.md'));
 });
 
-function isRenderedRepoDefinition(relPath: string): boolean {
-  const base = path.posix.basename(relPath);
-  if (
-    relPath === 'AGENTS.md' ||
-    relPath === 'AGENT.md' ||
-    relPath === 'CLAUDE.md' ||
-    relPath === 'GEMINI.md' ||
-    relPath === 'CODEX.md' ||
-    relPath === 'OPENCODE.md' ||
-    relPath === 'GROK.md' ||
-    relPath === 'GEMINI_SOUL.md' ||
-    relPath === 'ops/t5500/AGENTS.t5500.md'
-  ) {
-    return true;
-  }
-  return (
-    /SOUL.*\.md$/i.test(base) ||
-    base === 'SKILL.md' ||
-    base === 'HOUSE-NOTE.md' ||
-    base === 'skill.json' ||
-    base === 'gemini.toml' ||
-    base === 'openai.yaml' ||
-    base === 'agents.yaml'
-  );
-}
-
 test('every agent definition file matched by glob carries the house rule and pull-first pointers in its own format', () => {
   const files = walkDefinitionFiles();
   assert.ok(files.length >= 150, `Expected at least 150 definition files, found ${files.length}`);
@@ -383,43 +358,21 @@ test('a file that imports AGENTS.md carries its pointers through the import, and
   assert.ok(inline && inline.includes('CLAUDE.md'), 'an import counts only on a line of its own');
 });
 
-test('definition files stamped by the older renderer carry the TROLLZ1004-SPINE managed block; house-sync files carry none', () => {
+test('tracked files have no older stamps outside history, tools and fixtures', () => {
+  const scan = spawnSync('git', [
+    'grep', '-alzE', 'TROLLZ1004-SPINE:(START|END)|"(_trollz1004_spine_(start|end)|trollz1004_spine)"[[:space:]]*:',
+    '--', '.', ':!docs/standards/backups-full-context/**', ':!**/tests/fixtures/**',
+    ...['render-agent-files', 'check-agent-drift'].flatMap((name) =>
+      ['ps1', 'Tests.ps1', 'test.mjs'].map((suffix) => ':!ops/agents/' + name + '.' + suffix)),
+  ], { cwd: REPO_ROOT, encoding: 'utf8' });
+  if (scan.error) throw scan.error;
+  assert.ok(scan.status === 0 || scan.status === 1, scan.stderr);
+  const files = scan.stdout.split('\0').filter(Boolean);
+  assert.equal(files.length, 0, files.length + ' stamped files:\n' + files.join('\n'));
   for (const rel of HOUSE_SYNC_FILES) {
     const content = fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8');
-    assert.equal(content.includes('TROLLZ1004-SPINE'), false, `${rel} is made by house-sync and must not carry the older block`);
-    assert.ok(content.includes('Made by ops/agents/house-sync.mjs'), `${rel} must carry the house-sync notice`);
+    assert.ok(content.includes('Made by ops/agents/house-sync.mjs'), rel);
   }
-  const files = walkDefinitionFiles()
-    .filter(isRenderedRepoDefinition)
-    .filter((rel) => !HOUSE_SYNC_FILES.includes(rel));
-  assert.ok(files.length >= 150, `Expected at least 150 rendered definition files, found ${files.length}`);
-
-  const failures: string[] = [];
-  for (const rel of files) {
-    const content = fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8');
-    const ext = path.extname(rel).toLowerCase();
-    if (ext === '.md') {
-      if (!content.includes('<!-- TROLLZ1004-SPINE:START -->') || !content.includes('<!-- TROLLZ1004-SPINE:END -->')) {
-        failures.push(`${rel}: missing TROLLZ1004-SPINE markdown markers`);
-      }
-    } else if (ext === '.toml' || ext === '.yaml' || ext === '.yml') {
-      if (!content.includes('# --- TROLLZ1004-SPINE:START ---') || !content.includes('# --- TROLLZ1004-SPINE:END ---')) {
-        failures.push(`${rel}: missing TROLLZ1004-SPINE comment markers`);
-      }
-    } else if (ext === '.json') {
-      const parsed = JSON.parse(content) as Record<string, unknown>;
-      if (
-        parsed._trollz1004_spine_start !== 'managed-by-render-agent-files' ||
-        !parsed.trollz1004_spine ||
-        typeof parsed.trollz1004_spine !== 'object' ||
-        parsed._trollz1004_spine_end !== 'managed-by-render-agent-files'
-      ) {
-        failures.push(`${rel}: missing TROLLZ1004-SPINE JSON managed block`);
-      }
-    }
-  }
-
-  assert.deepEqual(failures, [], `Missing TROLLZ1004-SPINE managed block:\n${failures.join('\n')}`);
 });
 
 test('five vendored files are byte-identical to SOURCE-MANIFEST recorded upstream tree on origin/main', () => {
