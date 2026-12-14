@@ -18,14 +18,14 @@ function titleOf(text: string): string | null {
   const value = text.match(/^title:\s*["']?(.+?)["']?\s*$/im)?.[1] ?? text.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? text.match(/^#\s+(.+)$/m)?.[1];
   return value?.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').trim() || null;
 }
-async function existingTitles(dir: string, signal: AbortSignal): Promise<string[]> {
+async function existingPosts(dir: string, signal: AbortSignal) {
   const headers = {'Accept': 'application/vnd.github+json', 'User-Agent': 'dream-topic-engine'};
   const treeResponse = await fetch('https://api.github.com/repos/Trollz1004/ANTIGRAVITY/git/trees/main?recursive=1', {headers, signal});
   if (!treeResponse.ok) throw new Error('post tree unavailable');
   const tree = await treeResponse.json() as {truncated?: boolean; tree: Array<{path: string; type: string}>};
   if (tree.truncated) throw new Error('post tree truncated');
   const files = tree.tree.filter(x => x.type === 'blob' && x.path.startsWith(dir + '/') && /\.(md|html)$/i.test(x.path) && !/\/index\.html$/i.test(x.path));
-  const posts: Array<{title: string; date: string}> = [];
+  const posts: string[] = [];
   // Fetch all files so the comparison includes titles beyond the prompt budget.
   for (let i = 0; i < files.length; i += 12) {
     const batch = await Promise.all(files.slice(i, i + 12).map(async file => {
@@ -33,13 +33,12 @@ async function existingTitles(dir: string, signal: AbortSignal): Promise<string[
       if (!response.ok) throw new Error('post unavailable');
       const content = await response.text();
       const title = titleOf(content);
-      const date = content.match(/^date:\s*["']?(\d{4}-\d{2}-\d{2})/im)?.[1] ?? content.match(/(?:datePublished|datetime)["'=:\s]+(\d{4}-\d{2}-\d{2})/i)?.[1] ?? ''; 
       if (!title) throw new Error('post title missing');
-      return {title, date};
+      return title;
     }));
     posts.push(...batch);
   }
-  return posts.sort((a, b) => a.date.localeCompare(b.date)).map(post => post.title);
+  return {titles: posts, names: files.map(file => path.posix.basename(file.path))};
 }
 export interface RefillOptions { kitchenDir: string; fileName: string; modelUrl?: string; model?: string; titles?: string[]; timeoutMs?: number; modelFile?: string; fleetMapPath?: string }
 export async function refillTopics(options: RefillOptions): Promise<{kept: number; dropped: number; status: string}> {
@@ -78,12 +77,18 @@ export async function refillTopics(options: RefillOptions): Promise<{kept: numbe
       const created = await post('create', {from, system, parameters, stream: false});
       if (!created.ok || (await created.json()).status !== 'success') throw new Error('Model creation failed');
     }
-    const titles = options.titles ?? await existingTitles(site.dir, signal);
-    // Reserve most of the context for instructions and generated output. Posts are ordered by their published dates;
-    // the complete title list is still checked locally.
-    const promptTitles = titles.slice(-100).join('\n').slice(-14000);
+    const {titles, names} = options.titles
+      ? {titles: options.titles, names: options.titles}
+      : await existingPosts(site.dir, signal);
+    const prompt = [
+      'Give 25 specific, useful post ideas for ' + site.audience + '.',
+      'Avoid all subjects in these published post filenames:', ...names,
+      'Avoid these existing topics, oldest to newest:', ...lines,
+      'Match the style of the newest topics. One short, plain lowercase topic per line.',
+      'No numbering, labels, quotes, or other text.',
+    ].join('\n');
     asked = 25;
-    const response = await post('generate', {prompt: `Give 25 specific, useful post topic ideas for ${site.audience}. One topic per line. These are internal notes, not posts. Avoid these existing titles:\n${promptTitles}`, stream: false, options: parameters});
+    const response = await post('generate', {prompt, stream: false, options: parameters});
     if (!response.ok) throw new Error('model unavailable');
     const data = await response.json() as {response?: string};
     if (typeof data.response !== 'string') throw new Error('model response invalid');

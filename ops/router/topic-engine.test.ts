@@ -26,6 +26,7 @@ test('refills with Fable, filters old topics and post titles, and logs counts', 
     const result = await refillTopics({ kitchenDir: dir, fileName: 'dateapp-topics.txt', modelUrl: `http://${'127.0.0.1'}:${port}`, titles: ['Protect your dating account password'] });
     assert.equal(body.model, 'fable-house');
     assert.equal(body.options.num_ctx, 16384);
+    assert.match(body.prompt, /How to plan a safe first date/);
     assert.equal(result.kept, 1); assert.equal(result.dropped, 2);
     assert.match(fs.readFileSync(file, 'utf8'), /Discuss hobbies with a new match/);
     const log = fs.readFileSync(path.join(dir, 'logs', 'topic-engine.log'), 'utf8');
