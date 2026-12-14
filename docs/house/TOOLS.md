@@ -65,4 +65,5 @@ By name, with what each is for. Which PC has which is in `docs/house/NODES.md`.
 
 - The older renderer `ops/agents/render-agent-files.ps1` is not retired yet: it still stamps the older block into skill files and into agent files on the PCs, and it skips every file made by house-sync. It retires when a ticket has stripped that block.
 - Paperclip: retired. Memmy: never installed. Graphy: named in old files, in no repo.
+- stop-slop and humanizer: the go gate names both as passes for public text. No skill file with either name was found in this repo or on the Alienware on 2026-12-14. Until one exists, a lane follows the least-words rule in the house skill, and the judge reads the text before it merges.
 - The Godot engine: not used. The engine is in-house, in `src/engine`, as `docs/tech/engine-decision-2026-09-30-own-engine.md` records.

@@ -1146,8 +1146,9 @@ export function wheelQueue(args = {}, options = {}) {
 const WRITE_TOOLS = new Set(['wheel_queue', 'memory_add']);
 
 function isReadOnly(options = {}) {
+  // Any value that is not plainly off turns it on, so a typo cannot leave the write tools open.
   const value = String((options.env ?? process.env).KIT_READ_ONLY ?? '').trim().toLowerCase();
-  return value === '1' || value === 'true';
+  return value !== '' && !['0', 'false', 'off', 'no'].includes(value);
 }
 
 async function dispatchToolCall(name, args = {}, options = {}) {

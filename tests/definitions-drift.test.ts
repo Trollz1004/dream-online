@@ -364,7 +364,9 @@ test('every agent definition file matched by glob carries the house rule and pul
     // The house skill is one page that points at AGENTS.md; house-sync's own test checks it.
     if (rel === HOUSE_SKILL_PATH) continue;
     const content = fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8');
-    const err = checkDefinitionContent(rel, withAgentsImport(content, agentsText));
+    // Only the two root files import AGENTS.md. Any other file must carry its own pointers.
+    const followsImport = rel === 'CLAUDE.md' || rel === 'GEMINI.md';
+    const err = checkDefinitionContent(rel, followsImport ? withAgentsImport(content, agentsText) : content);
     if (err) failures.push(err);
   }
 

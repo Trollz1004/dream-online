@@ -13,7 +13,7 @@ Memory belongs to whoever wrote it (ruled by Josh, 2026-12-14). No agent edits, 
 - Each PC's Obsidian vault. The Alienware vault is named Alienware and holds about 1,000 notes. Its REST API answers on its own PC only. Agents write notes under their own agent's folder in their node's vault. The vaults are not read by other PCs. State: Alienware verified; the other two not verified 2026-12-14.
 - The shared ai-memory server on the T5500. Holds notes pushed by agents that are wired to it. It speaks MCP at its /mcp path and does not answer plain web requests. State: wired only into Antigravity on the Alienware.
 - The house MCP's local memory file, %USERPROFILE%\antigravity\.fable-kitchen\memory\kit-memory.jsonl on the Alienware. Holds the notes that `memory_add` saves, and `memory_search` reads it. The kit asks ai-memory with a plain web request, which that server does not answer, so the repo's `.mcp.json` switches that call off. Shared memory through the kit does not work yet.
-- Claude Code's own per-project memory, under %USERPROFILE%\.claude\projects on each PC. It is that Claude's own space. Never read it to copy from it and never edit it.
+- Claude Code's own per-project memory, under %USERPROFILE%\.claude\projects on each PC. It belongs to the Claude Code session that writes it, and that session may write there. No other agent reads it to copy from it, and nobody else edits it.
 - Hermes's memories, under %LOCALAPPDATA%\hermes on the T5500, beside its SOUL.md. They are Hermes's own space.
 - Supermemory on the T5500. A third-party cloud store wired as a Claude Code MCP server there. Its status waits for Josh's word, so write nothing new to it.
 - The judge lane's local recall store, described in `ops/judge-memory/README.md`: a SQLite file under %LOCALAPPDATA%\dream-judge-memory on the node where the signed-in Claude Code judge lane runs. Never in git and never in the drop box. State: not verified 2026-12-14.
@@ -23,7 +23,7 @@ Memory belongs to whoever wrote it (ruled by Josh, 2026-12-14). No agent edits, 
 ## Where to write what
 
 - A ruling Josh gives: put his words in the pull request or the ticket report, so the head chef can record it in the project. Do not record it anywhere else as a ruling.
-- What your session did: write it in your own agent's note on your PC, and add one line to LOG.md in the drop box.
+- What your session did: write it in your own agent's note on your PC, and add one line to LOG.md in the drop box. A session that can reach neither, such as a cloud session, puts it in its pull request or ticket report.
 - A reusable fact about the code or the house that holds no secret: its home will be the house MCP's `memory_add`. That tool is off for now, because the repo's `.mcp.json` runs the house MCP read-only. Until it is switched on, put such a fact in your session note.
 - A lesson for the lanes: `docs/house/LESSONS.md` is its home. Change it by pull request, one numbered item, in the file's plain style.
 - A fact that already lives in a house doc or in `ops/fleet/fleet-map.json`: do not write it again. Link to it.

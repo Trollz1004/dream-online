@@ -165,6 +165,55 @@ test('check reads a CRLF checkout the same as an LF one, but still catches a rea
   }
 });
 
+test('a repo that is not the home repo passes with only its own files: house paths are not asked of it', () => {
+  const root = tmp('other');
+  try {
+    writeAll(root, renderRepo('dream-intake', house));
+    // No stubs on purpose: dream-intake names no path of its own, so every path the files name is a house path.
+    assert.deepEqual(checkRepo(root, 'dream-intake', house), []);
+    writeAll(root, renderRepo('ANTIGRAVITY', house));
+    const problems = checkRepo(root, 'ANTIGRAVITY', house);
+    assert.ok(problems.length > 0 && problems.every((p) => /names (domains\/|docs\/PAYMENTS-TRUTH|scripts\/)/.test(p)), problems.join('\n'));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('check does not forgive a byte-order mark or a folder where a file belongs', () => {
+  const root = tmp('bom');
+  try {
+    const files = renderRepo('dream-intake', house);
+    writeAll(root, files);
+    const claude = path.join(root, 'CLAUDE.md');
+    fs.writeFileSync(claude, '\uFEFF' + fs.readFileSync(claude, 'utf8'));
+    assert.ok(checkRepo(root, 'dream-intake', house).some((p) => p.startsWith('CLAUDE.md: differs from source')));
+    fs.rmSync(claude);
+    fs.mkdirSync(claude);
+    assert.ok(checkRepo(root, 'dream-intake', house).includes('CLAUDE.md: missing'));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('render refuses to write through a link, and an option with no value is an error', () => {
+  const root = tmp('link');
+  const outside = tmp('outside');
+  try {
+    fs.symlinkSync(outside, path.join(root, '.claude'), 'dir');
+    assert.throws(
+      () => execFileSync(process.execPath, [SCRIPT, 'render', '--repo', 'dream-intake', '--root', root, '--apply'], { stdio: 'pipe' }),
+      (e) => e.status === 1 && /refusing to write through a link/.test(String(e.stderr)),
+    );
+    assert.deepEqual(fs.readdirSync(outside), []);
+    for (const args of [['render', '--root'], ['render', '--repo'], ['render', '--root', '--apply']]) {
+      assert.throws(() => execFileSync(process.execPath, [SCRIPT, ...args], { stdio: 'pipe' }), (e) => e.status === 2);
+    }
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+    fs.rmSync(outside, { recursive: true, force: true });
+  }
+});
+
 test('check enforces line budgets', () => {
   const root = tmp('budget');
   try {
@@ -183,16 +232,16 @@ test('lintText flags each of the ten ids and leaves the allowed samples alone', 
   const user = 'x' + 'yz';
   const loop = '127' + '.0.0.1';
   const samples = {
-    'retired-node': ['Sabre' + 'tooth is down', 'host ' + ['192', '168', '0', '8'].join('.') + ' here'],
+    'retired-node': ['Sabre' + 'tooth is down', 'old_saber' + 'tooth box', 'host ' + ['192', '168', '0', '8'].join('.') + ' here', 'it was ' + ['192', '168', '0', '8'].join('.') + '.'],
     'deleted-profile': ['NSFW' + '_BOTS', 'nsfw' + ' bots', 'NSFW' + '-BOTS'],
-    'old-drive': ['C:\\' + 'DREAM\\old'],
+    'old-drive': ['C:\\' + 'DREAM\\old', 'C:/' + 'DREAM/old'],
     'stale-clone': ['clone DREAM-' + 'Engine now'],
     'retired-tool': ['use Paper' + 'clip', 'Mem' + 'my lives'],
     'old-name': ['call it JAR' + 'VIS'],
     'lapsed-domain': ['visit onlinerecycle' + '.org'],
     'typed-user-folder': [['C:', 'Users', user].join('\\'), 'D:/Us' + 'ers/' + user, '/Us' + 'ers/' + user, '/ho' + 'me/' + user],
-    'loopback-url': ['http://local' + 'host:3000/x', 'curl ' + loop + ':8080'],
-    'model-version': ['Opus' + ' 4', 'Sonnet' + '5', 'Haiku' + ' 3', 'Mythos' + ' 2', 'Gemini' + ' 3', 'GPT' + '-5'],
+    'loopback-url': ['http://local' + 'host:3000/x', 'curl ' + loop + ':8080', 'see https://local' + 'host/x', 'ws://[::' + '1]:9/x'],
+    'model-version': ['Opus' + ' 4', 'Opus' + '-5', 'Sonnet' + '5', 'Haiku' + ' 3', 'Mythos' + ' 2', 'Gemini' + ' 3', 'GPT' + '-5'],
   };
   assert.deepEqual(Object.keys(samples).sort(), house.terms.map((t) => t.id).sort());
   for (const [id, lines] of Object.entries(samples)) {
@@ -208,6 +257,7 @@ test('lintText flags each of the ten ids and leaves the allowed samples alone', 
     '%USERPROFILE%\\antigravity\\DREAM-Engine-runner',
     'DREAM-Engine-wt-inbox-',
     '192.168.0.80',
+    ['192', '168', '0', '81'].join('.') + '.',
     'Postgres on port 5432',
     'Gemini command line',
     'the Codex app',

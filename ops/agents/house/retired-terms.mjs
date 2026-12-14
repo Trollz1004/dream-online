@@ -7,12 +7,12 @@ const dotted = (...octets) => octets.join('\\.');
 export default [
   {
     id: 'retired-node',
-    pattern: j('\\bsabre', 'tooth\\b|(?<![\\w.])', dotted('192', '168', '0', '8'), '(?![\\w.])'),
+    pattern: j('sab', '(?:re|er)', 'tooth|(?<![\\d.])', dotted('192', '168', '0', '8'), '(?!\\d|\\.\\d)'),
     flags: 'i',
     why: 'That node is retired, and so is its address.',
   },
-  { id: 'deleted-profile', pattern: j('NSFW', '[_\\- ]?', 'BOTS'), flags: 'i', why: 'That profile was deleted and is not named.' },
-  { id: 'old-drive', pattern: j('C:\\\\', 'DREAM(?![\\w-])'), flags: 'i', why: 'That old drive path no longer exists.' },
+  { id: 'deleted-profile', pattern: j('NSFW', '[_\\- ]?', 'BOTS?'), flags: 'i', why: 'That profile was deleted and is not named.' },
+  { id: 'old-drive', pattern: j('C:[\\\\/]+', 'DREAM(?![\\w-])'), flags: 'i', why: 'That old drive path no longer exists.' },
   {
     id: 'stale-clone',
     pattern: j('DREAM-', 'Engine(?!-runner|-wt)'),
@@ -30,13 +30,13 @@ export default [
   },
   {
     id: 'loopback-url',
-    pattern: j('\\b(?:local', 'host|127', '\\.0\\.0\\.1):\\d+'),
+    pattern: j('(?:https?|wss?)://(?:local', 'host|127', '\\.0\\.0\\.1|\\[::1\\])|\\b(?:local', 'host|127', '\\.0\\.0\\.1):\\d+|\\[::1\\]:\\d+'),
     flags: 'i',
     why: 'Reach services by their fleet-map address, never a loopback URL.',
   },
   {
     id: 'model-version',
-    pattern: j('\\b(?:Opus|Sonnet|Haiku|Mythos)', ' ?\\d|\\bGemini', ' \\d|\\bGPT', '-\\d'),
+    pattern: j('\\b(?:Opus|Sonnet|Haiku|Mythos)', '[ -]?\\d|\\bGemini', '[ -]\\d|\\bGPT', '-\\d'),
     flags: '',
     why: 'Model version numbers go stale; say what your own runtime says.',
   },

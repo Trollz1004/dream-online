@@ -11,7 +11,7 @@ One page. It points to the docs and does not repeat them. `AGENTS.md` holds the 
 2. Know where you are. Find your PC, your clone and your tools in `docs/house/NODES.md`. Name your harness and model in your first report.
 3. Ask memory before you ask Josh. Search the stores that `docs/house/MEMORY.md` lists for you, starting with your own notes. If the house MCP server is connected, use `memory_search` and `house_search`.
 4. Write one line each: what done looks like, and how you will prove it on the real thing.
-5. Run the funding test: does this bring money into a live product, or unblock that? If not, say so in one line and wait for a yes.
+5. Run the funding test: does this bring money into a live product, or unblock that? If not, say so in one line in your pull request or ticket report and stop. The head chef or Josh decides.
 
 ## While you work
 - Method. Follow the six steps on the method card, `ops/kit/METHOD.md`. The method skills are files in dream-online under `.agents/skills` (brainstorming, test-driven-development, verification-before-completion). Read the one you need, not all of them.
@@ -23,5 +23,5 @@ One page. It points to the docs and does not repeat them. `AGENTS.md` holds the 
 ## Finish
 1. Prove it with the check you named at the start, on the real thing. A passing status alone is not proof.
 2. Report in the shape the method card gives: DID, BROKE, NEXT, BLOCKED, FILES.
-3. Write your note and your log line where `docs/house/MEMORY.md` says. Add, never rewrite. Touch nobody else's memory.
+3. Write your note and your log line where `docs/house/MEMORY.md` says. Add, never rewrite. Touch nobody else's memory. If you cannot reach that place, put the note in your pull request or ticket report.
 4. If you moved, added or retired a file, change its line in `docs/house/INDEX.md` in the same pull request.

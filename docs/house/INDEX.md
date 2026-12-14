@@ -23,6 +23,8 @@ One fact has one home. If the same fact sits in two places, keep the home, repla
 - `docs/house/SPINE.md`: pointers to every rule file (the House, addresses, nodes, pipeline, trusted models, motion, payment accounts).
 - `docs/house/MOTION-GRAMMAR.md`: how the reference page moves, in numbers; read with the motion rule before any site or dashboard build.
 - `docs/standards/AGENT-STANDARD.md`: the standard every agent follows.
+- `docs/standards/ALIENWARE-SOUL.md` and `ops/t5500/AGENTS.t5500.md`: the older per-node agent pages. `docs/house/NODES.md` is newer where they disagree.
+- `src/ui/UnifiedAntigravityWorkspaceShell.tsx`: the one shell every dashboard uses.
 - `AGENTS.md`: the one short router every agent program loads. `CLAUDE.md` and `GEMINI.md` import it and add a few lines of their own.
 - Payments are settled and are not re-audited. The record is docs/PAYMENTS-TRUTH.md in the repository Trollz1004/ANTIGRAVITY.
 
@@ -86,6 +88,7 @@ The live list is the session's own tool list. Used so far: the link to the Alien
 - `ops/handoffs/SCOUT-SHARED-3D-2026-12-11.md`: read-only scout of shared DREAM Engine and Mission OS 3D work (2026-12-11).
 - `ops/handoffs/SHARED-3D-PLAN-2026-12-11.md`: the head chef's plan for one shared 3D package in dream-online that Mission OS pins, and who builds which part (2026-12-11).
 - `ops/handoffs/SCOUT-SWARM-COMMAND-INTO-MISSION-OS-2026-12-11.md` maps Swarm Command screens and routes to Mission OS and the Alienware wheel (2026-12-11).
+- `ops/handoffs/SCOUT-T5500-MISSION-CONTROL-2026-12-14.md`: read-only scout of why Mission Control on the T5500 does not answer from another PC (2026-12-14).
 
 ## Products
 

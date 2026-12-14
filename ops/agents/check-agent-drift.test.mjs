@@ -266,6 +266,11 @@ test('files made by house-sync are left alone by the renderer and reported clean
     fs.mkdirSync(skillDir, { recursive: true });
     fs.writeFileSync(geminiPath, geminiText, 'utf8');
     fs.writeFileSync(skillPath, skillText, 'utf8');
+    // A file that only quotes the notice further down is not a house-sync file and is still stamped.
+    const quoterDir = path.join(fx.repo, '.agents', 'skills', 'quoter');
+    const quoterPath = path.join(quoterDir, 'SKILL.md');
+    fs.mkdirSync(quoterDir, { recursive: true });
+    fs.writeFileSync(quoterPath, `---\nname: quoter\ndescription: Quotes the notice.\n---\n# Quoter\n\nThe notice reads: ${notice}\n`, 'utf8');
 
     const common = [
       '-Node', 'alienware', '-Scope', 'repo',
@@ -283,6 +288,8 @@ test('files made by house-sync are left alone by the renderer and reported clean
     assert.equal(fs.readFileSync(geminiPath, 'utf8'), geminiText, 'the renderer must not touch a house-sync file');
     assert.equal(fs.readFileSync(skillPath, 'utf8'), skillText, 'the renderer must not touch the house skill');
     assert.match(fs.readFileSync(path.join(fx.repo, 'AGENTS.md'), 'utf8'), /<!-- TROLLZ1004-SPINE:START -->/);
+    assert.match(fs.readFileSync(quoterPath, 'utf8'), /<!-- TROLLZ1004-SPINE:START -->/, 'a quoted notice must not dodge the older renderer');
+    assert.doesNotMatch(applyOut, /\[SKIP house-sync\]\s+.*quoter/);
 
     const checkOut = execFileSync(
       PS_EXE,
