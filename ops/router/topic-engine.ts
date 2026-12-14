@@ -95,10 +95,12 @@ export async function refillTopics(options: RefillOptions): Promise<{kept: numbe
     const map = options.modelUrl ? null : JSON.parse(fs.readFileSync(options.fleetMapPath ?? path.join(process.cwd(), 'ops', 'fleet', 'fleet-map.json'), 'utf8'));
     const service = map?.services?.find((x: {id: string}) => x.id === 'alienware-ollama');
     if (!options.modelUrl && (!service || service.protocol !== 'http' || !service.host || !service.port)) throw new Error('Ollama service unavailable in fleet map');
-    const url = options.modelUrl ?? `${service.protocol}://${service.host}:${service.port}`;
+    const local = service?.reach === 'local';
+    if (local && service.bind !== '127.0.0.1') throw new Error('Invalid local Ollama bind');
+    const url = options.modelUrl ?? `${service.protocol}://${local ? service.bind : service.host}:${service.port}`;
     const post = (action: string, body: object = {}) => fetch(`${url}/api/${action}`, {
       method: 'POST', signal,
-      headers: {'content-type': 'application/json', ...(process.env.FLEET_SHARED_TOKEN ? {'Authorization': `Bearer ${process.env.FLEET_SHARED_TOKEN}`} : {})},
+      headers: {'content-type': 'application/json', ...(!local && process.env.FLEET_SHARED_TOKEN ? {'Authorization': `Bearer ${process.env.FLEET_SHARED_TOKEN}`} : {})},
       body: JSON.stringify({model, ...body}),
     });
     const source = fs.readFileSync(options.modelFile ?? new URL('../models/fable-house.Modelfile', import.meta.url), 'utf8').replace(/\r\n/g, '\n');

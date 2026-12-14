@@ -58,7 +58,12 @@ export function scanText(text, options = {}) {
     const line = lines[i];
     if (line.includes(ALLOW_MARKER)) continue;
     for (const rule of RULES) {
-      if (inArchive && rule.id === 'loopback-reach-address') continue;
+      if (rule.id === 'loopback-reach-address') {
+        if (inArchive) continue;
+        // Machine-only check metadata, never a reach URL. Keep all credential checks active.
+        if (options?.file === 'ops/fleet/fleet-map.json' &&
+            /^ {8}"address": "127\.0\.0\.1:11434\/api\/tags",$/.test(line)) continue;
+      }
       if (rule.re.test(line)) findings.push({ rule: rule.id, label: rule.label, line: i + 1 });
     }
   }

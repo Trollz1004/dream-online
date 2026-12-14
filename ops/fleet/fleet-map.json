@@ -432,24 +432,26 @@
       "address": "192.168.0.40",
       "port": 11434,
       "protocol": "http",
-      "scope": "lan-guarded",
-      "bind": "0.0.0.0",
-      "authTokenEnv": "FLEET_SHARED_TOKEN",
+      "scope": "this machine only",
+      "bind": "127.0.0.1",
+      "authTokenEnv": "",
       "healthPath": "/api/tags",
       "expectedIdentity": "\"models\":[",
       "ownerLane": "local-inference",
-      "ownerTask": "no start step found",
-      "ownerTaskName": "no start step found",
-      "status": "not running (2026-12-11)",
-      "reach": "lan",
+      "ownerTask": "DREAM-Alienware-BootAll",
+      "ownerTaskName": "DREAM-Alienware-BootAll",
+      "status": "running (2026-12-14)",
+      "reach": "local",
       "start": {
-        "none": "No scheduled task, Run key or Startup folder entry on the Alienware names this port, and boot-alienware-services.ps1, which the task runs from %USERPROFILE%\\antigravity\\DREAM-Engine-runner\\ops\\node, starts nothing for it. No scheduled task, Run key or Startup folder entry on the Alienware starts Ollama."
+        "task": "DREAM-Alienware-BootAll",
+        "runs": "ops/node/boot-alienware-services.ps1 starts ollama serve hidden with its default local bind when nothing listens on port 11434."
       },
       "check": {
-        "address": "http://192.168.0.40:11434/api/tags",
-        "answers": " No answer on 2026-12-11: nothing listens on the port. The expectedIdentity in this map is \"\\\"models\\\":[\"."
+        "address": "127.0.0.1:11434/api/tags",
+        "on": "alienware",
+        "answers": "GET /api/tags returns JSON with a models array."
       },
-      "note": "Not running on 2026-12-11, so reach is what the map wants, not something seen."
+      "note": "The unauthenticated API stays on the Alienware."
     },
     {
       "id": "alienware-obsidian-rest",

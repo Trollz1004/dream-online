@@ -305,3 +305,31 @@ Describe 'New boot files carry no user folder path and no loopback reach address
     @($files | ForEach-Object { Select-String -LiteralPath $_ -Pattern '(?i)(?:https?|wss?)://(?:localhost|127\.0\.0\.1)\b|\b(?:localhost|127\.0\.0\.1):\d{2,5}\b' }).Count | Should Be 0
   }
 }
+
+Describe 'Ollama boot check' {
+  Mock Write-BootLog {}
+  Mock Get-NetTCPConnection { @() }
+  Mock Start-OllamaProcess {}
+
+  It 'starts Ollama hidden once without a host override and logs once' {
+    Invoke-OllamaCheck | Should Be $true
+    Assert-MockCalled Get-NetTCPConnection -Times 1 -Exactly -Scope It -ParameterFilter { $LocalPort -eq 11434 -and $State -eq 'Listen' }
+    Assert-MockCalled Start-OllamaProcess -Times 1 -Exactly -Scope It -ParameterFilter {
+      $Info.FileName -like '*ollama.exe' -and $Info.Arguments -eq 'serve' -and
+      $Info.CreateNoWindow -and -not $Info.UseShellExecute -and
+      -not $Info.EnvironmentVariables.ContainsKey('OLLAMA_HOST')
+    }
+    Assert-MockCalled Write-BootLog -Times 1 -Exactly -Scope It
+  }
+
+  It 'skips Ollama when any listener owns the port' {
+    Mock Get-NetTCPConnection { [pscustomobject]@{ LocalPort = 11434 } }
+    Invoke-OllamaCheck | Should Be $false
+    Assert-MockCalled Start-OllamaProcess -Times 0 -Exactly -Scope It
+    Assert-MockCalled Write-BootLog -Times 0 -Exactly -Scope It
+  }
+
+  It 'wires Ollama into the boot checks' {
+    (Get-Command Invoke-BootAll).Definition | Should Match 'Invoke-OllamaCheck'
+  }
+}
