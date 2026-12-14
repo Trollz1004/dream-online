@@ -44,8 +44,9 @@ function similar(x: Set<string>, y: Set<string>): boolean {
 
 function cleanTopic(line: string): string {
   const text = line.replace(/^\s*(?:\d+[.)]|[-*])\s*/, '').trim().replace(/^["']|["']$/g, '').trim();
-  if (text.length > 110 || /!|:$|^here are\b|^\w+(?:\s+\w+)?\s*:/i.test(text)) return '';
-  return text.split(' - ', 1)[0].trim();
+  if (text.length > 110 || text.includes('!')) return '';
+  const topic = text.split(' - ', 1)[0].trim();
+  return /:$|^here are\b|^\w+(?:\s+\w+)?\s*:/i.test(topic) ? '' : topic;
 }
 
 function titleOf(text: string): string | null {

@@ -133,6 +133,7 @@ test('filters December 14 responses against published filenames and marked topic
     'Here are some suggestions',
     'Next steps: more ideas',
     'Another group of ideas:',
+    'More ideas for businesses: - extra details',
     'x'.repeat(111),
   ];
   const good = ['small title company office', 'what to do if your dating account was taken over'];
