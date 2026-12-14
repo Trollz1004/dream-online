@@ -47,7 +47,7 @@ export const HOUSE_SKILL_PATH = '.agents/skills/house/SKILL.md';
 
 // A definition file that imports AGENTS.md on a line of its own is read together with it.
 export function withAgentsImport(content: string, agentsText: string): string {
-  return /^@AGENTS\.md$/m.test(content) ? `${content}\n${agentsText}` : content;
+  return /^@AGENTS\.md\r?$/m.test(content) ? `${content}\n${agentsText}` : content;
 }
 
 export function loadVendoredSkillsFixture(fixtureFullPath: string): Map<string, string> {

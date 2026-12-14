@@ -147,6 +147,24 @@ test('check passes after render, and reports a changed or a missing file', () =>
   }
 });
 
+test('check reads a CRLF checkout the same as an LF one, but still catches a real change', () => {
+  const root = tmp('crlf');
+  try {
+    const files = renderRepo('ANTIGRAVITY', house);
+    writeAll(root, [...files].map(([rel, text]) => [rel, text.replace(/\n/g, '\r\n')]));
+    stubMissingPaths(root, files);
+    assert.deepEqual(checkRepo(root, 'ANTIGRAVITY', house), []);
+    const out = cli('render', '--repo', 'ANTIGRAVITY', '--root', root);
+    assert.ok(out.trim().split('\n').every((l) => l.startsWith('[OK] ')), out);
+
+    const agents = path.join(root, 'AGENTS.md');
+    fs.writeFileSync(agents, fs.readFileSync(agents, 'utf8').replace('Laws', 'Lawz'));
+    assert.ok(checkRepo(root, 'ANTIGRAVITY', house).some((p) => p.startsWith('AGENTS.md: differs from source')));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('check enforces line budgets', () => {
   const root = tmp('budget');
   try {

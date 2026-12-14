@@ -18,7 +18,8 @@ function tidy(text) {
   const lines = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n').map((l) => l.replace(/[ \t]+$/, ''));
   return lines.join('\n').replace(/\n+$/, '') + '\n';
 }
-const readText = (file) => fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
+// Git on Windows may check text out with CRLF. Read everything as LF so a check means the same on every PC.
+const readText = (file) => fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
 
 export function loadHouse(houseDir) {
   const config = JSON.parse(readText(path.join(houseDir, 'repos.json')));
@@ -110,7 +111,7 @@ export function checkRepo(root, repoName, house) {
       problems.push(`${rel}: missing`);
       continue;
     }
-    const have = fs.readFileSync(file, 'utf8');
+    const have = readText(file);
     actual.set(rel, have);
     if (have !== want) problems.push(`${rel}: differs from source; run render --apply`);
   }
@@ -190,7 +191,7 @@ function main(argv) {
   for (const [rel, text] of renderRepo(repoName, house)) {
     const file = path.resolve(opts.root, rel);
     if (!file.startsWith(path.resolve(opts.root) + path.sep)) throw new Error(`refusing to write outside root: ${rel}`);
-    const same = fs.existsSync(file) && fs.readFileSync(file, 'utf8') === text;
+    const same = fs.existsSync(file) && readText(file) === text;
     if (same) console.log(`[OK] ${rel}`);
     else if (!opts.apply) console.log(`[DRY RUN] would write ${rel} (${text.split('\n').length - 1} lines)`);
     else {
