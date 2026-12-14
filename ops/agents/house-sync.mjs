@@ -25,7 +25,8 @@ export function loadHouse(houseDir) {
   const config = JSON.parse(readText(path.join(houseDir, 'repos.json')));
   const repo = {};
   for (const name of Object.keys(config.repos)) repo[name] = readText(path.join(houseDir, 'repo', `${name}.md`));
-  const [block, claude, gemini, copilot, skill] = ['block', 'claude', 'gemini', 'copilot', 'skill'].map((n) =>
+  // The skill's source is not named SKILL.md on purpose: the older renderer stamps every file with that name.
+  const [block, claude, gemini, copilot, skill] = ['block', 'claude', 'gemini', 'copilot', 'house-skill'].map((n) =>
     readText(path.join(houseDir, `${n}.md`)),
   );
   return { dir: houseDir, config, terms: TERMS, block, claude, gemini, copilot, skill, repo };
