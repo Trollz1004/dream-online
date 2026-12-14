@@ -21,6 +21,10 @@ const HOUSE_DOC_PATHS = [
   'docs/house/THE-HOUSE.md',
 ] as const;
 
+// The six pages above plus the two written on 2026-12-14. None may hold a banned name, a loopback
+// reach URL, a typed user folder or the barred public wording.
+const HOUSE_GUARDED_DOC_PATHS = [...HOUSE_DOC_PATHS, 'docs/house/MEMORY.md', 'docs/house/TOOLS.md'] as const;
+
 const SPINE_POINTER_TARGETS = [
   'docs/house/ADDRESS-DOCTRINE.md',
   'docs/house/NODES.md',
@@ -33,6 +37,7 @@ const SPINE_POINTER_TARGETS = [
 ] as const;
 
 const STAGE_E2_E4_TOOL_PATHS = [
+  'ops/agents/house-sync.mjs',
   'ops/agents/render-agent-files.ps1',
   'ops/agents/check-agent-drift.ps1',
   'ops/agents/env-names-check.ps1',
@@ -158,8 +163,8 @@ test('Stage E1: docs/house/SPINE.md is concise (<= 40 non-empty lines), pointers
   }
 });
 
-test('Stage E1: none of the six docs/house/*.md files contain retired node names, jarvis, loopback reach URLs, literal user paths, or mission/charity wording', () => {
-  for (const relPath of HOUSE_DOC_PATHS) {
+test('Stage E1: none of the guarded docs/house/*.md files contain retired node names, jarvis, loopback reach URLs, literal user paths, or mission/charity wording', () => {
+  for (const relPath of HOUSE_GUARDED_DOC_PATHS) {
     const content = readRepoFile(relPath);
     assert.equal(
       RETIRED_THIRD_NODE_RE.test(content),
@@ -184,40 +189,37 @@ test('Stage E1: none of the six docs/house/*.md files contain retired node names
   }
 });
 
-test('Stage E1: docs/house/NODES.md covers all three fleet nodes, heavy-build wheel rule, non-Trollz1004 lane boundary, private boundary, and fleet-map', () => {
+test('Stage E1: docs/house/NODES.md names every fleet node, keeps the boundary rules, and copies no address or port out of the fleet map', () => {
   const text = readRepoFile('docs/house/NODES.md');
+  const map = fleetMjs.loadFleetMap() as { nodes: Record<string, { id: string; name: string }> };
+  const nodes = Object.values(map.nodes);
+  assert.equal(nodes.length, 3);
+  for (const node of nodes) {
+    assert.ok(text.includes(node.name), `NODES.md must name the node ${node.name}`);
+    assert.ok(new RegExp(`\\bid ${node.id}\\b`).test(text), `NODES.md must give the fleet id ${node.id}`);
+  }
   assert.doesNotMatch(text, /Two `Trollz1004` nodes/i);
   assert.match(text, /Three `Trollz1004` nodes/i);
-  assert.match(text, /Alienware/i);
-  assert.match(text, /192\.168\.0\.40/);
-  assert.match(text, /:9180/);
-  assert.match(text, /:8765/);
-  assert.match(text, /:8000/);
-  assert.match(text, /:8392/);
-  assert.match(text, /:8390/);
-  assert.match(text, /:8082/);
-  assert.match(text, /T5500/i);
-  assert.match(text, /192\.168\.0\.15/);
-  assert.match(text, /Mission OS/i);
-  assert.match(text, /:3130/);
-  assert.match(text, /:9160/);
-  assert.match(text, /:3200/);
-  assert.match(text, /:20128/);
-  assert.match(text, /:49374/);
-  assert.match(text, /:8643/);
-  assert.match(text, /STUDIO-4070TI/);
-  assert.match(text, /192\.168\.0\.74/);
-  assert.match(text, /i9-11900K/);
-  assert.match(text, /Yesterday's News Today/);
+
+  // One fact, one home: addresses and ports live in the fleet map and are never copied here.
+  assert.doesNotMatch(
+    text,
+    /\b(?:192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})\b/,
+    'NODES.md must not copy an address out of the fleet map',
+  );
+  assert.doesNotMatch(text, /:\d{4,5}\b/, 'NODES.md must not copy a port out of the fleet map');
+  assert.match(text, /ops\/fleet\/fleet-map\.json/);
+
+  assert.match(text, /Heavy builds go to the wheel/i);
   assert.match(text, /inbox/i);
-  assert.match(text, /wheel/i);
+  assert.match(text, /never built on the T5500/i);
   assert.doesNotMatch(
     text,
     /the third machine is a separate test node under a separate GitHub account/i,
   );
   assert.match(text, /never named or reached from `Trollz1004` code/i);
+  assert.match(text, /separate private project/i);
   assert.match(text, /drop box/i);
-  assert.match(text, /ops\/fleet\/fleet-map\.json/);
 });
 
 test('docs/house/ADDRESS-DOCTRINE.md, SPINE.md, and INDEX.md agree on the three-node fleet with i9 (192.168.0.74)', () => {
@@ -389,43 +391,54 @@ test('Stage E1: ops/fleet/fleet-map.json, .mjs, and .cjs expose spine, repos, ha
   ]);
 });
 
-const REQUIRED_SPINE_BLOCK_LINES = [
-  '- `First read: the house index, https://github.com/Trollz1004/dream-online/blob/main/docs/house/INDEX.md, then the newest rulings in the claude.ai project Ai-Dream-Team as the index describes.`',
-  '- `Funding comes first and game work is paused (ruled 2026-11-13).`',
-  '- `The wheel: tickets in the .fable-kitchen inbox on the Alienware; runner ops/router/inbox-runner.ts in dream-online; lane rules in orders/RULES.md in the kitchen.`',
-  '- `Merging (ruled 2026-11-16): nothing merges with a failing required check; platform and marketing changes need the checks plus one trusted review; game and engine work keeps two offerings and two judges; whoever merges looks at the files and leaves a one-line verdict.`',
-  '- `Public text passes the go gate: the product does what the text says, stop-slop plus a humanizer pass, only what is true, every outside fact links the exact page.`',
-  '- `Marketing team log: https://github.com/Trollz1004/ANTIGRAVITY/tree/main/marketing/team (public; nothing private goes in).`',
+const HOUSE_BLOCK_START = '<!-- HOUSE:START -->';
+const HOUSE_BLOCK_END = '<!-- HOUSE:END -->';
+
+// Standing pointers and rulings every agent must always have loaded. Wording is pinned on purpose:
+// a silent edit to a ruling fails here. Change ops/agents/house/block.md and this list together.
+const REQUIRED_HOUSE_BLOCK_TEXT = [
+  '`docs/house/INDEX.md`: where everything is. Start here.',
+  'Newest rulings: the claude.ai project "Ai-Dream-Team".',
+  'Funding comes first and game work is paused (ruled 2026-11-13).',
+  'The wheel: tickets in the .fable-kitchen inbox on the Alienware; runner `ops/router/inbox-runner.ts` in dream-online; lane rules in orders/RULES.md in the kitchen.',
+  'Merging (ruled 2026-11-16): nothing merges with a failing required check; platform and marketing changes need the checks plus one trusted review; game and engine work keeps two offerings and two judges; whoever merges looks at the files and leaves a one-line verdict.',
+  'Public text passes the go gate: the product does what the text says, stop-slop plus a humanizer pass, only what is true, every outside fact links the exact page.',
+  'Marketing team log: https://github.com/Trollz1004/ANTIGRAVITY/tree/main/marketing/team (public; nothing private goes in).',
+  'A separate private project, with its account, repos, folders and files, is never named, opened or reached from here.',
+  'Memory belongs to whoever wrote it.',
 ] as const;
 
-test('CLAUDE.md, AGENTS.md, and GEMINI.md carry the new house pointers inside the rendered spine block and have no duplicate or dead file pointers above the block', () => {
+test('AGENTS.md carries the house block once with the standing pointers, and CLAUDE.md and GEMINI.md import it instead of copying it', () => {
+  const agents = readRepoFile('AGENTS.md');
+  assert.equal(agents.split(HOUSE_BLOCK_START).length, 2, 'AGENTS.md must hold exactly one house block start marker');
+  assert.equal(agents.split(HOUSE_BLOCK_END).length, 2, 'AGENTS.md must hold exactly one house block end marker');
+  const startIdx = agents.indexOf(HOUSE_BLOCK_START);
+  const endIdx = agents.indexOf(HOUSE_BLOCK_END);
+  assert.ok(endIdx > startIdx, 'the house block must close after it opens');
+  const block = agents.slice(startIdx, endIdx);
+  for (const needle of REQUIRED_HOUSE_BLOCK_TEXT) {
+    assert.ok(block.includes(needle), `AGENTS.md house block missing: ${needle}`);
+  }
+
+  for (const relPath of ['CLAUDE.md', 'GEMINI.md'] as const) {
+    const content = readRepoFile(relPath);
+    assert.ok(content.split(/\r?\n/).includes('@AGENTS.md'), `${relPath} must import AGENTS.md on a line of its own`);
+    assert.equal(content.includes(HOUSE_BLOCK_START), false, `${relPath} must import the house block, not copy it`);
+  }
+
   for (const relPath of ['CLAUDE.md', 'AGENTS.md', 'GEMINI.md'] as const) {
     const content = readRepoFile(relPath);
-    const startIdx = content.indexOf('<!-- TROLLZ1004-SPINE:START -->');
-    const endIdx = content.indexOf('<!-- TROLLZ1004-SPINE:END -->');
-    assert.ok(startIdx >= 0 && endIdx > startIdx, `${relPath} must contain TROLLZ1004-SPINE block`);
-    const above = content.slice(0, startIdx);
-    const block = content.slice(startIdx, endIdx + '<!-- TROLLZ1004-SPINE:END -->'.length);
-
-    for (const line of REQUIRED_SPINE_BLOCK_LINES) {
-      assert.ok(block.includes(line), `${relPath} spine block missing line: ${line}`);
-    }
-
+    assert.equal(content.includes('TROLLZ1004-SPINE'), false, `${relPath} must not carry the older managed block`);
+    assert.equal(/^- Address doctrine:/m.test(content), false, `${relPath} must not copy the Address doctrine line`);
     assert.equal(
-      /^- Address doctrine:/m.test(above),
-      false,
-      `${relPath} must not repeat the Address doctrine line above the spine block`,
-    );
-    assert.equal(
-      above.includes('ops/handoffs/FABLE-HANDOFFS-2026-11-06.md'),
+      content.includes('ops/handoffs/FABLE-HANDOFFS-2026-11-06.md'),
       false,
       `${relPath} must not point to removed file ops/handoffs/FABLE-HANDOFFS-2026-11-06.md`,
     );
     assert.equal(
-      above.includes('graphify-out/graph.json') || above.includes('Agent Universal/agent-workflow-graphy.json'),
+      content.includes('graphify-out/graph.json') || content.includes('Agent Universal/agent-workflow-graphy.json'),
       false,
       `${relPath} must not point to removed Graphy files`,
     );
   }
 });
-

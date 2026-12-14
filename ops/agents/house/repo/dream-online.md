@@ -1,0 +1,2 @@
+## This repo
+dream-online is the house's home repo. It holds the house docs (`docs/house`), the wheel that runs tickets (`ops/router`), the house MCP server (`ops/kit`), the source of every agent file (`ops/agents/house`) and the game, which is paused. Check a change with `npm run lint` and `npm test`. `.mcp.json` starts the house MCP server read-only for Claude Code. It gives `house_index`, `house_search`, `memory_search`, `skills_get` and `wheel_status`.

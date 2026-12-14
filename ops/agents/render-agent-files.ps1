@@ -728,6 +728,13 @@ function Invoke-RenderTargetFile {
     return [PSCustomObject]@{ Path = $portablePath; Action = 'skipped-private'; Changed = $false; Messages = $msgs }
   }
 
+  # A file that opens with the house-sync notice (first line, or the line after front matter) is made by ops/agents/house-sync.mjs.
+  # That tool owns it and checks it, so this one leaves it alone and reports it unchanged.
+  if ($existingText -match '\A(?:---\r?\n[\s\S]*?\r?\n---\r?\n)?<!-- Made by ops/agents/house-sync\.mjs ') {
+    $msgs.Add("[SKIP house-sync] $portablePath")
+    return [PSCustomObject]@{ Path = $portablePath; Action = 'unchanged'; Changed = $false; Messages = $msgs }
+  }
+
   $renderResult = $null
   switch ($Kind) {
     'md' {

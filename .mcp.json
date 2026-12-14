@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "kit": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${CLAUDE_PROJECT_DIR:-.}/ops/kit/server.mjs"],
+      "env": { "KIT_READ_ONLY": "1", "KIT_AI_MEMORY_URL": "off" }
+    }
+  }
+}

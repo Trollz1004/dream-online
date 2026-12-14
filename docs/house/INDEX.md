@@ -2,7 +2,7 @@
 
 The one front door. Any Claude, any lane, any session: read this page first, then open only what the job needs. This page holds pointers, never rule text.
 
-Checked 2026-12-01 by Gemini 4 Carbon. Backticks mark a path in this repository and nothing else, so a check can prove every one exists.
+Checked 2026-12-01 by Gemini 4 Carbon. The lines for nodes, tools, skills, agent files and memory were rechecked 2026-12-14 by Claude. Backticks mark a path in this repository and nothing else, so a check can prove every one exists.
 
 ## How to use this page
 
@@ -23,13 +23,15 @@ One fact has one home. If the same fact sits in two places, keep the home, repla
 - `docs/house/SPINE.md`: pointers to every rule file (the House, addresses, nodes, pipeline, trusted models, motion, payment accounts).
 - `docs/house/MOTION-GRAMMAR.md`: how the reference page moves, in numbers; read with the motion rule before any site or dashboard build.
 - `docs/standards/AGENT-STANDARD.md`: the standard every agent follows.
-- `AGENTS.md` and `CLAUDE.md`: the short routers each agent program loads.
+- `docs/standards/ALIENWARE-SOUL.md` and `ops/t5500/AGENTS.t5500.md`: the older per-node agent pages. `docs/house/NODES.md` is newer where they disagree.
+- `src/ui/UnifiedAntigravityWorkspaceShell.tsx`: the one shell every dashboard uses.
+- `AGENTS.md`: the one short router every agent program loads. `CLAUDE.md` and `GEMINI.md` import it and add a few lines of their own.
 - Payments are settled and are not re-audited. The record is docs/PAYMENTS-TRUTH.md in the repository Trollz1004/ANTIGRAVITY.
 
 ## Nodes, addresses, ports, repositories
 
 - `ops/fleet/fleet-map.json`: the only source for nodes, services and ports. Never copy an address out of it into another doc.
-- `docs/house/NODES.md` and `docs/house/ADDRESS-DOCTRINE.md`: what each of the three fleet nodes (Alienware, T5500, and the i9 Mission OS and live-stream node) is for and how addresses are written.
+- `docs/house/NODES.md` and `docs/house/ADDRESS-DOCTRINE.md`: what each of the three PCs (Alienware, T5500, and the studio PC, fleet id i9) is for, how each is reached, where each agent keeps its files, and how addresses are written.
 - `ops/router/repos.json`: the repositories the wheel may work in.
 - Platform code (the date app and OnlineRecycle) is in Trollz1004/ANTIGRAVITY. Lane reports are in Trollz1004/dream-intake. Private lanes are not indexed here on purpose.
 
@@ -45,12 +47,16 @@ One fact has one home. If the same fact sits in two places, keep the home, repla
 ## Finding code without reading all of it
 
 - The house and starter kit connection, named kit: `ops/kit/server.mjs`, with its method card `ops/kit/METHOD.md` (stdio by default, or LAN streamable HTTP on the Alienware house address when HOUSE_MCP_HTTP is on and HOUSE_MCP_KEY is set). Ask it first: house_index and house_search read house rules and standards, map_search and map_section find code, skills_list and skills_get read repo and OneDrive AGENCY SKILLS, memory_search and memory_add keep notes, role_get and method_get load one role and one method, and wheel_status and wheel_queue check or queue wheel inbox tickets.
+- `.mcp.json`: starts the house connection for Claude Code. It runs read-only for now.
+- `docs/house/TOOLS.md`: skills, MCP servers and tools, which harness loads what, and who may use which.
 - `ops/codemap`: the code map the kit searches, with its tests.
 - Open a file only after the map has named it.
 
 ## Skills by job
 
-- `.agents/skills`: one folder per skill. Pick the role first, then at most two skills.
+- `.agents/skills`: one folder per skill, loaded by Codex, the Gemini command line, Antigravity, Copilot and Freebuff. Pick the role first, then at most two skills.
+- `.claude/skills`: the skills Claude Code loads in this project. A skill every harness needs is in both folders.
+- `.agents/skills/house` and `.claude/skills/house`: the house skill, rendered from `ops/agents/house`.
 - Every job: superpowers (brainstorming, tdd, verification-before-completion).
 - Session note: caveman and obsidian-save.
 - Design: impeccable and hallmark, with the founder's design skills from his AGENCY SKILLS folder in OneDrive.
@@ -82,6 +88,7 @@ The live list is the session's own tool list. Used so far: the link to the Alien
 - `ops/handoffs/SCOUT-SHARED-3D-2026-12-11.md`: read-only scout of shared DREAM Engine and Mission OS 3D work (2026-12-11).
 - `ops/handoffs/SHARED-3D-PLAN-2026-12-11.md`: the head chef's plan for one shared 3D package in dream-online that Mission OS pins, and who builds which part (2026-12-11).
 - `ops/handoffs/SCOUT-SWARM-COMMAND-INTO-MISSION-OS-2026-12-11.md` maps Swarm Command screens and routes to Mission OS and the Alienware wheel (2026-12-11).
+- `ops/handoffs/SCOUT-T5500-MISSION-CONTROL-2026-12-14.md`: read-only scout of why Mission Control on the T5500 does not answer from another PC (2026-12-14).
 
 ## Products
 
@@ -93,19 +100,32 @@ The live list is the session's own tool list. Used so far: the link to the Alien
 - `docs/house/THE-HOUSE.md`, `docs/house/LESSONS.md` and `README.md`.
 - A fuller history page is not written yet.
 
+## Agent files and memory
+
+- `ops/agents/house`: the one source of every agent file. Edit it, then render; never edit a rendered file.
+- `ops/agents/house-sync.mjs`: renders the root agent files and the house skill from that source, for this repository and the others, and checks them for drift with the argument check. The test suite runs that check.
+- `ops/agents/render-agent-files.ps1` and `ops/agents/check-agent-drift.ps1`: the older pair. They still stamp and check an older block in skill files and in agent files on the PCs, and they skip every file made by house-sync.
+- `docs/house/MEMORY.md`: every memory store, who can reach it, the one place to write, and the rule that no agent touches another AI's memory.
+
+## Known stale, do not follow
+
+- The studio PC's address: `ops/fleet/fleet-map.json` holds one address, while `docs/house/ADDRESS-DOCTRINE.md`, `docs/house/THE-HOUSE.md` and `ops/fleet/firewall-allowlist.ps1` hold another. The PC has two network adapters and answers on both. The founder rules which one the house uses; until then trust the fleet map.
+- `docs/house/THE-HOUSE.md` and `docs/house/ADDRESS-DOCTRINE.md` place Mission OS on the T5500. It runs there today, and the ruling of 2026-12-11 moves it to the studio PC.
+- `docs/house/PIPELINE.md` names model versions and says nothing about the wheel or the merging ruling of 2026-11-16. `AGENTS.md` carries both.
+- `ops/router/lanes.json` still sends two lanes to a retired node, and `ops/router/repos.json` has no entry for the sandbox repository.
+- `ops/node/skills/house-boot` and `ops/node/skills/alienware-node` are older session-start skills that name retired paths. Use `.agents/skills/house`.
+- Skill files other than the house skill still carry an older stamped block with stale lines. A ticket strips it.
+- The descriptions of the obsidian-save and openviking skills name a tool that is in no repository.
+- `ops/fleet/house-probe.ps1` pings nodes that block ping. A failed ping there proves nothing.
+
 ## Secrets
 
 - Names only: `env.required.json`, checked by `ops/agents/env-names-check.ps1`.
 - Values live in the founder's vault and in each node's own env file, set by his hand. No value appears in any repository, log, ticket, doc or chat. Cloud sessions hold none; connections sign in on their own.
 
-## Known stale, do not follow
-
-- `docs/house/TOOLS.md` is a game-era list and predates this page.
-- `CLAUDE.md` names a handoff file under ops/handoffs and a tool called Graphy. Neither is in this repository.
-
 ## Keeping this page true
 
 - Whoever moves, adds or retires a file changes its line here in the same pull request.
-- Whoever finds a stale doc fixes it or adds it to the list above that day. Nobody works around it.
+- Whoever finds a stale doc fixes it or adds it to the Known stale list above that day. Nobody works around it.
 - Whoever verifies every line updates the checked date at the top.
 - A scheduled item is listed here only with where it is defined, so the definition stays the source.

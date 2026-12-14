@@ -1,0 +1,2 @@
+## This repo
+ANTIGRAVITY-sandbox is the public workbench for the Mission OS 3D studio and Claudia's stage. It is public by Josh's ruling of 2026-12-09: do not propose making it private. All-audience content only. Never put a hostname, drive letter, port or network address in a file or a commit message here. Read `docs/handoffs/FREEBUFF-3D-STUDIO-BRIEF-2026-12-09.md` before studio work. Check a change with `npm run lint`, `npm run build` and `npm run studio:test`. Every visual change ends with pictures beside the reference and a judge report.

@@ -1143,7 +1143,18 @@ export function wheelQueue(args = {}, options = {}) {
   };
 }
 
+const WRITE_TOOLS = new Set(['wheel_queue', 'memory_add']);
+
+function isReadOnly(options = {}) {
+  // Any value that is not plainly off turns it on, so a typo cannot leave the write tools open.
+  const value = String((options.env ?? process.env).KIT_READ_ONLY ?? '').trim().toLowerCase();
+  return value !== '' && !['0', 'false', 'off', 'no'].includes(value);
+}
+
 async function dispatchToolCall(name, args = {}, options = {}) {
+  if (WRITE_TOOLS.has(name) && isReadOnly(options)) {
+    throw Object.assign(new Error(`${name} is not available: this server is read-only (KIT_READ_ONLY is set).`), { rpc: -32601 });
+  }
   switch (name) {
     case 'map_search':
       return JSON.stringify(mapSearch(args, options), null, 2);
@@ -1209,7 +1220,11 @@ export async function handleJsonRpcMessage(message, options = {}) {
     case 'ping':
       return { jsonrpc: '2.0', id, result: {} };
     case 'tools/list':
-      return { jsonrpc: '2.0', id, result: { tools: KIT_TOOLS } };
+      return {
+        jsonrpc: '2.0',
+        id,
+        result: { tools: isReadOnly(options) ? KIT_TOOLS.filter((t) => !WRITE_TOOLS.has(t.name)) : KIT_TOOLS },
+      };
     case 'tools/call':
       try {
         const text = await dispatchToolCall(params.name, params.arguments || {}, options);

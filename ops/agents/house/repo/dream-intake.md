@@ -1,0 +1,2 @@
+## This repo
+dream-intake is the private intake box. Research reports, lead lists and design material arrive here by pull request, a judge reads each one, and only ruled items move on. No keys, tokens or wallet addresses. Founder-only notes never enter this repo. A lead file holds published business contacts only, never a personal address. There is nothing to build: the only check is the guard workflow.
