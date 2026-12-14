@@ -26,10 +26,10 @@ function subjectReader(names: string[]) {
   for (const name of names) {
     for (const word of words(name)) counts.set(word, (counts.get(word) ?? 0) + 1);
   }
-  // Ignore recurring folder vocabulary, but never erase a whole subject.
+  // Templates recur within sections of a mixed blog. Require at least three posts and 15% of the folder.
   return (text: string) => {
     const all = words(text);
-    const specific = new Set([...all].filter(w => (counts.get(w) ?? 0) < Math.max(3, names.length * 0.6)));
+    const specific = new Set([...all].filter(w => (counts.get(w) ?? 0) < Math.max(3, names.length * 0.15)));
     return specific.size ? specific : all;
   };
 }

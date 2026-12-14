@@ -97,3 +97,58 @@ test('creates missing house model, reuses it and rebuilds after a prompt edit', 
   assert.match(system!, /^Updated prompt,/);
   assert.deepEqual(calls, ['show','create','generate','show','generate','show','create','generate']);
 });
+
+test('filters December 14 responses against published filenames and marked topics', async t => {
+  const kitchenDir = fs.mkdtempSync(path.join(os.tmpdir(), 'topics-'));
+  t.after(() => fs.rmSync(kitchenDir, {recursive:true, force:true}));
+  const fileName = 'recycle-howtos.txt';
+  const file = path.join(kitchenDir, fileName);
+  const history = 'dental clinic computers, skip, done\n';
+  fs.writeFileSync(file, history);
+  const names = [
+    'how-to-clear-out-old-electronics-from-a-small-moving-company-office.html',
+    'how-to-clear-out-old-electronics-from-a-small-towing-company-office.html',
+    'how-to-clear-out-old-electronics-from-a-small-dental-office.html',
+    'how-to-recycle-game-consoles-in-central-florida.html',
+    'how-to-recycle-printers-in-central-florida.html',
+    'what-to-do-with-a-broken-laptop-in-orlando.html',
+    'how-to-clear-out-old-electronics-from-a-storage-unit.html',
+    'how-to-recycle-soundbars-and-subwoofers-in-central-florida.html',
+  ];
+  const rejected = [
+    'Here are the 25 specific, useful post topic ideas for Central Florida businesses and homes getting rid of electronics:',
+    'Proof: According to experts, fake profiles are often created using stolen photos and information.',
+    'Ask: How can you spot a fake profile on your dating app?',
+    'Get Rid of Old Electronics from Your Home Inspection Business - Make Room for More Customers!',
+    "How to Prepare a Garage Cleanout of Old Electronics - Don't Miss Out!",
+    'Where to Recycle Old Gaming Consoles and Accessories in Central Florida',
+    'Where to Recycle Old Printers and Printing Supplies in Central Florida',
+    'What to Do with Broken Laptops in Orlando - Repair, Resell, or Recycle?',
+    'How to Clear Out Old Electronics from a Storage Unit - Make Space for More Stuff!',
+    'Where to Recycle Old Soundbars and Subwoofers in Central Florida',
+    'How to clear out old electronics from a storage unit - extra details',
+    'computers for dental clinics',
+    'printer supplies',
+    'small dental office cleanup',
+    'Here are some suggestions',
+    'Next steps: more ideas',
+    'Another group of ideas:',
+    'x'.repeat(111),
+  ];
+  const good = ['small title company office', 'what to do if your dating account was taken over'];
+  let prompt = '';
+  t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
+    if (url.includes('api.github.com')) return Response.json({tree: names.map(name => ({
+      type: 'blob', path: 'domains/onlinerecycle.net/site/blog/' + name,
+    }))});
+    if (url.includes('raw.githubusercontent.com')) return new Response('<title>Published article</title>');
+    if (url.endsWith('/show')) return new Response(null, {status:404});
+    if (url.endsWith('/create')) return Response.json({status:'success'});
+    prompt = JSON.parse(String(init.body)).prompt;
+    return Response.json({response:[...rejected, ...good, 'library kiosks - extra details', 'library kiosk'].join('\n')});
+  });
+  const result = await refillTopics({kitchenDir, fileName, modelUrl:'mock'});
+  for (const name of names) assert.ok(prompt.includes(name));
+  assert.equal(fs.readFileSync(file, 'utf8'), history + good.join('\n') + '\nlibrary kiosks\n');
+  assert.deepEqual(result, {status:'ok', kept:3, dropped:rejected.length + 1});
+});
