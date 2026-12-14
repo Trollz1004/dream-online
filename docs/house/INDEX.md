@@ -2,7 +2,7 @@
 
 The one front door. Any Claude, any lane, any session: read this page first, then open only what the job needs. This page holds pointers, never rule text.
 
-Checked 2026-12-14 by Claude (house docs rework). Backticks mark a path in this repository and nothing else, so a check can prove every one exists.
+Checked 2026-12-01 by Gemini 4 Carbon. The lines for nodes, tools, skills, agent files and memory were rechecked 2026-12-14 by Claude. Backticks mark a path in this repository and nothing else, so a check can prove every one exists.
 
 ## How to use this page
 
@@ -23,7 +23,7 @@ One fact has one home. If the same fact sits in two places, keep the home, repla
 - `docs/house/SPINE.md`: pointers to every rule file (the House, addresses, nodes, pipeline, trusted models, motion, payment accounts).
 - `docs/house/MOTION-GRAMMAR.md`: how the reference page moves, in numbers; read with the motion rule before any site or dashboard build.
 - `docs/standards/AGENT-STANDARD.md`: the standard every agent follows.
-- `AGENTS.md` and `CLAUDE.md`: the short routers each agent program loads.
+- `AGENTS.md`: the one short router every agent program loads. `CLAUDE.md` and `GEMINI.md` import it and add a few lines of their own.
 - Payments are settled and are not re-audited. The record is docs/PAYMENTS-TRUTH.md in the repository Trollz1004/ANTIGRAVITY.
 
 ## Nodes, addresses, ports, repositories
@@ -100,8 +100,20 @@ The live list is the session's own tool list. Used so far: the link to the Alien
 ## Agent files and memory
 
 - `ops/agents/house`: the one source of every agent file. Edit it, then render; never edit a rendered file.
-- `ops/agents/house-sync.mjs`: renders every agent file from that source, and checks for drift with the argument check.
+- `ops/agents/house-sync.mjs`: renders the root agent files and the house skill from that source, for this repository and the others, and checks them for drift with the argument check. The test suite runs that check.
+- `ops/agents/render-agent-files.ps1` and `ops/agents/check-agent-drift.ps1`: the older pair. They still stamp and check an older block in skill files and in agent files on the PCs, and they skip every file made by house-sync.
 - `docs/house/MEMORY.md`: every memory store, who can reach it, the one place to write, and the rule that no agent touches another AI's memory.
+
+## Known stale, do not follow
+
+- The studio PC's address: `ops/fleet/fleet-map.json` holds one address, while `docs/house/ADDRESS-DOCTRINE.md`, `docs/house/THE-HOUSE.md` and `ops/fleet/firewall-allowlist.ps1` hold another. The PC has two network adapters and answers on both. The founder rules which one the house uses; until then trust the fleet map.
+- `docs/house/THE-HOUSE.md` and `docs/house/ADDRESS-DOCTRINE.md` place Mission OS on the T5500. It runs there today, and the ruling of 2026-12-11 moves it to the studio PC.
+- `docs/house/PIPELINE.md` names model versions and says nothing about the wheel or the merging ruling of 2026-11-16. `AGENTS.md` carries both.
+- `ops/router/lanes.json` still sends two lanes to a retired node, and `ops/router/repos.json` has no entry for the sandbox repository.
+- `ops/node/skills/house-boot` and `ops/node/skills/alienware-node` are older session-start skills that name retired paths. Use `.agents/skills/house`.
+- Skill files other than the house skill still carry an older stamped block with stale lines. A ticket strips it.
+- The descriptions of the obsidian-save and openviking skills name a tool that is in no repository.
+- `ops/fleet/house-probe.ps1` pings nodes that block ping. A failed ping there proves nothing.
 
 ## Secrets
 
@@ -111,6 +123,6 @@ The live list is the session's own tool list. Used so far: the link to the Alien
 ## Keeping this page true
 
 - Whoever moves, adds or retires a file changes its line here in the same pull request.
-- Whoever finds a stale doc fixes it that day, or adds a Known stale section here that names it. Nobody works around it.
+- Whoever finds a stale doc fixes it or adds it to the Known stale list above that day. Nobody works around it.
 - Whoever verifies every line updates the checked date at the top.
 - A scheduled item is listed here only with where it is defined, so the definition stays the source.

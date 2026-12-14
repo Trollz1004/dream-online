@@ -14,11 +14,12 @@ JOSHUAS.ENV
 .antigravity/
 memory/obsidian-vault/
 bun.lock
-# .claude is local state, except the Spec Kit skills, which travel with the repo
+# .claude is local state, except the Spec Kit skills and the house skill, which travel with the repo
 .claude/*
 !.claude/skills/
 .claude/skills/*
 !.claude/skills/speckit-*/
+!.claude/skills/house/
 .cursor/
 .vscode/
 .idea/

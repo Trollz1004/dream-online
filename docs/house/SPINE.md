@@ -15,7 +15,8 @@ Canonical pointer index for the House. Read the linked file before acting; do no
 - [Fleet Map](ops/fleet/fleet-map.json) — single source of nodes, repos, harnesses, and ports
 
 ## Stage E2–E4 Tooling
-- `ops/agents/render-agent-files.ps1` — render agent pointer files from this spine
-- `ops/agents/check-agent-drift.ps1` — detect agent pointer drift against this spine
+- `ops/agents/house-sync.mjs` — render and check the root agent files and the house skill from `ops/agents/house`
+- `ops/agents/render-agent-files.ps1` — stamp the older pointer block into skill files and node agent files; skips house-sync files
+- `ops/agents/check-agent-drift.ps1` — detect drift of that older block
 - `ops/agents/env-names-check.ps1` — check required env variable names only
 - `env.required.json` — required environment variable name manifest

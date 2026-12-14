@@ -35,6 +35,21 @@ export const VENDORED_UPSTREAM_FILES: readonly string[] = [
 
 export const VENDORED_SKILLS_FIXTURE_PATH = 'tests/fixtures/vendored-skills.sha256';
 
+// Files made by ops/agents/house-sync.mjs. Its own test checks them byte for byte against ops/agents/house,
+// so they carry no stamped block. CLAUDE.md and GEMINI.md import AGENTS.md, which holds the pointers.
+export const HOUSE_SYNC_FILES: readonly string[] = [
+  'AGENTS.md',
+  'CLAUDE.md',
+  'GEMINI.md',
+  '.agents/skills/house/SKILL.md',
+];
+export const HOUSE_SKILL_PATH = '.agents/skills/house/SKILL.md';
+
+// A definition file that imports AGENTS.md on a line of its own is read together with it.
+export function withAgentsImport(content: string, agentsText: string): string {
+  return /^@AGENTS\.md$/m.test(content) ? `${content}\n${agentsText}` : content;
+}
+
 export function loadVendoredSkillsFixture(fixtureFullPath: string): Map<string, string> {
   const fileContent = fs.readFileSync(fixtureFullPath, 'utf8');
   const expected = new Map<string, string>();
@@ -343,18 +358,38 @@ test('every agent definition file matched by glob carries the house rule and pul
   const files = walkDefinitionFiles();
   assert.ok(files.length >= 150, `Expected at least 150 definition files, found ${files.length}`);
 
+  const agentsText = fs.readFileSync(path.join(REPO_ROOT, 'AGENTS.md'), 'utf8');
   const failures: string[] = [];
   for (const rel of files) {
+    // The house skill is one page that points at AGENTS.md; house-sync's own test checks it.
+    if (rel === HOUSE_SKILL_PATH) continue;
     const content = fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8');
-    const err = checkDefinitionContent(rel, content);
+    const err = checkDefinitionContent(rel, withAgentsImport(content, agentsText));
     if (err) failures.push(err);
   }
 
   assert.deepEqual(failures, [], `Definition drift detected:\n${failures.join('\n')}`);
 });
 
-test('rendered repo definition files carry the TROLLZ1004-SPINE managed block', () => {
-  const files = walkDefinitionFiles().filter(isRenderedRepoDefinition);
+test('a file that imports AGENTS.md carries its pointers through the import, and fails without it', () => {
+  const agentsText = fs.readFileSync(path.join(REPO_ROOT, 'AGENTS.md'), 'utf8');
+  assert.equal(checkDefinitionContent('AGENTS.md', agentsText), null);
+  assert.equal(checkDefinitionContent('CLAUDE.md', withAgentsImport('@AGENTS.md\n\n## Claude Code only\n', agentsText)), null);
+  const noImport = checkDefinitionContent('CLAUDE.md', withAgentsImport('See AGENTS.md.\n', agentsText));
+  assert.ok(noImport && noImport.includes('CLAUDE.md'));
+  const inline = checkDefinitionContent('CLAUDE.md', withAgentsImport('Read @AGENTS.md first.\n', agentsText));
+  assert.ok(inline && inline.includes('CLAUDE.md'), 'an import counts only on a line of its own');
+});
+
+test('definition files stamped by the older renderer carry the TROLLZ1004-SPINE managed block; house-sync files carry none', () => {
+  for (const rel of HOUSE_SYNC_FILES) {
+    const content = fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8');
+    assert.equal(content.includes('TROLLZ1004-SPINE'), false, `${rel} is made by house-sync and must not carry the older block`);
+    assert.ok(content.includes('Made by ops/agents/house-sync.mjs'), `${rel} must carry the house-sync notice`);
+  }
+  const files = walkDefinitionFiles()
+    .filter(isRenderedRepoDefinition)
+    .filter((rel) => !HOUSE_SYNC_FILES.includes(rel));
   assert.ok(files.length >= 150, `Expected at least 150 rendered definition files, found ${files.length}`);
 
   const failures: string[] = [];

@@ -15,10 +15,9 @@ Last checked 2026-12-14. This page replaces the older game-era list. Trusted mod
 
 ## The house MCP server
 
-- It is `ops/kit/server.mjs`, called kit. The repo's `.mcp.json` at the root starts it for Claude Code over standard input and output. It runs read-only through the variable KIT_READ_ONLY, which is on by default for now.
+- It is `ops/kit/server.mjs`, called kit. The repo's `.mcp.json` at the root starts it for Claude Code over standard input and output. That file sets KIT_READ_ONLY, so the two write tools are hidden and refused, and sets KIT_AI_MEMORY_URL to off until the bridge to ai-memory is fixed.
 - Its HTTP mode needs HOUSE_MCP_HTTP switched on and a key in HOUSE_MCP_KEY. It is off. The key is never written in any file.
-- Tools: house_index returns the house index. house_search searches house docs and standards. map_search finds code in a repo's code map. map_section returns one named section of a code map. skills_list lists skills in the repo and in the founder's OneDrive agency folder. skills_get reads one of them. memory_search searches memory (the shared server does not answer yet, so it uses the local file). memory_add saves a non-secret note and is blocked while read-only. role_get loads one role from the roster. method_get returns the method card `ops/kit/METHOD.md`. wheel_status counts tickets in the wheel's inbox. wheel_queue writes one ticket to the inbox and is blocked while read-only.
-- KIT_READ_ONLY is not in the copy of `ops/kit/server.mjs` this page was written against. It arrives with the same change as `.mcp.json` (not verified 2026-12-14).
+- Tools: house_index returns the house index. house_search searches house docs and standards. map_search finds code in a repo's code map. map_section returns one named section of a code map. skills_list lists skills in the repo and in the founder's OneDrive agency folder. skills_get reads one of them. memory_search searches memory (the local file only, until the bridge to the shared server is fixed). memory_add saves a non-secret note and is blocked while read-only. role_get loads one role from the roster. method_get returns the method card `ops/kit/METHOD.md`. wheel_status counts tickets in the wheel's inbox. wheel_queue writes one ticket to the inbox and is blocked while read-only.
 
 ## Other MCP servers in the house
 
@@ -54,7 +53,8 @@ By name, with what each is for. Which PC has which is in `docs/house/NODES.md`.
 
 ## Checks an agent can run
 
-- `node ops/agents/house-sync.mjs check`: shows whether any rendered agent file has drifted from `ops/agents/house`.
+- `node ops/agents/house-sync.mjs check`: shows whether any rendered agent file has drifted from `ops/agents/house`. `npm test` runs the same check.
+- `ops/agents/check-agent-drift.ps1`: the older check for the stamped block that skill files and the agent files on each PC still carry. The Alienware boot script runs it. It reports a house-sync file as clean.
 - `ops/hooks/index-paths.test.mjs`: proves every backticked path in the house index is tracked. Run it with `node --test`.
 - `ops/hooks/secret-scan.mjs`: the secret scan the pre-push hook runs. Turn the hook on with `npm run hooks:install`.
 - The Eyes gate, `ops/eyes/README.md`: screenshots a page and scores it against a reference. Run it with `npm run eyes`.
@@ -63,6 +63,6 @@ By name, with what each is for. Which PC has which is in `docs/house/NODES.md`.
 
 ## Retired or absent
 
-- The old agent-file renderer `ops/agents/render-agent-files.ps1` and drift check `ops/agents/check-agent-drift.ps1`: replaced by house-sync.
+- The older renderer `ops/agents/render-agent-files.ps1` is not retired yet: it still stamps the older block into skill files and into agent files on the PCs, and it skips every file made by house-sync. It retires when a ticket has stripped that block.
 - Paperclip: retired. Memmy: never installed. Graphy: named in old files, in no repo.
 - The Godot engine: not used. The engine is in-house, in `src/engine`, as `docs/tech/engine-decision-2026-09-30-own-engine.md` records.

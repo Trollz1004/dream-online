@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import TERMS from './house/retired-terms.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const COMMENT =
@@ -14,20 +15,26 @@ const PATH_CHECKED = ['AGENTS.md', 'CLAUDE.md', 'GEMINI.md', ...SKILL_PATHS];
 
 // One clean shape for every generated file: LF, no BOM, no trailing spaces, one final newline.
 function tidy(text) {
-  const lines = text.replace(/^﻿/, '').replace(/\r\n?/g, '\n').split('\n').map((l) => l.replace(/[ \t]+$/, ''));
+  const lines = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n').map((l) => l.replace(/[ \t]+$/, ''));
   return lines.join('\n').replace(/\n+$/, '') + '\n';
 }
-const readText = (file) => fs.readFileSync(file, 'utf8').replace(/^﻿/, '');
+const readText = (file) => fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
 
 export function loadHouse(houseDir) {
   const config = JSON.parse(readText(path.join(houseDir, 'repos.json')));
-  const terms = JSON.parse(readText(path.join(houseDir, 'retired-terms.json')));
   const repo = {};
   for (const name of Object.keys(config.repos)) repo[name] = readText(path.join(houseDir, 'repo', `${name}.md`));
   const [block, claude, gemini, copilot, skill] = ['block', 'claude', 'gemini', 'copilot', 'skill'].map((n) =>
     readText(path.join(houseDir, `${n}.md`)),
   );
-  return { dir: houseDir, config, terms, block, claude, gemini, copilot, skill, repo };
+  return { dir: houseDir, config, terms: TERMS, block, claude, gemini, copilot, skill, repo };
+}
+
+// A skill has to start with its front matter, so the notice goes on the line after it.
+function withNotice(skill) {
+  const front = /^---\n[\s\S]*?\n---\n/.exec(skill);
+  if (!front) throw new Error('the house skill has no front matter');
+  return skill.slice(0, front[0].length) + COMMENT + '\n' + skill.slice(front[0].length);
 }
 
 export function renderRepo(repoName, house) {
@@ -56,7 +63,7 @@ export function renderRepo(repoName, house) {
   out.set('CLAUDE.md', tidy([COMMENT, '@AGENTS.md', '', body(house.claude)].join('\n')));
   out.set('GEMINI.md', tidy([COMMENT, '@AGENTS.md', '', body(house.gemini)].join('\n')));
   if (entry.copilot) out.set('.github/copilot-instructions.md', tidy([COMMENT, '', body(house.copilot)].join('\n')));
-  for (const p of SKILL_PATHS) out.set(p, tidy(house.skill));
+  for (const p of SKILL_PATHS) out.set(p, withNotice(tidy(house.skill)));
   return out;
 }
 
@@ -88,7 +95,7 @@ function sourceFiles(dir, base = '') {
   for (const ent of fs.readdirSync(path.join(dir, base), { withFileTypes: true })) {
     const rel = base ? `${base}/${ent.name}` : ent.name;
     if (ent.isDirectory()) found.push(...sourceFiles(dir, rel));
-    else if (rel !== 'retired-terms.json') found.push(rel);
+    else found.push(rel);
   }
   return found.sort();
 }

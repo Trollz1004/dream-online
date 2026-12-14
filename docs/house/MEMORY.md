@@ -8,11 +8,11 @@ Memory belongs to whoever wrote it (ruled by Josh, 2026-12-14). No agent edits, 
 
 ## The stores
 
-- Josh's preferences box and the claude.ai project Ai-Dream-Team. Holds the laws, rulings, corrections, findings and session states. Only the claude.ai head chef reads and writes these. No PC session can read them. State: live.
+- Josh's preferences box and the claude.ai project Ai-Dream-Team. Holds the laws, rulings, corrections, findings and session states. Only the claude.ai head chef reads and writes these. A session on a PC sees them only when Josh pastes them or its ticket carries them. State: live.
 - The drop box folder claude-to-claude on OneDrive, at %USERPROFILE%\OneDrive\claude-to-claude. Holds LOG.md (one line per session, append only), session-logs, STATUS files and images. Readable on the Alienware and the studio PC, which share one OneDrive account. The T5500's OneDrive is a different account, so its folder with the same name is not this one. Every agent on a PC may append; nobody rewrites. State: current on the Alienware and studio PC.
 - Each PC's Obsidian vault. The Alienware vault is named Alienware and holds about 1,000 notes. Its REST API answers on its own PC only. Agents write notes under their own agent's folder in their node's vault. The vaults are not read by other PCs. State: Alienware verified; the other two not verified 2026-12-14.
 - The shared ai-memory server on the T5500. Holds notes pushed by agents that are wired to it. It speaks MCP at its /mcp path and does not answer plain web requests. State: wired only into Antigravity on the Alienware.
-- The house MCP's local memory file, %USERPROFILE%\antigravity\.fable-kitchen\memory\kit-memory.jsonl on the Alienware. Holds the notes that `memory_add` saves. The kit's `memory_search` asks ai-memory with a plain web request, which fails, so it falls back to this local file on each PC. Shared memory through the kit does not work yet.
+- The house MCP's local memory file, %USERPROFILE%\antigravity\.fable-kitchen\memory\kit-memory.jsonl on the Alienware. Holds the notes that `memory_add` saves, and `memory_search` reads it. The kit asks ai-memory with a plain web request, which that server does not answer, so the repo's `.mcp.json` switches that call off. Shared memory through the kit does not work yet.
 - Claude Code's own per-project memory, under %USERPROFILE%\.claude\projects on each PC. It is that Claude's own space. Never read it to copy from it and never edit it.
 - Hermes's memories, under %LOCALAPPDATA%\hermes on the T5500, beside its SOUL.md. They are Hermes's own space.
 - Supermemory on the T5500. A third-party cloud store wired as a Claude Code MCP server there. Its status waits for Josh's word, so write nothing new to it.
@@ -24,7 +24,7 @@ Memory belongs to whoever wrote it (ruled by Josh, 2026-12-14). No agent edits, 
 
 - A ruling Josh gives: put his words in the pull request or the ticket report, so the head chef can record it in the project. Do not record it anywhere else as a ruling.
 - What your session did: write it in your own agent's note on your PC, and add one line to LOG.md in the drop box.
-- A reusable fact about the code or the house that holds no secret: send it through the house MCP's `memory_add`. The repo's `.mcp.json` runs the house MCP read-only for now. Until it is switched on, put such a fact in your session note.
+- A reusable fact about the code or the house that holds no secret: its home will be the house MCP's `memory_add`. That tool is off for now, because the repo's `.mcp.json` runs the house MCP read-only. Until it is switched on, put such a fact in your session note.
 - A lesson for the lanes: `docs/house/LESSONS.md` is its home. Change it by pull request, one numbered item, in the file's plain style.
 - A fact that already lives in a house doc or in `ops/fleet/fleet-map.json`: do not write it again. Link to it.
 
@@ -53,7 +53,7 @@ Memory belongs to whoever wrote it (ruled by Josh, 2026-12-14). No agent edits, 
 
 ## Known gaps, 2026-12-14
 
-- Shared memory through the kit does not work, because `memory_search` calls ai-memory in a way that server does not answer.
+- Shared memory through the kit does not work: the kit calls ai-memory in a way that server does not answer, so `.mcp.json` switches the call off.
 - ai-memory is wired into one harness only.
 - The T5500's claude-to-claude folder is not the shared drop box, and older files may assume it is.
 - Supermemory holds an unknown set of notes and waits for Josh's word.

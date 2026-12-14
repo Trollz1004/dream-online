@@ -76,8 +76,13 @@ test('CLAUDE.md and GEMINI.md import AGENTS.md on line two; skills start with fr
     assert.equal(lines[1], '@AGENTS.md');
   }
   for (const f of SKILLS) {
-    assert.ok(out.get(f).startsWith('---'));
-    assert.equal(out.get(f), house.skill.trimEnd() + '\n');
+    const lines = out.get(f).split('\n');
+    assert.equal(lines[0], '---');
+    const close = lines.indexOf('---', 1);
+    assert.ok(close > 1, 'front matter closes');
+    assert.match(lines[close + 1], /^<!-- Made by ops\/agents\/house-sync\.mjs/);
+    lines.splice(close + 1, 1);
+    assert.equal(lines.join('\n'), house.skill.trimEnd() + '\n');
   }
   assert.match(renderRepo('dream-online', house).get('.github/copilot-instructions.md'), /^<!-- Made by .*-->\n\n/);
 });
@@ -156,18 +161,20 @@ test('check enforces line budgets', () => {
 });
 
 test('lintText flags each of the ten ids and leaves the allowed samples alone', () => {
+  // Samples are joined from fragments so this file holds no banned term either.
   const user = 'x' + 'yz';
+  const loop = '127' + '.0.0.1';
   const samples = {
-    'retired-node': ['Sabretooth is down', 'host 192.168.0.8 here'],
-    'deleted-profile': ['NSFW' + '_BOTS', 'nsfw bots', 'NSFW-BOTS'],
+    'retired-node': ['Sabre' + 'tooth is down', 'host ' + ['192', '168', '0', '8'].join('.') + ' here'],
+    'deleted-profile': ['NSFW' + '_BOTS', 'nsfw' + ' bots', 'NSFW' + '-BOTS'],
     'old-drive': ['C:\\' + 'DREAM\\old'],
-    'stale-clone': ['clone DREAM-Engine now'],
-    'retired-tool': ['use Paperclip', 'Memmy lives'],
-    'old-name': ['call it JARVIS'],
-    'lapsed-domain': ['visit onlinerecycle.org'],
-    'typed-user-folder': [['C:', 'Users', user].join('\\'), 'D:/Users/' + user, '/Users/' + user, '/home/' + user],
-    'loopback-url': ['http://localhost:3000/x', 'curl 127.0.0.1:8080'],
-    'model-version': ['Opus 4', 'Sonnet5', 'Haiku 3', 'Mythos 2', 'Gemini 3', 'GPT-5'],
+    'stale-clone': ['clone DREAM-' + 'Engine now'],
+    'retired-tool': ['use Paper' + 'clip', 'Mem' + 'my lives'],
+    'old-name': ['call it JAR' + 'VIS'],
+    'lapsed-domain': ['visit onlinerecycle' + '.org'],
+    'typed-user-folder': [['C:', 'Users', user].join('\\'), 'D:/Us' + 'ers/' + user, '/Us' + 'ers/' + user, '/ho' + 'me/' + user],
+    'loopback-url': ['http://local' + 'host:3000/x', 'curl ' + loop + ':8080'],
+    'model-version': ['Opus' + ' 4', 'Sonnet' + '5', 'Haiku' + ' 3', 'Mythos' + ' 2', 'Gemini' + ' 3', 'GPT' + '-5'],
   };
   assert.deepEqual(Object.keys(samples).sort(), house.terms.map((t) => t.id).sort());
   for (const [id, lines] of Object.entries(samples)) {
@@ -189,6 +196,11 @@ test('lintText flags each of the ten ids and leaves the allowed samples alone', 
     'C:\\Users\\%USERNAME%\\x',
   ];
   for (const line of clean) assert.deepEqual(lintText(line, house.terms), [], line);
+});
+
+test('the terms list holds no banned term itself, so the whole source folder can be linted', () => {
+  const src = fs.readFileSync(path.join(here, 'house', 'retired-terms.mjs'), 'utf8');
+  assert.deepEqual(lintText(src, house.terms), []);
 });
 
 test('repoPaths picks real path tokens and ignores commands, flags, variables and routes', () => {
