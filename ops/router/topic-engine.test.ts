@@ -153,3 +153,27 @@ test('filters December 14 responses against published filenames and marked topic
   assert.equal(fs.readFileSync(file, 'utf8'), history + good.join('\n') + '\nlibrary kiosks\n');
   assert.deepEqual(result, {status:'ok', kept:3, dropped:rejected.length + 1});
 });
+
+test('fleet refill calls only the local Ollama socket with the house model', async t => {
+  const kitchenDir = fs.mkdtempSync(path.join(os.tmpdir(), 'local-topics-'));
+  t.after(() => fs.rmSync(kitchenDir, {recursive:true, force:true}));
+  const fileName = 'dateapp-topics.txt';
+  const topics = path.join(kitchenDir, 'orders', 'topics');
+  fs.mkdirSync(topics, {recursive:true});
+  fs.writeFileSync(path.join(topics, fileName), '');
+  const calls: string[] = [];
+  t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
+    calls.push(url + ' ' + JSON.parse(String(init.body)).model);
+    if (url.endsWith('/show')) return new Response(null, {status:404});
+    return Response.json({status:'success', response:''});
+  });
+  const options = {kitchenDir, fileName, titles:[]};
+  for (const model of ['other', 'fable-house:latest', 'joshlcoleman/Fable', '']) {
+    await assert.rejects(refillTopics({...options, model}), /Model refused/);
+  }
+  assert.deepEqual(calls, []);
+  assert.equal((await refillTopics(options)).status, 'ok');
+  const socket = ['127.0.0.1', 11434].join(':');
+  assert.deepEqual(calls, ['show', 'create', 'generate'].map(action =>
+    'http://' + socket + '/api/' + action + ' fable-house'));
+});

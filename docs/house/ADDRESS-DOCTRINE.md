@@ -29,16 +29,17 @@ Every service in the House has one canonical address. Plain sentences by design 
   - Obsidian MCP (`192.168.0.40:27200`)
   - Mission OS (`192.168.0.15:3130`)
   - Hermes API (`192.168.0.15:8643`)
-  - Ollama on Alienware and T5500 (`192.168.0.40:11434` and `192.168.0.15:11434`)
+  - Ollama on T5500 (`192.168.0.15:11434`)
 - Every `"lan-guarded"` service enforces two layers of protection:
   1. **Token authentication**: requires its configured token (`DREAM_ENGINE_TOKEN`, `HERMES_LEADGEN_TOKEN`, or `FLEET_SHARED_TOKEN`) verified with constant-time comparison before any state-changing, agent, proxy, or model-spend route runs.
   2. **Firewall allowlist**: `ops/fleet/firewall-allowlist.ps1` restricts inbound TCP traffic on LAN service ports to `-RemoteAddress 192.168.0.15,192.168.0.40,192.168.0.74`.
 
 ## 4. The `127.0.0.1` exception ("this machine only")
 
-- Only three services are marked `"this machine only"` with bind `"127.0.0.1"`:
+- Only four services are marked `"this machine only"` with bind `"127.0.0.1"`:
   - **Postgres** (port `5432`, bind `"127.0.0.1"`)
   - **Redis** (port `6379`, bind `"127.0.0.1"`)
   - **Obsidian Local REST API** (port `27123`, bind `"127.0.0.1"`)
-- These three services never bind `0.0.0.0` and never receive an inbound LAN firewall rule.
+  - **Ollama on Alienware** (port `11434`, bind `"127.0.0.1"`)
+- These four services never bind `0.0.0.0` and never receive an inbound LAN firewall rule.
 - A bare bind string `"127.0.0.1"` is allowed for a local socket bind override or an ephemeral test listener, while loopback reach URLs are blocked by `ops/hooks/secret-scan.mjs`.
