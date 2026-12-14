@@ -108,10 +108,10 @@ test("every service in fleet-map.json has all required fields and valid node/sco
   }
 });
 
-test('Postgres 5432, Redis 6379, and Obsidian REST 27123 are marked "this machine only" with bind "127.0.0.1"', () => {
+test('Alienware Ollama 11434, Postgres 5432, Redis 6379, and Obsidian REST 27123 are marked "this machine only" with bind "127.0.0.1"', () => {
   const localOnly = getServicesByScope("this machine only");
   const ports = localOnly.map((s) => s.port).sort((a, b) => a - b);
-  assert.deepEqual(ports, [5432, 6379, 27123, 27123]);
+  assert.deepEqual(ports, [5432, 6379, 11434, 27123, 27123]);
   for (const svc of localOnly) {
     assert.equal(svc.bind, "127.0.0.1", `${svc.id} must bind 127.0.0.1`);
     assert.equal(
@@ -581,6 +581,7 @@ test("fm1: bind and scope say what the map wants, reach, status and note say wha
   const map = loadFleetMap();
   assert.match(map.home, /one home/i);
   const localIds = [
+    "alienware-ollama",
     "alienware-obsidian-rest",
     "t5500-postgres",
     "t5500-redis",
@@ -595,7 +596,6 @@ test("fm1: bind and scope say what the map wants, reach, status and note say wha
     "alienware-obsidian-mcp",
     "mission-os",
     "hermes-api",
-    "alienware-ollama",
     "t5500-ollama",
   ];
   let byTask = 0;
