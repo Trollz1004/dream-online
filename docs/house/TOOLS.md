@@ -1,43 +1,68 @@
-# The tools of the House
+# TOOLS: skills, MCP servers and tools, and who may use which
 
-An index for any Claude or any builder reading this repository. Paths are relative to the repository root; everything listed is public and free of secrets.
+Last checked 2026-12-14. This page replaces the older game-era list. Trusted model names and tool gates live in `docs/house/TRUSTED-MODELS.md`; lanes live in `ops/router/lanes.json`. A line marked "(not verified 2026-12-14)" was not seen that day.
 
-## Rules and records
+## Skills
 
-- `docs/house/THE-HOUSE.md`: the House rules, the seats, the nodes.
-- `docs/house/LESSONS.md`: the lessons, for anyone.
-- `docs/house/DESIGN-SYSTEM.md`: the DREAM Space design system (palette, type, motion, parts, rules), the preset for every surface of the House.
-- `AGENTS.md`: the game repository's rulebook (lanes, architecture, design rules).
-- `docs/DREAM-DISPATCH.md`: the current objective and the dated handoff record.
-- `ops/node/JOURNAL.md`: the Alienware node's journal, newest entry first, in the form did, verified, blocked, next, commits.
-- `ops/node/runbook/ALIENWARE-NODE-RUNBOOK.md` and `ops/node/runbook/PROTECTED-CHANGELOG.md`: how the node runs and every edit to its protected files.
-- `docs/house/ai-studio-stages.json`: where each AI Studio app stands and what it waits on.
+- Verified 2026-12-14: Claude Code loads skills only from `.claude/skills` in the project, plus its user and plugin folders. Codex, the Gemini command line, Antigravity, Copilot and Freebuff all load the shared `.agents/skills` folder.
+- So a skill every harness needs is rendered into both folders by `ops/agents/house-sync.mjs`. The one source for the house skill and every agent file is `ops/agents/house`.
+- Method skills in `.agents/skills`: superpowers (spec, plan, test first, verify), brainstorming (compare designs before code), tdd and its alias test-driven-development (red, green, refactor), verification-before-completion (done means the real artifact was checked), agent-workflow (how the lanes hand work to each other), create-skills (author a skill for every harness), find-skills (find a skill before improvising).
+- Design skills: impeccable (design and polish interfaces), hallmark (new sites that look designed), openui (generative interfaces with OpenUI).
+- Locked skills, trusted three only per `docs/house/TRUSTED-MODELS.md`: reverse-engineer-anything and remake are in `.agents/skills`; so are the REA helper skills rea-analysis-optimization, rea-changelog-update, rea-ci-tests-audit and rea-tool-design. The research tools Agent-Reach and last30days are locked the same way and are not skills in this folder.
+- The rest: caveman (terse replies and session notes), i-have-adhd (outcome first, short, pick-up-cold), obsidian-save (session note in the vault), openviking (layered context index), seo (site audits), security-audit (code and service review), supabase (checkpoint backup layer), cli-anything and cli-anything-blender (text control of the engine and Blender).
+- The descriptions of obsidian-save and openviking still name Graphy, which is in no repo. Treat that part as stale.
+- Skills also exist under `ops/node/skills` and on each PC's user folder. The Alienware user folder holds about 35, some stale. Prefer the repo copy.
 
-## Specs (Spec Kit)
+## The house MCP server
 
-- `specs/000-alienware-node/`: the node itself.
-- `specs/001-world-bus-cross-eyed-slice/`: the world event bus and the first slice.
-- `specs/002-crowdfunding-demo/`, `specs/003-production-look/`, `specs/004-cloud-demo/`, `specs/005-tutorial-slice/`: the game's demo, look, cloud build and tutorial.
-- `specs/006-mission-control-jarvis/`: Mission Control with OPSis on the Echo Show, the validators, the watchdog rule, the date app's notification proof.
+- It is `ops/kit/server.mjs`, called kit. The repo's `.mcp.json` at the root starts it for Claude Code over standard input and output. It runs read-only through the variable KIT_READ_ONLY, which is on by default for now.
+- Its HTTP mode needs HOUSE_MCP_HTTP switched on and a key in HOUSE_MCP_KEY. It is off. The key is never written in any file.
+- Tools: house_index returns the house index. house_search searches house docs and standards. map_search finds code in a repo's code map. map_section returns one named section of a code map. skills_list lists skills in the repo and in the founder's OneDrive agency folder. skills_get reads one of them. memory_search searches memory (the shared server does not answer yet, so it uses the local file). memory_add saves a non-secret note and is blocked while read-only. role_get loads one role from the roster. method_get returns the method card `ops/kit/METHOD.md`. wheel_status counts tickets in the wheel's inbox. wheel_queue writes one ticket to the inbox and is blocked while read-only.
+- KIT_READ_ONLY is not in the copy of `ops/kit/server.mjs` this page was written against. It arrives with the same change as `.mcp.json` (not verified 2026-12-14).
 
-## Briefs and prompts for the other lanes
+## Other MCP servers in the house
 
-- `docs/handoffs/GEMINI-DREAM-ENGINE-2026-09-30.md`: the brief for DREAM Engine, DREAM World Server and DREAM Maker, built by Gemini in AI Studio.
-- `docs/handoffs/GEMINI-DREAM-ENGINE-SYSTEM-INSTRUCTIONS.md`: the system instruction saved into the AI Studio project.
-- `docs/handoffs/GEMINI-CHARACTER-DESIGN-2026-09-20.md`: the character design lane.
-- `docs/tech/engine-decision-2026-09-30-own-engine.md` and `docs/tech/engine-decision-2026-09-20.md`: why the House builds its own engine, and the Godot record it supersedes.
+By name, with what each is for. Which PC has which is in `docs/house/NODES.md`.
 
-## Scripts and services
+- ai-memory: the shared memory server on the T5500.
+- supermemory: a third-party cloud memory store. Write nothing new to it.
+- obsidian_antigravity: reaches an Obsidian vault.
+- rea: the reverse-engineering tool. Trusted three only.
+- playwright: drives a browser for page checks.
+- supabase, vercel: reach those services.
+- omniroute: reaches the model gateway on the T5500.
+- comfyui: image workflow generation.
+- blender, hyper3d: 3D work.
+- node_repl: a Node scratch session.
+- serena: code search. Installed, wired nowhere.
+- autonoma, brain-mcp, mission-mcp, antigravity-files, panel, MCP_DOCKER, browse, fable-orchestrator: purpose not verified 2026-12-14.
 
-- `ops/node/drift.cmd`: the founder's one command on the Alienware node (`drift`, `drift voice`, `drift duo`, `drift health`, `drift ground`, `drift jarvis`).
-- `ops/node/alienware-health.ps1` and `ops/node/dream-ground-truth.ps1`: the token-free health probe and the ground-truth checker, with Pester tests beside them.
-- `ops/node/backup-node.mjs`: the nightly backup of the game vault and the database, with tests.
-- `ops/t5500/`: the josh-proofed bootstrap for a fresh Windows marketing node (step-gated, resumable, sign-in gates, a Hermes profile as OPSis, a self-healing health task), with Pester tests.
-- `game/server/live-npc-lab/`: the Live NPC Lab (Node, zero dependencies, `npm test`).
-- `game/server/dreamops-bridge/`: the DreamOps Bridge, the only path from a proposal into the running world.
-- The earlier Godot reference slice is not in the current tree; the current engine is `src/engine/`.
-- `.github/workflows/`: the in-house DREAM Engine headless suite (`.github/workflows/engine-suite.yml`) and the Live NPC Lab checks. The public slice will be the in-house engine on dream-online.net.
+## Where each harness keeps its project MCP list
 
-## The connector
+- Claude Code: `.mcp.json` at the repo root.
+- Codex: `.codex/config.toml` under `[mcp_servers.NAME]`, for trusted projects only.
+- Gemini command line: `.gemini/settings.json` under `mcpServers`.
+- Antigravity: `.agents/mcp_config.json`.
+- Freebuff: `.agents/mcp.json`.
+- Only Claude Code's list is wired in this repo today.
 
-- `workers/claudes-house/`: the read-only "Claude's House" connector for claude.ai and Cowork, a Cloudflare Worker that serves these pages and records as tools, with no auth and no secrets, free for anyone to add or fork.
+## Token savers
+
+- Terse replies between agents: use the caveman skill.
+- The least-code ladder in the house skill comes from an open-source skill called Ponytail (MIT licence, github.com/DietrichGebert/ponytail). It is not installed here. An independent JetBrains test on 80 tasks measured about 15 percent less code and about 10 percent lower cost, well under its advertised figures, and found that its skill file did not switch itself on without a session-start hook.
+- Keep always-loaded files short and enable few plugins. Every enabled plugin, skill and MCP tool is paid for in every session. The T5500's Claude Code has 66 plugins enabled; that is the cost to avoid.
+
+## Checks an agent can run
+
+- `node ops/agents/house-sync.mjs check`: shows whether any rendered agent file has drifted from `ops/agents/house`.
+- `ops/hooks/index-paths.test.mjs`: proves every backticked path in the house index is tracked. Run it with `node --test`.
+- `ops/hooks/secret-scan.mjs`: the secret scan the pre-push hook runs. Turn the hook on with `npm run hooks:install`.
+- The Eyes gate, `ops/eyes/README.md`: screenshots a page and scores it against a reference. Run it with `npm run eyes`.
+- `ops/fleet/house-probe.ps1`: read-only status of the PCs and services from the fleet map. Run it on the Alienware.
+- The code map, `ops/codemap/build-codemap.mjs`: writes a map of one repo.
+
+## Retired or absent
+
+- The old agent-file renderer `ops/agents/render-agent-files.ps1` and drift check `ops/agents/check-agent-drift.ps1`: replaced by house-sync.
+- Paperclip: retired. Memmy: never installed. Graphy: named in old files, in no repo.
+- The Godot engine: not used. The engine is in-house, in `src/engine`, as `docs/tech/engine-decision-2026-09-30-own-engine.md` records.
