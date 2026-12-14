@@ -289,3 +289,13 @@ test('Finding 4.8: new branch with commits on origin/main skips those', () => {
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('only the bare Alienware Ollama check in the fleet map is local', () => {
+  const file = 'ops/fleet/fleet-map.json';
+  const address = ['127.0.0.1', '11434/api/tags'].join(':');
+  const line = '        "address": "' + address + '",';
+  assert.deepEqual(scanText(line, {file}), []);
+  assert.equal(scanText(line, {file: 'other.json'}).length, 1);
+  assert.equal(scanText(line.replace(address, 'http://' + address), {file}).length, 1);
+  assert.equal(scanText(line.replace('11434', '8080'), {file}).length, 1);
+});
