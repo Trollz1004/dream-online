@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Checks repo and node agent files against canonical Trollz1004 Spine rendered blocks.
+  Checks node agent files against canonical Trollz1004 Spine rendered blocks.
   Windows PowerShell 5.1 compatible. Read-only against agent files; writes status JSON unless -NoWriteStatus.
 #>
 [CmdletBinding()]
@@ -200,25 +200,6 @@ function Get-AgentDriftReport {
   $skippedPrivate = New-Object System.Collections.Generic.List[string]
   $driftedFiles = New-Object System.Collections.Generic.List[object]
 
-  if ($Scope -eq 'all' -or $Scope -eq 'repo') {
-    if (-not (Test-Path -LiteralPath $RepoRoot)) {
-      throw "RepoRoot not found: $RepoRoot"
-    }
-    $repoTargets = @(Get-RepoTargetFiles -TargetRepoRoot $RepoRoot)
-    foreach ($t in $repoTargets) {
-      $scanned++
-      $itemResult = Invoke-CheckTargetDrift -FilePath $t.FullPath -DisplayPath $t.RelPath -Kind $t.Kind -Ctx $ctx -RenderScope 'repo'
-      if ($itemResult.Status -eq 'skipped-private') {
-        $skippedPrivate.Add($itemResult.File)
-      } elseif ($itemResult.Status -eq 'drifted') {
-        $driftedFiles.Add([ordered]@{
-          file = $itemResult.File
-          reason = $itemResult.Reason
-        })
-      }
-    }
-  }
-
   if ($Scope -eq 'all' -or $Scope -eq 'node') {
     $nodeTargets = @(Get-NodeTargetFiles -TargetNode $Node -ProfileRoot $UserProfileRoot -LocalAppRoot $LocalAppDataRoot -FreebuffDir $FreebuffRoot -IncludeAbsentDirsForPreview $false)
     foreach ($t in $nodeTargets) {
@@ -306,6 +287,10 @@ function Write-AgentDriftStatus {
 }
 
 function Invoke-CheckAgentDriftMain {
+  if ($script:CheckScope -eq 'repo') {
+    Write-Output 'house-sync owns repo files now.'
+    return
+  }
   $report = Get-AgentDriftReport `
     -Node $script:CheckNode `
     -Scope $script:CheckScope `

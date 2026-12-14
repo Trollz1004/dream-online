@@ -79,7 +79,7 @@ function makeTempFixture() {
   return { root, repo, profile, localApp, freebuff, fakeToken };
 }
 
-test('render-agent-files.ps1 exists and passes PowerShell end-to-end JSON/TOML/YAML/MD + dry-run + secret-redaction checks', { skip: !PS_EXE }, () => {
+test('render-agent-files.ps1 exists and passes PowerShell end-to-end JSON/TOML/MD + dry-run + secret-redaction checks', { skip: !PS_EXE }, () => {
   assert.ok(fs.existsSync(SCRIPT_PATH));
   const fx = makeTempFixture();
   try {
@@ -112,7 +112,7 @@ test('render-agent-files.ps1 exists and passes PowerShell end-to-end JSON/TOML/Y
     assert.match(dryOut, /\[DRY RUN\]/);
     assert.equal(dryOut.includes(fx.fakeToken), false, 'Dry run must never print secret token');
     assert.equal(dryOut.includes(fx.profile), false, 'Dry run must normalize UserProfileRoot to %USERPROFILE%');
-    assert.match(dryOut, /\[SKIP private-project\].*CLAUDE\.md/);
+    assert.doesNotMatch(dryOut, /\[SKIP private-project\].*CLAUDE\.md/);
     const dryActionLines = dryOut.split(/\r?\n/).filter((l) => /^\[(DRY RUN|APPLY|SKIP)/.test(l));
     assert.equal(
       dryActionLines.some((l) => /hermes/i.test(l)),
@@ -151,7 +151,6 @@ test('render-agent-files.ps1 exists and passes PowerShell end-to-end JSON/TOML/Y
 
     // Every rendered JSON must parse cleanly in Node JSON.parse
     for (const jsonPath of [
-      path.join(fx.repo, '.agents', 'skills', 'demo', 'skill.json'),
       path.join(fx.profile, '.gemini', 'settings.json'),
       path.join(fx.profile, '.gemini', 'config', 'mcp_config.json'),
     ]) {
@@ -268,8 +267,8 @@ test('render-agent-files.ps1 renders boundary-stating GrinDroid notes, skips gen
       ],
       { encoding: 'utf8' },
     );
-    assert.match(withoutExplicit, /AGENTS\.md/);
-    assert.match(withoutExplicit, /\[SKIP private-project\].*CLAUDE\.md/);
+    assert.equal(withoutExplicit.trim(), 'house-sync owns repo files now.');
+    assert.doesNotMatch(withoutExplicit, /\[SKIP private-project\].*CLAUDE\.md/);
 
     // Reset AGENTS.md and force standalone fleet-map.json-only path via -SpineSourceRepo repo (no SPINE.md)
     fs.writeFileSync(path.join(repo, 'AGENTS.md'), `# Standalone\n${hr}\n${cb}\n`, 'utf8');
@@ -300,7 +299,8 @@ test('render-agent-files.ps1 renders boundary-stating GrinDroid notes, skips gen
       { encoding: 'utf8' },
     );
 
-    const renderedAgents = fs.readFileSync(path.join(repo, 'AGENTS.md'), 'utf8');
+    assert.equal(fs.readFileSync(path.join(repo, 'AGENTS.md'), 'utf8'), '# Standalone\n' + hr + '\n' + cb + '\n');
+    const renderedAgents = fs.readFileSync(path.join(freebuff, 'AGENTS.md'), 'utf8');
     assert.match(renderedAgents, /<!-- TROLLZ1004-SPINE:START -->/);
     assert.match(renderedAgents, /ADDRESS-DOCTRINE\.md, NODES\.md, PIPELINE\.md, TRUSTED-MODELS\.md, THE-HOUSE\.md/);
     assert.match(renderedAgents, /First read: the house index, https:\/\/github\.com\/Trollz1004\/dream-online\/blob\/main\/docs\/house\/INDEX\.md, then the newest rulings in the claude\.ai project Ai-Dream-Team as the index describes\./);
@@ -314,7 +314,7 @@ test('render-agent-files.ps1 renders boundary-stating GrinDroid notes, skips gen
     assert.match(fs.readFileSync(path.join(profile, '.claude', 'CLAUDE.md'), 'utf8'), /<!-- TROLLZ1004-SPINE:START -->/);
     assert.match(fs.readFileSync(path.join(freebuff, 'AGENTS.md'), 'utf8'), /<!-- TROLLZ1004-SPINE:START -->/);
 
-    assert.match(standaloneOut, /\[SKIP private-project\].*CLAUDE\.md/);
+    assert.doesNotMatch(standaloneOut, /\[SKIP private-project\].*CLAUDE\.md/);
     assert.equal(fs.readFileSync(path.join(localApp, 'hermes', 'ALIENWARE-SOUL.md'), 'utf8'), awSoulBefore);
     assert.equal(fs.readFileSync(path.join(localApp, 'hermes', 'SOUL.md'), 'utf8'), hermesSoulBefore);
     assert.equal(fs.readFileSync(path.join(localApp, 'hermes', 'profile.yaml'), 'utf8'), hermesProfileBefore);

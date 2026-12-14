@@ -91,14 +91,14 @@ Describe 'ops/agents/render-agent-files.ps1' {
     @(Get-ChildItem -Path $fx.FakeRepo -Recurse -Filter '*.bak-*').Count | Should Be 0
   }
 
-  It '-Apply renders MD, JSON, TOML, YAML cleanly, creates .bak-* backups, preserves outer text, and is idempotent' {
+  It '-Apply renders node MD, JSON, TOML and leaves repo YAML cleanly, creates .bak-* backups, preserves outer text, and is idempotent' {
     $base = Join-Path $TestDrive ([guid]::NewGuid().ToString('N'))
     $fx = New-FakeTestFixture -BaseDir $base
 
     & $scriptPath -Node alienware -Scope all -RepoRoot $fx.FakeRepo -SpineSourceRepo $repoRoot -UserProfileRoot $fx.FakeProfile -LocalAppDataRoot $fx.FakeLocalApp -FreebuffRoot $fx.FakeFreebuff -Apply | Out-Null
 
     # Backups created on initial write
-    (Get-ChildItem -Path $fx.FakeRepo -Filter 'AGENTS.md.bak-*').Count | Should Be 1
+    @(Get-ChildItem -Path $fx.FakeRepo -Filter 'AGENTS.md.bak-*').Count | Should Be 0
     (Get-ChildItem -Path (Join-Path $fx.FakeProfile '.gemini') -Filter 'settings.json.bak-*').Count | Should Be 1
 
     # Markdown invariants & outer text preserved
@@ -106,10 +106,11 @@ Describe 'ops/agents/render-agent-files.ps1' {
     $agentsText | Should Match 'Existing body line\.'
     $agentsText | Should Match '(?m)^- House rules:'
     $agentsText | Should Match '(?m)^- Current beats existing:'
+    $agentsText | Should Not Match 'TROLLZ1004-SPINE'
+    $agentsText = [System.IO.File]::ReadAllText((Join-Path $fx.FakeProfile '.codex\AGENTS.md'))
     $agentsText | Should Match '<!-- TROLLZ1004-SPINE:START -->'
     $agentsText | Should Match '<!-- TROLLZ1004-SPINE:END -->'
     $agentsText | Should Match '192\.168\.0\.40'
-    $agentsText | Should Match '192\.168\.0\.15'
     $agentsText | Should Match 'First read: the house index, https://github\.com/Trollz1004/dream-online/blob/main/docs/house/INDEX\.md'
     $agentsText | Should Match 'Funding comes first and game work is paused \(ruled 2026-11-13\)\.'
     $agentsText | Should Match 'The wheel: tickets in the \.fable-kitchen inbox on the Alienware; runner ops/router/inbox-runner\.ts in dream-online; lane rules in orders/RULES\.md in the kitchen\.'
@@ -140,11 +141,11 @@ Describe 'ops/agents/render-agent-files.ps1' {
     # YAML preserves existing keys
     $yamlText = [System.IO.File]::ReadAllText((Join-Path $fx.FakeRepo '.agents\skills\demo\agents\openai.yaml'))
     $yamlText | Should Match 'model: gpt-6-astra'
-    $yamlText | Should Match 'trollz1004_spine:'
+    $yamlText | Should Not Match 'trollz1004_spine:'
 
     # Excluded / vendored files untouched
     [System.IO.File]::ReadAllText((Join-Path $fx.FakeRepo '.agents\skills\hallmark\SKILL.md')) | Should Be "# Vendored Hallmark`n"
-    [System.IO.File]::ReadAllText((Join-Path $fx.FakeRepo '.agents\skills\hallmark\HOUSE-NOTE.md')) | Should Match 'TROLLZ1004-SPINE:START'
+    [System.IO.File]::ReadAllText((Join-Path $fx.FakeRepo '.agents\skills\hallmark\HOUSE-NOTE.md')) | Should Not Match 'TROLLZ1004-SPINE:START'
     [System.IO.File]::ReadAllText((Join-Path $fx.FakeRepo 'wrangler.toml')) | Should Be "name = `"worker`"`n"
     [System.IO.File]::ReadAllText((Join-Path $fx.FakeRepo 'docs\house\SPINE.md')) | Should Be "# House Spine`n"
 
@@ -169,8 +170,8 @@ Describe 'ops/agents/render-agent-files.ps1' {
 
     $out = (& $scriptPath -Node alienware -Scope all -RepoRoot $fx.FakeRepo -SpineSourceRepo $repoRoot -UserProfileRoot $fx.FakeProfile -LocalAppDataRoot $fx.FakeLocalApp -FreebuffRoot $fx.FakeFreebuff -Apply | Out-String)
 
-    $out | Should Match '\[SKIP private-project\].*nsfw-helper\\SOUL\.md'
-    $out | Should Match '\[SKIP private-project\].*CLAUDE\.md'
+    $out | Should Not Match '\[SKIP private-project\].*nsfw-helper\\SOUL\.md'
+    $out | Should Not Match '\[SKIP private-project\].*CLAUDE\.md'
     $out | Should Not Match 'hermes'
     [System.IO.File]::ReadAllText($repoClaude) | Should Be ("# Persona`nYou're **Mira** and rule this desk.`n")
     [System.IO.File]::ReadAllText((Join-Path $fx.FakeLocalApp 'hermes\SOUL.md')) | Should Be $soulBefore
@@ -232,7 +233,7 @@ Describe 'ops/agents/render-agent-files.ps1' {
     [System.IO.File]::ReadAllText($claudeNodeMd) | Should Match '<!-- TROLLZ1004-SPINE:START -->'
     [System.IO.File]::ReadAllText($freebuffAgents) | Should Match '<!-- TROLLZ1004-SPINE:START -->'
 
-    $out | Should Match '\[SKIP private-project\].*CLAUDE\.md'
+    $out | Should Not Match '\[SKIP private-project\].*CLAUDE\.md'
     $out | Should Not Match 'hermes'
     [System.IO.File]::ReadAllText($repoMiraPersona) | Should Be ("# Persona`nYou're **Mira** and rule this desk.`n")
     [System.IO.File]::ReadAllText($hermesAwSoul) | Should Be $awSoulText
@@ -291,29 +292,8 @@ Describe 'ops/agents/render-agent-files.ps1' {
     @(Get-ChildItem -Path $hermesDir -Recurse -Filter '*.bak-*').Count | Should Be 0
   }
 
-  It 'runs cleanly in a standalone repo holding only ops/fleet/fleet-map.json without docs/house/SPINE.md' {
-    $base = Join-Path $TestDrive ([guid]::NewGuid().ToString('N'))
-    $standaloneRepo = Join-Path $base 'standalone-ci-repo'
-    $emptyProfile = Join-Path $base 'EmptyProfile'
-    $emptyLocal = Join-Path $emptyProfile 'AppData\Local'
-    $emptyFreebuff = Join-Path $base 'empty-freebuff'
-    New-Item -ItemType Directory -Path (Join-Path $standaloneRepo 'ops\fleet') -Force | Out-Null
-    New-Item -ItemType Directory -Path $emptyLocal -Force | Out-Null
-    New-Item -ItemType Directory -Path $emptyFreebuff -Force | Out-Null
-
-    [System.IO.File]::Copy((Join-Path $repoRoot 'ops\fleet\fleet-map.json'), (Join-Path $standaloneRepo 'ops\fleet\fleet-map.json'), $true)
-    $agentsPath = Join-Path $standaloneRepo 'AGENTS.md'
-    Write-Utf8NoBom -Path $agentsPath -Text "# Standalone Repo`n"
-
-    # Without -SpineSourceRepo and isolated -UserProfileRoot (no DREAM-Engine-runner)
-    & $scriptPath -Node alienware -Scope repo -RepoRoot $standaloneRepo -UserProfileRoot $emptyProfile -LocalAppDataRoot $emptyLocal -FreebuffRoot $emptyFreebuff -Apply | Out-Null
-    [System.IO.File]::ReadAllText($agentsPath) | Should Match '<!-- TROLLZ1004-SPINE:START -->'
-
-    # Reset and verify explicit standalone source repo lacking docs/house/SPINE.md
-    Write-Utf8NoBom -Path $agentsPath -Text "# Standalone Repo`n"
-    & $scriptPath -Node alienware -Scope repo -RepoRoot $standaloneRepo -SpineSourceRepo $standaloneRepo -UserProfileRoot $emptyProfile -LocalAppDataRoot $emptyLocal -FreebuffRoot $emptyFreebuff -Apply | Out-Null
-    $rendered = [System.IO.File]::ReadAllText($agentsPath)
-    $rendered | Should Match '<!-- TROLLZ1004-SPINE:START -->'
-    $rendered | Should Match 'ADDRESS-DOCTRINE\.md, NODES\.md, PIPELINE\.md, TRUSTED-MODELS\.md, THE-HOUSE\.md'
+  It 'repo scope does nothing even with Apply' {
+    $out = & $scriptPath -Scope repo -RepoRoot $TestDrive -UserProfileRoot $TestDrive -LocalAppDataRoot $TestDrive -FreebuffRoot $TestDrive -Apply
+    $out | Should Be 'house-sync owns repo files now.'
   }
 }
