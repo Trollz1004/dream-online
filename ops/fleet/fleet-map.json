@@ -438,12 +438,13 @@
       "healthPath": "/api/tags",
       "expectedIdentity": "\"models\":[",
       "ownerLane": "local-inference",
-      "ownerTask": "no start step found",
-      "ownerTaskName": "no start step found",
+      "ownerTask": "DREAM-Alienware-BootAll",
+      "ownerTaskName": "DREAM-Alienware-BootAll",
       "status": "running (2026-12-14)",
       "reach": "local",
       "start": {
-        "none": "No scheduled task, Run key or Startup folder entry on the Alienware names this port, and boot-alienware-services.ps1, which the task runs from %USERPROFILE%\\antigravity\\DREAM-Engine-runner\\ops\\node, starts nothing for it. No scheduled task, Run key or Startup folder entry on the Alienware starts Ollama."
+        "task": "DREAM-Alienware-BootAll",
+        "runs": "ops/node/boot-alienware-services.ps1 starts ollama serve hidden with its default local bind when nothing listens on port 11434."
       },
       "check": {
         "address": "127.0.0.1:11434/api/tags",

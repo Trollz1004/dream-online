@@ -101,6 +101,31 @@ function Get-InboxRunnerProcessCount {
 
 # Panda Router: if /health does not answer, start the scheduled task. Never a second copy by hand: the task is the only
 # launcher, and a task that is already running (MultipleInstances IgnoreNew) is left alone.
+function Start-OllamaProcess([System.Diagnostics.ProcessStartInfo]$Info) {
+    [System.Diagnostics.Process]::Start($Info).Dispose()
+}
+
+function Invoke-OllamaCheck {
+    if (Get-NetTCPConnection -LocalPort 11434 -State Listen -ErrorAction SilentlyContinue) { return $false }
+
+    $info = New-Object System.Diagnostics.ProcessStartInfo
+    $installed = Join-Path $env:LOCALAPPDATA 'Programs\Ollama\ollama.exe'
+    $info.FileName = if (Test-Path -LiteralPath $installed) { $installed } else { 'ollama.exe' }
+    $info.Arguments = 'serve'
+    $info.UseShellExecute = $false
+    $info.CreateNoWindow = $true
+    # Keep the default local bind even if the parent has a host override.
+    $info.EnvironmentVariables.Remove('OLLAMA_HOST')
+    try {
+        Start-OllamaProcess $info
+        Write-BootLog "Ollama" "port 11434 not listening"
+        return $true
+    } catch {
+        Write-Warning "Could not start Ollama on port 11434."
+        return $false
+    }
+}
+
 function Invoke-PandaRouterCheck {
     if (Test-HttpOk $pandaRouterHealthUrl) { return $false }
     $state = Get-DreamTaskState $pandaRouterTask
@@ -293,6 +318,7 @@ function Invoke-BootAll {
     }
 
     # 8. Panda Router (:8765), inbox runner, Swarm Command (:8000), and Fleet Status (:9165)
+    Invoke-OllamaCheck | Out-Null
     Invoke-PandaRouterCheck | Out-Null
     Invoke-InboxRunnerCheck | Out-Null
     Invoke-SwarmCommandCheck | Out-Null
