@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { getNodeHost, loadFleetMap } from '../fleet/fleet-map.mjs';
 import {
   mapSearch,
   mapSection,
@@ -624,9 +625,9 @@ test('wheel_queue writes UTF-8 without BOM through a staging file and move, and 
   }
 });
 
-test('HTTP transport refuses to start without HOUSE_MCP_KEY, binds Alienware house address from fleet-map.json, and returns 401 on wrong key', async () => {
-  const bindHost = resolveHttpBindHost();
-  assert.equal(bindHost, '192.168.0.40');
+test('HTTP transport refuses to start without HOUSE_MCP_KEY, resolves the Alienware address from fleet-map.json, and returns 401 on wrong key', async (t) => {
+  const bindHost = getNodeHost('alienware', loadFleetMap());
+  assert.equal(resolveHttpBindHost({ env: {} }), bindHost);
   assert.throws(() => resolveHttpBindHost({ host: '0.0.0.0' }), /never all interfaces|Refused/i);
 
   await assert.rejects(
@@ -635,6 +636,13 @@ test('HTTP transport refuses to start without HOUSE_MCP_KEY, binds Alienware hou
   );
 
   const testKey = 'house-mcp-stage1-test-key-987654321';
+  // Check the requested host, then bind only this test socket on the runner.
+  const testHost = '127.0.0.1';
+  const listen = http.Server.prototype.listen;
+  t.mock.method(http.Server.prototype, 'listen', function (port, host) {
+    assert.equal(host, bindHost);
+    return listen.call(this, port, testHost);
+  }, { times: 1 });
   const fx = makeTempFixture();
   let handle;
   try {
@@ -648,9 +656,10 @@ test('HTTP transport refuses to start without HOUSE_MCP_KEY, binds Alienware hou
       aiMemoryUrl: '',
     });
 
-    assert.equal(handle.host, '192.168.0.40');
+    assert.equal(handle.host, bindHost);
+    assert.equal(handle.server.address().address, testHost);
     assert.ok(handle.port > 0);
-    const endpoint = `http://${handle.host}:${handle.port}/mcp`;
+    const endpoint = `http://${testHost}:${handle.port}/mcp`;
 
     const noAuthRes = await fetch(endpoint, {
       method: 'POST',
