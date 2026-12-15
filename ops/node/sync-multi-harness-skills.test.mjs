@@ -10,6 +10,20 @@ import retiredTerms from '../agents/house/retired-terms.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPT = path.join(HERE, 'sync-multi-harness-skills.mjs');
 
+test('a linked skills directory cannot redirect writes to the user folder', (t) => {
+  const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'skill-link-'));
+  t.after(() => fs.rmSync(sandbox, { recursive: true, force: true }));
+  const repo = path.join(sandbox, 'repo');
+  const user = path.join(sandbox, 'user');
+  fs.mkdirSync(path.join(repo, '.agents'), { recursive: true });
+  fs.mkdirSync(user);
+  fs.symlinkSync(user, path.join(repo, '.agents', 'skills'), 'junction');
+  assert.throws(() => execFileSync(process.execPath, [SCRIPT, '--root', repo], {
+    stdio: 'pipe', env: { ...process.env, HOME: user, USERPROFILE: user },
+  }), /Refusing linked skill path/);
+  assert.deepEqual(fs.readdirSync(user), []);
+});
+
 const GUARD_SOURCE = `
 import fs from 'node:fs';
 import path from 'node:path';
