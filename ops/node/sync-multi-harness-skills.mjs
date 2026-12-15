@@ -185,7 +185,21 @@ const ROOTS = [
   path.join(REPO_ROOT, 'ops/node/skills'),
 ];
 
+// Recursive mkdir follows junctions, so inspect existing parents before creating anything.
+function checkSkillPath(target) {
+  let current = REPO_ROOT;
+  for (const part of path.relative(REPO_ROOT, target).split(path.sep)) {
+    current = path.join(current, part);
+    const entry = fs.lstatSync(current, { throwIfNoEntry: false });
+    if (!entry) return;
+    if (entry.isSymbolicLink() || (entry.isFile() && entry.nlink > 1)) {
+      throw new Error('Refusing linked skill path: ' + path.relative(REPO_ROOT, current));
+    }
+  }
+}
+
 function writeFileIfChanged(filePath, newContent) {
+  checkSkillPath(filePath);
   const normalizedNew = newContent.replace(/\r\n/g, '\n');
   if (fs.existsSync(filePath)) {
     const existingRaw = fs.readFileSync(filePath, 'utf8');
@@ -206,13 +220,13 @@ function writeFileIfChanged(filePath, newContent) {
 let updatedCount = 0;
 
 for (const root of ROOTS) {
-  fs.mkdirSync(root, { recursive: true });
   for (const skill of SKILLS) {
     if (skill.description.includes('\\')) {
       throw new Error(`Backslash found in description for ${skill.name}`);
     }
     const skillDir = path.join(root, skill.name);
     const agentsDir = path.join(skillDir, 'agents');
+    checkSkillPath(agentsDir);
     fs.mkdirSync(agentsDir, { recursive: true });
 
     const skillMd = `---
