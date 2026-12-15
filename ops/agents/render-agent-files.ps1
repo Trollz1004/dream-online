@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Renders canonical Trollz1004 Spine managed blocks across repo and node agent files.
+  Renders canonical Trollz1004 Spine managed blocks across node agent files.
   Windows PowerShell 5.1 compatible. Defaults to [DRY RUN] unless -Apply is passed.
 #>
 [CmdletBinding()]
@@ -819,78 +819,6 @@ function Invoke-RenderTargetFile {
   return [PSCustomObject]@{ Path = $portablePath; Action = 'applied'; Changed = $true; Messages = $msgs }
 }
 
-function Get-RepoTargetFiles {
-  param([string]$TargetRepoRoot)
-  $rootResolved = (Resolve-Path -LiteralPath $TargetRepoRoot).Path
-  $skipDirs = @('.git', 'node_modules', '.venv', 'archive', 'dist', 'build', 'coverage', '.next', '.turbo')
-  $skipFiles = @('wrangler.toml', 'pyproject.toml', 'Cargo.toml', 'package.json', 'package-lock.json', 'tsconfig.json')
-  $vendoredRel = @(
-    '.agents/skills/hallmark/SKILL.md',
-    '.agents/skills/hallmark/agents/openai.yaml',
-    '.agents/skills/impeccable/SKILL.md',
-    '.agents/skills/impeccable/agents/openai.yaml',
-    '.agents/skills/security-audit/SKILL.md',
-    '.agents/skills/microsoft-foundry/SKILL.md',
-    '.agents/skills/microsoft-foundry/agents/openai.yaml'
-  )
-  $explicitRel = @(
-    'AGENTS.md',
-    'AGENT.md',
-    'CLAUDE.md',
-    'GEMINI.md',
-    'CODEX.md',
-    'OPENCODE.md',
-    'GROK.md',
-    'GEMINI_SOUL.md',
-    'SOUL.md',
-    'hermes/AGENTS.md',
-    'hermes/CLAUDE.md',
-    'hermes/GEMINI.md',
-    'ops/t5500/AGENTS.t5500.md'
-  )
-
-  $results = New-Object System.Collections.Generic.List[object]
-  $stack = New-Object System.Collections.Generic.Stack[string]
-  $stack.Push('')
-
-  while ($stack.Count -gt 0) {
-    $relDir = $stack.Pop()
-    $absDir = if ([string]::IsNullOrEmpty($relDir)) { $rootResolved } else { Join-Path $rootResolved ($relDir.Replace('/', '\')) }
-    if (-not (Test-Path -LiteralPath $absDir)) { continue }
-
-    $items = Get-ChildItem -LiteralPath $absDir -Force -ErrorAction SilentlyContinue
-    foreach ($item in $items) {
-      $relPath = if ([string]::IsNullOrEmpty($relDir)) { $item.Name } else { "$relDir/$($item.Name)" }
-      if ($item.PSIsContainer) {
-        if ($skipDirs -contains $item.Name) { continue }
-        if ($relPath -eq 'docs/house' -or $relPath -eq 'docs/standards/backups-full-context' -or $relPath -eq 'tests/fixtures') { continue }
-        $stack.Push($relPath)
-      } else {
-        if ($skipFiles -contains $item.Name) { continue }
-        if ($item.Name -like '*.bak-*') { continue }
-        if ($vendoredRel -contains $relPath) { continue }
-
-        $kind = $null
-        if (($explicitRel -contains $relPath) -or ($item.Name -like '*SOUL*.md') -or ($item.Name -eq 'SKILL.md') -or ($item.Name -eq 'HOUSE-NOTE.md')) {
-          $kind = 'md'
-        } elseif ($item.Name -eq 'skill.json') {
-          $kind = 'json'
-        } elseif ($item.Name -eq 'gemini.toml' -or ($relPath -match '^\.codex/[^/]+\.toml$')) {
-          $kind = 'toml'
-        } elseif ($item.Name -eq 'openai.yaml' -or $item.Name -eq 'agents.yaml') {
-          $kind = 'yaml'
-        }
-
-        if ($kind) {
-          $results.Add([PSCustomObject]@{ FullPath = $item.FullName; RelPath = $relPath; Kind = $kind })
-        }
-      }
-    }
-  }
-
-  return @($results | Sort-Object RelPath)
-}
-
 function Get-NodeTargetFiles {
   param(
     [ValidateSet('alienware', 't5500')]
@@ -958,27 +886,15 @@ function Get-NodeTargetFiles {
 }
 
 function Invoke-RenderAgentFilesMain {
+  if ($Scope -eq 'repo') {
+    Write-Output 'house-sync owns repo files now.'
+    return
+  }
   $resolvedSpineRepo = Resolve-SpineSourceRepoPath -Explicit $SpineSourceRepo -TargetRepo $RepoRoot -ProfileRoot $UserProfileRoot
   $repoName = if (Test-Path -LiteralPath $RepoRoot) { Resolve-CanonicalRepoName -TargetRepo $RepoRoot } else { 'dream-online' }
   $ctx = Get-SpineContext -SourceRepo $resolvedSpineRepo -TargetNode $Node -TargetRepoName $repoName
 
   $stats = @{ Scanned = 0; Changed = 0; Applied = 0; SkippedPrivate = 0; Unchanged = 0 }
-
-  if ($Scope -eq 'all' -or $Scope -eq 'repo') {
-    if (-not (Test-Path -LiteralPath $RepoRoot)) {
-      throw "RepoRoot not found: $RepoRoot"
-    }
-    $repoTargets = @(Get-RepoTargetFiles -TargetRepoRoot $RepoRoot)
-    foreach ($t in $repoTargets) {
-      $stats.Scanned++
-      $res = Invoke-RenderTargetFile -FilePath $t.FullPath -Kind $t.Kind -Ctx $ctx -RenderScope 'repo' -IsApply ([bool]$Apply)
-      foreach ($m in $res.Messages) { Write-Output $m }
-      if ($res.Action -eq 'skipped-private') { $stats.SkippedPrivate++ }
-      elseif ($res.Action -eq 'unchanged') { $stats.Unchanged++ }
-      elseif ($res.Action -eq 'applied') { $stats.Changed++; $stats.Applied++ }
-      else { $stats.Changed++ }
-    }
-  }
 
   if ($Scope -eq 'all' -or $Scope -eq 'node') {
     if ($Node -eq 't5500' -and -not $RemoteExecuted) {

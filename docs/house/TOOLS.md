@@ -54,7 +54,7 @@ By name, with what each is for. Which PC has which is in `docs/house/NODES.md`.
 ## Checks an agent can run
 
 - `node ops/agents/house-sync.mjs check`: shows whether any rendered agent file has drifted from `ops/agents/house`. `npm test` runs the same check.
-- `ops/agents/check-agent-drift.ps1`: the older check for the stamped block that skill files and the agent files on each PC still carry. The Alienware boot script runs it. It reports a house-sync file as clean.
+- The Alienware boot script runs `ops/agents/check-agent-drift.ps1` to check PC agent files. Its companion `ops/agents/render-agent-files.ps1` renders those files. Both tools limit node and all scopes to PC files. Repo scope prints a house-sync notice and exits.
 - `ops/hooks/index-paths.test.mjs`: proves every backticked path in the house index is tracked. Run it with `node --test`.
 - `ops/hooks/secret-scan.mjs`: the secret scan the pre-push hook runs. Turn the hook on with `npm run hooks:install`.
 - The Eyes gate, `ops/eyes/README.md`: screenshots a page and scores it against a reference. Run it with `npm run eyes`.
@@ -63,7 +63,6 @@ By name, with what each is for. Which PC has which is in `docs/house/NODES.md`.
 
 ## Retired or absent
 
-- The older renderer `ops/agents/render-agent-files.ps1` is not retired yet: it still stamps the older block into skill files and into agent files on the PCs, and it skips every file made by house-sync. It retires when a ticket has stripped that block.
 - Paperclip: retired. Memmy: never installed. Graphy: named in old files, in no repo.
 - stop-slop and humanizer: the go gate names both as passes for public text. No skill file with either name was found in this repo or on the Alienware on 2026-12-14. Until one exists, a lane follows the least-words rule in the house skill, and the judge reads the text before it merges.
 - The Godot engine: not used. The engine is in-house, in `src/engine`, as `docs/tech/engine-decision-2026-09-30-own-engine.md` records.

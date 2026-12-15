@@ -199,7 +199,7 @@ test('render refuses to write through a link, and an option with no value is an 
   const root = tmp('link');
   const outside = tmp('outside');
   try {
-    fs.symlinkSync(outside, path.join(root, '.claude'), 'dir');
+    fs.symlinkSync(outside, path.join(root, '.claude'), process.platform === 'win32' ? 'junction' : 'dir');
     assert.throws(
       () => execFileSync(process.execPath, [SCRIPT, 'render', '--repo', 'dream-intake', '--root', root, '--apply'], { stdio: 'pipe' }),
       (e) => e.status === 1 && /refusing to write through a link/.test(String(e.stderr)),

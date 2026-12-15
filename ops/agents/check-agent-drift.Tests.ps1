@@ -78,8 +78,8 @@ Describe 'ops/agents/check-agent-drift.ps1' {
     $out = (& $driftScript -Node alienware -Scope all -RepoRoot $fx.FakeRepo -SpineSourceRepo $repoRoot -UserProfileRoot $fx.FakeProfile -LocalAppDataRoot $fx.FakeLocalApp -FreebuffRoot $fx.FakeFreebuff -StatusJsonPath $fx.StatusPath | Out-String)
     $LASTEXITCODE | Should Be 0
     $out | Should Match 'light=green'
-    $out | Should Match 'skippedPrivate=1'
-    $out | Should Match '\[SKIP private-project\].*CLAUDE\.md'
+    $out | Should Match 'skippedPrivate=0'
+    $out | Should Not Match '\[SKIP private-project\].*CLAUDE\.md'
     $out | Should Not Match 'hermes|ALIENWARE-SOUL\.md|profile\.yaml|profiles'
 
     $bytes = [System.IO.File]::ReadAllBytes($fx.StatusPath)
@@ -98,13 +98,13 @@ Describe 'ops/agents/check-agent-drift.ps1' {
 
     & $renderScript -Node alienware -Scope all -RepoRoot $fx.FakeRepo -SpineSourceRepo $repoRoot -UserProfileRoot $fx.FakeProfile -LocalAppDataRoot $fx.FakeLocalApp -FreebuffRoot $fx.FakeFreebuff -Apply | Out-Null
 
-    $skillJsonPath = Join-Path $fx.FakeRepo '.agents\skills\demo\skill.json'
-    Write-Utf8NoBom -Path $skillJsonPath -Text "{`n  `"house_rules`": `"docs/house/HOUSE-MOTION-RULE.md`",`n  `"name`": `"demo`"`n}`n"
+    $settingsPath = Join-Path $fx.FakeProfile '.gemini\settings.json'
+    Write-Utf8NoBom -Path $settingsPath -Text "{`n  `"house_rules`": `"docs/house/HOUSE-MOTION-RULE.md`",`n  `"name`": `"demo`"`n}`n"
 
     $out = (& $driftScript -Node alienware -Scope all -RepoRoot $fx.FakeRepo -SpineSourceRepo $repoRoot -UserProfileRoot $fx.FakeProfile -LocalAppDataRoot $fx.FakeLocalApp -FreebuffRoot $fx.FakeFreebuff -StatusJsonPath $fx.StatusPath -SoftExit | Out-String)
     $LASTEXITCODE | Should Be 0
     $out | Should Match 'light=amber'
-    $out | Should Match '\.agents/skills/demo/skill\.json'
+    $out | Should Match '\.gemini\\settings\.json'
 
     $rawJson = [System.IO.File]::ReadAllText($fx.StatusPath)
     $rawJson | Should Match '"driftedFiles"\s*:\s*\['
@@ -113,7 +113,7 @@ Describe 'ops/agents/check-agent-drift.ps1' {
     $parsed.light | Should Be 'amber'
     $parsed.driftedCount | Should Be 1
     @($parsed.driftedFiles).Count | Should Be 1
-    @($parsed.driftedFiles)[0].file | Should Be '.agents/skills/demo/skill.json'
+    @($parsed.driftedFiles)[0].file | Should Be '%USERPROFILE%\.gemini\settings.json'
     @($parsed.driftedFiles)[0].reason | Should Be 'missing-block'
   }
 
@@ -127,7 +127,7 @@ Describe 'ops/agents/check-agent-drift.ps1' {
     $hermesPrivateBefore = [System.IO.File]::ReadAllText((Join-Path $fx.FakeLocalApp 'hermes\SOUL.md'))
     Remove-Item -LiteralPath (Join-Path $fx.FakeProfile '.codex\AGENTS.md') -Force
     Write-Utf8NoBom -Path (Join-Path $fx.FakeProfile '.claude\CLAUDE.md') -Text "# Claude bare`n"
-    $agentsPath = Join-Path $fx.FakeRepo 'AGENTS.md'
+    $agentsPath = Join-Path $fx.FakeProfile '.gemini\GEMINI.md'
     $staleAgents = ([System.IO.File]::ReadAllText($agentsPath)).Replace('192.168.0.40', '192.168.0.99')
     Write-Utf8NoBom -Path $agentsPath -Text $staleAgents
 
@@ -144,7 +144,7 @@ Describe 'ops/agents/check-agent-drift.ps1' {
     $parsed.driftedCount | Should Be 3
     ($parsed.driftedFiles | Where-Object { $_.file -eq '%USERPROFILE%\.codex\AGENTS.md' }).reason | Should Be 'missing'
     ($parsed.driftedFiles | Where-Object { $_.file -eq '%USERPROFILE%\.claude\CLAUDE.md' }).reason | Should Be 'missing-block'
-    ($parsed.driftedFiles | Where-Object { $_.file -eq 'AGENTS.md' }).reason | Should Be 'drifted'
+    ($parsed.driftedFiles | Where-Object { $_.file -eq '%USERPROFILE%\.gemini\GEMINI.md' }).reason | Should Be 'drifted'
   }
 
   It 'supports -NoRun dot-sourcing and checks -Node t5500 -Scope node locally without ssh' {
@@ -170,8 +170,8 @@ Describe 'ops/agents/check-agent-drift.ps1' {
     $LASTEXITCODE | Should Be 0
     $awOut | Should Match 'light=green'
     $awOut | Should Match 'drifted=0'
-    $awOut | Should Match 'skippedPrivate=1'
-    $awOut | Should Match '\[SKIP private-project\].*CLAUDE\.md'
+    $awOut | Should Match 'skippedPrivate=0'
+    $awOut | Should Not Match '\[SKIP private-project\].*CLAUDE\.md'
     $awOut | Should Not Match 'hermes|ALIENWARE-SOUL\.md|profile\.yaml|profiles'
 
     . $driftScript -NoRun

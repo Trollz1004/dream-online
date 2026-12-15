@@ -205,65 +205,8 @@ const ROOTS = REPO_ONLY
       path.join(process.env.USERPROFILE || '%USERPROFILE%', '.claude/skills'),
     ];
 
-function extractManagedMarkerBlock(text, startMarker, endMarker) {
-  const norm = text.replace(/\r\n/g, '\n');
-  const s = norm.indexOf(startMarker);
-  const e = norm.indexOf(endMarker);
-  if (s !== -1 && e > s) {
-    return norm.slice(s, e + endMarker.length);
-  }
-  return '';
-}
-
-function mergePreservingManagedBlock(filePath, newContent) {
-  const normalizedNew = newContent.replace(/\r\n/g, '\n');
-  if (!fs.existsSync(filePath)) return normalizedNew;
-
-  const existingRaw = fs.readFileSync(filePath, 'utf8');
-  const ext = path.extname(filePath).toLowerCase();
-
-  if (ext === '.md') {
-    const existingBlock = extractManagedMarkerBlock(
-      existingRaw,
-      '<!-- TROLLZ1004-SPINE:START -->',
-      '<!-- TROLLZ1004-SPINE:END -->',
-    );
-    if (existingBlock && !normalizedNew.includes('<!-- TROLLZ1004-SPINE:START -->')) {
-      return normalizedNew.trimEnd() + '\n\n' + existingBlock + '\n';
-    }
-  } else if (ext === '.toml' || ext === '.yaml' || ext === '.yml') {
-    const existingBlock = extractManagedMarkerBlock(
-      existingRaw,
-      '# --- TROLLZ1004-SPINE:START ---',
-      '# --- TROLLZ1004-SPINE:END ---',
-    );
-    if (existingBlock && !normalizedNew.includes('# --- TROLLZ1004-SPINE:START ---')) {
-      return normalizedNew.trimEnd() + '\n\n' + existingBlock + '\n';
-    }
-  } else if (ext === '.json') {
-    try {
-      const existingObj = JSON.parse(existingRaw);
-      const nextObj = JSON.parse(normalizedNew);
-      if (existingObj && typeof existingObj === 'object' && Object.hasOwn(existingObj, 'trollz1004_spine')) {
-        if (Object.hasOwn(existingObj, '_trollz1004_spine_start')) {
-          nextObj._trollz1004_spine_start = existingObj._trollz1004_spine_start;
-        }
-        nextObj.trollz1004_spine = existingObj.trollz1004_spine;
-        if (Object.hasOwn(existingObj, '_trollz1004_spine_end')) {
-          nextObj._trollz1004_spine_end = existingObj._trollz1004_spine_end;
-        }
-        return JSON.stringify(nextObj, null, 2) + '\n';
-      }
-    } catch {
-      // Keep generated JSON if existing file is invalid
-    }
-  }
-
-  return normalizedNew;
-}
-
 function writeFileIfChanged(filePath, newContent) {
-  const normalizedNew = mergePreservingManagedBlock(filePath, newContent);
+  const normalizedNew = newContent.replace(/\r\n/g, '\n');
   if (fs.existsSync(filePath)) {
     const existingRaw = fs.readFileSync(filePath, 'utf8');
     const normalizedExisting = existingRaw.replace(/\r\n/g, '\n');
