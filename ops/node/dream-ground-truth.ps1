@@ -251,8 +251,8 @@ function Invoke-GroundTruth {
   $pairs = @(
     @{ Name = 'drift.cmd copies'; A = (Join-Path $script:Repo 'ops\node\drift.cmd')
        B = (Join-Path $env:USERPROFILE '.local\bin\drift.cmd') },
-    @{ Name = 'launch skill copies'; A = (Join-Path $script:Repo 'ops\node\skills\alienware-node\SKILL.md')
-       B = (Join-Path $env:USERPROFILE '.claude\skills\alienware-node\SKILL.md') }
+    @{ Name = 'house skill copies'; A = (Join-Path $script:Repo '.agents\skills\house\SKILL.md')
+       B = (Join-Path $script:Repo '.claude\skills\house\SKILL.md') }
   )
   foreach ($pair in $pairs) {
     if (Test-CopiesInSync -First $pair.A -Second $pair.B) {

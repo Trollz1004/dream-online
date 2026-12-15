@@ -2,8 +2,8 @@
 rem =======================================================================
 rem  drift - Joshua's one way in on the Alienware node.   updated 2026-09-19b
 rem
-rem  Brings the DREAM stack up AND opens real Claude with the alienware-node
-rem  launch skill loaded. It is never a wrapper around Claude: the last line
+rem  Brings the DREAM stack up AND opens real Claude with the house
+rem  skill (.agents/skills/house) loaded. It is never a wrapper around Claude: the last line
 rem  is Joshua's own claude command with only the quoted prompt appended.
 rem
 rem  DO NOT RENAME THIS FILE. Standing rule, same word on every node.
@@ -112,7 +112,7 @@ set "HEALTHARGS=-NoHeal -Verbose"
 goto :health
 
 :claude
-claude "/alienware-node"
+claude "/house"
 exit /b %ERRORLEVEL%
 
 :health
@@ -179,7 +179,7 @@ exit /b 0
 
 :usage
 echo.
-echo   drift          stack up, then Claude with /alienware-node
+echo   drift          stack up, then Claude with /house
 echo   drift bare     Claude only
 echo   drift house    stack up, then the health table
 echo   drift health   run the health probe now

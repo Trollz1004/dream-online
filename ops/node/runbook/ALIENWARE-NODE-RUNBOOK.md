@@ -1,6 +1,6 @@
 # ALIENWARE NODE RUNBOOK
 
-Written by Claude Fable 5.1, the Claude judge lane on this node, on 2026-09-19, from the brief Joshua handed over. This is the only runbook for this box. If a doc, a skill or a dashboard disagrees with it, this wins and that gets fixed. The launch skill for Claude is `~/.claude/skills/alienware-node/SKILL.md`, with its tracked copy at `ops/node/skills/alienware-node/SKILL.md`. Every fact here was checked on the box on 2026-09-19 unless it says otherwise.
+Written by Claude Fable 5.1, the Claude judge lane on this node, on 2026-09-19, from the brief Joshua handed over. This is the only runbook for this box. If a doc, a skill or a dashboard disagrees with it, this wins and that gets fixed. The older launch skill was archived to `archive/2026-12-14-skills/alienware-node/SKILL.md` and replaced by `docs/house/NODES.md` and `.agents/skills/house`. Every fact here was checked on the box on 2026-09-19 unless it says otherwise.
 
 > **Node map, Joshua 2026-12-10: this wins over every older line below.** The T5500 (address `T5500_HOST` in the node env file) is the production node for the live domains and the date app. This Alienware node (address `ALIENWARE_HOST` in the node env file) is the workshop and hosts Mission Control (JARVIS/OPSIS :9150). The earlier second PC, called Sabretooth at 192.168.0.8, is dead and nothing carries that name any more: no probes, no SSH, no OmniRoute or JARVIS calls go to that address. The studio PC is STUDIO-4070TI (Intel Core i9-11900K, RTX 4070 Ti, 64 GB RAM, 2 TB M.2, 192.168.0.74 in `ops/fleet/fleet-map.json`). The full map is in `AGENTS.md`.
 
@@ -38,7 +38,7 @@ Other scheduled tasks on the box that are not ours: three Hermes gateway tasks a
 
 ## 3. Commands
 
-- `drift` makes sure the one stack supervisor is running, then opens Claude with the `alienware-node` skill loaded. The last line is `claude "/alienware-node"`: Joshua's own command on this box with only the quoted prompt added, and no permission flags added or removed.
+- `drift` makes sure the one stack supervisor is running, then opens Claude with the `house` skill (`.agents/skills/house`) loaded. The last line is `claude "/house"`: Joshua's own command on this box with only the quoted prompt added, and no permission flags added or removed.
 - `drift bare` opens Claude only and touches nothing.
 - `drift house` makes sure the supervisor is running, waits ten seconds, and prints the health table. No Claude.
 - `drift health` runs the health probe now and prints the table. If a required service is down it runs one bring-up pass.

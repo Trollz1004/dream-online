@@ -44,5 +44,5 @@ if ($DefinitionOnly) {
   return [pscustomobject]@{ TaskName = $TaskName; Action = $action; Trigger = $trigger; Settings = $settings; Principal = $principal }
 }
 
-Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Description 'Opens drift (Claude with the alienware-node launch skill) at sign-in. Owned by Claude through drift.' -Force -ErrorAction Stop | Out-Null
+Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Description 'Opens drift (Claude with the house skill) at sign-in. Owned by Claude through drift.' -Force -ErrorAction Stop | Out-Null
 "Scheduled task '$TaskName' registered for ${user}: at sign-in plus $DelaySeconds seconds, runs $DriftPath."

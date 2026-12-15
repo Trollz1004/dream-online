@@ -266,8 +266,8 @@ test('docs/house/PAYMENT-ACCOUNTS-RULE.md carries no email address (the sign-ins
   assert.equal(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(raw), false);
 });
 
-test('ops/node/skills/house-boot/SKILL.md line 8 carries no Windows user folder path and enforces Address Doctrine', () => {
-  const raw = fs.readFileSync(path.join(REPO_ROOT, 'ops/node/skills/house-boot/SKILL.md'), 'utf8');
+test('archive/2026-12-14-skills/house-boot/SKILL.md line 8 carries no Windows user folder path and enforces Address Doctrine', () => {
+  const raw = fs.readFileSync(path.join(REPO_ROOT, 'archive/2026-12-14-skills/house-boot/SKILL.md'), 'utf8');
   const line8 = raw.split(/\r?\n/)[7] ?? '';
   assert.equal(/[A-Za-z]:[\\/]+Users[\\/]+/i.test(raw), false);
   assert.ok(line8.includes('%USERPROFILE%'));
