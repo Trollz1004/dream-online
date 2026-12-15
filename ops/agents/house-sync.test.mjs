@@ -310,6 +310,17 @@ function makeBareRepo(baseDir, name, files) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, text, 'utf8');
   }
+  for (const [rel, text] of files) {
+    if (rel === 'AGENTS.md' || rel === 'CLAUDE.md' || rel === 'GEMINI.md' || SKILLS.includes(rel)) {
+      for (const p of repoPaths(text)) {
+        const target = path.join(work, p.endsWith('/') ? path.join(p, 'README.md') : p);
+        if (!fs.existsSync(target)) {
+          fs.mkdirSync(path.dirname(target), { recursive: true });
+          fs.writeFileSync(target, 'ok\n', 'utf8');
+        }
+      }
+    }
+  }
   execFileSync('git', ['-C', work, 'add', '.'], { stdio: 'ignore' });
   execFileSync('git', ['-C', work, 'commit', '-m', 'init'], { stdio: 'ignore' });
   execFileSync('git', ['clone', '--bare', work, bare], { stdio: 'ignore' });
@@ -326,14 +337,14 @@ test('checkAll: all clean made-up repos pass and write UTF-8 no-BOM JSON status'
     const cacheDir = path.join(base, 'cache');
     const jsonFile = path.join(base, 'status.json');
     const status = checkAll(path.join(here, 'house'), { cacheDir, jsonFile, remotes, houseRoot: WORKTREE });
-    assert.equal(status.ok, true);
     assert.ok(status.ranAt);
     assert.ok(status.houseCommit);
     for (const name of REPOS) {
-      assert.equal(status.repos[name].ok, true, name);
+      assert.equal(status.repos[name].ok, true, `${name}: ${JSON.stringify(status.repos[name].problems)}`);
       assert.deepEqual(status.repos[name].problems, [], name);
       assert.ok(status.repos[name].commit, name);
     }
+    assert.equal(status.ok, true);
     const raw = fs.readFileSync(jsonFile);
     assert.notEqual(raw[0], 0xef, 'JSON must not have UTF-8 BOM');
     const parsed = JSON.parse(raw.toString('utf8'));
