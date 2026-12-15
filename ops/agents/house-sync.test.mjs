@@ -101,33 +101,81 @@ test('a repo may add its own lines under one harness file, and no other repo or 
     assert.ok(own.startsWith(renderRepo('swarm-command', plain).get('GEMINI.md')), 'the shared file comes first, unchanged');
     assert.ok(own.endsWith('\n\n## Only here\n- One line for Gemini in this repo.\n'));
     assert.equal(renderRepo('swarm-command', withOwn).get('CLAUDE.md'), renderRepo('swarm-command', plain).get('CLAUDE.md'));
+    assert.equal(renderRepo('swarm-command', withOwn).get('AGENTS.md'), renderRepo('swarm-command', plain).get('AGENTS.md'));
     assert.equal(renderRepo('dream-intake', withOwn).get('GEMINI.md'), renderRepo('dream-intake', plain).get('GEMINI.md'));
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test('a hash file lists every other rendered file with its SHA-256, sorted, and check catches a stale one', () => {
-  const name = REPOS.find((r) => house.config.repos[r].hashFile);
-  assert.ok(name, 'at least one repo names a hash file');
-  const out = renderRepo(name, house);
-  const hashFile = house.config.repos[name].hashFile;
-  const lines = out.get(hashFile).trimEnd().split('\n');
-  assert.match(lines[0], /^# Made by ops\/agents\/house-sync\.mjs /);
-  const listed = lines.slice(1).map((l) => l.split('  '));
-  const others = [...out.keys()].filter((k) => k !== hashFile).sort();
-  assert.deepEqual(listed.map(([, rel]) => rel), others);
-  for (const [sum, rel] of listed) {
-    assert.equal(sum, crypto.createHash('sha256').update(out.get(rel), 'utf8').digest('hex'), rel);
+test('a hash file lists every other rendered file with its SHA-256, sorted, and check catches a stale or missing one', () => {
+  const named = REPOS.filter((r) => house.config.repos[r].hashFile);
+  assert.ok(named.length >= 2, 'ANTIGRAVITY and swarm-command name a hash file');
+  for (const name of named) {
+    const out = renderRepo(name, house);
+    const hashFile = house.config.repos[name].hashFile;
+    const lines = out.get(hashFile).trimEnd().split('\n');
+    assert.match(lines[0], /^# Made by ops\/agents\/house-sync\.mjs /);
+    const listed = lines.slice(1).map((l) => l.split('  '));
+    const others = [...out.keys()].filter((k) => k !== hashFile).sort();
+    assert.deepEqual(listed.map(([, rel]) => rel), others, name);
+    for (const [sum, rel] of listed) {
+      assert.equal(sum, crypto.createHash('sha256').update(out.get(rel), 'utf8').digest('hex'), rel);
+    }
+    const root = tmp('hash');
+    try {
+      writeAll(root, out);
+      stubMissingPaths(root, out);
+      assert.deepEqual(checkRepo(root, name, house), []);
+      fs.writeFileSync(path.join(root, hashFile), out.get(hashFile).replace(/^[0-9a-f]{4}/m, 'zzzz'));
+      assert.ok(checkRepo(root, name, house).includes(`${hashFile}: differs from source; run render --apply`));
+      fs.rmSync(path.join(root, hashFile));
+      assert.ok(checkRepo(root, name, house).includes(`${hashFile}: missing`));
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
   }
-  const root = tmp('hash');
+});
+
+test('a hash file path that is absolute, climbs out, or names another rendered file is refused', () => {
+  for (const bad of ['/etc/hashes', 'C:/hashes', '../hashes', 'tests/../../hashes', 'tests\\hashes', './hashes', 'AGENTS.md', 'CLAUDE.md', 42]) {
+    const broken = { ...house, config: { ...house.config, repos: { ...house.config.repos, 'dream-intake': { copilot: false, hashFile: bad } } } };
+    assert.throws(() => renderRepo('dream-intake', broken), /bad hashFile/, String(bad));
+  }
+  const dir = tmp('badhash');
   try {
-    writeAll(root, out);
-    stubMissingPaths(root, out);
-    assert.deepEqual(checkRepo(root, name, house), []);
-    fs.writeFileSync(path.join(root, hashFile), out.get(hashFile).replace(/^[0-9a-f]{4}/m, 'zzzz'));
-    assert.ok(checkRepo(root, name, house).includes(`${hashFile}: differs from source; run render --apply`));
+    fs.cpSync(path.join(here, 'house'), dir, { recursive: true });
+    const cfg = JSON.parse(fs.readFileSync(path.join(dir, 'repos.json'), 'utf8'));
+    cfg.repos['dream-intake'].hashFile = '../outside.sha256';
+    fs.writeFileSync(path.join(dir, 'repos.json'), JSON.stringify(cfg));
+    assert.throws(() => checkRepo(tmp('badhash-root'), 'dream-intake', loadHouse(dir)), /bad hashFile/);
   } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('ANTIGRAVITY keeps one heading in CLAUDE.md that Mission Control\'s ribbon can list', () => {
+  // The ribbon reads the lines of CLAUDE.md that start a section and name a ruling or carry a date.
+  const headings = renderRepo('ANTIGRAVITY', house).get('CLAUDE.md').split('\n').filter((l) => /^##\s+/.test(l));
+  assert.ok(headings.some((h) => /ruling/i.test(h) || /\d{4}-\d{2}-\d{2}/.test(h)), headings.join(' | '));
+});
+
+test('check names a file under repo/ that belongs to no repo, and an empty harness file', () => {
+  const dir = tmp('stray');
+  const root = tmp('stray-root');
+  try {
+    fs.cpSync(path.join(here, 'house'), dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'repo', 'nowhere.claude.md'), '## Stray\n');
+    fs.writeFileSync(path.join(dir, 'repo', 'dream-intake.gemini.md'), '\n');
+    const stray = loadHouse(dir);
+    const files = renderRepo('dream-online', stray);
+    writeAll(root, files);
+    stubMissingPaths(root, files);
+    const problems = checkRepo(root, 'dream-online', stray);
+    assert.ok(problems.includes('ops/agents/house/repo/nowhere.claude.md: names no repo in repos.json'), problems.join('\n'));
+    assert.ok(problems.includes('ops/agents/house/repo/dream-intake.gemini.md: empty'), problems.join('\n'));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
     fs.rmSync(root, { recursive: true, force: true });
   }
 });

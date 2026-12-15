@@ -90,6 +90,11 @@ export function renderRepo(repoName, house) {
   // A repo with checks of its own names a hash file. Its test compares every agent file with the hash recorded here,
   // so a hand edit fails that repo's checks without a clone of this one.
   if (entry.hashFile) {
+    const hf = entry.hashFile;
+    const badShape = typeof hf !== 'string' || path.isAbsolute(hf) || /^[A-Za-z]:/.test(hf) || hf.includes('\\');
+    if (badShape || hf.split('/').some((s) => s === '' || s === '.' || s === '..') || out.has(hf)) {
+      throw new Error(`bad hashFile for ${repoName}: ${hf}`);
+    }
     const lines = [...out].sort(([a], [b]) => (a < b ? -1 : 1)).map(([rel, text]) => `${sha256(text)}  ${rel}`);
     out.set(entry.hashFile, tidy([`# ${NOTICE}`, ...lines].join('\n')));
   }
@@ -150,7 +155,16 @@ export function checkRepo(root, repoName, house) {
   }
   const lintTargets = [...actual];
   if (repoName === house.config.home) {
-    for (const rel of sourceFiles(house.dir)) lintTargets.push([`ops/agents/house/${rel}`, readText(path.join(house.dir, rel))]);
+    const known = Object.keys(house.config.repos);
+    for (const rel of sourceFiles(house.dir)) {
+      const text = readText(path.join(house.dir, rel));
+      lintTargets.push([`ops/agents/house/${rel}`, text]);
+      if (!rel.startsWith('repo/')) continue;
+      // A file under repo/ is a repo's section, or its own lines for one harness. Anything else would be ignored without a word.
+      const m = new RegExp(`^repo/(.+?)(?:\\.(${HARNESSES.join('|')}))?\\.md$`).exec(rel);
+      if (!m || !known.includes(m[1])) problems.push(`ops/agents/house/${rel}: names no repo in repos.json`);
+      else if (!text.trim()) problems.push(`ops/agents/house/${rel}: empty`);
+    }
   }
   for (const [rel, text] of lintTargets) {
     for (const hit of lintText(text, house.terms)) {
@@ -229,7 +243,13 @@ function main(argv) {
     return 2;
   }
   if (opts.command === 'check') {
-    const problems = checkRepo(opts.root, repoName, house);
+    let problems;
+    try {
+      problems = checkRepo(opts.root, repoName, house);
+    } catch (err) {
+      console.error(err.message);
+      return 1;
+    }
     if (problems.length === 0) {
       console.log(`house-sync: OK (${renderRepo(repoName, house).size} files)`);
       return 0;
