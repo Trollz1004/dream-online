@@ -6,6 +6,7 @@ Last checked 2026-12-14. This page replaces the older game-era list. Trusted mod
 
 - Verified 2026-12-14: Claude Code loads skills only from `.claude/skills` in the project, plus its user and plugin folders. Codex, the Gemini command line, Antigravity, Copilot and Freebuff all load the shared `.agents/skills` folder.
 - So a skill every harness needs is rendered into both folders by `ops/agents/house-sync.mjs`. The one source for the house skill and every agent file is `ops/agents/house`.
+- Paths, formats, size limits and the vendor page for each fact are in `docs/house/HARNESS-FILES.md`.
 - Method skills in `.agents/skills`: superpowers (spec, plan, test first, verify), brainstorming (compare designs before code), tdd and its alias test-driven-development (red, green, refactor), verification-before-completion (done means the real artifact was checked), agent-workflow (how the lanes hand work to each other), create-skills (author a skill for every harness), find-skills (find a skill before improvising).
 - Design skills: impeccable (design and polish interfaces), hallmark (new sites that look designed), openui (generative interfaces with OpenUI).
 - Locked skills, trusted three only per `docs/house/TRUSTED-MODELS.md`: reverse-engineer-anything and remake are in `.agents/skills`; so are the REA helper skills rea-analysis-optimization, rea-changelog-update, rea-ci-tests-audit and rea-tool-design. The research tools Agent-Reach and last30days are locked the same way and are not skills in this folder.

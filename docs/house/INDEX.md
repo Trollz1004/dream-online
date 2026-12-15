@@ -108,6 +108,7 @@ The live list is the session's own tool list. Used so far: the link to the Alien
 - A repo may add lines of its own under one harness's file: a file named for the repo and the harness in `ops/agents/house/repo`.
 - `ops/agents/render-agent-files.ps1` and `ops/agents/check-agent-drift.ps1` cover only agent files on the PCs.
 - `ops/agents/strip-older-block.mjs` previews older stamps in tracked files. Use --apply to remove them.
+- `docs/house/HARNESS-FILES.md`: where Claude Code, Codex, the Gemini command line and Antigravity each read instructions, skills, MCP servers and subagents, with the vendor page for every fact. Checked 2026-12-14.
 - `docs/house/MEMORY.md`: every memory store, who can reach it, the one place to write, and the rule that no agent touches another AI's memory.
 
 ## Known stale, do not follow
