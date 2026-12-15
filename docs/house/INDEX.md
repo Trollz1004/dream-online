@@ -104,6 +104,8 @@ The live list is the session's own tool list. Used so far: the link to the Alien
 
 - `ops/agents/house`: the one source of every agent file. Edit it, then render; never edit a rendered file.
 - `ops/agents/house-sync.mjs`: renders the root agent files and the house skill from that source, for this repository and the others, and checks them for drift with the argument check. The test suite runs that check.
+- A repo with checks of its own gets a hash file from the same render, named in `ops/agents/house/repos.json`. That repo's tests compare each agent file with its recorded hash, so a hand edit there fails its checks.
+- A repo may add lines of its own under one harness's file: a file named for the repo and the harness in `ops/agents/house/repo`.
 - `ops/agents/render-agent-files.ps1` and `ops/agents/check-agent-drift.ps1` cover only agent files on the PCs.
 - `ops/agents/strip-older-block.mjs` previews older stamps in tracked files. Use --apply to remove them.
 - `docs/house/MEMORY.md`: every memory store, who can reach it, the one place to write, and the rule that no agent touches another AI's memory.
@@ -117,6 +119,7 @@ The live list is the session's own tool list. Used so far: the link to the Alien
 - `ops/node/skills/house-boot` and `ops/node/skills/alienware-node` are older session-start skills that name retired paths. Use `.agents/skills/house`.
 - The descriptions of the obsidian-save and openviking skills name a tool that is in no repository.
 - `ops/fleet/house-probe.ps1` pings nodes that block ping. A failed ping there proves nothing.
+- Mission Control's ribbon in ANTIGRAVITY lists the headings of that repo's CLAUDE.md that name a ruling or a date. The rulings now live in the Laws in AGENTS.md, so one heading is kept in that CLAUDE.md for the ribbon. It goes when the ribbon reads the Laws.
 
 ## Secrets
 

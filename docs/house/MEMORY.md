@@ -60,3 +60,4 @@ Memory belongs to whoever wrote it (ruled by Josh, 2026-12-14). No agent edits, 
 - The kit's `memory_add` is off in this repo until the house MCP is switched on.
 - The Alienware's session-end hook for Claude Code runs a note script from a stale clone.
 - Older files in `docs/standards/backups-full-context` describe memory tiers that no longer match this page; the old copies stay as history.
+- The agent files replaced on 2026-12-14 told Claude and Gemini to keep a note per PC in the Obsidian vault, named for the agent. Any such note stays where it is and belongs to the agent that wrote it.

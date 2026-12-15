@@ -53,7 +53,7 @@ By name, with what each is for. Which PC has which is in `docs/house/NODES.md`.
 
 ## Checks an agent can run
 
-- `node ops/agents/house-sync.mjs check`: shows whether any rendered agent file has drifted from `ops/agents/house`. `npm test` runs the same check.
+- `node ops/agents/house-sync.mjs check`: shows whether any rendered agent file has drifted from `ops/agents/house`. `npm test` runs the same check. For another repository, run `node ops/agents/house-sync.mjs check --repo NAME --root PATH` with its name and the path of its clone. ANTIGRAVITY and swarm-command also check themselves: their own tests compare each agent file with a hash file the render writes. The hash is of the file with Windows line endings folded to plain ones, so a test folds them before it hashes.
 - The Alienware boot script runs `ops/agents/check-agent-drift.ps1` to check PC agent files. Its companion `ops/agents/render-agent-files.ps1` renders those files. Both tools limit node and all scopes to PC files. Repo scope prints a house-sync notice and exits.
 - `ops/hooks/index-paths.test.mjs`: proves every backticked path in the house index is tracked. Run it with `node --test`.
 - `ops/hooks/secret-scan.mjs`: the secret scan the pre-push hook runs. Turn the hook on with `npm run hooks:install`.
