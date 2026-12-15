@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { loadHouse, renderRepo, lintText, checkRepo, repoPaths } from './house-sync.mjs';
@@ -41,11 +42,12 @@ function stubMissingPaths(root, files) {
   }
 }
 
-test('each repo gets AGENTS, CLAUDE, GEMINI and both skills; only dream-online gets copilot', () => {
+test('each repo gets AGENTS, CLAUDE, GEMINI and both skills; only dream-online gets copilot; a repo with a hash file gets it', () => {
   for (const name of REPOS) {
     const keys = [...renderRepo(name, house).keys()].sort();
     const expected = ['AGENTS.md', 'CLAUDE.md', 'GEMINI.md', ...SKILLS];
     if (name === 'dream-online') expected.push('.github/copilot-instructions.md');
+    if (house.config.repos[name].hashFile) expected.push(house.config.repos[name].hashFile);
     assert.deepEqual(keys, expected.sort(), name);
   }
   assert.throws(() => renderRepo('nope', house), /unknown repo/i);
@@ -85,6 +87,49 @@ test('CLAUDE.md and GEMINI.md import AGENTS.md on line two; skills start with fr
     assert.equal(lines.join('\n'), house.skill.trimEnd() + '\n');
   }
   assert.match(renderRepo('dream-online', house).get('.github/copilot-instructions.md'), /^<!-- Made by .*-->\n\n/);
+});
+
+test('a repo may add its own lines under one harness file, and no other repo or harness gets them', () => {
+  const dir = tmp('extra');
+  try {
+    fs.cpSync(path.join(here, 'house'), dir, { recursive: true });
+    for (const f of fs.readdirSync(path.join(dir, 'repo'))) if (/\.(claude|gemini)\.md$/.test(f)) fs.rmSync(path.join(dir, 'repo', f));
+    const plain = loadHouse(dir);
+    fs.writeFileSync(path.join(dir, 'repo', 'swarm-command.gemini.md'), '## Only here\n- One line for Gemini in this repo.\n');
+    const withOwn = loadHouse(dir);
+    const own = renderRepo('swarm-command', withOwn).get('GEMINI.md');
+    assert.ok(own.startsWith(renderRepo('swarm-command', plain).get('GEMINI.md')), 'the shared file comes first, unchanged');
+    assert.ok(own.endsWith('\n\n## Only here\n- One line for Gemini in this repo.\n'));
+    assert.equal(renderRepo('swarm-command', withOwn).get('CLAUDE.md'), renderRepo('swarm-command', plain).get('CLAUDE.md'));
+    assert.equal(renderRepo('dream-intake', withOwn).get('GEMINI.md'), renderRepo('dream-intake', plain).get('GEMINI.md'));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a hash file lists every other rendered file with its SHA-256, sorted, and check catches a stale one', () => {
+  const name = REPOS.find((r) => house.config.repos[r].hashFile);
+  assert.ok(name, 'at least one repo names a hash file');
+  const out = renderRepo(name, house);
+  const hashFile = house.config.repos[name].hashFile;
+  const lines = out.get(hashFile).trimEnd().split('\n');
+  assert.match(lines[0], /^# Made by ops\/agents\/house-sync\.mjs /);
+  const listed = lines.slice(1).map((l) => l.split('  '));
+  const others = [...out.keys()].filter((k) => k !== hashFile).sort();
+  assert.deepEqual(listed.map(([, rel]) => rel), others);
+  for (const [sum, rel] of listed) {
+    assert.equal(sum, crypto.createHash('sha256').update(out.get(rel), 'utf8').digest('hex'), rel);
+  }
+  const root = tmp('hash');
+  try {
+    writeAll(root, out);
+    stubMissingPaths(root, out);
+    assert.deepEqual(checkRepo(root, name, house), []);
+    fs.writeFileSync(path.join(root, hashFile), out.get(hashFile).replace(/^[0-9a-f]{4}/m, 'zzzz'));
+    assert.ok(checkRepo(root, name, house).includes(`${hashFile}: differs from source; run render --apply`));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test('every output is LF, no BOM, one final newline, no trailing spaces', () => {
@@ -173,7 +218,7 @@ test('a repo that is not the home repo passes with only its own files: house pat
     assert.deepEqual(checkRepo(root, 'dream-intake', house), []);
     writeAll(root, renderRepo('ANTIGRAVITY', house));
     const problems = checkRepo(root, 'ANTIGRAVITY', house);
-    assert.ok(problems.length > 0 && problems.every((p) => /names (domains\/|docs\/PAYMENTS-TRUTH|scripts\/)/.test(p)), problems.join('\n'));
+    assert.ok(problems.length > 0 && problems.every((p) => /names (domains\/|docs\/PAYMENTS-TRUTH|docs\/standards\/|scripts\/)/.test(p)), problems.join('\n'));
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

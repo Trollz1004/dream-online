@@ -5,7 +5,7 @@
 - House words: the head chef is the claude.ai session that writes tickets, judges and merges. The wheel is the ticket runner on the Alienware, and the kitchen is its folder there.
 
 ## Laws
-1. Pull requests only: no push to main, no force, no skipped checks. Only a trusted lane merges.
+1. Pull requests only: no push to main, no force, no skipped checks. Only a trusted lane merges. While the Claude judge lane (an official signed-in Claude session) has usage, it judges every pull request again before the merge, even one another trusted judge approved (ruled 2026-12-11). When lanes disagree, the Claude judge lane decides and gives its reason in one line. Josh can overrule any call.
 2. Merging (ruled 2026-11-16): nothing merges with a failing required check; platform and marketing changes need the checks plus one trusted review; game and engine work keeps two offerings and two judges; whoever merges looks at the files and leaves a one-line verdict.
 3. Secrets are named, never shown. Never open, print or edit an env file.
 4. Never type a user folder name: write `%USERPROFILE%` and `%LOCALAPPDATA%`. Anything you start or schedule on a PC runs with no window.
