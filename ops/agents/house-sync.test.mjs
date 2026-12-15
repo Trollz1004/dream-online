@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { loadHouse, renderRepo, lintText, checkRepo, repoPaths } from './house-sync.mjs';
+import { loadHouse, renderRepo, lintText, checkRepo, repoPaths, checkAll, planDriftTickets } from './house-sync.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPT = path.join(here, 'house-sync.mjs');
@@ -296,4 +296,112 @@ test('path check: a made-up path fails, and external prefixes are skipped except
 
 test('the real dream-online files are in sync, within budget, clean and name real paths', () => {
   assert.deepEqual(checkRepo(WORKTREE, 'dream-online', house), []);
+});
+
+function makeBareRepo(baseDir, name, files) {
+  const work = path.join(baseDir, `${name}-work`);
+  const bare = path.join(baseDir, `${name}.git`);
+  fs.mkdirSync(work, { recursive: true });
+  execFileSync('git', ['init', '-b', 'main', work], { stdio: 'ignore' });
+  execFileSync('git', ['-C', work, 'config', 'user.email', 'test@example.com'], { stdio: 'ignore' });
+  execFileSync('git', ['-C', work, 'config', 'user.name', 'Test'], { stdio: 'ignore' });
+  for (const [rel, text] of files) {
+    const file = path.join(work, rel);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, text, 'utf8');
+  }
+  execFileSync('git', ['-C', work, 'add', '.'], { stdio: 'ignore' });
+  execFileSync('git', ['-C', work, 'commit', '-m', 'init'], { stdio: 'ignore' });
+  execFileSync('git', ['clone', '--bare', work, bare], { stdio: 'ignore' });
+  return bare;
+}
+
+test('checkAll: all clean made-up repos pass and write UTF-8 no-BOM JSON status', () => {
+  const base = tmp('check-all-clean');
+  try {
+    const remotes = {};
+    for (const name of REPOS) {
+      remotes[name] = makeBareRepo(base, name, renderRepo(name, house));
+    }
+    const cacheDir = path.join(base, 'cache');
+    const jsonFile = path.join(base, 'status.json');
+    const status = checkAll(path.join(here, 'house'), { cacheDir, jsonFile, remotes, houseRoot: WORKTREE });
+    assert.equal(status.ok, true);
+    assert.ok(status.ranAt);
+    assert.ok(status.houseCommit);
+    for (const name of REPOS) {
+      assert.equal(status.repos[name].ok, true, name);
+      assert.deepEqual(status.repos[name].problems, [], name);
+      assert.ok(status.repos[name].commit, name);
+    }
+    const raw = fs.readFileSync(jsonFile);
+    assert.notEqual(raw[0], 0xef, 'JSON must not have UTF-8 BOM');
+    const parsed = JSON.parse(raw.toString('utf8'));
+    assert.equal(parsed.ok, true);
+  } finally {
+    fs.rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('checkAll: one repo with a hand-edited file fails', () => {
+  const base = tmp('check-all-drift');
+  try {
+    const remotes = {};
+    for (const name of REPOS) {
+      const files = new Map(renderRepo(name, house));
+      if (name === 'ANTIGRAVITY') files.set('AGENTS.md', files.get('AGENTS.md') + '\n# hand edit\n');
+      remotes[name] = makeBareRepo(base, name, files);
+    }
+    const status = checkAll(path.join(here, 'house'), {
+      cacheDir: path.join(base, 'cache'),
+      jsonFile: path.join(base, 'status.json'),
+      remotes,
+      houseRoot: WORKTREE,
+    });
+    assert.equal(status.ok, false);
+    assert.equal(status.repos.ANTIGRAVITY.ok, false);
+    assert.ok(status.repos.ANTIGRAVITY.problems.length > 0);
+    assert.equal(status.repos['dream-online'].ok, true);
+  } finally {
+    fs.rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('checkAll: one repo whose main cannot be fetched fails and says which', () => {
+  const base = tmp('check-all-fetch-fail');
+  try {
+    const remotes = {};
+    for (const name of REPOS) {
+      remotes[name] = name === 'dream-intake' ? path.join(base, 'missing-repo.git') : makeBareRepo(base, name, renderRepo(name, house));
+    }
+    const status = checkAll(path.join(here, 'house'), {
+      cacheDir: path.join(base, 'cache'),
+      jsonFile: path.join(base, 'status.json'),
+      remotes,
+      houseRoot: WORKTREE,
+    });
+    assert.equal(status.ok, false);
+    assert.equal(status.repos['dream-intake'].ok, false);
+    assert.ok(status.repos['dream-intake'].problems.some((p) => /fetch/i.test(p)));
+    assert.equal(status.repos['dream-online'].ok, true);
+  } finally {
+    fs.rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('planDriftTickets: never queues a second ticket while a ticket or open PR exists', () => {
+  const status = {
+    ok: false,
+    repos: {
+      'dream-online': { ok: true, problems: [] },
+      ANTIGRAVITY: { ok: false, problems: ['AGENTS.md: drifted'] },
+      'ANTIGRAVITY-sandbox': { ok: false, problems: ['CLAUDE.md: missing'] },
+      'swarm-command': { ok: false, problems: ['GEMINI.md: drifted'] },
+      'dream-intake': { ok: true, problems: [] },
+    },
+  };
+  const existingTickets = ['house-sync-ANTIGRAVITY-20261214.md'];
+  const openPrs = [{ repo: 'ANTIGRAVITY-sandbox', title: 'house-sync: render agent files for ANTIGRAVITY-sandbox' }];
+  const toQueue = planDriftTickets(status, existingTickets, openPrs);
+  assert.deepEqual(toQueue.map((t) => t.repo), ['swarm-command']);
 });
