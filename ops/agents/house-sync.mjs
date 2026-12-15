@@ -2,6 +2,7 @@
 //   node ops/agents/house-sync.mjs render [--repo NAME] [--root DIR] [--apply]
 //   node ops/agents/house-sync.mjs check  [--repo NAME] [--root DIR]
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -148,15 +149,17 @@ export function checkRepo(root, repoName, house) {
 }
 
 function parseArgs(argv) {
-  const opts = { command: argv[0], repo: null, root: path.resolve(HERE, '..', '..'), apply: false };
+  const opts = { command: argv[0], repo: null, root: path.resolve(HERE, '..', '..'), apply: false, cache: null, json: null };
   for (let i = 1; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--apply') opts.apply = true;
-    else if (arg === '--repo' || arg === '--root') {
+    else if (arg === '--repo' || arg === '--root' || arg === '--cache' || arg === '--json') {
       const value = argv[++i];
       if (value === undefined || value.startsWith('--')) throw new Error(`${arg} needs a value`);
       if (arg === '--repo') opts.repo = value;
-      else opts.root = path.resolve(value);
+      else if (arg === '--root') opts.root = path.resolve(value);
+      else if (arg === '--cache') opts.cache = path.resolve(value);
+      else opts.json = path.resolve(value);
     } else throw new Error(`unknown argument: ${arg}`);
   }
   return opts;
@@ -186,14 +189,135 @@ function repoNameFromGit(root) {
   }
 }
 
+function gitCommit(dir, ref = 'HEAD') {
+  try {
+    return execFileSync('git', ['-C', dir, 'rev-parse', ref], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() || null;
+  } catch {
+    return null;
+  }
+}
+
+export function checkAll(houseDir, opts = {}) {
+  const house = loadHouse(houseDir);
+  const kitchen = path.join(os.homedir(), 'antigravity', '.fable-kitchen');
+  const cacheDir = opts.cacheDir ?? path.join(kitchen, 'cache', 'house-sync');
+  const jsonFile = opts.jsonFile === undefined ? path.join(kitchen, 'house-sync-status.json') : opts.jsonFile;
+  const houseRoot = opts.houseRoot ?? path.resolve(HERE, '..', '..');
+  const remotes = opts.remotes ?? {};
+  fs.mkdirSync(cacheDir, { recursive: true });
+  const repos = {};
+  for (const repoName of Object.keys(house.config.repos)) {
+    const remote = remotes[repoName] ?? `https://github.com/Trollz1004/${repoName}.git`;
+    const bareDir = path.join(cacheDir, `${repoName}.git`);
+    try {
+      if (!fs.existsSync(bareDir)) {
+        execFileSync('git', ['clone', '--bare', remote, bareDir], { stdio: ['ignore', 'pipe', 'pipe'] });
+      } else {
+        execFileSync('git', ['-C', bareDir, 'fetch', 'origin', '+refs/heads/main:refs/heads/main'], { stdio: ['ignore', 'pipe', 'pipe'] });
+      }
+      const commit = gitCommit(bareDir, 'refs/heads/main') ?? gitCommit(bareDir, 'HEAD');
+      const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), `house-sync-check-${repoName}-`));
+      try {
+        execFileSync('git', ['--git-dir', bareDir, '--work-tree', tmpDir, 'checkout', '-f', 'main', '--', '.'], { stdio: ['ignore', 'pipe', 'pipe'] });
+        const problems = checkRepo(tmpDir, repoName, house);
+        repos[repoName] = { commit, ok: problems.length === 0, problems };
+      } finally {
+        fs.rmSync(tmpDir, { recursive: true, force: true });
+      }
+    } catch (err) {
+      const msg = (err.stderr ? err.stderr.toString('utf8') : err.message).trim().split('\n')[0];
+      repos[repoName] = { commit: null, ok: false, problems: [`fetch failed: ${msg}`] };
+    }
+  }
+  const status = { ranAt: new Date().toISOString(), houseCommit: gitCommit(houseRoot, 'HEAD'), ok: Object.values(repos).every((r) => r.ok), repos };
+  if (jsonFile) {
+    fs.mkdirSync(path.dirname(jsonFile), { recursive: true });
+    fs.writeFileSync(jsonFile, JSON.stringify(status, null, 2) + '\n');
+  }
+  return status;
+}
+
+// A ticket counts when its file names the repo on a "repo:" line, so a shared word in a title never blocks another repo.
+function ticketRepos(ordersDir) {
+  const found = new Set();
+  for (const folder of ['queued', 'running']) {
+    const dir = path.join(ordersDir, folder);
+    let names = [];
+    try {
+      names = fs.readdirSync(dir);
+    } catch {
+      continue;
+    }
+    for (const name of names) {
+      const file = path.join(dir, name);
+      if (!fs.statSync(file).isFile()) continue;
+      const match = /^repo:\s*(\S+)/m.exec(fs.readFileSync(file, 'utf8'));
+      if (match) found.add(match[1]);
+    }
+  }
+  return found;
+}
+
+function openPullRequests(repo, prs) {
+  if (prs && Object.prototype.hasOwnProperty.call(prs, repo)) return prs[repo];
+  try {
+    const out = execFileSync('gh', ['pr', 'list', '--repo', `Trollz1004/${repo}`, '--state', 'open', '--json', 'title'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    return JSON.parse(out);
+  } catch {
+    return null;
+  }
+}
+
+export function queueDriftTickets(status, opts = {}) {
+  const ordersDir = opts.ordersDir ?? path.join(os.homedir(), 'antigravity', '.fable-kitchen', 'orders');
+  const queued = ticketRepos(ordersDir);
+  const written = [];
+  for (const [repo, info] of Object.entries(status.repos ?? {})) {
+    if (info.ok || queued.has(repo)) continue;
+    const prs = openPullRequests(repo, opts.prs);
+    if (prs === null) {
+      console.error(`${repo}: could not read open pull requests, so no ticket was queued`);
+      continue;
+    }
+    if (prs.some((pr) => /house-sync|agent files/i.test(pr.title ?? ''))) continue;
+    const file = path.join(ordersDir, 'queued', `house-sync-${repo}.md`);
+    const clone = path.join('%USERPROFILE%', 'antigravity', '.fable-kitchen', 'cache', 'house-sync', `${repo}.git`);
+    const body = [
+      `# Render agent files for ${repo}`,
+      'lane: last-resort',
+      `repo: ${repo}`,
+      'base: main',
+      '',
+      `Run \`node ops/agents/house-sync.mjs render --repo ${repo} --root ${clone} --apply\` and open a pull request.`,
+      '',
+    ].join('\n');
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, body);
+    queued.add(repo);
+    written.push(repo);
+  }
+  return written;
+}
+
 function main(argv) {
   let opts;
   try {
     opts = parseArgs(argv);
-    if (!['render', 'check'].includes(opts.command)) throw new Error('usage: house-sync.mjs render|check [--repo NAME] [--root DIR] [--apply]');
+    if (!['render', 'check', 'check-all'].includes(opts.command)) {
+      throw new Error('usage: house-sync.mjs render|check|check-all [--repo NAME] [--root DIR] [--apply] [--cache DIR] [--json FILE]');
+    }
   } catch (err) {
     console.error(err.message);
     return 2;
+  }
+  if (opts.command === 'check-all') {
+    const status = checkAll(path.join(HERE, 'house'), { cacheDir: opts.cache ?? undefined, jsonFile: opts.json ?? undefined });
+    const queued = queueDriftTickets(status);
+    for (const [repoName, info] of Object.entries(status.repos)) {
+      console.log(info.ok ? `${repoName}: OK` : `${repoName}: ${info.problems.join('; ')}`);
+    }
+    if (queued.length) console.log(`queued: ${queued.join(', ')}`);
+    return status.ok ? 0 : 1;
   }
   const house = loadHouse(path.join(HERE, 'house'));
   const repoName = opts.repo ?? repoNameFromGit(opts.root);
