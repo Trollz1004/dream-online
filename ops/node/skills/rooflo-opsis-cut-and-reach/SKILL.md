@@ -28,7 +28,6 @@ When invoked in Free Claude Code (`http://192.168.0.40:8082/admin`), Codex, or H
    - `Trollz1004/ANTIGRAVITY` on **T5500 (`192.168.0.15`, front-of-house)**: Mission OS (`:3130`), Domains Server (`:9160`), Date App (`:3200/:8000`), Shared `ai-memory` (`:49374`), OmniRoute (`:20128`), Live NPC Lab (`:9127`), and Hermes API (`:8643`). Heavy builds route to the Alienware wheel via the inbox.
    - Third machine boundary: the third machine is a separate test node under a separate GitHub account and is never named or reached from `Trollz1004` code.
 2. **Product Pillars (`docs/house/PAYMENT-ACCOUNTS-RULE.md`, `docs/house/THE-HOUSE.md`)**:
-   - `REVENUE_MODEL=FOR_PROFIT_LLC` (`TRASH OR TREASURE ONLINE RECYCLER LLC`, `EIN=33-4655313`, `FOUNDER_PERCENTAGE=90`). Customer-facing copy sells product value only:
      - Pillar 1: `onlinerecycle.net` (AI-graded e-waste intake, breakdown, and resale)
      - Pillar 2: `dream-online.net` & `https://opencollective.com/dream-online` (100% AI-Built 3D MMORPG convenience/cosmetics & crowdfunding)
      - Pillar 3: Official-API YouTube Shorts (`@DreamOnlineMMO`, `@AIDreamTeamStudio`) & Female-Voice Podcast rendered on Alienware (`192.168.0.40:8391`)
