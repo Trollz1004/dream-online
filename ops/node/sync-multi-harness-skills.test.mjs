@@ -283,7 +283,7 @@ test('1c: no skill text matches retired-terms.mjs or holds 6-layer/6-tier memory
     const extraChecks = [
       { id: 'six-layer-or-tier-memory-sync', re: /\b(?:6|six)[-\s]*(?:layer|tier)\b/i },
       { id: 'supermemory', re: /supermemory/i },
-      { id: 'graphy', re: /graph(?:y|ies)\b/i },
+      { id: 'graphy', re: /\bgraph(?:y|ies)\b/i },
       { id: 'merges-through-josh', re: /\bmerges?\b[^.\n]*\bJosh\b/i },
       { id: 'drive-letter-vault-path', re: /[A-Za-z]:[\\/][^\s`'")\]]*(?:vault|Antigravity)/i },
     ];
