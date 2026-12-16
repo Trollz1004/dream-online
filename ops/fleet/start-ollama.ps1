@@ -70,6 +70,13 @@ function Find-OllamaExe {
   return ''
 }
 
+function Test-OllamaModelsPath([string]$Path) {
+  if ([string]::IsNullOrWhiteSpace($Path)) { return $false }
+  $root = [System.IO.Path]::GetPathRoot($Path)
+  if ($root -and -not (Test-Path -LiteralPath $root)) { return $false }
+  return (Test-Path -LiteralPath $Path -PathType Container)
+}
+
 function Test-OllamaCheck($Plan) {
   # Asks the check address of the map once. Reads only.
   try {
@@ -96,11 +103,17 @@ function Invoke-OllamaStart([switch]$Apply) {
   }
   # OLLAMA_HOST is set for this process only, for the child to inherit, then put back.
   $saved = [Environment]::GetEnvironmentVariable('OLLAMA_HOST', 'Process')
+  $savedModels = [Environment]::GetEnvironmentVariable('OLLAMA_MODELS', 'Process')
   $env:OLLAMA_HOST = $plan.address
+  if (-not [string]::IsNullOrWhiteSpace($savedModels) -and -not (Test-OllamaModelsPath -Path $savedModels)) {
+    Remove-Item Env:OLLAMA_MODELS -ErrorAction SilentlyContinue
+    Write-Output '[OLLAMA_MODELS] OLLAMA_MODELS folder missing; starting child with default models folder.'
+  }
   try {
     Start-Process -FilePath $plan.exe -ArgumentList 'serve' -WindowStyle Hidden | Out-Null
   } finally {
     if ($null -eq $saved) { Remove-Item Env:OLLAMA_HOST -ErrorAction SilentlyContinue } else { $env:OLLAMA_HOST = $saved }
+    if ($null -eq $savedModels) { Remove-Item Env:OLLAMA_MODELS -ErrorAction SilentlyContinue } else { $env:OLLAMA_MODELS = $savedModels }
   }
   $deadline = (Get-Date).AddSeconds(20)
   while ((Get-Date) -lt $deadline) {
