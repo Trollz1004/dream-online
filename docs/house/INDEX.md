@@ -79,14 +79,17 @@ The live list is the session's own tool list. Used so far: the link to the Alien
 
 ## What was done, where, when and why
 
+- [Platform AI scout, 2026-12-16](../../ops/handoffs/SCOUT-PLATFORM-LANES-2026-12-16.md) checks Muse, Grok and Gemini prompt access and publishing permissions.
 - Pull requests and their verdict comments are the record of what changed and why.
 - LOG.md and the session-logs folder in claude-to-claude are the record of each session.
 - The router's decisions log: written at run time into ops/router on the Alienware as decisions.log. It is not tracked in this repository.
 - `ops/node/JOURNAL.md`: the Alienware node's journal.
 - The marketing team log: marketing/team/README.md in Trollz1004/ANTIGRAVITY.
+- [Ponytail pre-install scout](../../ops/handoffs/SCOUT-PONYTAIL-2026-12-16.md) covers hook access, context cost, pinning and removal (2026-12-16).
 - `ops/handoffs/SCOUT-MCP-TASKS-2026-11-25.md`: read-only scout of whether the kitchen can hand results back through the MCP Tasks extension instead of a timer (2026-11-25).
 - `ops/handoffs/SCOUT-SHARED-3D-2026-12-11.md`: read-only scout of shared DREAM Engine and Mission OS 3D work (2026-12-11).
 - `ops/handoffs/SHARED-3D-PLAN-2026-12-11.md`: the head chef's plan for one shared 3D package in dream-online that Mission OS pins, and who builds which part (2026-12-11).
+- [One dashboard for Mission OS](../../ops/handoffs/ONE-DASHBOARD-FOLD-IN-2026-12-16.md) maps Swarm Command and Mission Control to the 3D studio and orders the work (2026-12-16).
 - `ops/handoffs/SCOUT-SWARM-COMMAND-INTO-MISSION-OS-2026-12-11.md` maps Swarm Command screens and routes to Mission OS and the Alienware wheel (2026-12-11).
 - `ops/handoffs/SCOUT-T5500-MISSION-CONTROL-2026-12-14.md`: read-only scout of why Mission Control on the T5500 does not answer from another PC (2026-12-14).
 
@@ -104,6 +107,8 @@ The live list is the session's own tool list. Used so far: the link to the Alien
 
 - `ops/agents/house`: the one source of every agent file. Edit it, then render; never edit a rendered file.
 - `ops/agents/house-sync.mjs`: renders the root agent files and the house skill from that source, for this repository and the others, and checks them for drift with the argument check. The test suite runs that check.
+- Run `ops/agents/house-sync.mjs` with Node and check-all to compare all five repos with their main branches.
+- `ops/agents/house/routine/house-sync-check.md` describes the daily inbox check.
 - A repo with checks of its own gets a hash file from the same render, named in `ops/agents/house/repos.json`. That repo's tests compare each agent file with its recorded hash, so a hand edit there fails its checks.
 - A repo may add lines of its own under one harness's file: a file named for the repo and the harness in `ops/agents/house/repo`.
 - `ops/agents/render-agent-files.ps1` and `ops/agents/check-agent-drift.ps1` cover only agent files on the PCs.

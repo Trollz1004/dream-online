@@ -20,6 +20,7 @@ import {
   InboxRunner,
   loadRepoMap,
   parseInboxTaskFile,
+  prependCookbookRulesToTask,
   readBaseBranchFromConfig,
   resolveRepoTarget,
 } from "./inbox-runner.ts";
@@ -1081,10 +1082,22 @@ function makePrAdapter(
   };
 }
 
+test("Only sandbox commit messages get the extra lane rule", () => {
+  const prompt = (repo: string) =>
+    prependCookbookRulesToTask(
+      parseInboxTaskFile(`# Test\nrepo: ${repo}\n\nDo work.`, "test.md"),
+    );
+  const rule = /Commit messages must never include a hostname, drive letter, port, network address or count of keys/;
+  assert.match(prompt("ANTIGRAVITY-sandbox"), rule);
+  assert.match(prompt("antigravity-SANDBOX"), rule);
+  assert.doesNotMatch(prompt("ANTIGRAVITY"), rule);
+});
+
 test("Repo map (ops/router/repos.json): dream-online is the runner root and ANTIGRAVITY comes from ANTIGRAVITY_REPO_ROOT", () => {
   const map = loadRepoMap();
   assert.deepEqual(Object.keys(map.repos).sort(), [
     "ANTIGRAVITY",
+    "ANTIGRAVITY-sandbox",
     "dream-intake",
     "dream-online",
     "swarm-command",
@@ -1092,6 +1105,13 @@ test("Repo map (ops/router/repos.json): dream-online is the runner root and ANTI
   const selfRoot = path.join(os.tmpdir(), "jev-self-root");
   const fakeHome = path.join(os.tmpdir(), "jev-fake-home");
   const siblingRoot = path.join(os.tmpdir(), "jev-antigravity-sibling");
+
+  const sandbox = resolveRepoTarget("ANTIGRAVITY-sandbox", {
+    map, selfRoot, env: { USERPROFILE: fakeHome },
+  });
+  assert.ok(sandbox.ok);
+  assert.equal(sandbox.target.root, path.resolve(fakeHome, "antigravity", "ANTIGRAVITY-sandbox"));
+  assert.equal(sandbox.target.worktreePrefix, "ANTIGRAVITY-sandbox-wt-inbox-");
 
   assert.equal(
     parseInboxTaskFile("# No repo line\n\nDo a thing.", "a.md").repo,
@@ -1154,7 +1174,7 @@ test("Repo map: an unknown repo is refused with a clear message", () => {
     assert.ok(
       !res.ok &&
         res.reason.includes(
-          "Known repos: ANTIGRAVITY, dream-intake, dream-online, swarm-command",
+          "Known repos: ANTIGRAVITY, ANTIGRAVITY-sandbox, dream-intake, dream-online, swarm-command",
         ),
     );
   }
@@ -1300,7 +1320,7 @@ test("Repo selector: an unknown repo is refused, never dispatched, and lands in 
     assert.ok(res.reason.includes('unknown repo "dream-offline"'));
     assert.ok(
       res.reason.includes(
-        "Known repos: ANTIGRAVITY, dream-intake, dream-online, swarm-command",
+        "Known repos: ANTIGRAVITY, ANTIGRAVITY-sandbox, dream-intake, dream-online, swarm-command",
       ),
     );
     assert.equal(seen.length, 0, "adapter must never be called");

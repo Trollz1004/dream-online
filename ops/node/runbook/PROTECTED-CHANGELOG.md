@@ -4,6 +4,8 @@ Edited 2026-11-15: the name of an unrelated private project was removed.
 
 Ruled 2026-09-17: only Claude, reached through `drift` on this node, edits the protected paths. In this repository they are everything under `ops/node/` and `.github/CODEOWNERS`. Outside it they are the installed copies `%USERPROFILE%\.local\bin\drift.cmd` and `%USERPROFILE%\.claude\skills\alienware-node\SKILL.md`, the stack script `C:\DREAM\hermes\scripts\dream-stack.ps1`, and every file in the drop box `claude-to-claude`. Not Hermes, not a harness, not a subagent acting on its own. Every edit gets a line here: date, time, file, what changed, and the commit that landed it. Newest entries first.
 
+2026-12-16 05:44 EST | `ops/node/sync-multi-harness-skills.mjs`, its test, `ops/node/skills/`, this file | SP1 removed the missing handoff, regenerated skills and corrected Rooflo Pillar 2. | pull request 204
+
 2026-11-15 07:10 EST | `ops/node/JOURNAL.md`, this file | Per Josh's ruling 2026-11-15, the name of an unrelated private project was removed from two journal entries and one changelog line; wording only, no other change. | pull request 133
 
 2026-10-01 05:30 EDT | `ops/node/JOURNAL.md`, drop box `ALIENWARE-NODE-STATUS.md` (the Unreal-archive trap), this file | The D: and A: check before Joshua's wipe and the salvage. | the final records pull request

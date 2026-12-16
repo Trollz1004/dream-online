@@ -175,21 +175,6 @@ Follow the `tdd` skill: RED (write test) -> GREEN (implement & pass 100% of suit
 - Mirrors Obsidian Vault session entries and `agent-workflow-graphy.json` checkpoints into the `supabase-pgvector` tier via `http://127.0.0.1:9180/api/memory/store`.
 - If Supabase experiences rate-limiting, automatic zero-loss failover promotes Obsidian + Viking (`/api/memory/failover-test`).
 "@
-    },
-    @{
-        name = "agent-workflow"
-        desc = "Master multi-agent orchestration workflow across Claude (Opus 5.5 / Fable), Gemini 4 High Reasoning (Trust Level Max Judges), Codex, Free Claude Code (:8082), and Hermes (OPSis)."
-        body = @"
-# Agent Workflow & Trust Level Max Orchestration (`2026-10-28`)
-
-## Authority & Workflow (`api.workflow.json`)
-1. **Sole Human Authority**: Founder Joshua Coleman.
-2. **`Trust Level Max` Supreme Judges (`Opus 5.5 / Fable` & `Gemini 4 High Reasoning`)**:
-   - Hold 100% permission from Joshua Coleman to judge what is used/not used, approve the work of all other AI platforms (`Emergent`, `Musa`, `Hermes OPSis`, `Free Claude Code :8082`, `OpenCode`, `Codex`), and send partner/outreach emails directly (`cost_usd === 0` enforced until Joshua says finalize).
-3. **Execution Loop**:
-   - Load mandatory skills (`caveman`, `i-have-adhd`, `find-skills`, `create-skills`, `brainstorming`, `superpowers`, `tdd`, `verification-before-completion`, `obsidian-save`).
-   - Execute `SPEC -> PLAN -> TDD -> IMPLEMENT -> VERIFY -> COMMIT -> MEMORY SYNC`.
-"@
     }
 )
 

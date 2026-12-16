@@ -10,6 +10,11 @@
       "defaultRoot": "%USERPROFILE%\\antigravity\\ANTIGRAVITY-wt-pr335",
       "worktreePrefix": "ANTIGRAVITY-wt-inbox-"
     },
+    "ANTIGRAVITY-sandbox": {
+      "rootEnv": "ANTIGRAVITY_SANDBOX_REPO_ROOT",
+      "defaultRoot": "%USERPROFILE%\\antigravity\\ANTIGRAVITY-sandbox",
+      "worktreePrefix": "ANTIGRAVITY-sandbox-wt-inbox-"
+    },
     "dream-intake": {
       "rootEnv": "DREAM_INTAKE_REPO_ROOT",
       "defaultRoot": "%USERPROFILE%\\antigravity\\dream-intake",

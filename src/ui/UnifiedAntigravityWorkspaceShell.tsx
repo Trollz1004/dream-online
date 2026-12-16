@@ -121,8 +121,6 @@ export function UnifiedAntigravityWorkspaceShell({
 - Hardware: Alienware Aurora R12 · RTX 3070 8GB CUDA · 40GB RAM · %USERPROFILE%\\antigravity\\DREAM-Engine
 - Hard Separation Rule: DREAM Online (all-ages open-world MMORPG) and other private projects on this node stay in strictly separated folders, repos, and sessions.
 - Headless Watchdogs Only: wscript.exe //B //Nologo ops/node/boot-alienware-services.vbs (Hidden=True, zero window flash).`,
-    '.agents/skills/agent-workflow/SKILL.md': `name: agent-workflow (v2.1.0)
-Mandatory Skills: caveman, i-have-adhd, find-skills, create-skills, brainstorming, superpowers, tdd, verification-before-completion, obsidian-save, openviking, supabase, remake (100% Yours Validation Gate), reverse-engineer-anything (REA Clean-Room).`,
   };
 
   return (
