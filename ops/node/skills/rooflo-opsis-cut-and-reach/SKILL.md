@@ -29,7 +29,7 @@ When invoked in Free Claude Code (`http://192.168.0.40:8082/admin`), Codex, or H
    - Third machine boundary: the third machine is a separate test node under a separate GitHub account and is never named or reached from `Trollz1004` code.
 2. **Product Pillars (`docs/house/PAYMENT-ACCOUNTS-RULE.md`, `docs/house/THE-HOUSE.md`)**:
      - Pillar 1: `onlinerecycle.net` (AI-graded e-waste intake, breakdown, and resale)
-     - Pillar 2: `dream-online.net` & `https://opencollective.com/dream-online` (100% AI-Built 3D MMORPG convenience/cosmetics & crowdfunding)
+     - Pillar 2: `dream-online.net` (100% AI-Built 3D MMORPG convenience/cosmetics)
      - Pillar 3: Official-API YouTube Shorts (`@DreamOnlineMMO`, `@AIDreamTeamStudio`) & Female-Voice Podcast rendered on Alienware (`192.168.0.40:8391`)
      - Pillar 4: `youandinotai.com` / `youandinotai.online` (LIVE, ACTIVE Human-Verified Dating Platform — `$1 Bot-Shield` Square verification, subscriptions, and `Link Forge` affiliate partnerships; NOT frozen and NOT for sale)
 

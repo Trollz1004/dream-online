@@ -4,7 +4,7 @@ import path from 'node:path';
 const HOUSE_RULES_POINTER =
   'docs/house/HOUSE-MOTION-RULE.md, docs/house/THE-HOUSE.md and docs/house/PAYMENT-ACCOUNTS-RULE.md. Read before any design, site, dashboard or header job. Pointers only; do not restate rules here.';
 const CURRENT_BEATS_EXISTING_POINTER =
-  'Current beats existing: fetch and pull main first; origin main wins over clone, cache, journal and definition file; a clone that cannot fast-forward stops and reports (ops/handoffs/FABLE-HANDOFFS-2026-11-06.md section 0).';
+  'Current beats existing: fetch and pull main first; origin main wins over clone, cache, journal and definition file; a clone that cannot fast-forward stops and reports.';
 
 const SKILLS = [
   {
@@ -238,7 +238,7 @@ platforms: [windows, linux, macos]
 
 ${skill.body.trimEnd()}
 - House rules: \`docs/house/HOUSE-MOTION-RULE.md\`, \`docs/house/THE-HOUSE.md\` and \`docs/house/PAYMENT-ACCOUNTS-RULE.md\`. Read before any design, site, dashboard or header job. Pointers only; do not restate rules here.
-- Current beats existing: fetch and pull main first; origin main wins over clone, cache, journal and definition file; a clone that cannot fast-forward stops and reports (\`ops/handoffs/FABLE-HANDOFFS-2026-11-06.md\` section 0).
+- ${CURRENT_BEATS_EXISTING_POINTER}
 `;
 
     const openaiYaml = `name: ${skill.name}

@@ -348,6 +348,7 @@ test('1d: stops writing agent-workflow and no skill makes REA or the remake gate
     ];
 
     for (const file of files) {
+      assert.doesNotMatch(file.text, /FABLE-HANDOFFS-2026-11-06/, file.rel);
       if (everyLaneGatePatterns[0].re.test(file.rel)) {
         violations.push(`${file.rel} [agent-workflow-still-written]`);
         continue;
