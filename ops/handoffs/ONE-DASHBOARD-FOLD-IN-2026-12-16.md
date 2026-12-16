@@ -30,13 +30,15 @@ Preserve enforce_local_only and _requires_fleet_token, including origin, fleet a
 - **Fold in** shell/ModelSwitcher and SwarmEngine single lane selection. Read observed models from /wheel/status and allowed lanes from SwarmEngine and set one draft preference so both selectors agree.
 - **Fold in** SwarmEngine paired mode. Pick A and B in the draft because comparison needs two distinct runs.
 - **Fold in** AgentLibrary search and category filters. Query /agents and /agents/categories because operators need to find a role by skill.
-- **Fold in** AgentLibrary skill disclosure. Read /agents/{id} because a name alone cannot explain the assignment.
+- **Fold in** SwarmEngine Open library from draft state because picking roles should preserve the request.
+- **Already** AgentLibrary toggle skill and SwarmEngine remove chip. RosterTab.vue supports two companions, so send its selection with the draft.
+- **Drop** server.py /agents/{id} as a separate page because the directory can show one selected record.
 - **Already** AgentLibrary use role and SwarmEngine clear chip. RosterTab.vue selects roles from the roster index, so bind its primary selection to the draft.
 - **Fold in** SwarmEngine submit. POST /wheel/enqueue writes inbox files, so show returned filenames or validation errors and retain rejected text.
 - **Fold in** SwarmEngine status buckets and older runs from /wheel/status into Work because queue position and failure matter after submission.
 - **Fold in** SwarmEngine pair cards from ticket pair IDs because A and B need one progress view.
 - **Fold in** SwarmEngine Judge Gate from /wheel/judge and backend/judge.py because reviewers need both contenders, diff sizes and prior reasons.
-- **Fold in** SwarmEngine verdict. POST /wheel/judge/{pair}/verdict records judge, reason and A, B or neither because a decision needs a record.
+- **Fold in** SwarmEngine verdict. POST /wheel/judge/{pair}/verdict records judge, reason and A, B or neither because verdicts.jsonl keeps a permanent record.
 - **Fold in** shell/TaskList ticket selection and back into Work because a status row needs a readable detail view.
 - **Drop** the second shell/TaskList sidebar list because the same wheel buckets already order Work.
 
@@ -47,7 +49,8 @@ Preserve enforce_local_only and _requires_fleet_token, including origin, fleet a
 - **Fold in** AgeGate and App.js compliance indicator only on protected entry. Verification writes /compliance/verify and a browser record because access checks must survive.
 - **Drop** dash/FirstRunSetup name, LAN instructions and /setup/status because /setup/complete writes appliance config outside the operator console.
 - **Fold in** dash/Overview counts for queued, running, done and failed from /wheel/status into Work because totals expose a backlog.
-- **Fold in** dash/Overview lane cards, elapsed time and silent lanes from job timestamps and backend/lanes.py order logs via /dash/lanes because a quiet lane can hide stalled work.
+- **Fold in** dash/Overview lane cards, elapsed time and silent lanes from /wheel/status including backend/lanes.py order logs because a quiet lane can hide stalled work.
+- **Drop** backend/lanes.py /dash/lanes as a standalone feed because wheel status includes those logs.
 - **Fold in** dash/Overview earlier runs, expand and PR links into ticket history because operators need the original evidence.
 - **Drop** dash/Overview Agents, Leads and Funding shortcut cards because they repeat destination summaries.
 - **Drop** dash/Overview local machine and hosted app summaries because Health will show the same nodes and consoles.
@@ -150,7 +153,7 @@ Keep the separate founder and lane checks in lib/inbox.mjs and lib/judge.mjs. A 
 - **Fold in** jarvis typed send from input via claude-bridge or OmniRoute because one conversation should retain the selected backend.
 - **Fold in** voice push-to-talk, interim text and conversation state from recognition events because hands-free turns need visible listening feedback.
 - **Fold in** jarvis Stop and end conversation from active speech and /claude/stop because cancelling a running reply differs from muting it.
-- **Fold in** jarvis New session from the conversation ID because the next request needs a fresh context.
+- **Fold in** jarvis New session from the Claude session ID because the next request needs a fresh context.
 - **Fold in** shortcuts brain keys, escape and help from keyboard events because chat must work without a pointer.
 - **Fold in** dock open, close and contextual Ask buttons from tab prompts because the current panel supplies useful context.
 - **Fold in** dock model picker from /ask/models because only capable models should receive tool requests.
@@ -213,3 +216,52 @@ Keep the separate founder and lane checks in lib/inbox.mjs and lib/judge.mjs. A 
 - **Fold in** skills user and project lists from /skills into role search because scope determines which skills load.
 - **Fold in** skills Obsidian commands from /skills because operators need to see available commands without running them.
 - **Fold in** skills restart drift from /skills into Health because pending changes need a label without a restart button.
+
+## Build order in ANTIGRAVITY-sandbox
+
+Each number is one visible PR. Its last step is a picture of the stated result beside the matching reference.
+Use the [stream Eyes brief](https://github.com/Trollz1004/ANTIGRAVITY-sandbox/blob/ed23761/docs/handoffs/STREAM-LOOK-SWARM-BRIEF-2026-12-11.md) and its fleet-map desktop and phone images.
+Capture both sizes and reduced motion. Use safe fixtures for proof. Never photograph credentials, private notes or live prompts.
+Keep the source handler in charge of authorization. Test denied calls and confirm they leave no record.
+For each write, check the resulting record in an isolated fixture. A success banner alone proves nothing.
+
+1. Work request box. Show one allowed repo, one lane and the queued filename beside a rejected draft with its text intact.
+2. Health list. Show one row per node and service with source and last check. Show fresh, failed and stale results together. Keep conflicting probes visible.
+3. Request a fix. Show the failed row prefilled in Work and one ticket receipt after confirmation. Check that no process action ran.
+4. Work history. Show all four bucket totals and a selected failed ticket with older runs expanded.
+5. Roles. Show one primary and two companions on the draft with a third refused.
+6. Compare. Show two lanes and the resulting pair under a single request.
+7. Wheel review. Show the two diff summaries and the recorded reason.
+8. Evidence drawer. Show the log beside a report or picture preview.
+9. Git drawer. Show the local branch, drift and matching PR link.
+10. Health detail. Show heartbeat age, audit result and the selected runbook.
+11. Launcher. Show checked consoles and Crosslisting availability with an open link.
+12. Product health. Show a reporting platform beside a missing feed.
+13. Leads. Show stage counts above a stale file warning.
+14. Studio readiness. Show graphics memory and tool availability during an idle render queue.
+15. Stage services. Show the selected service and matching text row with motion paused.
+16. Stage work. Show a pair opening Review from sanitized demo mode without exposing private fields.
+17. Studio gallery. Show a saved render next to the reset camera view.
+18. Handoff. Show the current mission, owner and lane history for one track.
+19. Specs. Show a selected task with its plan and completion count.
+20. Tools. Show project skills alongside plugins, MCP availability and pending changes.
+21. Architecture. Show the refreshed diagram from a Health row.
+22. Inbox. Show an alert opening checks and history for one pending proposal.
+23. Founder controls. Show a snoozed fixture and a separate confirmation that names the effect of approval.
+24. Judge review. Show a proposed diff and two independent verdict slots.
+25. Bridge request. Show a proposed prompt awaiting a decision.
+26. Social draft. Show one failed check and a corrected proposal in Inbox.
+27. Live board. Show an abstention and a human tie-break beside a clearly labelled demo.
+28. Private graph. Show search opening a fixture note and its neighbors.
+29. Shared chat. Show a context question, selected backend and session reset.
+30. Tool trace. Show a tool result linking to a pending proposal.
+31. Voice. Show listening, stopped and muted states with keyboard controls.
+32. Image preview. Show one scene prompt and its generated result in the same form.
+
+## Questions for the head chef
+
+- Which repo should receive a fix when the service owner is outside the wheel allowlist?
+- How old may a probe be before Health marks it stale?
+- Which panes may appear on stream beyond the sanitized stage?
+- Should appliance setup stay entirely with Swarm Command?
+- Who records Josh's viewing date beside each Eyes result?
