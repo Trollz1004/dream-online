@@ -12,14 +12,14 @@ Keep the screens in the sandbox. Follow the [shared 3D plan](SHARED-3D-PLAN-2026
 
 ## How to read the inventory
 
-Codex / GPT-6 reviewed [Swarm Command](https://github.com/Trollz1004/swarm-command/tree/e315e69), [Mission Control](https://github.com/Trollz1004/ANTIGRAVITY/tree/b981aa5/mission-control) and [Mission OS](https://github.com/Trollz1004/ANTIGRAVITY-sandbox/tree/ed23761/services/mission-control/src/tabs).
+Codex / GPT-6 reviewed [Swarm Command](https://github.com/Trollz1004/swarm-command/tree/e315e6953c06c9221d78d9a7621d10b01c7d98cd), [Mission Control](https://github.com/Trollz1004/ANTIGRAVITY/tree/b981aa5fb57bf72633cd5dd07abf4cb65d0be5e1/mission-control) and [Mission OS](https://github.com/Trollz1004/ANTIGRAVITY-sandbox/tree/ed23761a0169bc2913348aa2a1ba40bfa8371e3f/services/mission-control/src/tabs).
 This is a source comparison. It does not certify deployments.
 **Already** means already in the 3D Mission OS. **Fold in** means add once at the named destination. **Drop** means omit from the new page only.
 A view reads the stated data and writes nothing. Selection, navigation and playback affect only the viewer unless a write is named.
 
 ## Swarm Command on Alienware
 
-Start at frontend/src/App.js. Component names below mean frontend/src/components/*.jsx.
+Start at frontend/src/App.js. Work, Health and Review are proposed Mission OS panes. Component names below mean frontend/src/components/*.jsx.
 Routes start at /api in backend/server.py. Dashboard reads use backend/dashboard.py under /dash.
 Preserve enforce_local_only and _requires_fleet_token, including origin, fleet and appliance restrictions. Never forward credentials to the scene or stream.
 
@@ -27,7 +27,7 @@ Preserve enforce_local_only and _requires_fleet_token, including origin, fleet a
 
 - **Fold in** SwarmEngine title and request text into Work. The draft stays local until the operator submits a job.
 - **Fold in** SwarmEngine repo selector. Use the server allowlist because the wheel rejects unknown repos, including the sandbox at review time.
-- **Fold in** shell/ModelSwitcher and SwarmEngine single lane selection. Read observed models from /wheel/status and allowed lanes from SwarmEngine and set one draft preference so both selectors agree.
+- **Fold in** shell/ModelSwitcher single lane choice. Match /wheel/status models to SwarmEngine allowed lanes so both controls set one preference.
 - **Fold in** SwarmEngine paired mode. Pick A and B in the draft because comparison needs two distinct runs.
 - **Fold in** AgentLibrary search and category filters. Query /agents and /agents/categories because operators need to find a role by skill.
 - **Fold in** SwarmEngine Open library from draft state because picking roles should preserve the request.
@@ -85,11 +85,15 @@ Preserve enforce_local_only and _requires_fleet_token, including origin, fleet a
 - **Fold in** dash/Swarm3DTab demo switch from the query and sanitized facts because public previews must hide operational details.
 - **Fold in** dash/Swarm3DTab pause and plain text facts from scene state because motion and WebGL must be optional.
 - **Drop** server.py root and SPA fallback from the migration because Mission OS serves its own shell.
-- **Fold in** server.py /health into Health because API and database readiness differ.
-- **Drop** server.py /tasks list, create, status patch and removal from the new UI because separate task records would compete with wheel files.
+- **Fold in** NodeLightBanner from server.py /health into Health because API and database readiness differ.
+- **Drop** server.py /tasks creation because a separate task record competes with wheel files.
+- **Drop** unmounted HermesKanban list from /tasks because Work shows wheel jobs.
+- **Drop** HermesKanban drag between columns because it patches task status independently of real runs.
+- **Drop** HermesKanban remove because deleting a task record loses history.
+- **Drop** unused Header navigation and redaction toggle because App.js and demo mode already control visibility.
 - **Drop** server.py /swarm/execute because the handler refuses execution and points to enqueue.
 - **Drop** server.py /compliance/status as a new panel because aggregate records do not grant entry.
-- **Drop** server.py /game/status and /game/memory/ping because these integration responses cannot run jobs.
+- **Drop** GameHooks character and provider selection for server.py /game/status and /game/memory/ping because these integration responses cannot run jobs.
 - **Drop** server.py /stream/config as a separate screen because the studio owns stream presentation.
 
 ## Mission Control on T5500
@@ -181,7 +185,7 @@ Keep the separate founder and lane checks in lib/inbox.mjs and lib/judge.mjs. A 
 - **Fold in** ops OpenClaw support from /openclaw-status into its fleet row because support availability matters separately.
 - **Fold in** ops Ledger tail from /ledger into history because recorded actions outlive browser activity.
 - **Fold in** ops Runbooks list and selection from /runbooks and the named document into Health because failures need instructions.
-- **Fold in** ops refresh from the above reads because operators must be able to recheck stale results.
+- **Fold in** ops refresh on tab entry because operators need fresh results. The optional refresh button has no matching element in index.html.
 
 ### Social, Approval Inbox and Judge Lanes
 
@@ -220,7 +224,7 @@ Keep the separate founder and lane checks in lib/inbox.mjs and lib/judge.mjs. A 
 ## Build order in ANTIGRAVITY-sandbox
 
 Each number is one visible PR. Its last step is a picture of the stated result beside the matching reference.
-Use the [stream Eyes brief](https://github.com/Trollz1004/ANTIGRAVITY-sandbox/blob/ed23761/docs/handoffs/STREAM-LOOK-SWARM-BRIEF-2026-12-11.md) and its fleet-map desktop and phone images.
+Use the [stream Eyes brief](https://github.com/Trollz1004/ANTIGRAVITY-sandbox/blob/ed23761a0169bc2913348aa2a1ba40bfa8371e3f/docs/handoffs/STREAM-LOOK-SWARM-BRIEF-2026-12-11.md) and its fleet-map desktop and phone images.
 Capture both sizes and reduced motion. Use safe fixtures for proof. Never photograph credentials, private notes or live prompts.
 Keep the source handler in charge of authorization. Test denied calls and confirm they leave no record.
 For each write, check the resulting record in an isolated fixture. A success banner alone proves nothing.
@@ -240,7 +244,7 @@ For each write, check the resulting record in an isolated fixture. A success ban
 13. Leads. Show stage counts above a stale file warning.
 14. Studio readiness. Show graphics memory and tool availability during an idle render queue.
 15. Stage services. Show the selected service and matching text row with motion paused.
-16. Stage work. Show a pair opening Review from sanitized demo mode without exposing private fields.
+16. Stage work. Show a pair opening Review in private mode. Show the same pair redacted with navigation hidden in demo mode.
 17. Studio gallery. Show a saved render next to the reset camera view.
 18. Handoff. Show the current mission, owner and lane history for one track.
 19. Specs. Show a selected task with its plan and completion count.
