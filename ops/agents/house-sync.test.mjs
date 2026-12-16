@@ -6,7 +6,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { loadHouse, renderRepo, lintText, checkRepo, repoPaths, checkAll, planDriftTickets } from './house-sync.mjs';
+import { loadHouse, renderRepo, lintText, checkRepo, repoPaths, checkAll, planDriftTickets, queueDriftTickets } from './house-sync.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPT = path.join(here, 'house-sync.mjs');
@@ -508,4 +508,36 @@ test('planDriftTickets: never queues a second ticket while a ticket or open PR e
   const openPrs = [{ repo: 'ANTIGRAVITY-sandbox', title: 'house-sync: render agent files for ANTIGRAVITY-sandbox' }];
   const toQueue = planDriftTickets(status, existingTickets, openPrs);
   assert.deepEqual(toQueue.map((t) => t.repo), ['swarm-command']);
+});
+
+test('inbox checks queued, running and same-repo PRs before writing once', () => {
+  const inbox = tmp('inbox');
+  const queued = path.join(inbox, 'queued');
+  const running = path.join(inbox, 'running');
+  fs.mkdirSync(queued);
+  fs.mkdirSync(running);
+  fs.writeFileSync(path.join(queued, 'house-sync-ANTIGRAVITY-sandbox.md'), '');
+  fs.writeFileSync(path.join(running, 'fix_swarm-command_01.md'), '');
+  const status = { repos: Object.fromEntries(REPOS.map(repo => [repo, { ok: false, problems: ['drift'] }])) };
+  const prs = [{ title: 'agent files' }, { repo: 'dream-online', title: 'agent files' }];
+  const lookup = repo => {
+    if (repo === 'dream-intake') throw new Error('offline');
+    return prs;
+  };
+  try {
+    assert.deepEqual(queueDriftTickets(status, inbox, false, lookup), ['ANTIGRAVITY']);
+    assert.equal(fs.readdirSync(queued).length, 1);
+    assert.deepEqual(queueDriftTickets(status, inbox, true, lookup), ['ANTIGRAVITY']);
+    assert.match(fs.readFileSync(path.join(queued, 'house-sync-ANTIGRAVITY.md'), 'utf8'), /^repo: ANTIGRAVITY$/m);
+    assert.deepEqual(queueDriftTickets(status, inbox, true, lookup), []);
+    assert.equal(fs.readdirSync(queued).length, 2);
+    const late = { repos: { 'dream-intake': { ok: false } } };
+    assert.deepEqual(queueDriftTickets(late, inbox, true, () => {
+      fs.writeFileSync(path.join(running, 'house-sync-dream-intake.md'), '');
+      return [];
+    }), []);
+    assert.equal(fs.readdirSync(queued).length, 2);
+  } finally {
+    fs.rmSync(inbox, { recursive: true, force: true });
+  }
 });

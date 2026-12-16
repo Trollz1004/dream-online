@@ -1,7 +1,7 @@
 // Renders every agent instruction file from one source folder, ops/agents/house, and checks them.
 //   node ops/agents/house-sync.mjs render [--repo NAME] [--root DIR] [--apply]
 //   node ops/agents/house-sync.mjs check  [--repo NAME] [--root DIR]
-//   node ops/agents/house-sync.mjs check-all [--cache DIR] [--json FILE]
+//   node ops/agents/house-sync.mjs check-all [--cache DIR] [--json FILE] [--inbox DIR [--write-tickets]]
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -191,15 +191,19 @@ function parseArgs(argv) {
   for (let i = 1; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--apply') opts.apply = true;
-    else if (arg === '--repo' || arg === '--root' || arg === '--cache' || arg === '--json') {
+    else if (arg === '--write-tickets') opts.writeTickets = true;
+    else if (arg === '--inbox' || arg === '--repo' || arg === '--root' || arg === '--cache' || arg === '--json') {
       const value = argv[++i];
       if (value === undefined || value.startsWith('--')) throw new Error(`${arg} needs a value`);
       if (arg === '--repo') opts.repo = value;
       else if (arg === '--root') opts.root = path.resolve(value);
       else if (arg === '--cache') opts.cache = path.resolve(value);
+      else if (arg === '--inbox') opts.inbox = path.resolve(value);
       else opts.json = path.resolve(value);
     } else throw new Error(`unknown argument: ${arg}`);
   }
+  if (opts.writeTickets && !opts.inbox) throw new Error('--write-tickets requires --inbox DIR');
+  if (opts.inbox && opts.command !== 'check-all') throw new Error('--inbox requires check-all');
   return opts;
 }
 
@@ -282,11 +286,57 @@ export function planDriftTickets(status, existingTickets = [], openPrs = []) {
   const out = [];
   for (const [repo, info] of Object.entries(status.repos ?? {})) {
     if (info.ok) continue;
-    const hasTicket = existingTickets.some((name) => name.toLowerCase().includes(repo.toLowerCase()));
-    const hasPr = openPrs.some((pr) => (pr.repo ? pr.repo === repo : true) && /house-sync|agent files/i.test(pr.title ?? ''));
+    // Hyphens separate ticket fields but also occur inside repository names.
+    const ticket = new RegExp('(?:^|[^a-z0-9])' + repo +
+      (repo === 'ANTIGRAVITY' ? '(?!-sandbox)' : '') + '(?:$|[^a-z0-9])', 'i');
+    const hasTicket = existingTickets.some(name => ticket.test(name));
+    const hasPr = openPrs.some((pr) => pr.repo === repo && /house[- ]sync|agent[- ]files?|\b(?:agents|claude|gemini)\.md\b/i.test(pr.title ?? ''));
     if (!hasTicket && !hasPr) out.push({ repo, problems: info.problems });
   }
   return out;
+}
+
+function openPullRequests(repo) {
+  const titles = execFileSync('gh', ['api', '--paginate',
+    `repos/Trollz1004/${repo}/pulls?state=open&per_page=100`, '--jq', '.[].title'],
+  { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  return titles.trim().split(/\r?\n/).map(title => ({ repo, title }));
+}
+
+export function queueDriftTickets(status, inbox, write = false, lookup = openPullRequests) {
+  const queued = path.join(inbox, 'queued');
+  const names = () => [queued, path.join(inbox, 'running')].flatMap(dir => fs.readdirSync(dir));
+  const result = [];
+  for (const { repo } of planDriftTickets(status, names())) {
+    let prs;
+    try {
+      prs = lookup(repo);
+    } catch {
+      console.error(`${repo}: cannot verify open pull requests, skipping ticket`);
+      continue;
+    }
+    const single = { repos: { [repo]: status.repos[repo] } };
+    if (!planDriftTickets(single, names(), prs).length) continue;
+    if (write) {
+      const body = [
+        `title: Refresh agent files for ${repo}`,
+        `repo: ${repo}`,
+        'base: main',
+        '',
+        `From current dream-online main run node ops/agents/house-sync.mjs render --repo ${repo} --root "<target worktree>" --apply.`,
+        'Use the target repository worktree as the root. Check the diff, run tests and open a pull request. Never merge.',
+        '',
+      ].join('\n');
+      try {
+        fs.writeFileSync(path.join(queued, `house-sync-${repo}.md`), body, { flag: 'wx' });
+      } catch (err) {
+        if (err.code === 'EEXIST') continue;
+        throw err;
+      }
+    }
+    result.push(repo);
+  }
+  return result;
 }
 
 function main(argv) {
@@ -294,7 +344,7 @@ function main(argv) {
   try {
     opts = parseArgs(argv);
     if (!['render', 'check', 'check-all'].includes(opts.command)) {
-      throw new Error('usage: house-sync.mjs render|check|check-all [--repo NAME] [--root DIR] [--apply] [--cache DIR] [--json FILE]');
+      throw new Error('usage: house-sync.mjs render|check|check-all [--repo NAME] [--root DIR] [--apply] [--cache DIR] [--json FILE] [--inbox DIR [--write-tickets]]');
     }
   } catch (err) {
     console.error(err.message);
@@ -307,6 +357,10 @@ function main(argv) {
     });
     for (const [repoName, info] of Object.entries(status.repos)) {
       console.log(info.ok ? `${repoName}: OK` : `${repoName}: ${info.problems.join('; ')}`);
+    }
+    if (opts.inbox) {
+      const tickets = queueDriftTickets(status, opts.inbox, opts.writeTickets);
+      console.log(`${opts.writeTickets ? 'queued' : 'would queue'}: ${tickets.join(', ') || 'none'}`);
     }
     return status.ok ? 0 : 1;
   }
