@@ -1,8 +1,10 @@
 // Renders every agent instruction file from one source folder, ops/agents/house, and checks them.
 //   node ops/agents/house-sync.mjs render [--repo NAME] [--root DIR] [--apply]
 //   node ops/agents/house-sync.mjs check  [--repo NAME] [--root DIR]
+//   node ops/agents/house-sync.mjs check-all [--cache DIR] [--json FILE] [--inbox DIR [--write-tickets]]
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -185,17 +187,23 @@ export function checkRepo(root, repoName, house) {
 }
 
 function parseArgs(argv) {
-  const opts = { command: argv[0], repo: null, root: path.resolve(HERE, '..', '..'), apply: false };
+  const opts = { command: argv[0], repo: null, root: path.resolve(HERE, '..', '..'), apply: false, cache: null, json: null };
   for (let i = 1; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--apply') opts.apply = true;
-    else if (arg === '--repo' || arg === '--root') {
+    else if (arg === '--write-tickets') opts.writeTickets = true;
+    else if (arg === '--inbox' || arg === '--repo' || arg === '--root' || arg === '--cache' || arg === '--json') {
       const value = argv[++i];
       if (value === undefined || value.startsWith('--')) throw new Error(`${arg} needs a value`);
       if (arg === '--repo') opts.repo = value;
-      else opts.root = path.resolve(value);
+      else if (arg === '--root') opts.root = path.resolve(value);
+      else if (arg === '--cache') opts.cache = path.resolve(value);
+      else if (arg === '--inbox') opts.inbox = path.resolve(value);
+      else opts.json = path.resolve(value);
     } else throw new Error(`unknown argument: ${arg}`);
   }
+  if (opts.writeTickets && !opts.inbox) throw new Error('--write-tickets requires --inbox DIR');
+  if (opts.inbox && opts.command !== 'check-all') throw new Error('--inbox requires check-all');
   return opts;
 }
 
@@ -223,14 +231,138 @@ function repoNameFromGit(root) {
   }
 }
 
+function gitCommit(dir, ref = 'HEAD') {
+  try {
+    return execFileSync('git', ['-C', dir, 'rev-parse', ref], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() || null;
+  } catch {
+    return null;
+  }
+}
+
+export function checkAll(houseDir, opts = {}) {
+  const house = loadHouse(houseDir);
+  const kitchen = path.join(os.homedir(), 'antigravity', '.fable-kitchen');
+  const cacheDir = opts.cacheDir ?? path.join(kitchen, 'cache', 'house-sync');
+  const jsonFile = opts.jsonFile === undefined ? path.join(kitchen, 'house-sync-status.json') : opts.jsonFile;
+  const houseRoot = opts.houseRoot ?? path.resolve(HERE, '..', '..');
+  const remotes = opts.remotes ?? {};
+  const ranAt = new Date().toISOString();
+  const houseCommit = gitCommit(houseRoot, 'HEAD');
+  fs.mkdirSync(cacheDir, { recursive: true });
+  const repos = {};
+  for (const repoName of Object.keys(house.config.repos)) {
+    const remote = remotes[repoName] ?? `https://github.com/Trollz1004/${repoName}.git`;
+    const bareDir = path.join(cacheDir, `${repoName}.git`);
+    try {
+      if (!fs.existsSync(bareDir)) {
+        execFileSync('git', ['clone', '--bare', remote, bareDir], { stdio: ['ignore', 'pipe', 'pipe'] });
+      } else {
+        execFileSync('git', ['-C', bareDir, 'fetch', 'origin', '+refs/heads/main:refs/heads/main'], { stdio: ['ignore', 'pipe', 'pipe'] });
+      }
+      const commit = gitCommit(bareDir, 'refs/heads/main') ?? gitCommit(bareDir, 'HEAD');
+      const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), `house-sync-check-${repoName}-`));
+      try {
+        execFileSync('git', ['--git-dir', bareDir, '--work-tree', tmpDir, 'checkout', '-f', 'main', '--', '.'], { stdio: ['ignore', 'pipe', 'pipe'] });
+        const problems = checkRepo(tmpDir, repoName, house);
+        repos[repoName] = { commit, ok: problems.length === 0, problems };
+      } finally {
+        fs.rmSync(tmpDir, { recursive: true, force: true });
+      }
+    } catch (err) {
+      const msg = (err.stderr ? err.stderr.toString('utf8') : err.message).trim().split('\n')[0];
+      repos[repoName] = { commit: null, ok: false, problems: [`fetch failed: ${msg}`] };
+    }
+  }
+  const ok = Object.values(repos).every((r) => r.ok);
+  const status = { ranAt, houseCommit, ok, repos };
+  if (jsonFile) {
+    fs.mkdirSync(path.dirname(jsonFile), { recursive: true });
+    fs.writeFileSync(jsonFile, JSON.stringify(status, null, 2) + '\n', 'utf8');
+  }
+  return status;
+}
+
+export function planDriftTickets(status, existingTickets = [], openPrs = []) {
+  const out = [];
+  for (const [repo, info] of Object.entries(status.repos ?? {})) {
+    if (info.ok) continue;
+    // Hyphens separate ticket fields but also occur inside repository names.
+    const ticket = new RegExp('(?:^|[^a-z0-9])' + repo +
+      (repo === 'ANTIGRAVITY' ? '(?!-sandbox)' : '') + '(?:$|[^a-z0-9])', 'i');
+    const hasTicket = existingTickets.some(name => ticket.test(name));
+    const hasPr = openPrs.some((pr) => pr.repo === repo && /house[- ]sync|agent[- ]files?|\b(?:agents|claude|gemini)\.md\b/i.test(pr.title ?? ''));
+    if (!hasTicket && !hasPr) out.push({ repo, problems: info.problems });
+  }
+  return out;
+}
+
+function openPullRequests(repo) {
+  const titles = execFileSync('gh', ['api', '--paginate',
+    `repos/Trollz1004/${repo}/pulls?state=open&per_page=100`, '--jq', '.[].title'],
+  { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  return titles.trim().split(/\r?\n/).map(title => ({ repo, title }));
+}
+
+export function queueDriftTickets(status, inbox, write = false, lookup = openPullRequests) {
+  const queued = path.join(inbox, 'queued');
+  const names = () => [queued, path.join(inbox, 'running')].flatMap(dir => fs.readdirSync(dir));
+  const result = [];
+  for (const { repo } of planDriftTickets(status, names())) {
+    let prs;
+    try {
+      prs = lookup(repo);
+    } catch {
+      console.error(`${repo}: cannot verify open pull requests, skipping ticket`);
+      continue;
+    }
+    const single = { repos: { [repo]: status.repos[repo] } };
+    if (!planDriftTickets(single, names(), prs).length) continue;
+    if (write) {
+      const body = [
+        `title: Refresh agent files for ${repo}`,
+        `repo: ${repo}`,
+        'base: main',
+        '',
+        `From current dream-online main run node ops/agents/house-sync.mjs render --repo ${repo} --root "<target worktree>" --apply.`,
+        'Use the target repository worktree as the root. Check the diff, run tests and open a pull request. Never merge.',
+        '',
+      ].join('\n');
+      try {
+        fs.writeFileSync(path.join(queued, `house-sync-${repo}.md`), body, { flag: 'wx' });
+      } catch (err) {
+        if (err.code === 'EEXIST') continue;
+        throw err;
+      }
+    }
+    result.push(repo);
+  }
+  return result;
+}
+
 function main(argv) {
   let opts;
   try {
     opts = parseArgs(argv);
-    if (!['render', 'check'].includes(opts.command)) throw new Error('usage: house-sync.mjs render|check [--repo NAME] [--root DIR] [--apply]');
+    if (!['render', 'check', 'check-all'].includes(opts.command)) {
+      throw new Error('usage: house-sync.mjs render|check|check-all [--repo NAME] [--root DIR] [--apply] [--cache DIR] [--json FILE] [--inbox DIR [--write-tickets]]');
+    }
   } catch (err) {
     console.error(err.message);
     return 2;
+  }
+  if (opts.command === 'check-all') {
+    const status = checkAll(path.join(HERE, 'house'), {
+      cacheDir: opts.cache ?? undefined,
+      jsonFile: opts.json ?? undefined,
+    });
+    for (const [repoName, info] of Object.entries(status.repos)) {
+      console.log(info.ok ? `${repoName}: OK` : `${repoName}: ${info.problems.join('; ')}`);
+    }
+    if (opts.inbox) {
+      const tickets = queueDriftTickets(status, opts.inbox, opts.writeTickets);
+      console.log(`${opts.writeTickets ? 'queued' : 'would queue'}: ${tickets.join(', ') || 'none'}`);
+    }
+    return status.ok ? 0 : 1;
   }
   const house = loadHouse(path.join(HERE, 'house'));
   const repoName = opts.repo ?? repoNameFromGit(opts.root);

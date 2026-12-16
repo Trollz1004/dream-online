@@ -104,6 +104,8 @@ The live list is the session's own tool list. Used so far: the link to the Alien
 
 - `ops/agents/house`: the one source of every agent file. Edit it, then render; never edit a rendered file.
 - `ops/agents/house-sync.mjs`: renders the root agent files and the house skill from that source, for this repository and the others, and checks them for drift with the argument check. The test suite runs that check.
+- Run `ops/agents/house-sync.mjs` with Node and check-all to compare all five repos with their main branches.
+- `ops/agents/house/routine/house-sync-check.md` describes the daily inbox check.
 - A repo with checks of its own gets a hash file from the same render, named in `ops/agents/house/repos.json`. That repo's tests compare each agent file with its recorded hash, so a hand edit there fails its checks.
 - A repo may add lines of its own under one harness's file: a file named for the repo and the harness in `ops/agents/house/repo`.
 - `ops/agents/render-agent-files.ps1` and `ops/agents/check-agent-drift.ps1` cover only agent files on the PCs.
