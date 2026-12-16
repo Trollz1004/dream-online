@@ -117,8 +117,8 @@ The live list is the session's own tool list. Used so far: the link to the Alien
 - `docs/house/THE-HOUSE.md` and `docs/house/ADDRESS-DOCTRINE.md` place Mission OS on the T5500. It runs there today, and the ruling of 2026-12-11 moves it to the studio PC.
 - `docs/house/PIPELINE.md` names model versions and says nothing about the wheel or the merging ruling of 2026-11-16. `AGENTS.md` carries both.
 - `ops/router/lanes.json` still sends two lanes to a retired node, and `ops/router/repos.json` has no entry for the sandbox repository.
-- `ops/node/skills/house-boot` and `ops/node/skills/alienware-node` are older session-start skills that name retired paths. Use `.agents/skills/house`.
-- The descriptions of the obsidian-save and openviking skills name a tool that is in no repository.
+- `archive/2026-12-14-skills/house-boot` and `archive/2026-12-14-skills/alienware-node` are archived session-start skills that name retired paths. Use `docs/house/NODES.md` and `.agents/skills/house`.
+- `archive/2026-12-14-skills/agent-workflow` was replaced by the house block in `AGENTS.md`. The repo-only sync is tested in `ops/node/sync-multi-harness-skills.test.mjs`.
 - `ops/fleet/house-probe.ps1` pings nodes that block ping. A failed ping there proves nothing.
 - Mission Control's ribbon in ANTIGRAVITY lists the headings of that repo's CLAUDE.md that name a ruling or a date. The rulings now live in the Laws in AGENTS.md, so one heading is kept in that CLAUDE.md for the ribbon. It goes when the ribbon reads the Laws.
 

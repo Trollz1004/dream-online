@@ -13,6 +13,7 @@ Last checked 2026-12-14. This page replaces the older game-era list. Trusted mod
 - The rest: caveman (terse replies and session notes), i-have-adhd (outcome first, short, pick-up-cold), obsidian-save (session note in the vault), openviking (layered context index), seo (site audits), security-audit (code and service review), supabase (checkpoint backup layer), cli-anything and cli-anything-blender (text control of the engine and Blender).
 - The descriptions of obsidian-save and openviking still name Graphy, which is in no repo. Treat that part as stale.
 - Skills also exist under `ops/node/skills` and on each PC's user folder. The Alienware user folder holds about 35, some stale. Prefer the repo copy.
+- `ops/node/sync-multi-harness-skills.mjs` writes its 12 shared skills inside this repository only (`.agents/skills`, `.claude/skills`, `agent/skills` and `ops/node/skills`), touches no user folder or fixed drive path, and mirrors no locked skills.
 
 ## The house MCP server
 

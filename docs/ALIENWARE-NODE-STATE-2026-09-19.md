@@ -8,9 +8,9 @@ Hostname ALIENWARE-11THG, LAN address 192.168.0.40, Windows 11 Home build 26200,
 
 ## What was built on this date
 
-The `drift` command is installed at %USERPROFILE%\.local\bin\drift.cmd, which is on the user PATH, with a byte-identical tracked copy at ops/node/drift.cmd in Trollz1004/dream-online. SHA-256 of both: 7adac84b3d60ca4194302a74461ad1d0d9e713c6dbf9393f1c71e74df60197ad. With no argument it makes sure the one stack supervisor is running and then runs `claude "/alienware-node"`, which is Joshua's own command on this box (plain `claude`) with only the quoted prompt added. Subcommands: bare, house, health, ue, jarvis, help.
+The `drift` command is installed at %USERPROFILE%\.local\bin\drift.cmd, which is on the user PATH, with a byte-identical tracked copy at ops/node/drift.cmd in Trollz1004/dream-online. SHA-256 of both: 7adac84b3d60ca4194302a74461ad1d0d9e713c6dbf9393f1c71e74df60197ad. With no argument it makes sure the one stack supervisor is running and then ran `claude "/alienware-node"` (now `claude "/house"`), which is Joshua's own command on this box (plain `claude`) with only the quoted prompt added. Subcommands: bare, house, health, ue, jarvis, help.
 
-The launch skill `alienware-node` is installed at %USERPROFILE%\.claude\skills\alienware-node\SKILL.md with a byte-identical tracked copy at ops/node/skills/alienware-node/SKILL.md. SHA-256 of both: dbc61c31ccaf42dfdf40a1b66e7a95d32c5269269f358466cddd83aac4bba01b. Claude Code lists it as an available skill.
+The retired launch skill `alienware-node` was installed at %USERPROFILE%\.claude\skills\alienware-node\SKILL.md with its tracked copy now at archive/2026-12-14-skills/alienware-node/SKILL.md. SHA-256 of both: dbc61c31ccaf42dfdf40a1b66e7a95d32c5269269f358466cddd83aac4bba01b. Use `docs/house/NODES.md` and the `house` skill now.
 
 The runbook is ops/node/runbook/ALIENWARE-NODE-RUNBOOK.md, with PROTECTED-CHANGELOG.md beside it and a journal at ops/node/JOURNAL.md. CODEOWNERS names the protected paths.
 

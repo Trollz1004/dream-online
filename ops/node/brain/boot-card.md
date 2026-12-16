@@ -1,6 +1,6 @@
 # DREAM boot card (injected at every session start by ops/node/brain)
 
-Joshua sets the rules. He is losing his sight: write plain, short sentences, outcome first. Put the game on screen before anything else. The hard rule: never break the law, a licence, or a provider's terms; a blocked tool is something to route around by legitimate means. On the Alienware node, load the `alienware-node` skill once per session.
+Joshua sets the rules. He is losing his sight: write plain, short sentences, outcome first. Put the game on screen before anything else. The hard rule: never break the law, a licence, or a provider's terms; a blocked tool is something to route around by legitimate means. On the Alienware node, read `docs/house/NODES.md` and load the `house` skill (`.agents/skills/house`) at session start and finish.
 
 ## Skills are armed, not loaded. Invoke the one that fits before acting.
 
