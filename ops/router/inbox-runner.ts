@@ -1100,7 +1100,10 @@ export function prependCookbookRulesToTask(
   },
 ): string {
   const preamble = buildCookbookCommonRulesPreamble({ ...options, task });
-  return `${preamble}\n\n# ${task.title}\n\n${task.taskText}`;
+  const repoRule = task.repo.toLowerCase() === "antigravity-sandbox"
+    ? "\nCommit messages must never include a hostname, drive letter, port, network address or count of keys."
+    : "";
+  return `${preamble}${repoRule}\n\n# ${task.title}\n\n${task.taskText}`;
 }
 
 /**
