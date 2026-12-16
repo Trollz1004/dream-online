@@ -20,7 +20,7 @@ colliding while the first playable is still running on local tools.
 
 These are not Dream services, but they listen on the Alienware node and no Dream
 service may take their ports (identity strings are in
-`ops/node/skills/alienware-node/SKILL.md`, section 3):
+`ops/fleet/fleet-map.json` and `docs/house/NODES.md`):
 
 | Port | Owner | Identity check |
 | --- | --- | --- |

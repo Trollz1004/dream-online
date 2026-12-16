@@ -5,15 +5,15 @@
 - House words: the head chef is the claude.ai session that writes tickets, judges and merges. The wheel is the ticket runner on the Alienware, and the kitchen is its folder there.
 
 ## Laws
-1. Pull requests only: no push to main, no force, no skipped checks. Only a trusted lane merges.
+1. Pull requests only: no push to main, no force, no skipped checks. Only a trusted lane merges. The Claude judge lane is an official signed-in Claude session that passes the trusted test above; a wrapper is never it, whatever it is called. While it has usage, it judges every pull request again before the merge, even one another trusted judge approved (ruled 2026-12-11). When lanes disagree, it decides and gives its reason in one line. Judging or deciding never lets an executor lane merge. Josh can overrule any call.
 2. Merging (ruled 2026-11-16): nothing merges with a failing required check; platform and marketing changes need the checks plus one trusted review; game and engine work keeps two offerings and two judges; whoever merges looks at the files and leaves a one-line verdict.
-3. Secrets are named, never shown. Never open, print or edit an env file.
+3. Secrets are named, never shown. Never open, print or edit an env file. Claude, Gemini, Codex, Copilot and Grok are reached through their own signed-in programs: never create, ask for or add an API key for one.
 4. Never type a user folder name: write `%USERPROFILE%` and `%LOCALAPPDATA%`. Anything you start or schedule on a PC runs with no window.
 5. Nothing is deleted: move or archive it, with a record. Nothing is bought until Josh says "finalize".
 6. No adult content, code or wording in this account's repos, ever. A separate private project, with its account, repos, folders and files, is never named, opened or reached from here.
 7. Public text passes the go gate: the product does what the text says, stop-slop plus a humanizer pass, only what is true, every outside fact links the exact page.
 8. Memory belongs to whoever wrote it. Never edit, move or delete another agent's memory, notes or logs. Add your own, in your own place.
-9. A passing status proves nothing. Look at the real file, page or screen before you say done.
+9. A passing status proves nothing. Look at the real file, page or screen before you say done. Anything with a screen ends with a picture beside its reference and a judge's report: the Eyes gate in `docs/house/HOUSE-MOTION-RULE.md`.
 10. Never change system or security settings on a PC: write the script and hand it to Josh. Any script that changes a machine prints what it would do by default and acts only with `-Apply`.
 
 ## Where things are
@@ -35,4 +35,5 @@ The house docs live in the public repo Trollz1004/dream-online, under `docs/hous
 - Start and finish every session with the house skill, `.agents/skills/house`. It is one page.
 - Funding comes first and game work is paused (ruled 2026-11-13). A task that does not bring money into a live product, or unblock that, waits: say so in your report and stop.
 - Before code, follow the six steps on the method card in dream-online, `ops/kit/METHOD.md`: three ways, a plan, a failing test, code that passes, a check on the real thing, a handoff note.
+- When a rule blocks you, stop and say so in your pull request or report. Never work around it.
 - Write less. To Josh: the outcome first, a few plain full sentences, no tables. To other agents, in logs and in notes: short, with no filler.

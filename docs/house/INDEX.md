@@ -105,8 +105,11 @@ The live list is the session's own tool list. Used so far: the link to the Alien
 - `ops/agents/house`: the one source of every agent file. Edit it, then render; never edit a rendered file.
 - `ops/agents/house-sync.mjs`: renders the root agent files and the house skill from that source, for this repository and the others, and checks them for drift with the argument check. The test suite runs that check.
 - `node ops/agents/house-sync.mjs check-all`: checks all five house repos against `origin/main` from bare clones and writes `%USERPROFILE%\antigravity\.fable-kitchen\house-sync-status.json`.
+- A repo with checks of its own gets a hash file from the same render, named in `ops/agents/house/repos.json`. That repo's tests compare each agent file with its recorded hash, so a hand edit there fails its checks.
+- A repo may add lines of its own under one harness's file: a file named for the repo and the harness in `ops/agents/house/repo`.
 - `ops/agents/render-agent-files.ps1` and `ops/agents/check-agent-drift.ps1` cover only agent files on the PCs.
 - `ops/agents/strip-older-block.mjs` previews older stamps in tracked files. Use --apply to remove them.
+- `docs/house/HARNESS-FILES.md`: where Claude Code, Codex, the Gemini command line and Antigravity each read instructions, skills, MCP servers and subagents, with the vendor page for every fact. Checked 2026-12-14.
 - `docs/house/MEMORY.md`: every memory store, who can reach it, the one place to write, and the rule that no agent touches another AI's memory.
 
 ## Known stale, do not follow
@@ -115,9 +118,10 @@ The live list is the session's own tool list. Used so far: the link to the Alien
 - `docs/house/THE-HOUSE.md` and `docs/house/ADDRESS-DOCTRINE.md` place Mission OS on the T5500. It runs there today, and the ruling of 2026-12-11 moves it to the studio PC.
 - `docs/house/PIPELINE.md` names model versions and says nothing about the wheel or the merging ruling of 2026-11-16. `AGENTS.md` carries both.
 - `ops/router/lanes.json` still sends two lanes to a retired node, and `ops/router/repos.json` has no entry for the sandbox repository.
-- `ops/node/skills/house-boot` and `ops/node/skills/alienware-node` are older session-start skills that name retired paths. Use `.agents/skills/house`.
-- The descriptions of the obsidian-save and openviking skills name a tool that is in no repository.
+- `archive/2026-12-14-skills/house-boot` and `archive/2026-12-14-skills/alienware-node` are archived session-start skills that name retired paths. Use `docs/house/NODES.md` and `.agents/skills/house`.
+- `archive/2026-12-14-skills/agent-workflow` was replaced by the house block in `AGENTS.md`. The repo-only sync is tested in `ops/node/sync-multi-harness-skills.test.mjs`.
 - `ops/fleet/house-probe.ps1` pings nodes that block ping. A failed ping there proves nothing.
+- Mission Control's ribbon in ANTIGRAVITY lists the headings of that repo's CLAUDE.md that name a ruling or a date. The rulings now live in the Laws in AGENTS.md, so one heading is kept in that CLAUDE.md for the ribbon. It goes when the ribbon reads the Laws.
 
 ## Secrets
 

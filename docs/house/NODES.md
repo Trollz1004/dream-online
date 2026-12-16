@@ -32,7 +32,7 @@ Read this page to learn which PC does what, how to reach it, and where each agen
 - ANTIGRAVITY worktrees sit under %USERPROFILE%\antigravity, and the wheel's default root is named in `ops/router/repos.json`. About 90 old worktrees remain; leave them alone unless a ticket says to prune.
 - Other clones: dream-intake at %USERPROFILE%\antigravity\dream-intake, swarm-command at %USERPROFILE%\antigravity\tools\swarm-command, and lane clones of the sandbox under %USERPROFILE%\antigravity\lanes.
 - The kitchen is %USERPROFILE%\antigravity\.fable-kitchen. It holds the inbox, orders, logs, memory, codemap and roster. It is not a git repository.
-- Claude Code keeps user config in %USERPROFILE%\.claude and %USERPROFILE%\.claude.json. Its user MCP servers are obsidian_antigravity (not running) and fable-orchestrator. Its user instruction file is dated 2026-10-27 and is stale. About 35 user skills are there, and some are stale (house-boot, alienware-node).
+- Claude Code keeps user config in %USERPROFILE%\.claude and %USERPROFILE%\.claude.json. Its user MCP servers are obsidian_antigravity (not running) and fable-orchestrator. Its user instruction file is dated 2026-10-27 and is stale. About 35 user skills are there, and some are stale (the repo copies of house-boot and alienware-node were archived to archive/2026-12-14-skills, replaced by docs/house/NODES.md and .agents/skills/house).
 - Codex keeps user config in %USERPROFILE%\.codex. MCP wired: node_repl.
 - Antigravity keeps its MCP list in %USERPROFILE%\.gemini\antigravity\mcp_config.json. MCP wired: ai-memory, comfyui, obsidian_antigravity, panel, rea.
 - The Gemini command line and Hermes: config paths not seen here (not verified 2026-12-14).

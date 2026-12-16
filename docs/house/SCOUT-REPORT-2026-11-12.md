@@ -135,7 +135,7 @@ A complete listing of all open pull requests and open issues across `Trollz1004/
   - `docs/tech/local-prototype-ports.md`
   - `docs/tech/prototype-architecture.md`
   - `dreamforge/README.md`
-  - `ops/node/skills/alienware-node/SKILL.md`
+  - `archive/2026-12-14-skills/alienware-node/SKILL.md`
   - `ops/node/skills/rooflo-opsis-cut-and-reach/SKILL.md`
   - `scripts/obsidian/session-note.ps1`
   - `scripts/sync-all-harnesses-and-skills.ps1`
