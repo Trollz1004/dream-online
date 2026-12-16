@@ -79,6 +79,7 @@ The live list is the session's own tool list. Used so far: the link to the Alien
 
 ## What was done, where, when and why
 
+- [Platform AI scout, 2026-12-16](../../ops/handoffs/SCOUT-PLATFORM-LANES-2026-12-16.md) checks Muse, Grok and Gemini prompt access and publishing permissions.
 - Pull requests and their verdict comments are the record of what changed and why.
 - LOG.md and the session-logs folder in claude-to-claude are the record of each session.
 - The router's decisions log: written at run time into ops/router on the Alienware as decisions.log. It is not tracked in this repository.
