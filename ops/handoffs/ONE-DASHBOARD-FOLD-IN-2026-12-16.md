@@ -5,8 +5,8 @@ Keep the screens in the sandbox. Follow the [shared 3D plan](SHARED-3D-PLAN-2026
 
 ## Rules for every slice
 
-- Keep the existing token check on every guarded route. See the route handlers below and the [address doctrine](../../docs/house/ADDRESS-DOCTRINE.md).
-- A fix request files a wheel ticket. The page never restarts a service.
+- Keep the existing token check on every guarded route. See the [fleet token rules](https://github.com/Trollz1004/swarm-command/blob/e315e6953c06c9221d78d9a7621d10b01c7d98cd/backend/server.py#L530) and the [address doctrine](../../docs/house/ADDRESS-DOCTRINE.md).
+- A fix request files a ticket through [wheel enqueue](https://github.com/Trollz1004/swarm-command/blob/e315e6953c06c9221d78d9a7621d10b01c7d98cd/backend/server.py#L1631). The page never restarts a service.
 - Keep both running dashboards intact until each replacement passes [Eyes](../../docs/house/HOUSE-MOTION-RULE.md) and Josh has seen it.
 - Resolve every address from the [fleet map](../fleet/fleet-map.json). Flag missing entries before wiring a service.
 
@@ -224,6 +224,8 @@ Keep the separate founder and lane checks in lib/inbox.mjs and lib/judge.mjs. A 
 ## Build order in ANTIGRAVITY-sandbox
 
 Each number is one visible PR. Its last step is a picture of the stated result beside the matching reference.
+Attach the seven-second cold-load capture and the judge's Eyes report to that PR. Record the tested commit and Josh's viewing date before retiring the old control.
+For Work, compare the same draft in SwarmEngine and Mission OS. For Health, match the same service and probe time across both old dashboards and the new row.
 Use the [stream Eyes brief](https://github.com/Trollz1004/ANTIGRAVITY-sandbox/blob/ed23761a0169bc2913348aa2a1ba40bfa8371e3f/docs/handoffs/STREAM-LOOK-SWARM-BRIEF-2026-12-11.md) and its fleet-map desktop and phone images.
 Capture both sizes and reduced motion. Use safe fixtures for proof. Never photograph credentials, private notes or live prompts.
 Keep the source handler in charge of authorization. Test denied calls and confirm they leave no record.
