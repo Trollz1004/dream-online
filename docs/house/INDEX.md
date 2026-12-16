@@ -87,6 +87,7 @@ The live list is the session's own tool list. Used so far: the link to the Alien
 - `ops/handoffs/SCOUT-MCP-TASKS-2026-11-25.md`: read-only scout of whether the kitchen can hand results back through the MCP Tasks extension instead of a timer (2026-11-25).
 - `ops/handoffs/SCOUT-SHARED-3D-2026-12-11.md`: read-only scout of shared DREAM Engine and Mission OS 3D work (2026-12-11).
 - `ops/handoffs/SHARED-3D-PLAN-2026-12-11.md`: the head chef's plan for one shared 3D package in dream-online that Mission OS pins, and who builds which part (2026-12-11).
+- [One dashboard for Mission OS](../../ops/handoffs/ONE-DASHBOARD-FOLD-IN-2026-12-16.md) maps Swarm Command and Mission Control to the 3D studio and orders the work (2026-12-16).
 - `ops/handoffs/SCOUT-SWARM-COMMAND-INTO-MISSION-OS-2026-12-11.md` maps Swarm Command screens and routes to Mission OS and the Alienware wheel (2026-12-11).
 - `ops/handoffs/SCOUT-T5500-MISSION-CONTROL-2026-12-14.md`: read-only scout of why Mission Control on the T5500 does not answer from another PC (2026-12-14).
 
