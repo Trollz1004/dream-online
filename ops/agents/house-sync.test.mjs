@@ -390,3 +390,18 @@ test('path check: a made-up path fails, and external prefixes are skipped except
 test('the real dream-online files are in sync, within budget, clean and name real paths', () => {
   assert.deepEqual(checkRepo(WORKTREE, 'dream-online', house), []);
 });
+
+test('Claude points to local house files only in the home repo', () => {
+  for (const repo of REPOS) {
+    const text = renderRepo(repo, house).get('CLAUDE.md');
+    assert.equal(text.split('## Where your house is').length, 2, repo);
+    assert.ok(text.includes('`.claude/skills`'));
+    if (repo === house.config.home) {
+      assert.ok(text.includes('`docs/house/INDEX.md`'));
+      assert.ok(text.includes('`.mcp.json`'));
+    } else {
+      assert.match(text, /index in Trollz1004\/dream-online/i);
+      assert.doesNotMatch(text, /docs\/house\/|\.mcp\.json/);
+    }
+  }
+});
