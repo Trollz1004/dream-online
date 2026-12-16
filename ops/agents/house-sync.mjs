@@ -81,7 +81,16 @@ export function renderRepo(repoName, house) {
   );
   for (const harness of HARNESSES) {
     const own = house.extra?.[repoName]?.[harness];
-    const parts = [COMMENT, '@AGENTS.md', '', FALLBACK, '', body(house[harness])];
+    let instructions = body(house[harness]);
+    if (harness === 'claude' && repoName !== house.config.home) {
+      instructions = instructions
+        .replace('`docs/house/INDEX.md`', 'the house index')
+        .replace('`docs/house/TRUSTED-MODELS.md`', 'The trusted models guide in dream-online')
+        .replace('`docs/house/TOOLS.md`', 'the tools guide in dream-online')
+        .replace('`.mcp.json`', 'The MCP configuration in dream-online')
+        .replaceAll('`docs/house/MEMORY.md`', 'the memory guide in dream-online');
+    }
+    const parts = [COMMENT, '@AGENTS.md', '', FALLBACK, '', instructions];
     if (own) parts.push('', body(own));
     out.set(`${harness.toUpperCase()}.md`, tidy(parts.join('\n')));
   }
