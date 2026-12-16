@@ -70,3 +70,18 @@ Describe 'The script keeps no list of its own' {
     }
   }
 }
+
+Describe 'Test-OllamaModelsPath' {
+  It 'returns true for an existing folder' {
+    Test-OllamaModelsPath -Path $here | Should Be $true
+  }
+
+  It 'returns false for a missing drive or folder' {
+    Test-OllamaModelsPath -Path 'Z:\definitely-missing-drive-ol3\models' | Should Be $false
+    Test-OllamaModelsPath -Path (Join-Path $here 'definitely-missing-folder-ol3') | Should Be $false
+  }
+
+  It 'returns false for an empty path' {
+    Test-OllamaModelsPath -Path '' | Should Be $false
+  }
+}

@@ -312,6 +312,7 @@ Describe 'Ollama boot check' {
   Mock Start-OllamaProcess {}
 
   It 'starts Ollama hidden once without a host override and logs once' {
+    Mock Test-OllamaModelsPath { $true }
     Invoke-OllamaCheck | Should Be $true
     Assert-MockCalled Get-NetTCPConnection -Times 1 -Exactly -Scope It -ParameterFilter { $LocalPort -eq 11434 -and $State -eq 'Listen' }
     Assert-MockCalled Start-OllamaProcess -Times 1 -Exactly -Scope It -ParameterFilter {
@@ -331,5 +332,32 @@ Describe 'Ollama boot check' {
 
   It 'wires Ollama into the boot checks' {
     (Get-Command Invoke-BootAll).Definition | Should Match 'Invoke-OllamaCheck'
+  }
+
+  It 'drops OLLAMA_MODELS from the child and logs when the folder is missing' {
+    Mock Get-NetTCPConnection { @() }
+    Mock Test-OllamaModelsPath { $false }
+    $script:capturedOllamaInfo = $null
+    Mock Start-OllamaProcess { $script:capturedOllamaInfo = $Info }
+    $saved = [Environment]::GetEnvironmentVariable('OLLAMA_MODELS', 'Process')
+    $env:OLLAMA_MODELS = 'Z:\definitely-missing-drive-ol3\models'
+    try {
+      Invoke-OllamaCheck | Should Be $true
+      ($null -ne $script:capturedOllamaInfo) | Should Be $true
+      $script:capturedOllamaInfo.EnvironmentVariables.ContainsKey('OLLAMA_MODELS') | Should Be $false
+      Assert-MockCalled Write-BootLog -Times 1 -Exactly -Scope It -ParameterFilter {
+        $What -eq 'Ollama' -and $Why -like '*OLLAMA_MODELS*'
+      }
+    } finally {
+      if ($null -eq $saved) { Remove-Item Env:OLLAMA_MODELS -ErrorAction SilentlyContinue } else { $env:OLLAMA_MODELS = $saved }
+    }
+  }
+}
+
+Describe 'Step 10 browser tabs' {
+  It 'gates the two browser tabs behind -OpenBrowser which is off by default' {
+    $src = Get-Content (Join-Path $here 'boot-alienware-services.ps1') -Raw
+    $src | Should Match '\[switch\]\$OpenBrowser'
+    $src | Should Match 'if \(\$isFirstRun -and \$OpenBrowser\)'
   }
 }

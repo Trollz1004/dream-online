@@ -15,7 +15,7 @@
 # Repeat runs never open a window or a browser tab. Every start writes one line to %LOCALAPPDATA%\dream-boot\boot.log.
 # Tests: powershell -NoProfile -Command "Import-Module Pester -RequiredVersion 3.4.0; Invoke-Pester -Path ops/node/boot-alienware-services.Tests.ps1"
 [CmdletBinding()]
-param([switch]$NoRun)
+param([switch]$NoRun, [switch]$OpenBrowser)
 
 $ErrorActionPreference = "SilentlyContinue"
 $nodeExe = "C:\Program Files\nodejs\node.exe"
@@ -105,6 +105,13 @@ function Start-OllamaProcess([System.Diagnostics.ProcessStartInfo]$Info) {
     [System.Diagnostics.Process]::Start($Info).Dispose()
 }
 
+function Test-OllamaModelsPath([string]$Path) {
+    if ([string]::IsNullOrWhiteSpace($Path)) { return $false }
+    $root = [System.IO.Path]::GetPathRoot($Path)
+    if ($root -and -not (Test-Path -LiteralPath $root)) { return $false }
+    return (Test-Path -LiteralPath $Path -PathType Container)
+}
+
 function Invoke-OllamaCheck {
     if (Get-NetTCPConnection -LocalPort 11434 -State Listen -ErrorAction SilentlyContinue) { return $false }
 
@@ -116,6 +123,11 @@ function Invoke-OllamaCheck {
     $info.CreateNoWindow = $true
     # Keep the default local bind even if the parent has a host override.
     $info.EnvironmentVariables.Remove('OLLAMA_HOST')
+    $modelsPath = [Environment]::GetEnvironmentVariable('OLLAMA_MODELS', 'Process')
+    if (-not [string]::IsNullOrWhiteSpace($modelsPath) -and -not (Test-OllamaModelsPath -Path $modelsPath)) {
+        $info.EnvironmentVariables.Remove('OLLAMA_MODELS')
+        Write-BootLog "Ollama" "OLLAMA_MODELS folder missing; starting with default models folder"
+    }
     try {
         Start-OllamaProcess $info
         Write-BootLog "Ollama" "port 11434 not listening"
@@ -335,8 +347,8 @@ function Invoke-BootAll {
     Invoke-AgentDriftCheck | Out-Null
 
     # 10. Open DREAM Dev Engine Studio (http://192.168.0.40:9180) and Free Claude Code Admin (http://192.168.0.40:8082/admin)
-    #     on the first run after a boot only. Waits up to 30 seconds for 9180; if it is still down, no tab opens this boot.
-    if ($isFirstRun) {
+    #     on the first run after a boot only when -OpenBrowser is passed. Scheduled runs never pass it.
+    if ($isFirstRun -and $OpenBrowser) {
         $deadline = (Get-Date).AddSeconds(30)
         while (-not (Test-TcpPort "127.0.0.1" 9180) -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 2 }
         if (Test-TcpPort "127.0.0.1" 9180) {
