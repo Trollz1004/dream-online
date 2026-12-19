@@ -17,6 +17,7 @@ import {
   DEFAULT_INBOX_CONFIG_PATH,
   DEFAULT_REPO_ROOT,
   ensureInboxFolders,
+  hasConsentPrompt,
   InboxRunner,
   loadRepoMap,
   parseInboxTaskFile,
@@ -1080,6 +1081,12 @@ function makePrAdapter(
     },
   };
 }
+
+test("consent prompts require a notice and an answer request", () => {
+  assert.ok(hasConsentPrompt("Telemetry consent\nSend usage-data? [y/N]"));
+  assert.ok(!hasConsentPrompt("Usage data notice: telemetry is disabled."));
+  assert.ok(!hasConsentPrompt("Continue building? [y/N]"));
+});
 
 test("three consent prompts park tickets without stopping the wheel", async (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "inbox-consent-"));
