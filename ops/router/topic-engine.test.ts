@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
-import { refillTopics } from './topic-engine.ts';
+import { refillTopics, topicFilter, TopicEngine } from './topic-engine.ts';
 
 test('refills with Fable, filters old topics and post titles, and logs counts', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'topics-'));
@@ -129,6 +129,7 @@ test('filters December 14 responses against published filenames and marked topic
     'How to clear out old electronics from a storage unit - extra details',
     'computers for dental clinics',
     'printer supplies',
+    'library kiosks',
     'small dental office cleanup',
     'Here are some suggestions',
     'Next steps: more ideas',
@@ -136,7 +137,7 @@ test('filters December 14 responses against published filenames and marked topic
     'More ideas for businesses: - extra details',
     'x'.repeat(111),
   ];
-  const good = ['small title company office', 'what to do if your dating account was taken over'];
+  const good = ['small title company office', 'preparing stereo equipment for pickup day'];
   let prompt = '';
   t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
     if (url.includes('api.github.com')) return Response.json({tree: names.map(name => ({
@@ -146,11 +147,13 @@ test('filters December 14 responses against published filenames and marked topic
     if (url.endsWith('/show')) return new Response(null, {status:404});
     if (url.endsWith('/create')) return Response.json({status:'success'});
     prompt = JSON.parse(String(init.body)).prompt;
-    return Response.json({response:[...rejected, ...good, 'library kiosks - extra details', 'library kiosk'].join('\n')});
+    return Response.json({response:[...rejected, ...good, 'library servers - extra details', 'library server'].join('\n')});
   });
   const result = await refillTopics({kitchenDir, fileName, modelUrl:'mock'});
   for (const name of names) assert.ok(prompt.includes(name));
-  assert.equal(fs.readFileSync(file, 'utf8'), history + good.join('\n') + '\nlibrary kiosks\n');
+  const log = fs.readFileSync(path.join(kitchenDir, 'logs', 'topic-engine.log'), 'utf8');
+  assert.match(log, /Gaming Consoles and Accessories.*how-to-recycle-game-consoles-in-central-florida.html/);
+  assert.equal(fs.readFileSync(file, 'utf8'), history + good.join('\n') + '\nlibrary servers\n');
   assert.deepEqual(result, {status:'ok', kept:3, dropped:rejected.length + 1});
 });
 
@@ -176,4 +179,61 @@ test('fleet refill calls only the local Ollama socket with the house model', asy
   const socket = ['127.0.0.1', 11434].join(':');
   assert.deepEqual(calls, ['show', 'create', 'generate'].map(action =>
     'http://' + socket + '/api/' + action + ' fable-house'));
+});
+
+test('Dec 18 queue skips paraphrases with the matched post and checks device scope', () => {
+  const recycle = topicFilter('recycle-howtos.txt', {
+    names: ['how-to-clear-out-old-phones-from-a-small-dog-training-business.html', 'guide.html'],
+    titles: ['Office cleanup', 'How to recycle old electronics that will not turn on'],
+  });
+  assert.match(recycle('small dog training business electronics disposal options')!, /dog-training/);
+  assert.match(recycle('how to recycle laptops that no longer turn on')!, /guide.html/);
+  for (const device of ['scanners and fax machines', 'backup tapes and tape drives', 'digital cameras']) {
+    assert.match(recycle('recycling old ' + device + ' in central florida')!, /unlisted/);
+  }
+  assert.equal(recycle('drones'), 'unlisted device');
+  assert.equal(recycle('what to do with broken projectors'), 'unlisted device');
+  assert.equal(recycle('office electronics pickup for a bakery'), null);
+  assert.equal(recycle('recycling laptops with cracked hinges'), null);
+  const date = topicFilter('dateapp-topics.txt', {
+    names: ['how-to-spot-a-package-delivery-scam-from-a-dating-match.md',
+      'how-to-stay-safe-when-meeting-a-match-at-night.md',
+      'when-to-block-a-match-and-when-to-report-them.md',
+      'how-to-tell-if-a-match-is-using-someone-elses-photos.md'],
+    titles: [],
+  });
+  for (const [topic, slug] of [
+    ['how can you protect yourself from package delivery scams?', 'package-delivery'],
+    ['what are some tips for meeting safety in person?', 'stay-safe'],
+    ['what is our policy on reporting suspicious activity?', 'report'],
+    ["how can you tell if someone has stolen photos from another person's social media", 'photos'],
+  ]) assert.ok(date(topic)?.includes(slug), topic);
+  assert.equal(date('how to choose photos for your hiking profile'), null);
+  assert.equal(date('how to recognize a rental deposit scam'), null);
+});
+
+test('wheel checks queued topics even when no refill is due and logs the title match', async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'topic-index-'));
+  t.after(() => fs.rmSync(dir, {recursive: true, force: true}));
+  const file = 'dateapp-topics.txt';
+  fs.mkdirSync(path.join(dir, 'orders', 'topics'), {recursive: true});
+  fs.mkdirSync(path.join(dir, 'logs'));
+  fs.writeFileSync(path.join(dir, 'orders', 'topics', file), 'package delivery scams');
+  fs.writeFileSync(path.join(dir, 'logs', 'topic-engine-' + file + '.stamp'), String(Date.now()));
+  const calls: string[] = [];
+  t.mock.method(globalThis, 'fetch', async (url: string) => {
+    calls.push(url);
+    if (url.includes('api.github.com')) return Response.json({tree: [{
+      type: 'blob', sha: 'abc', path: 'domains/youandinotai.com/frontend/public/blog/guide.md',
+    }]});
+    return new Response('# Beware of package delivery scams');
+  });
+  const engine = new TopicEngine(dir, 'unused');
+  engine.runDue();
+  assert.equal(engine.filterFor(file), undefined);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(engine.filterFor(file)?.('package delivery scams'), 'guide.md');
+  assert.equal(engine.filterFor('recycle-towns.txt')?.('Clermont'), null);
+  assert.equal(calls.length, 2);
+  assert.match(fs.readFileSync(path.join(dir, 'logs', 'topic-engine.log'), 'utf8'), /package delivery scams.*guide.md/);
 });
