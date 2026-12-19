@@ -218,7 +218,7 @@ export interface HarnessLastResult {
   repo: string;
   lane: string;
   jobClass: JevJobClass;
-  status: "done" | "failed";
+  status: "done" | "failed" | "blocked";
   prUrl: string | null;
   exitCode: number | null;
   finishedAt: string;
@@ -294,6 +294,7 @@ export interface InboxFolders {
   running: string;
   done: string;
   failed: string;
+  blocked: string;
   /** Tasks for the judge lane (a live Claude session). The runner parks them here and never starts agy. */
   forJudge: string;
 }
@@ -335,6 +336,7 @@ export type InboxTickStatus =
   | "idle"
   | "busy"
   | "done"
+  | "blocked"
   | "failed"
   | "stopped-three-failures"
   | "refused-gh-auth"
@@ -435,10 +437,16 @@ export interface InboxRunnerOptions {
   rosterPath?: string;
 }
 
-/**
- * Ensures the local inbox folder and its required subfolders (queued, running, done, failed, for-judge) exist.
- * Refuses any inbox path under OneDrive.
- */
+const PROMPT_BLOCK = "blocked by a prompt";
+
+export function hasConsentPrompt(output: string): boolean {
+  // Require both a data/consent notice and a request for an answer near the end.
+  const tail = output.slice(-3000).replace(/\s+/g, " ");
+  return /\b(?:usage[- ]data|consent|telemetry)\b/i.test(tail) &&
+    /\bdo you (?:acknowledge|consent|agree|accept|allow)\b[^?]{0,160}\?|\b(?:reply|type|enter|press|select)\s+(?:with )?["'`\[(]?(?:yes|no|opt[ -]out|y\/n)\b|[\[(]y(?:es)?\/n(?:o)?[\])]/i.test(tail);
+}
+
+/** Create the local inbox folders. Refuse any path under OneDrive. */
 export function ensureInboxFolders(
   inboxDir: string = DEFAULT_INBOX_DIR,
 ): InboxFolders {
@@ -453,6 +461,7 @@ export function ensureInboxFolders(
     running: path.join(inboxDir, "running"),
     done: path.join(inboxDir, "done"),
     failed: path.join(inboxDir, "failed"),
+    blocked: path.join(inboxDir, "blocked"),
     forJudge: path.join(inboxDir, "for-judge"),
   };
   for (const dir of [
@@ -461,6 +470,7 @@ export function ensureInboxFolders(
     folders.running,
     folders.done,
     folders.failed,
+    folders.blocked,
     folders.forJudge,
   ]) {
     fs.mkdirSync(dir, { recursive: true });
@@ -3502,7 +3512,7 @@ export class InboxRunner {
             pollResult.error,
             pollResult.exitCode,
           );
-          while (quotaCheck.isQuotaError) {
+          while (quotaCheck.isQuotaError && !hasConsentPrompt(pollResult.output)) {
             attempts.push({
               attemptNumber: attempts.length + 1,
               lane: decision.lane,
@@ -3615,6 +3625,9 @@ export class InboxRunner {
               )
             : null;
 
+          if (hasConsentPrompt(res.output)) {
+            return { passed: false, prUrl, eyesFirstLine: null, failureReason: PROMPT_BLOCK };
+          }
           const failures: string[] = [];
           if (typeof res.exitCode === "number" && res.exitCode !== 0) {
             failures.push(`lane exited with code ${res.exitCode}`);
@@ -3648,7 +3661,7 @@ export class InboxRunner {
           res: DispatchPollResult,
           activeDecision: DecisionRecord,
         ): Promise<DispatchPollResult> => {
-          if (activeDecision.job_class === "review") return res;
+          if (activeDecision.job_class === "review" || hasConsentPrompt(res.output)) return res;
           if (res.prUrl ?? parsePrUrlFromOutput(res.output)) return res;
           const ensured = await this.ensurePullRequest({
             repoRoot: repoTarget.root,
@@ -3683,7 +3696,7 @@ export class InboxRunner {
         });
 
         // If judge step failed (e.g. task without a PR or fallback exited non-zero), re-queue once then fail if still missing
-        if (!judgeEval.passed && parsed.web === "official") {
+        if (!judgeEval.passed && judgeEval.failureReason !== PROMPT_BLOCK && parsed.web === "official") {
           officialWebWaiting = true;
           if (!this.router.isLaneCold(decision.lane, this.now())) {
             this.router.reportQuotaError(
@@ -3695,6 +3708,7 @@ export class InboxRunner {
         }
         if (
           !judgeEval.passed &&
+          judgeEval.failureReason !== PROMPT_BLOCK &&
           parsed.web !== "official" &&
           requeueCount === 0
         ) {
@@ -3771,7 +3785,7 @@ export class InboxRunner {
         let prCommentBody: string | null = null;
         let taskFinalPath: string;
         let logFinalPath: string;
-        let finalStatus: "done" | "failed" | "busy";
+        let finalStatus: "done" | "failed" | "busy" | "blocked";
         this.livenessRequeuedTaskIds.delete(parsed.id);
 
         // The final state of a task comes from its last attempt.
@@ -3806,7 +3820,15 @@ export class InboxRunner {
                 pollResult.output,
               )));
 
-        if (officialWebWaiting) {
+        const blocked = judgeEval.failureReason === PROMPT_BLOCK;
+        if (blocked) {
+          finalStatus = "blocked";
+          taskFinalPath = path.join(folders.blocked, oldestFileName);
+          logFinalPath = path.join(folders.blocked, `${parsed.id}.log`);
+          fs.renameSync(runningFilePath, taskFinalPath);
+          fs.writeFileSync(logFinalPath, `${sanitizedLogContent}\n[runner] ${PROMPT_BLOCK}\n`, "utf8");
+          transitions.push("running -> blocked");
+        } else if (officialWebWaiting) {
           finalStatus = "busy";
           taskFinalPath = queuedFilePath;
           logFinalPath = path.join(folders.queued, `${parsed.id}.log`);
@@ -3886,7 +3908,7 @@ export class InboxRunner {
           worktreeRemoved = rmRes.exitCode === 0;
         }
 
-        const finalReason = officialWebWaiting
+        const finalReason = blocked ? PROMPT_BLOCK : officialWebWaiting
           ? "Official web lanes unavailable after quota or failure."
           : succeeded
             ? decision.reason

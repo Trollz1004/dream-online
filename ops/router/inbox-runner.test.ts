@@ -17,6 +17,7 @@ import {
   DEFAULT_INBOX_CONFIG_PATH,
   DEFAULT_REPO_ROOT,
   ensureInboxFolders,
+  hasConsentPrompt,
   InboxRunner,
   loadRepoMap,
   parseInboxTaskFile,
@@ -1054,13 +1055,12 @@ test("Inbox runner registration scripts dry-run by default without -Apply under 
 function makePrAdapter(
   tmpRoot: string,
   seen: DispatchJobInput[],
+  output = "Opened pull request https://github.com/Trollz1004/dream-online/pull/201",
 ): DispatchAdapter {
   return {
     name: "agy",
     async dispatch(input: DispatchJobInput): Promise<DispatchHandle> {
       seen.push(input);
-      const output =
-        "Opened pull request https://github.com/Trollz1004/dream-online/pull/201";
       return {
         jobId: input.jobId ?? "mock-repo-job",
         adapter: "agy",
@@ -1081,6 +1081,38 @@ function makePrAdapter(
     },
   };
 }
+
+test("consent prompts require a notice and an answer request", () => {
+  assert.ok(hasConsentPrompt("Telemetry consent\nSend usage-data? [y/N]"));
+  assert.ok(!hasConsentPrompt("Usage data notice: telemetry is disabled."));
+  assert.ok(!hasConsentPrompt("Continue building? [y/N]"));
+});
+
+test("three consent prompts park tickets without stopping the wheel", async (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "inbox-consent-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const folders = ensureInboxFolders(path.join(root, "inbox"));
+  const seen: DispatchJobInput[] = [];
+  const runner = new InboxRunner({
+    inboxDir: folders.root,
+    worktreeParentDir: root,
+    decisionsLogPath: path.join(root, "decisions.log"),
+    commandRunner: createMockInboxCommandRunner({ ghSignedIn: true }).runner,
+    adapter: makePrAdapter(root, seen,
+      'AWS Startup Advisor plugin — usage data notice\n\nDo you acknowledge this notice? Reply "yes" to acknowledge, or "opt out".'),
+  });
+  for (let i = 1; i <= 3; i++) {
+    fs.writeFileSync(path.join(folders.queued, `task-${i}.md`), "# Task\n\nImplement endpoint in src/api.ts.");
+    const result = await runner.tick();
+    assert.equal(result.status, "blocked");
+    assert.match(fs.readFileSync(result.logFinalPath!, "utf8"), /blocked by a prompt/);
+    assert.ok(fs.existsSync(path.join(folders.root, "blocked", `task-${i}.md`)));
+  }
+  assert.equal(seen.length, 3);
+  assert.deepEqual(fs.readdirSync(folders.failed), []);
+  assert.equal(runner.getConsecutiveFailures(), 0);
+  assert.equal((await runner.tick()).status, "idle");
+});
 
 test("Only sandbox commit messages get the extra lane rule", () => {
   const prompt = (repo: string) =>
