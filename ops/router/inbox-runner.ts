@@ -1344,6 +1344,7 @@ export class InboxRunner {
     // Routines: the kitchen folder is the inbox's parent, so a test inbox in a temp folder never reaches the real kitchen.
     this.topicEngine = new TopicEngine(kitchenDir, options?.fleetMapPath ?? DEFAULT_FLEET_MAP_PATH);
     this.routineScheduler = new RoutineScheduler({
+      filterFor: file => this.topicEngine.filterFor(file),
       kitchenDir,
       queuedDir: path.join(this.inboxDir, "queued"),
       runningDir: path.join(this.inboxDir, "running"),

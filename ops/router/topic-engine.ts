@@ -42,6 +42,60 @@ function similar(x: Set<string>, y: Set<string>): boolean {
   return common === Math.min(x.size, y.size) || common / Math.max(x.size, y.size) >= 0.75;
 }
 
+type Posts = { names: string[]; titles: string[] };
+export type TopicFilter = (topic: string) => string | null;
+
+// Keep the meaning of frequent terms that the blog template filter strips out.
+function concepts(text: string) {
+  const key = words(text.replace(/[-_]/g, ' ')
+    .replace(/\b(?:will not|won't|no longer|does not|doesn't|cannot) (?:turn on|power on|start)\b/gi, 'nopower')
+    .replace(/\b(?:someone else['\u2019]?s|another person['\u2019]?s|stolen)\b/gi, 'stolen')
+    .replace(/\bsafety\b/gi, 'safe').replace(/\bmeeting\b/gi, 'meet')
+    .replace(/\breporting\b/gi, 'report'));
+  if (key.has('report') && (key.has('suspicious') || key.has('block') || key.has('fake'))) key.add('misconduct');
+  return key;
+}
+
+// Based on the acceptance FAQ and booking form in onlinerecycle.net/site/index.html.
+// Keep general collection questions, but don't infer acceptance of a specific device.
+function unsupportedDevice(topic: string) {
+  const text = topic.toLowerCase().replace(/-/g, ' ');
+  if (/\b(?:kiosks?|scanners?|fax(?:es)?|tapes?|cameras?|camcorders?|registers?|terminals?|vcrs?|turntables?|cassette decks?)\b/.test(text)) return true;
+  const named = /\b(?:computers?|desktops?|laptops?|pcs?|servers?|networking gear|(?:smart|cell)?phones?|tablets?|printers?|monitors?|cables?|peripherals?|power supplies|batter(?:y|ies)|consoles?|handhelds?|games?|dvds?|blu rays?|cds?|movie discs?|stereos?|drives?|ssds?|hdds?)\b/;
+  const general = /\b(?:electronics?|e waste|consumer equipment|office equipment|small devices|electrical devices|plugs? in|battery powered)\b/;
+  if (named.test(text) || general.test(text)) return false;
+  // General service questions need no device. A bare device or disposal request does.
+  return !/\b(?:pickup|drop off|recycling) (?:in|at|from|for|near)\b|\b(?:data (?:wipe|destruction)|booking|appointment|office|cleanout|collection service|route schedule|pickup day)\b/.test(text);
+}
+
+export function topicFilter(file: string, posts: Posts): TopicFilter {
+  const read = subjectReader(posts.names);
+  const filler = words('cleanup accessories printing supplies small business disposal options recycling recycle electronics old clear office company central florida services drop off handle wants asks tell keeps who some our them yourself has have been person someone tips policy');
+  const subject = (text: string) => {
+    const key = read(text);
+    const nouns = new Set([...key].filter(w => !filler.has(w)));
+    return nouns.size ? nouns : key;
+  };
+  const index = [posts.names, posts.titles].flatMap(list => list.map((text, i) => ({
+    name: posts.names[i] ?? text, key: subject(text), terms: concepts(text),
+  })));
+  return topic => {
+    const key = subject(topic);
+    const terms = concepts(topic);
+    const nouns = [...key];
+    const match = index.find(post => {
+      if (nouns.length && nouns.every(w => post.key.has(w))) return true;
+      const shared = (word: string) => terms.has(word) && post.terms.has(word);
+      return shared('nopower') || shared('misconduct') ||
+        (shared('meet') && shared('safe')) || (shared('stolen') && shared('photo')) ||
+        (shared('package') && shared('delivery')) ||
+        (key.size >= 2 && nouns.filter(w => post.key.has(w)).length >= Math.max(2, key.size * 0.75));
+    });
+    if (match) return match.name;
+    return file === 'recycle-howtos.txt' && unsupportedDevice(topic) ? 'unlisted device' : null;
+  };
+}
+
 function cleanTopic(line: string): string {
   const text = line.replace(/^\s*(?:\d+[.)]|[-*])\s*/, '').trim().replace(/^["']|["']$/g, '').trim();
   if (text.length > 110 || text.includes('!')) return '';
@@ -49,33 +103,36 @@ function cleanTopic(line: string): string {
   return /:$|^here are\b|^\w+(?:\s+\w+)?\s*:/i.test(topic) ? '' : topic;
 }
 
-function titleOf(text: string): string | null {
+export function titleOf(text: string): string | null {
   const value = text.match(/^title:\s*["']?(.+?)["']?\s*$/im)?.[1] ?? text.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? text.match(/^#\s+(.+)$/m)?.[1];
   return value?.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').trim() || null;
 }
-async function existingPosts(dir: string, signal: AbortSignal) {
+async function existingPosts(dir: string, signal: AbortSignal, cache = new Map<string, string>()) {
   const headers = {'Accept': 'application/vnd.github+json', 'User-Agent': 'dream-topic-engine'};
   const treeResponse = await fetch('https://api.github.com/repos/Trollz1004/ANTIGRAVITY/git/trees/main?recursive=1', {headers, signal});
   if (!treeResponse.ok) throw new Error('post tree unavailable');
-  const tree = await treeResponse.json() as {truncated?: boolean; tree: Array<{path: string; type: string}>};
+  const tree = await treeResponse.json() as {truncated?: boolean; tree: Array<{path: string; type: string; sha: string}>};
   if (tree.truncated) throw new Error('post tree truncated');
   const files = tree.tree.filter(x => x.type === 'blob' && x.path.startsWith(dir + '/') && /\.(md|html)$/i.test(x.path) && !/\/index\.html$/i.test(x.path));
   const posts: string[] = [];
   // Fetch all files so the comparison includes titles beyond the prompt budget.
   for (let i = 0; i < files.length; i += 12) {
     const batch = await Promise.all(files.slice(i, i + 12).map(async file => {
+      const cached = cache.get(file.sha);
+      if (cached) return cached;
       const response = await fetch(`https://raw.githubusercontent.com/Trollz1004/ANTIGRAVITY/main/${file.path}`, {signal});
       if (!response.ok) throw new Error('post unavailable');
       const content = await response.text();
       const title = titleOf(content);
       if (!title) throw new Error('post title missing');
+      if (file.sha) cache.set(file.sha, title);
       return title;
     }));
     posts.push(...batch);
   }
   return {titles: posts, names: files.map(file => path.posix.basename(file.path))};
 }
-export interface RefillOptions { kitchenDir: string; fileName: string; modelUrl?: string; model?: string; titles?: string[]; timeoutMs?: number; modelFile?: string; fleetMapPath?: string }
+export interface RefillOptions { posts?: Posts; kitchenDir: string; fileName: string; modelUrl?: string; model?: string; titles?: string[]; timeoutMs?: number; modelFile?: string; fleetMapPath?: string }
 export async function refillTopics(options: RefillOptions): Promise<{kept: number; dropped: number; status: string}> {
   const {kitchenDir, fileName} = options;
   const site = SITES[fileName];
@@ -90,7 +147,8 @@ export async function refillTopics(options: RefillOptions): Promise<{kept: numbe
     const statePath = path.join(kitchenDir, 'idle-routines-state.json');
     const state = fs.existsSync(statePath) ? JSON.parse(fs.readFileSync(statePath, 'utf8')) : {};
     const used: string[] = state.used?.[fileName] ?? [];
-    if (lines.filter(x => !/(?:[:,]\s*)(?:used|done|skip)(?:\s*,\s*(?:used|done|skip))*\s*$/i.test(x) && !used.includes(x)).length >= 15) { status = 'enough'; return {kept, dropped, status}; }
+    const available = options.posts && topicFilter(fileName, options.posts);
+    if (lines.filter(x => !/(?:[:,]\s*)(?:used|done|skip)(?:\s*,\s*(?:used|done|skip))*\s*$/i.test(x) && !used.includes(x) && !available?.(x)).length >= 15) { status = 'enough'; return {kept, dropped, status}; }
     const signal = AbortSignal.timeout(options.timeoutMs ?? 60_000);
     const map = options.modelUrl ? null : JSON.parse(fs.readFileSync(options.fleetMapPath ?? path.join(process.cwd(), 'ops', 'fleet', 'fleet-map.json'), 'utf8'));
     const service = map?.services?.find((x: {id: string}) => x.id === 'alienware-ollama');
@@ -114,9 +172,9 @@ export async function refillTopics(options: RefillOptions): Promise<{kept: numbe
       const created = await post('create', {from, system, parameters, stream: false});
       if (!created.ok || (await created.json()).status !== 'success') throw new Error('Model creation failed');
     }
-    const {titles, names} = options.titles
+    const {titles, names} = options.posts ?? (options.titles
       ? {titles: options.titles, names: options.titles}
-      : await existingPosts(site.dir, signal);
+      : await existingPosts(site.dir, signal));
     const prompt = [
       'Give 25 specific, useful post ideas for ' + site.audience + '.',
       'Avoid all subjects in these published post filenames:', ...names,
@@ -130,13 +188,16 @@ export async function refillTopics(options: RefillOptions): Promise<{kept: numbe
     const data = await response.json() as {response?: string};
     if (typeof data.response !== 'string') throw new Error('model response invalid');
     const subject = subjectReader(names);
-    const seen = [...names, ...titles, ...lines].map(subject);
+    const check = available ?? topicFilter(fileName, {names, titles});
+    const seen = lines.map(subject);
     const accepted: string[] = [];
     for (const line of data.response.split(/\r?\n/)) {
       if (!line.trim()) continue;
       const candidate = cleanTopic(line);
       const key = subject(candidate);
-      if (!key.size || seen.some(previous => similar(key, previous))) {
+      const reason = candidate && check(candidate);
+      if (reason) logSkip(kitchenDir, fileName, candidate, reason);
+      if (reason || !key.size || seen.some(previous => similar(key, previous))) {
         dropped++;
         continue;
       }
@@ -157,23 +218,55 @@ export async function refillTopics(options: RefillOptions): Promise<{kept: numbe
   return {kept, dropped, status};
 }
 
+function logSkip(dir: string, file: string, topic: string, match: string) {
+  fs.mkdirSync(path.join(dir, 'logs'), {recursive: true});
+  fs.appendFileSync(path.join(dir, 'logs', 'topic-engine.log'), JSON.stringify({skip: topic, file, match}) + '\n');
+}
+
 export class TopicEngine {
+  private filters = new Map<string, TopicFilter>();
+  filterFor(file: string): TopicFilter | undefined {
+    if (!Object.hasOwn(SITES, file)) return () => null;
+    return this.filters.get(file);
+  }
   private active = new Set<string>();
+  private nextCheck = new Map<string, number>();
+  private titles = new Map<string, string>();
   constructor(private kitchenDir: string, private fleetMapPath: string) {}
+
   runDue(): void {
-    for (const fileName of Object.keys(SITES)) {
-      if (this.active.has(fileName)) continue;
-      const stamp = path.join(this.kitchenDir, 'logs', `topic-engine-${fileName}.stamp`);
-      try {
-        const previous = Number(fs.readFileSync(stamp, 'utf8'));
-        if (Number.isFinite(previous) && Date.now() - previous < HOUR) continue;
-      } catch { /* first run */ }
-      try {
-        fs.mkdirSync(path.dirname(stamp), {recursive: true});
-        fs.writeFileSync(stamp, String(Date.now()));
-      } catch { continue; }
-      this.active.add(fileName);
-      void refillTopics({kitchenDir: this.kitchenDir, fileName, fleetMapPath: this.fleetMapPath}).catch(() => {}).finally(() => this.active.delete(fileName));
+    for (const file of Object.keys(SITES)) {
+      if (this.active.has(file) || Date.now() < (this.nextCheck.get(file) ?? 0)) continue;
+      if (!fs.existsSync(path.join(this.kitchenDir, 'orders', 'topics', file))) continue;
+      this.active.add(file);
+      this.filters.delete(file);
+      void this.refresh(file).catch(() => {
+        this.nextCheck.set(file, Date.now() + 60_000);
+        try {
+          fs.mkdirSync(path.join(this.kitchenDir, 'logs'), {recursive:true});
+          fs.appendFileSync(path.join(this.kitchenDir, 'logs', 'topic-engine.log'), `${file} refresh failed, retry in one minute\n`);
+        } catch { /* logging must not stop the runner */ }
+      }).finally(() => this.active.delete(file));
     }
+  }
+
+  private async refresh(fileName: string) {
+    // Check the tree each idle interval. Only new or changed blobs need title reads.
+    const posts = await existingPosts(SITES[fileName].dir, AbortSignal.timeout(120_000), this.titles);
+    this.nextCheck.set(fileName, Date.now() + 10 * 60_000);
+    const check = topicFilter(fileName, posts);
+    this.filters.set(fileName, topic => {
+      const match = check(topic);
+      if (match) logSkip(this.kitchenDir, fileName, topic, match);
+      return match;
+    });
+    const stamp = path.join(this.kitchenDir, 'logs', `topic-engine-${fileName}.stamp`);
+    try {
+      const previous = Number(fs.readFileSync(stamp, 'utf8'));
+      if (Number.isFinite(previous) && Date.now() - previous < HOUR) return;
+    } catch { /* first refill */ }
+    fs.mkdirSync(path.dirname(stamp), {recursive:true});
+    fs.writeFileSync(stamp, String(Date.now()));
+    await refillTopics({kitchenDir: this.kitchenDir, fileName, fleetMapPath: this.fleetMapPath, posts});
   }
 }

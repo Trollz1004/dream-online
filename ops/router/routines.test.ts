@@ -489,3 +489,26 @@ test('idle routines take turns in a fixed order and respect the ten-minute gap',
     fs.rmSync(kitchen.root, { recursive: true, force: true });
   }
 });
+
+test('idle scheduler defers while loading, records skips and queues the first fresh subject', () => {
+  const kitchen = makeKitchen();
+  const file = 'dateapp-topics.txt';
+  try {
+    writeTopics(kitchen, file, ['covered', 'fresh']);
+    writeRoutine(kitchen, 'idle-blog.md', ['# Post', 'idle: ' + file, '', 'Write about {topic}']);
+    let ready = false;
+    const scheduler = new RoutineScheduler({
+      kitchenDir: kitchen.kitchenDir, queuedDir: kitchen.queued, runningDir: kitchen.running,
+      now: () => new Date(2026, 11, 18, 7), log: () => {},
+      filterFor: name => ready && name === file ? topic => topic === 'covered' ? 'guide.md' : null : undefined,
+    });
+    assert.deepEqual(scheduler.runDue(), []);
+    ready = true;
+    const [copy] = scheduler.runDue();
+    assert.match(fs.readFileSync(path.join(kitchen.queued, copy), 'utf8'), /Write about fresh/);
+    const state = JSON.parse(fs.readFileSync(idleRoutinesStatePath(kitchen.kitchenDir), 'utf8'));
+    assert.deepEqual(state.used[file], ['covered', 'fresh']);
+  } finally {
+    fs.rmSync(kitchen.kitchenDir, { recursive: true, force: true });
+  }
+});

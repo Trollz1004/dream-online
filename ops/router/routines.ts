@@ -244,6 +244,8 @@ export interface RoutineSchedulerOptions {
   routinesDir?: string;
   /** Override for the topics folder (default: orders\topics under the kitchen folder). */
   topicsDir?: string;
+  /** An undefined filter defers this routine while its blog index loads. */
+  filterFor?: (file: string) => ((topic: string) => string | null) | undefined;
   /** Optional runner probe returning true while a ticket is actively running. */
   isRunning?: () => boolean;
 }
@@ -258,6 +260,7 @@ export class RoutineScheduler {
   private readonly idleStatePath: string;
   private readonly now: () => Date;
   private readonly log: (line: string) => void;
+  private readonly filterFor?: RoutineSchedulerOptions['filterFor'];
   private readonly isRunning?: () => boolean;
   /** Lines already written, so a bad file or a damaged state file is reported once, not on every tick. */
   private readonly reported = new Set<string>();
@@ -273,6 +276,7 @@ export class RoutineScheduler {
     this.now = options.now ?? (() => new Date());
     this.log = options.log ?? (() => undefined);
     this.isRunning = options.isRunning;
+    this.filterFor = options.filterFor;
   }
 
   private reportOnce(key: string, line: string): void {
@@ -502,7 +506,18 @@ export class RoutineScheduler {
                 const usedList =
                   idleState.used[candidate.topicsFile] ?? idleState.used[candidate.fileName] ?? [];
                 const usedSet = new Set(usedList);
-                const nextTopic = usableLines.find((line) => !usedSet.has(line));
+                const check = this.filterFor?.(candidate.topicsFile);
+                if (this.filterFor && !check) continue; // Blog index still loading.
+                const nextTopic = usableLines.find(line => {
+                  if (usedSet.has(line)) return false;
+                  if (!check?.(line)) return true;
+                  usedSet.add(line);
+                  usedList.push(line);
+                  idleState.used[candidate.topicsFile] = usedList;
+                  idleState.used[candidate.fileName] = usedList;
+                  idleStateChanged = true;
+                  return false;
+                });
 
                 if (!nextTopic) {
                   if (!idleState.exhausted[candidate.fileName]) {
