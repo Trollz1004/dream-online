@@ -16,6 +16,7 @@ One fact has one home. If the same fact sits in two places, keep the home, repla
 
 - claude.ai project Ai-Dream-Team: the newest doc named SESSION-STATE with a date and time, then every RULING, CORRECTION, FINDING or RECORD doc dated after it. A dated ruling outranks any repository doc, and the newest wins.
 - OneDrive folder claude-to-claude: LOG.md (one line per session, append only), the newest STATUS file, and the newest file in its session-logs folder.
+- `ops/router/enable-console-lane.ps1` previews Console settings for Josh. `ops/router/enable-console-lane.Tests.ps1` tests temporary files.
 - The wheel's queue on the Alienware: the folder .fable-kitchen under the user's antigravity folder. Tickets are in inbox (queued, running, done, failed). Lane rules are in orders, file RULES.md. The runner is `ops/router/inbox-runner.ts`; how the inbox works is in `ops/router/INBOX.md`.
 
 ## Rules
