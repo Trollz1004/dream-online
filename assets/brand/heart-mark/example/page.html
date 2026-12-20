@@ -1,0 +1,443 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* One scene behind the whole page: a heart inside an infinity loop that carries a heartbeat. Words ride over it in one column that changes sides. */
+:root{color-scheme:dark;--ink:#0A0B0D;--porc:#F4F1EA;--fog:#C9CBCE;--slate:#9DA3AA;--hull:#3A3F45;--sig:#FF6B8A;--sigh:#FF8AA2;--hot:#FF2D55;--glass:rgba(10,11,13,.76);--fd:"Space Grotesk","Segoe UI",system-ui,sans-serif;--ft:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;--gl:max(20px,env(safe-area-inset-left,0px));--gr:max(20px,env(safe-area-inset-right,0px));--px:max(20px,calc((100vw - 1320px)/2));--ease:cubic-bezier(.16,1,.3,1)}
+:root[data-accent="os"]{--sig:#FFD21E;--sigh:#FFE066;--hot:#FFB300}
+:root[data-accent="recycle"]{--sig:#4ADE80;--sigh:#86EFAC;--hot:#22C55E}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:#0f1113}
+body{margin:0;color:var(--fog);font:400 20px/1.5 var(--ft);background-color:#0f1113;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 2px,transparent 2px 6px),repeating-linear-gradient(-45deg,rgba(0,0,0,.25) 0 2px,transparent 2px 6px)}
+html.noscene body{animation:drift 80s linear infinite}
+@keyframes drift{to{background-position:340px 170px,-340px 170px}}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+html.noscene #scene{display:none}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--porc);outline-offset:3px}
+.lit{border-color:color-mix(in srgb,var(--sig) 70%,transparent)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--hot) 30%,transparent),0 0 24px color-mix(in srgb,var(--hot) 32%,transparent)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 22px;font:600 19px/1.1 var(--ft);color:var(--ink);background:var(--sig);border:1px solid var(--sig);border-radius:3px;cursor:pointer;text-decoration:none;text-align:center;box-shadow:0 0 0 1px color-mix(in srgb,var(--hot) 35%,transparent),0 0 26px color-mix(in srgb,var(--hot) 40%,transparent);transition:background .12s,transform .12s}
+.btn:hover{background:var(--sigh)}.btn:active{transform:translateY(1px)}
+.btn.alt{background:rgba(10,11,13,.62);color:var(--porc);border-color:color-mix(in srgb,var(--sig) 70%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--hot) 22%,transparent)}
+.btn.alt:hover{background:color-mix(in srgb,var(--sig) 16%,rgba(10,11,13,.62))}
+.btn.sm{min-height:44px;padding:0 16px;font-size:17px;white-space:nowrap}
+
+.bar{position:fixed;z-index:6;top:max(12px,env(safe-area-inset-top,0px));left:var(--gl);right:var(--gr);min-height:58px;display:flex;align-items:center;gap:16px;padding:6px 7px 6px 14px;background:var(--glass);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--hull);border-radius:4px;transform:translateY(-170%);transition:transform .48s var(--ease)}
+html.open .bar{transform:none}
+.brand{display:flex;align-items:center;gap:12px;font:700 21px/1 var(--fd);letter-spacing:0;color:var(--porc);text-decoration:none;white-space:nowrap;min-height:44px}
+.brand svg{flex:none;display:block;overflow:visible}
+.brand b,.fb b{font-weight:700;color:var(--sig)}
+.mk-heart{transform-box:fill-box;transform-origin:50% 55%;animation:lub 1.8s infinite}
+@keyframes lub{0%,100%{transform:scale(1)}4%{transform:scale(1.09)}12%{transform:scale(1)}18%{transform:scale(1.05)}26%{transform:scale(1)}}
+.sheetw{overflow:hidden;white-space:nowrap}
+#sheet{display:block;font:500 16px/1.4 var(--ft);letter-spacing:.1em;text-transform:uppercase;color:var(--porc)}
+#sheet.flip{animation:rise .5s var(--ease)}
+@keyframes rise{from{transform:translateY(110%);opacity:0}}
+.sp{flex:1}
+.navl{font:600 17px/1 var(--ft);color:var(--porc);text-decoration:none;min-height:44px;display:inline-flex;align-items:center;padding:0 10px;border-radius:3px}
+.navl:hover{text-decoration:underline;text-underline-offset:5px}
+
+.prog{position:fixed;z-index:6;left:50%;bottom:max(14px,env(safe-area-inset-bottom,0px));display:flex;padding:0 8px;background:var(--glass);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--hull);border-radius:4px;transform:translate(-50%,190%);transition:transform .48s var(--ease)}
+html.open .prog{transform:translate(-50%,0)}
+.prog button{all:unset;box-sizing:border-box;cursor:pointer;height:44px;min-width:26px;padding:0 5px;display:flex;align-items:center}
+.prog button:focus-visible{outline:3px solid var(--porc);outline-offset:-3px}
+.prog i{display:block;width:16px;height:6px;background:var(--hull);transition:background .24s,width .24s}
+.prog .done i{background:var(--slate)}
+.prog .on i{background:var(--sig);width:10px;box-shadow:0 0 10px var(--hot)}
+.prog .t{max-width:0;opacity:0;overflow:hidden;white-space:nowrap;font:600 16px/1 var(--ft);letter-spacing:.08em;text-transform:uppercase;color:var(--porc);transition:max-width .24s,opacity .24s,margin .24s}
+.prog .on .t{max-width:170px;opacity:1;margin-left:9px;margin-right:4px}
+
+#story{position:relative;z-index:1;overflow-x:clip}
+.frame{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;gap:22px;padding:104px var(--px) 112px}
+.frame>*{max-width:600px;margin-block:0}
+.frame.right>*{margin-left:auto;width:min(100%,600px)}
+.frame:not(.right) .h{max-width:min(100%,62vw)}
+.h{margin:0;font:700 clamp(36px,4.3vw,62px)/.98 var(--fd);letter-spacing:-.02em;text-transform:uppercase;color:var(--porc);text-wrap:balance;text-shadow:0 0 24px var(--ink),0 0 8px var(--ink)}
+.h.lead{font-size:clamp(44px,6vw,92px);line-height:.94}
+.m{display:block;overflow:hidden;padding:.05em 0 .09em;margin:-.05em 0 -.09em}
+.m>.l{display:block}
+.kick{display:flex;align-items:center;gap:12px;margin:0;font:600 16px/1.2 var(--ft);letter-spacing:.14em;text-transform:uppercase;color:var(--porc);text-shadow:0 0 14px var(--ink),0 0 5px var(--ink)}
+.kick::before{content:"";width:36px;height:1px;background:var(--sig);flex:none}
+.panel{padding:24px 26px;background:var(--glass);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--hull);border-radius:4px}
+.panel p{margin:0 0 14px}.panel>:last-child{margin-bottom:0}
+.fine{font-size:17px;color:var(--fog)}
+.lab{font:600 16px/1.2 var(--ft);letter-spacing:.12em;text-transform:uppercase;color:var(--fog)}
+.cue{display:flex;align-items:center;gap:12px;margin:0;font:600 16px/1 var(--ft);letter-spacing:.14em;text-transform:uppercase;color:var(--porc)}
+.cue::after{content:"";width:1px;height:38px;background:linear-gradient(var(--sig),transparent);animation:cue 2.4s ease-in-out infinite}
+@keyframes cue{50%{transform:translateY(8px);opacity:.4}}
+.src{color:var(--porc);text-decoration:underline;text-decoration-color:var(--slate);text-underline-offset:4px;text-decoration-thickness:1px}
+.src:hover{text-decoration-color:var(--sig)}
+.act{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.links{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:17px;margin:0;padding-top:14px;border-top:1px solid var(--hull)}
+.links a{min-height:36px;display:inline-flex;align-items:center}
+.terms{margin:0;display:grid;gap:16px}
+.terms dt{font:700 23px/1.15 var(--fd);color:var(--porc)}
+.terms dd{margin:4px 0 0;font-size:17px}
+#trust>.panel{max-width:780px}
+#trust .terms{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 26px;margin-bottom:18px}
+
+.game .card{margin:0 0 16px;padding:18px 20px;border:1px solid var(--hull);border-radius:3px;background:rgba(10,11,13,.55);display:grid;gap:8px;transition:border-color .2s,box-shadow .2s}
+.game .card.hit{border-color:var(--sig);box-shadow:0 0 22px color-mix(in srgb,var(--hot) 30%,transparent)}
+.game .card.miss{border-color:var(--slate)}
+.game .card p{margin:0}
+.cname{font:700 27px/1.1 var(--fd);color:var(--porc)}
+.game .act .lab{margin-left:auto;font-variant-numeric:tabular-nums}
+.game .btn{min-width:112px}
+
+#verification{display:grid;grid-template-columns:minmax(0,600px);justify-content:end;padding-top:0;padding-bottom:0;min-height:0}
+#verification>*{grid-column:1;grid-row:1;max-width:none;width:auto;margin-left:0}
+.rail .h{font-size:clamp(32px,3.75vw,54px)}
+@media (min-width:821px){.rail{isolation:isolate}.rail::before{content:"";position:absolute;z-index:-1;left:-130px;right:-60px;top:40px;height:520px;pointer-events:none;background:radial-gradient(closest-side,rgba(10,11,13,.97) 0,rgba(10,11,13,.93) 58%,rgba(10,11,13,0) 100%)}}
+.rail{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;gap:20px;padding-top:clamp(92px,14vh,128px);align-self:start}
+.meter{display:flex;align-items:baseline;gap:14px}
+.meter output{font:700 clamp(48px,5vw,76px)/1 var(--fd);color:var(--sig);font-variant-numeric:tabular-nums}
+.steps{list-style:none;margin:0;padding:60vh 0 21vh;display:flex;flex-direction:column;gap:46vh}
+html:not(.anim) #verification>*{grid-row:auto}
+html:not(.anim) .rail{position:static;height:auto;padding-bottom:28px}
+html:not(.anim) .steps{padding:0 0 18vh;gap:18px}
+.step h3,.tier h3{margin:0 0 6px;font:700 23px/1.15 var(--fd);color:var(--porc)}
+.step .no{margin:0 0 12px}
+.step p{font-size:18px}
+.step .act{margin:16px 0 0}
+
+.tiers{list-style:none;margin:0;padding:0;display:grid;gap:8px;width:min(100%,680px)!important;max-width:680px!important}
+#pricing>.h,#pricing>.kick{width:min(100%,680px)}
+.tnote{margin:2px 0 0;padding:8px 14px;font-size:17px;background:rgba(10,11,13,.8);border:1px solid var(--hull);border-radius:4px}
+.tier{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 18px;align-items:center;padding:11px 14px 12px 18px;background:var(--glass);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--hull);border-radius:4px}
+.tier h3{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.tier .pr{font:700 23px/1.15 var(--fd);color:var(--sig);font-variant-numeric:tabular-nums}
+.tier .tm{font:500 16px/1.2 var(--ft);color:var(--fog);letter-spacing:.02em}
+.tier p{grid-column:1;margin:0;font-size:17px;line-height:1.4}
+.tier .btn{grid-column:2;grid-row:1/span 2;min-width:100px}
+.tier .tag{font:600 16px/1.2 var(--ft);letter-spacing:.1em;text-transform:uppercase;color:var(--sig)}
+
+.copy{all:unset;cursor:pointer;font:600 16px/1 var(--ft);letter-spacing:.08em;text-transform:uppercase;color:var(--porc);min-height:44px;padding:0 12px;display:inline-flex;align-items:center;border:1px solid var(--hull);border-radius:3px}
+.copy:hover{border-color:var(--sig)}
+.mail{font:600 19px/1.3 var(--ft);color:var(--porc);user-select:all;-webkit-user-select:all;overflow-wrap:anywhere}
+.foot{max-width:none!important;width:100%!important;display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:22px 34px;padding:22px 24px;margin-top:36px;background:#0A0B0D;border:1px solid var(--hull);border-radius:4px;font-size:17px}
+.foot p{margin:0 0 10px}.foot ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.foot li a{min-height:36px;display:inline-flex;align-items:center;text-decoration:none}
+.foot li a:hover{text-decoration:underline;text-underline-offset:4px}
+.foot .lab{margin-bottom:8px}
+.foot .legal{grid-column:1/-1;padding-top:14px;border-top:1px solid var(--hull);color:var(--fog);font-size:16px;margin:0}
+.fb{display:flex;align-items:center;gap:12px;font:700 22px/1 var(--fd);color:var(--porc);margin-bottom:12px!important}
+.pin{position:fixed;left:0;top:0;z-index:0;pointer-events:none;opacity:0;white-space:nowrap;padding:6px 9px;font:600 16px/1 var(--ft);letter-spacing:.1em;text-transform:uppercase;color:var(--fog);background:rgba(10,11,13,.92);border:1px solid var(--hull);border-radius:2px;will-change:transform,opacity}
+.pin.y{color:var(--sig);border-color:color-mix(in srgb,var(--sig) 60%,transparent)}
+
+html.anim .m>.l{transform:translateY(114%);transition:transform .25s cubic-bezier(.5,0,1,1)}
+html.anim .in .m>.l{transform:none;transition:transform .8s var(--ease);transition-delay:calc(var(--i,0)*60ms)}
+html.anim .rv{opacity:0;transform:translateY(16px);transition:opacity .25s,transform .25s}
+html.anim .in .rv,html.anim .in.rv{opacity:1;transform:none;transition:opacity .5s ease,transform .7s var(--ease);transition-delay:calc(140ms + var(--i,0)*70ms)}
+html.anim .dim{opacity:.42;transition:opacity .3s}
+html.anim .in .dim{opacity:1;transition-delay:calc(360ms + var(--i,0)*150ms)}
+html.anim .step .panel{opacity:0;transform:translateY(26px);pointer-events:none;transition:opacity .25s,transform .25s cubic-bezier(.5,0,1,1)}
+html.anim .step.on .panel{opacity:1;transform:none;pointer-events:auto;transition:opacity .5s ease,transform .7s var(--ease);border-color:color-mix(in srgb,var(--sig) 70%,transparent);box-shadow:0 0 24px color-mix(in srgb,var(--hot) 26%,transparent)}
+
+@media (max-width:1100px) and (min-width:821px){.foot{grid-template-columns:1fr 1fr}}
+@media (max-width:820px){
+  body{font-size:18px}
+  .frame{justify-content:flex-end;gap:14px;padding:76px 46px 26px var(--gl)}
+  .frame::before{content:"";flex:none;height:30vh;height:30svh}
+  #verification::before{display:none}
+  .frame>*,.frame.right>*{margin-left:0;max-width:none;width:auto}
+  .frame .h,.frame:not(.right) .h{max-width:100%}
+  .h{font-size:clamp(32px,10vw,56px)}.h.lead{font-size:clamp(40px,12.4vw,72px)}
+  .panel{padding:18px}
+  #trust .terms{grid-template-columns:1fr}
+  #verification{display:block;padding-left:var(--gl);padding-right:46px}
+  .rail{position:static;height:auto;min-height:100svh;justify-content:flex-end;padding:76px 0 26px}
+  .steps{padding:6vh 0 22vh;gap:20vh}
+  html.anim .step .panel{opacity:.62;transform:translateY(10px);pointer-events:auto}
+  #scene{z-index:2;inset:0 0 auto 0;height:calc(76px + 30svh);pointer-events:none;box-sizing:border-box;border-bottom:1px solid var(--hull)}
+  .pin{z-index:3}
+  .tiers{max-width:none!important;width:auto!important}
+  .tier{grid-template-columns:1fr}.tier .btn{grid-column:1;grid-row:auto;margin-top:10px;justify-self:start}
+  .game .act .lab{margin-left:0;flex-basis:100%}
+  .prog{left:auto;right:4px;top:50%;bottom:auto;flex-direction:column;padding:6px 0;transform:translate(160%,-50%)}
+  html.open .prog{transform:translate(0,-50%)}
+  .prog button{width:34px;height:30px;min-width:0;padding:0;justify-content:center}
+  .prog .t{display:none}.prog i{width:8px;height:8px;border-radius:50%}.prog .on i{width:11px;height:11px}
+  .bar{gap:8px;padding-left:10px}
+  .brand .wm{display:none}.btn.sm{padding:0 12px}.navl{padding:0 6px}
+  #sheet{letter-spacing:.04em}
+  .foot{grid-template-columns:1fr;margin-top:10px;padding:18px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<header class="bar" id="bar">
+  <a class="brand" href="#about" data-go="about" aria-label="YouAndINotAI, back to the top">
+    <!--MARK-->
+    <span class="wm">youandi<b>not</b>ai</span>
+  </a>
+  <span class="sheetw"><span id="sheet"></span></span>
+  <span class="sp"></span>
+  <a class="navl" href="https://youandinotai.com/login">Sign in</a>
+  <a class="btn sm" href="https://youandinotai.com/register">Join</a>
+</header>
+<nav class="prog" id="prog" aria-label="Stops on this page"></nav>
+
+<main id="story">
+  <section class="frame" id="about" data-name="Overview" data-k="1">
+    <p class="kick rv">18+ verified dating</p>
+    <h1 class="h lead"><span class="m"><span class="l">Verified people.</span></span><span class="m"><span class="l">Real connection.</span></span></h1>
+    <div class="panel rv">
+      <p>Meet verified adults in discovery, topic boards, and the USA group chat. Before anyone can message, swipe, or post, every member completes a short timed question and a $1 Bot-Shield check through Square checkout tied to their account.</p>
+      <p class="act"><a class="btn" href="https://youandinotai.com/register">Create free account</a><a class="btn alt" href="https://youandinotai.com/app/verify">Get verified, $1 Bot-Shield</a></p>
+      <p class="fine">Sign-up is free. The $1 check comes before you browse profiles, message or post. <a class="src" href="#pricing" data-go="pricing">See founder tiers</a></p>
+    </div>
+    <p class="cue rv">Scroll</p>
+  </section>
+
+  <section class="frame right" id="platform" data-name="Platform" data-k="2">
+    <p class="kick rv">The platform</p>
+    <h2 class="h"><span class="m"><span class="l">Built for verified</span></span><span class="m"><span class="l">conversation and</span></span><span class="m"><span class="l">community.</span></span></h2>
+    <div class="panel rv">
+      <dl class="terms">
+        <div class="dim"><dt>Verified Human Profiles</dt><dd>Profiles in discovery pass our short timed question and $1 Bot-Shield check via Square checkout, and surface clear relationship goals, openers, and first-date comfort preferences.</dd></div>
+        <div class="dim"><dt>Direct Member Chat</dt><dd>When two verified members like each other in discovery, a direct message thread opens with built-in block and report controls.</dd></div>
+        <div class="dim"><dt>Topic Boards &amp; USA Group Chat</dt><dd>Verified members post and comment across six topic boards and talk countrywide in the live USA group chat room.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="frame" id="game" data-name="Bot or Not" data-k="3">
+    <p class="kick rv">Bot or Not · troll the founder</p>
+    <h2 class="h"><span class="m"><span class="l">Bot or not?</span></span><span class="m"><span class="l">Spot founder Josh.</span></span></h2>
+    <div class="panel rv game">
+      <p class="fine">Humans here are only Josh. Bots are illustrated tin cans. Tap Bot or Not to flip the card.</p>
+      <div class="card" id="bonCard" role="status" aria-live="polite">
+        <p class="lab" id="bonSub">Candidate 01 · Late-night deploy</p>
+        <p class="cname" id="bonName">Founder Josh · Blazer Check</p>
+        <p class="fine" id="bonSay">One card at a time. Make the call: is this an illustrated tin-can bot, or Founder Josh running on 3 AM espresso?</p>
+      </div>
+      <div class="act"><button class="btn alt" type="button" id="bonBot" data-bon="bot">Bot</button><button class="btn alt" type="button" id="bonNot" data-bon="human">Not</button><span class="lab" id="bonScore">Card 01 / 10 · Score 0/0</span></div>
+      <p class="fine">Real humans only. No AI faces. No member photos. <a class="src" href="https://youandinotai.com/app/verify">Prove you're not a bot: get verified for $1</a></p>
+    </div>
+  </section>
+
+  <section class="frame tall" id="verification" data-name="Verify" data-k="4" data-k1="5">
+    <div class="rail">
+      <p class="kick rv">How verification works</p>
+      <h2 class="h"><span class="m"><span class="l">Every introduction</span></span><span class="m"><span class="l">starts with a</span></span><span class="m"><span class="l">verified human.</span></span></h2>
+      <div class="meter rv"><output id="stepno" aria-live="polite">1</output><span class="lab">of 3 steps</span></div>
+    </div>
+    <ol class="steps">
+      <li class="step"><div class="panel"><p class="lab no">Step 1 · Timed question</p><h3>Short Human Check</h3><p>Answer a short timed question in your browser before moving to the $1 Square checkout step.</p></div></li>
+      <li class="step"><div class="panel"><p class="lab no">Step 2 · $1 Bot-Shield</p><h3>$1 Checkout Through Square</h3><p>Pay the one-time $1 Bot-Shield check through Square. The payment is tied to your signed-in account.</p></div></li>
+      <li class="step"><div class="panel"><p class="lab no">Step 3 · Verified badge</p><h3>Verified Human Badge</h3><p>Your profile receives the Verified Human badge and unlocks full discovery, inbox messaging, topic boards, and the USA group chat.</p><p class="act"><a class="btn" href="https://youandinotai.com/app/verify">Start $1 Bot-Shield verification</a><a class="src" href="https://youandinotai.com/login">Sign in to check verification status</a></p></div></li>
+    </ol>
+  </section>
+
+  <section class="frame" id="trust" data-name="Trust" data-k="6">
+    <p class="kick rv">Trust, safety and privacy</p>
+    <h2 class="h"><span class="m"><span class="l">Adults-only standards</span></span><span class="m"><span class="l">and full data</span></span><span class="m"><span class="l">ownership.</span></span></h2>
+    <div class="panel rv">
+      <dl class="terms">
+        <div class="dim"><dt>Adult Community Standards</dt><dd>Mandatory 18+ age verification at registration and clear conduct standards across the platform.</dd></div>
+        <div class="dim"><dt>Direct Safety Controls</dt><dd>One-tap block and report controls across discovery profiles, direct message threads, topic boards, and the USA group chat.</dd></div>
+        <div class="dim"><dt>Data Copy &amp; 30-Day Deletion</dt><dd>Request a copy of your account data (the founder sends it on request), manage location sharing, or schedule full 30-day account deletion anytime.</dd></div>
+        <div class="dim"><dt>Checkout Tied to Your Account</dt><dd>Every Square checkout session is generated for your signed-in account so your tier and badge stay linked to your profile.</dd></div>
+      </dl>
+      <p class="links"><a class="src" href="https://youandinotai.com/#trust">Terms &amp; Age Policy</a><a class="src" href="https://youandinotai.com/support">Safety &amp; Support Guide</a><a class="src" href="https://youandinotai.com/#trust">Privacy Policy</a><a class="src" href="https://youandinotai.com/app/privacy">Privacy Center</a><a class="src" href="https://youandinotai.com/#trust">Billing &amp; Cancellation Policy</a></p>
+    </div>
+  </section>
+
+  <section class="frame right" id="pricing" data-name="Tiers" data-k="7">
+    <p class="kick rv">Membership and founder tiers</p>
+    <h2 class="h"><span class="m"><span class="l">Founder tiers tied</span></span><span class="m"><span class="l">to your account.</span></span></h2>
+    <ul class="tiers rv">
+      <li class="tier"><h3>Bot-Shield Verification <span class="pr">$1</span><span class="tm">one-time</span></h3><p>Required to message, swipe, or post. Unlocks your Verified Human badge.</p><a class="btn sm alt" href="https://youandinotai.com/app/verify">Verify now</a></li>
+      <li class="tier lit"><h3>Founding Member <span class="pr">$14.99</span><span class="tm">/month</span><span class="tag">Recommended</span></h3><p>Locked rate while active, plus the Platinum Founding Member badge.</p><a class="btn sm" href="https://youandinotai.com/app/checkout/founding_member">Join</a></li>
+      <li class="tier"><h3>3-Month Founder <span class="pr">$39.99</span><span class="tm">3 months prepaid</span></h3><p>One payment for 90 days of active Founder status and the badge.</p><a class="btn sm alt" href="https://youandinotai.com/app/checkout/3_month">Choose</a></li>
+      <li class="tier"><h3>12-Month Founder <span class="pr">$99.99</span><span class="tm">1 year prepaid</span></h3><p>One payment for 365 days of active Founder status and the badge.</p><a class="btn sm alt" href="https://youandinotai.com/app/checkout/12_month">Choose</a></li>
+      <li class="tier"><h3>Royalty Card <span class="pr">$2,500</span><span class="tm">limited founder edition</span></h3><p>One payment for non-expiring active Founder status and the badge.</p><a class="btn sm alt" href="https://youandinotai.com/app/checkout/royalty">Inquire</a></li>
+      <li class="tnote">Every payment is a Square checkout tied to your signed-in account.</li>
+    </ul>
+  </section>
+
+  <section class="frame" id="support" data-name="Support" data-k="8">
+    <p class="kick rv">Member support</p>
+    <h2 class="h"><span class="m"><span class="l">Support by tracked</span></span><span class="m"><span class="l">ticket or email.</span></span></h2>
+    <div class="panel rv">
+      <dl class="terms">
+        <div class="dim"><dt>In-App Support Desk</dt><dd>Signed-in members get instant answers on verification, billing, technical questions, or safety escalation, and file a tracked support ticket in one click.</dd></div>
+        <div class="dim"><dt>Account Recovery, Billing &amp; Privacy</dt><dd>Need account recovery or have a question before signing up? Visit the public support guide or email us directly.</dd></div>
+      </dl>
+      <p class="act" style="margin-top:18px"><a class="btn alt" href="https://youandinotai.com/app/support">In-app support desk</a><a class="btn alt" href="https://youandinotai.com/support">Public support guide</a></p>
+      <p class="act" style="margin-bottom:0"><span class="mail" id="mail">contact@youandinotai.com</span><button class="copy" type="button" data-copy="contact@youandinotai.com" data-sel="#mail">Copy</button></p>
+    </div>
+  </section>
+
+  <section class="frame right" id="join" data-name="Start" data-k="9">
+    <p class="kick rv">Start tonight</p>
+    <h2 class="h"><span class="m"><span class="l">Verified people</span></span><span class="m"><span class="l">are already here.</span></span></h2>
+    <p class="act rv"><a class="btn" href="https://youandinotai.com/register">Create free account</a><a class="btn alt" href="https://youandinotai.com/app/verify">Get verified, $1 Bot-Shield</a><a class="btn alt" href="https://youandinotai.com/login">Member sign in</a></p>
+    <footer class="foot">
+      <div>
+        <p class="fb"><!--MARK2--><span>youandi<b>not</b>ai</span></p>
+        <p>18+ verified-human dating with a timed question and $1 Bot-Shield check before messaging, topic boards, the USA group chat, and account-bound Square checkout.</p>
+        <p>youandinotai.com is for adults 18 and over.</p>
+      </div>
+      <div><p class="lab">Explore</p><ul>
+        <li><a href="#about" data-go="about">Overview</a></li><li><a href="#platform" data-go="platform">Platform</a></li><li><a href="#verification" data-go="verification">$1 Bot-Shield</a></li><li><a href="#pricing" data-go="pricing">Founder Tiers</a></li><li><a href="https://youandinotai.com/blog/">Dating Safety &amp; Verification Guides</a></li></ul></div>
+      <div><p class="lab">Account and safety</p><ul>
+        <li><a href="https://youandinotai.com/login">Member Sign In</a></li><li><a href="https://youandinotai.com/register">Create 18+ Account</a></li><li><a href="https://youandinotai.com/app/verify">Verification Center</a></li><li><a href="https://youandinotai.com/support">Support &amp; Safety Guide</a></li><li><a href="https://youandinotai.com/app/privacy">Privacy Center</a></li><li><a href="https://youandinotai.com/creators">Creators: earn 50%</a></li></ul></div>
+      <div><p class="lab">Legal and policies</p><ul>
+        <li><a href="https://youandinotai.com/#trust">Terms of Service</a></li><li><a href="https://youandinotai.com/#trust">Privacy Policy</a></li><li><a href="https://youandinotai.com/#trust">Age Policy</a></li><li><a href="https://youandinotai.com/#trust">Refund Policy</a></li></ul></div>
+      <p class="legal">© 2026 Trash Or Treasure Online Recycler LLC. Operated by Trash Or Treasure Online Recycler LLC.</p>
+    </footer>
+  </section>
+</main>
+
+<span class="pin" aria-hidden="true" data-pin="left" data-k="2,2">Discovery</span>
+<span class="pin" aria-hidden="true" data-pin="cross" data-k="2,2">Direct chat</span>
+<span class="pin" aria-hidden="true" data-pin="top" data-k="2,2">Boards &amp; group chat</span>
+<span class="pin y" aria-hidden="true" data-pin="cross" data-k="3,3">A real pulse</span>
+<span class="pin" aria-hidden="true" data-pin="right" data-k="8,8">Your ticket</span>
+<span class="pin y" aria-hidden="true" data-pin="top" data-k="8,8">Our answer</span>
+<span class="pin" aria-hidden="true" data-pin="n0" data-k="3.9,4.0" data-m="1">Timed question</span>
+<span class="pin" aria-hidden="true" data-pin="n1" data-k="4.55,4.5" data-m="1">$1 check</span>
+<span class="pin y" aria-hidden="true" data-pin="badge" data-k="5.05,5.3" data-m="1">Verified human</span>
+
+<script>
+(() => {
+  'use strict';
+  const D = document, R = D.documentElement, $ = (s, r = D) => r.querySelector(s), $$ = (s, r = D) => Array.from(r.querySelectorAll(s));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ride = window.__ride = { k: 0, step: -1, theme: R.dataset.accent || 'date', narrow: innerWidth < 821, reduce, mx: 0, my: 0 };
+  let api = null, S = [], C = [], VH = 0, LN = 0.52, frames = [], steps = [], active = -1, stepOn = -2, intro = 0, introT = 0;
+
+  // the scene loads after the page and never blocks it
+  function boot() {
+    const s = D.createElement('script'); s.src = 'scene.js'; s.async = true;
+    s.onload = () => { try { api = window.HeartMark.start($('#scene'), ride); api.refresh(); } catch (e) { R.classList.add('noscene'); } };
+    s.onerror = () => R.classList.add('noscene');
+    D.body.appendChild(s);
+  }
+  setTimeout(boot, 30);
+
+  function init() {
+    frames = $$('.frame'); steps = $$('.step');
+    const prog = $('#prog');
+    frames.forEach((f, i) => {
+      const b = D.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Stop ' + (i + 1) + ': ' + f.dataset.name);
+      const bar = D.createElement('i'), t = D.createElement('span'); t.className = 't'; t.textContent = f.dataset.name; b.append(bar, t);
+      b.addEventListener('click', () => go(i)); prog.appendChild(b);
+    });
+    $$('.frame:not(.tall), .rail, .step').forEach(f => ['.m>.l', '.rv', '.dim'].forEach(sel => $$(sel, f).forEach((el, j) => el.style.setProperty('--i', j))));
+    if (!reduce && 'IntersectionObserver' in window) {
+      R.classList.add('anim');
+      const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('in', e.isIntersecting)), { rootMargin: '-34% 0px -34% 0px' });
+      $$('.frame:not(.tall), .rail, .step').forEach(el => io.observe(el));
+      setTimeout(() => frames[0].classList.add('in'), 60);
+    } else $$('svg').forEach(s => { try { s.pauseAnimations(); } catch (_) {} });
+    measure(); addEventListener('resize', measure); setTimeout(measure, 900); if (D.fonts && D.fonts.ready) D.fonts.ready.then(measure);
+    if (matchMedia('(pointer: fine)').matches) addEventListener('pointermove', e => { ride.mx = (e.clientX / innerWidth - 0.5) * 2; ride.my = (e.clientY / innerHeight - 0.5) * 2; }, { passive: true });
+  }
+
+  function measure() {
+    const y0 = scrollY, H = innerHeight;
+    S = frames.map(f => { const r = f.getBoundingClientRect(), k0 = +f.dataset.k, hold = Math.max(0, r.height - H); return { top: r.top + y0, h: r.height, hold, k0, ke: f.dataset.k1 ? +f.dataset.k1 : k0 + (hold > 40 ? 0.05 : 0) }; });
+    C = steps.map(el => { const r = el.getBoundingClientRect(); return r.top + y0 + r.height / 2; }); VH = H; ride.narrow = narrow();
+    // on a wide screen the active step sits just under the headline and its counter, whatever the window height
+    const mt = $('.meter'), rl = $('.rail'), under = mt && rl ? mt.getBoundingClientRect().bottom - rl.getBoundingClientRect().top : 0, tall = Math.max(0, ...steps.map(el => el.getBoundingClientRect().height));
+    LN = ride.line = narrow() || !R.classList.contains('anim') ? 0.52 : Math.min(0.8, Math.max(0.6, (under + 26 + tall / 2) / H));
+  }
+  function kAt(y) {
+    for (let i = 0; i < S.length; i++) {
+      const s = S[i], end = s.top + s.hold;
+      if (y > end && i < S.length - 1) continue;
+      if (y < s.top && i > 0) { const p = S[i - 1], pe = p.top + p.hold; return p.ke + (s.k0 - p.ke) * Math.min(1, Math.max(0, (y - pe) / Math.max(1, s.top - pe))); }
+      const lin = s.hold ? Math.min(1, Math.max(0, (y - s.top) / s.hold)) : 0;
+      if (frames[i].classList.contains('tall') && C.length > 1 && s.hold) {
+        // the camera follows the card in the middle of the screen, so the part of the mark it names is always the one in view
+        const n = C.length, c = y + VH * LN, c0 = Math.max(C[0], s.top + VH * LN), c1 = Math.min(C[n - 1], s.top + s.hold + VH * LN);
+        let f = lin * (n - 1);
+        if (c <= c0) f = 0; else if (c >= c1) f = n - 1; else for (let j = 0; j < n - 1; j++) { const a = j ? C[j] : c0, b = j < n - 2 ? C[j + 1] : c1; if (c >= a && c < b) { f = j + (c - a) / Math.max(1, b - a); break; } }
+        return s.k0 + (s.ke - s.k0) * f / (n - 1);
+      }
+      return s.k0 + (s.ke - s.k0) * lin;
+    }
+    return 0;
+  }
+  const go = i => { if (S[i]) scrollTo({ top: S[i].top, behavior: reduce ? 'auto' : 'smooth' }); };
+  const narrow = () => innerWidth < 821;
+  const tag = i => narrow() ? frames[i].dataset.name : String(i + 1).padStart(2, '0') + ' / ' + String(frames.length).padStart(2, '0') + ' · ' + frames[i].dataset.name;
+  function sheet(t) { const sh = $('#sheet'); if (sh.textContent === t) return; sh.classList.remove('flip'); void sh.offsetWidth; sh.textContent = t; sh.classList.add('flip'); }
+  function setActive(i) {
+    active = i;
+    $$('#prog button').forEach((b, j) => { b.classList.toggle('on', j === i); b.classList.toggle('done', j < i); if (j === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+    sheet(tag(i));
+  }
+  function setStep(i) {
+    stepOn = i; ride.step = i; steps.forEach((el, j) => el.classList.toggle('on', j === i));
+    if (i >= 0) { $('#stepno').textContent = String(i + 1); sheet(narrow() ? 'Verify · ' + (i + 1) + '/3' : tag(active) + ' · Step ' + (i + 1) + ' of 3'); }
+  }
+
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const y = scrollY, H = innerHeight, mid = y + H / 2;
+    let k = kAt(y);
+    if (intro < 1) { intro = ride.snap || reduce ? 1 : Math.max(0, Math.min(1, (now - introT) / 2400)); k *= 1 - Math.pow(1 - intro, 3); }
+    ride.k = k;
+    let a = S.findIndex(s => mid >= s.top && mid < s.top + s.h); if (a < 0) a = S.length && mid >= S[S.length - 1].top ? S.length - 1 : 0;
+    if (a !== active) setActive(a);
+    let so = -1;
+    if (frames[a] && frames[a].classList.contains('tall')) { let bd = 1e9; steps.forEach((el, i) => { const r = el.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - H * LN); if (d < bd) { bd = d; so = i; } }); }
+    else if (a > frames.findIndex(f => f.classList.contains('tall'))) so = 9;
+    if (so !== stepOn) { if (so === 9) { stepOn = 9; ride.step = 9; steps.forEach(el => el.classList.remove('on')); } else { setStep(so); if (so < 0) sheet(tag(a)); } }
+  }
+
+  // Bot or Not: the same ten candidates as the live game, in the same order
+  const CARDS = [
+    ['Candidate 01 · Late-night deploy', 'Founder Josh · Blazer Check', 1], ['Candidate 02 · Chassis rev 4.2', 'TIN-CAN-9000 · Illustrated Unit', 0],
+    ['Candidate 03 · Boardroom build', 'Founder Josh · Suit & Tie', 1], ['Candidate 04 · Copper coil MK II', 'SERVO-UNIT-404 · Illustrated Unit', 0],
+    ['Candidate 05 · Art deco portrait', 'Founder Josh · Cap & Watch', 1], ['Candidate 06 · Oscilloscope head', 'CRON-BOT-3000 · Illustrated Unit', 0],
+    ['Candidate 07 · Caffeine powered', 'Founder Josh · Sketch Edition', 1], ['Candidate 08 · Vacuum tube array', 'VALVE-MECH-08 · Illustrated Unit', 0],
+    ['Candidate 09 · Wristwatch check', 'Founder Josh · Sticker Check', 1], ['Candidate 10 · Dual antenna rig', 'GEAR-DROID-77 · Illustrated Unit', 0]
+  ];
+  let ci = 0, right = 0, seen = 0, wait = false;
+  const two = n => String(n).padStart(2, '0');
+  function card() {
+    const c = CARDS[ci], box = $('#bonCard'); box.classList.remove('hit', 'miss');
+    $('#bonSub').textContent = c[0]; $('#bonName').textContent = c[1];
+    $('#bonSay').textContent = 'One card at a time. Make the call: is this an illustrated tin-can bot, or Founder Josh running on 3 AM espresso?';
+    $('#bonScore').textContent = 'Card ' + two(ci + 1) + ' / 10 · Score ' + right + '/' + seen;
+    $('#bonBot').textContent = 'Bot'; $('#bonNot').hidden = false; wait = false;
+  }
+  function guess(isHuman) {
+    if (wait) return;
+    if (ci >= CARDS.length) { ci = 0; right = 0; seen = 0; card(); return; }
+    const c = CARDS[ci], ok = !!c[2] === isHuman; seen++; if (ok) { right++; ride.kick = 1; }
+    $('#bonCard').classList.add(ok ? 'hit' : 'miss');
+    $('#bonSay').textContent = (ok ? 'Correct. ' : 'Not this time. ') + (c[2] ? 'That is Founder Josh, a real human.' : 'That is an illustrated tin-can bot.');
+    $('#bonScore').textContent = 'Card ' + two(ci + 1) + ' / 10 · Score ' + right + '/' + seen;
+    wait = true; ci++;
+    setTimeout(() => {
+      if (ci < CARDS.length) { card(); return; }
+      $('#bonCard').classList.remove('hit', 'miss'); $('#bonSub').textContent = 'All ten cards played'; $('#bonName').textContent = 'Final score ' + right + '/10';
+      $('#bonSay').textContent = 'Every human on these cards was Josh. Every bot was a tin can.'; $('#bonBot').textContent = 'Play again'; $('#bonNot').hidden = true; wait = false;
+    }, reduce ? 1400 : 1100);
+  }
+
+  D.addEventListener('click', e => {
+    const t = e.target.closest ? e.target : e.target.parentElement; if (!t) return;
+    const b = t.closest('[data-bon]'); if (b) { guess(b.dataset.bon === 'human'); return; }
+    const c = t.closest('[data-copy]');
+    if (c) { const keep = c.textContent, done = () => { c.textContent = 'Copied'; setTimeout(() => { c.textContent = keep; }, 1400); }, pick = () => { const el = $(c.dataset.sel); if (el) { const r = D.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } }; try { navigator.clipboard.writeText(c.dataset.copy).then(done, pick); } catch (_) { pick(); } return; }
+    const g = t.closest('[data-go]'); if (g) { e.preventDefault(); go(frames.findIndex(f => f.id === g.dataset.go)); }
+  });
+  addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || (e.target.closest && e.target.closest('input,textarea,select,button,a'))) return;
+    const n = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key]; if (!n) return;
+    e.preventDefault();
+    if (frames[active] && frames[active].classList.contains('tall')) { const j = stepOn + n; if (j >= 0 && j < steps.length) { const r = steps[j].getBoundingClientRect(); scrollTo({ top: scrollY + r.top + r.height / 2 - innerHeight * LN, behavior: reduce ? 'auto' : 'smooth' }); return; } }
+    go(Math.max(0, Math.min(frames.length - 1, active + n)));
+  });
+
+  init(); R.classList.add('open'); introT = performance.now(); requestAnimationFrame(loop);
+})();
+</script>
