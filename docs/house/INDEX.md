@@ -22,6 +22,8 @@ One fact has one home. If the same fact sits in two places, keep the home, repla
 
 - `docs/house/SPINE.md`: pointers to every rule file (the House, addresses, nodes, pipeline, trusted models, motion, payment accounts).
 - `docs/house/MOTION-GRAMMAR.md`: how the reference page moves, in numbers; read with the motion rule before any site or dashboard build.
+- `docs/house/PAGE-METHOD.md`: the order of work for a page, step by step, with what went wrong on the way; read before building any site, landing page or dashboard.
+- `docs/house/HEART-MARK.md`: the house brand mark and the one accent colour each product uses. Its files and the reference build are in `assets/brand/heart-mark`.
 - `docs/standards/AGENT-STANDARD.md`: the standard every agent follows.
 - `docs/standards/ALIENWARE-SOUL.md` and `ops/t5500/AGENTS.t5500.md`: the older per-node agent pages. `docs/house/NODES.md` is newer where they disagree.
 - `src/ui/UnifiedAntigravityWorkspaceShell.tsx`: the one shell every dashboard uses.

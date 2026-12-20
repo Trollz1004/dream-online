@@ -10,6 +10,7 @@ Ruled by Joshua on 2026-10-01 and drawn by the Claude judge lane the same night 
 - **Slate** `#9DA3AA`: captions, used sparingly. 7 to 1.
 - **Hull** `#3A3F45`: borders, panels, dividers. Never text.
 - **Signal yellow** `#FFD21E`: the one accent, 14 to 1 on Ink. Hover `#E6B800`. Dim (disabled) `#7A6A1E`.
+- **Accent by product**, ruled 2026-12-20: each product has one accent and a page never shows two. Signal yellow stays for Mission OS and the house dashboards. The date app uses Pulse pink `#FF6B8A` (7.2 to 1 on Ink) with Pulse red `#FF2D55` for glow only. OnlineRecycle uses Leaf green `#4ADE80` (11 to 1 on Ink) with `#22C55E` for glow. Wherever this page says yellow, read the product's accent. The home for this rule is `docs/house/HEART-MARK.md`.
 - Status colours stay small and never carry the brand: green `#58D68D`, amber `#F5B041`, red `#FF6B6B`, grey `#6E757C`. Yellow is never a status; yellow means "needs you".
 - No purple. No brown-red. No gradient washes.
 
@@ -44,6 +45,7 @@ Ruled by Joshua on 2026-10-01 and drawn by the Claude judge lane the same night 
 4. Every light carries its time. A stale green is a bug.
 5. Our own styles only. Nothing copied, traced or named from anyone else's work; other sites are ideas, never sources.
 6. Amended 2026-11-24: item 10 of `docs/house/HOUSE-MOTION-RULE.md` adds floating bars, the edge light and the carbon-fibre ground, and it wins over the starfield line above for new work. A starfield already shipped stays until Josh says. Where this file and the motion rule differ on text contrast, the motion rule's 7 to 1 is used.
+7. Amended 2026-12-20: the accent is one colour per product (see Palette), and the house brand mark is the heart mark in `docs/house/HEART-MARK.md`. The order of work for a page is in `docs/house/PAGE-METHOD.md`.
 
 ## Where it goes
 
