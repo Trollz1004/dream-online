@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
+import childProcess from 'node:child_process';
 import { refillTopics, topicFilter, TopicEngine } from './topic-engine.ts';
 
 test('refills with Fable, filters old topics and post titles, and logs counts', async () => {
@@ -138,6 +139,7 @@ test('filters December 14 responses against published filenames and marked topic
     'x'.repeat(111),
   ];
   const good = ['small title company office', 'preparing stereo equipment for pickup day'];
+  mockPulls(t);
   let prompt = '';
   t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
     if (url.includes('api.github.com')) return Response.json({tree: names.map(name => ({
@@ -212,7 +214,48 @@ test('Dec 18 queue skips paraphrases with the matched post and checks device sco
   assert.equal(date('how to recognize a rental deposit scam'), null);
 });
 
+function mockPulls(t: import('node:test').TestContext) {
+  const pr = (title: string, path: string, changeType = 'ADDED') =>
+    ({title, files: {nodes: [{path, changeType}]}});
+  const blog = 'domains/youandinotai.com/frontend/public/blog/post.md';
+  const nodes = [pr('Avoid romance fraud', blog), pr('Cooking dates', blog, 'MODIFIED'),
+    pr('Hiking dates', 'domains/onlinerecycle.net/site/blog/post.html')];
+  t.mock.method(childProcess, 'execFile', (_cmd: string, _args: string[], _opts: object, cb: Function) =>
+    cb(null, JSON.stringify([{data: {repository: {pullRequests: {nodes}}}}])));
+}
+
+test('recycle rejects generic pitches and matches subjects across different wording', () => {
+  const check = topicFilter('recycle-howtos.txt', {
+    names: ['upgrading-a-home-office-for-remote-work.html', 'guide.html', 'holiday-gifts.html'],
+    titles: ['Remote work', 'Empty a rented storage unit', 'Gift guide'],
+  });
+  assert.equal(check('how to get rid of old electronics in central florida is easy'), 'generic');
+  assert.equal(check('clearing out old electronics gives you space for new things'), 'generic');
+  assert.equal(check('where to recycle unwanted computers in central florida without any hassle'), 'generic');
+  assert.equal(check('how to get rid of old phones to make some extra cash'), 'generic');
+  assert.match(check('get rid of old electronics from your home office makes space for new projects')!, /home-office/);
+  assert.equal(check('donating laptops after a storage unit auction'), 'guide.html');
+  assert.equal(check('electronics after holiday travel'), 'holiday-gifts.html');
+  assert.equal(check('old electronics from a home inspection business'), null);
+});
+
+test('refill strips slogans from history and output and logs generic skips', async t => {
+  const kitchenDir = fs.mkdtempSync(path.join(os.tmpdir(), 'slogans-'));
+  t.after(() => fs.rmSync(kitchenDir, {recursive:true, force:true}));
+  const fileName = 'recycle-howtos.txt';
+  const file = path.join(kitchenDir, fileName);
+  const history = 'bakery computers is a good idea, used\n';
+  fs.writeFileSync(file, history);
+  t.mock.method(globalThis, 'fetch', async (url: string) => Response.json(url.endsWith('/generate')
+    ? {response: 'bakery computers makes room for new gifts\nlibrary servers quickly and easily\nold electronics is simple'}
+    : {status:'success'}));
+  await refillTopics({kitchenDir, fileName, modelUrl:'mock', titles:[]});
+  assert.equal(fs.readFileSync(file, 'utf8'), history + 'library servers\n');
+  assert.match(fs.readFileSync(path.join(kitchenDir, 'logs', 'topic-engine.log'), 'utf8'), /"match":"generic"/);
+});
+
 test('wheel checks queued topics even when no refill is due and logs the title match', async t => {
+  mockPulls(t);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'topic-index-'));
   t.after(() => fs.rmSync(dir, {recursive: true, force: true}));
   const file = 'dateapp-topics.txt';
@@ -233,6 +276,9 @@ test('wheel checks queued topics even when no refill is due and logs the title m
   assert.equal(engine.filterFor(file), undefined);
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(engine.filterFor(file)?.('package delivery scams'), 'guide.md');
+  assert.equal(engine.filterFor(file)?.('romance fraud'), 'Avoid romance fraud');
+  assert.equal(engine.filterFor(file)?.('cooking dates'), null);
+  assert.equal(engine.filterFor(file)?.('hiking dates'), null);
   assert.equal(engine.filterFor('recycle-towns.txt')?.('Clermont'), null);
   assert.equal(calls.length, 2);
   assert.match(fs.readFileSync(path.join(dir, 'logs', 'topic-engine.log'), 'utf8'), /package delivery scams.*guide.md/);
