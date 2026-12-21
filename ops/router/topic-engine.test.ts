@@ -231,6 +231,8 @@ test('recycle rejects generic pitches and matches subjects across different word
   });
   assert.equal(check('how to get rid of old electronics in central florida is easy'), 'generic');
   assert.equal(check('clearing out old electronics gives you space for new things'), 'generic');
+  assert.equal(check('where to recycle unwanted computers in central florida without any hassle'), 'generic');
+  assert.equal(check('how to get rid of old phones to make some extra cash'), 'generic');
   assert.match(check('get rid of old electronics from your home office makes space for new projects')!, /home-office/);
   assert.equal(check('donating laptops after a storage unit auction'), 'guide.html');
   assert.equal(check('electronics after holiday travel'), 'holiday-gifts.html');

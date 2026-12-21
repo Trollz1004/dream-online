@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import childProcess from 'node:child_process';
 import path from 'node:path';
 
 const MODEL_ALLOWLIST = ['fable-house'] as const;
@@ -42,7 +43,7 @@ function similar(x: Set<string>, y: Set<string>): boolean {
   return common === Math.min(x.size, y.size) || common / Math.max(x.size, y.size) >= 0.75;
 }
 
-type Posts = { names: string[]; titles: string[] };
+type Posts = { names: string[]; titles: string[]; pending?: string[] };
 export type TopicFilter = (topic: string) => string | null;
 
 // Keep the meaning of frequent terms that the blog template filter strips out.
@@ -53,6 +54,8 @@ function concepts(text: string) {
     .replace(/\bsafety\b/gi, 'safe').replace(/\bmeeting\b/gi, 'meet')
     .replace(/\breporting\b/gi, 'report'));
   if (key.has('report') && (key.has('suspicious') || key.has('block') || key.has('fake'))) key.add('misconduct');
+  if (/\bhome[-_ ]offices?\b/i.test(text)) key.add('homeoffice');
+  if (/\bstorage[-_ ]units?\b/i.test(text)) key.add('storageunit');
   return key;
 }
 
@@ -69,6 +72,10 @@ function unsupportedDevice(topic: string) {
 }
 
 export function topicFilter(file: string, posts: Posts): TopicFilter {
+  const recycle = file === 'recycle-howtos.txt';
+  const template = words('get getting rid clearing dispose electronic device equipment e waste central florida area home local unwanted safely easy simply pickup computer desktop laptop pc server phone smartphone tablet printer monitor cable battery console');
+  const subjects = ['homeoffice', 'storageunit', 'holiday', 'bakery', 'library', 'school',
+    'restaurant', 'warehouse', 'church', 'hotel', 'salon', 'gym', 'dental'];
   const read = subjectReader(posts.names);
   const filler = words('cleanup accessories printing supplies small business disposal options recycling recycle electronics old clear office company central florida services drop off handle wants asks tell keeps who some our them yourself has have been person someone tips policy');
   const subject = (text: string) => {
@@ -76,28 +83,33 @@ export function topicFilter(file: string, posts: Posts): TopicFilter {
     const nouns = new Set([...key].filter(w => !filler.has(w)));
     return nouns.size ? nouns : key;
   };
-  const index = [posts.names, posts.titles].flatMap(list => list.map((text, i) => ({
-    name: posts.names[i] ?? text, key: subject(text), terms: concepts(text),
+  const index = [posts.names, posts.titles, posts.pending ?? []].flatMap(list => list.map((text, i) => ({
+    name: list === posts.pending ? text : posts.names[i] ?? text, key: subject(text), terms: concepts(text),
   })));
   return topic => {
+    topic = cleanTopic(topic) || topic;
     const key = subject(topic);
     const terms = concepts(topic);
     const nouns = [...key];
     const match = index.find(post => {
       if (nouns.length && nouns.every(w => post.key.has(w))) return true;
       const shared = (word: string) => terms.has(word) && post.terms.has(word);
+      if (recycle && subjects.some(shared)) return true;
       return shared('nopower') || shared('misconduct') ||
         (shared('meet') && shared('safe')) || (shared('stolen') && shared('photo')) ||
         (shared('package') && shared('delivery')) ||
         (key.size >= 2 && nouns.filter(w => post.key.has(w)).length >= Math.max(2, key.size * 0.75));
     });
     if (match) return match.name;
-    return file === 'recycle-howtos.txt' && unsupportedDevice(topic) ? 'unlisted device' : null;
+    if (recycle && ![...terms].some(w => !template.has(w) && !filler.has(w))) return 'generic';
+    return recycle && unsupportedDevice(topic) ? 'unlisted device' : null;
   };
 }
 
 function cleanTopic(line: string): string {
-  const text = line.replace(/^\s*(?:\d+[.)]|[-*])\s*/, '').trim().replace(/^["']|["']$/g, '').trim();
+  const text = line.replace(/^\s*(?:\d+[.)]|[-*])\s*/, '').trim().replace(/^["']|["']$/g, '').trim()
+    .replace(/(?:[:,]\s*(?:skip|done|used)\s*)+$/i, '')
+    .replace(/[, ]+(?:(?:gives? you|makes?) (?:space|room) for new .+|is (?:easier than you think|a good idea|easy|simple)|quickly and easily|without any hassle|(?:and |to )?make some extra cash)[.!?]*$/i, '');
   if (text.length > 110 || text.includes('!')) return '';
   const topic = text.split(' - ', 1)[0].trim();
   return /:$|^here are\b|^\w+(?:\s+\w+)?\s*:/i.test(topic) ? '' : topic;
@@ -107,6 +119,27 @@ export function titleOf(text: string): string | null {
   const value = text.match(/^title:\s*["']?(.+?)["']?\s*$/im)?.[1] ?? text.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? text.match(/^#\s+(.+)$/m)?.[1];
   return value?.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').trim() || null;
 }
+// Read file status with the title in one request per page, using the wheel's gh session.
+async function pendingTitles(dir: string, signal: AbortSignal) {
+  const query = `query($endCursor: String) {
+    repository(owner:"Trollz1004", name:"ANTIGRAVITY") {
+      pullRequests(states:OPEN, first:50, after:$endCursor) {
+        pageInfo { hasNextPage endCursor }
+        nodes { title files(first:100) { nodes { path changeType } } }
+      }
+    }
+  }`;
+  const output = await new Promise<string>((resolve, reject) => {
+    childProcess.execFile('gh', ['api', 'graphql', '--paginate', '--slurp', '-f', 'query=' + query],
+      {windowsHide:true, signal}, (err, stdout) => err ? reject(err) : resolve(stdout));
+  });
+  type Pull = {title: string; files: {nodes: {path: string; changeType: string}[]}};
+  const pages: {data: {repository: {pullRequests: {nodes: Pull[]}}}}[] = JSON.parse(output);
+  const pulls = pages.flatMap(page => page.data.repository.pullRequests.nodes);
+  return pulls.filter(pr => pr.files.nodes.some(file =>
+    file.changeType === 'ADDED' && file.path.startsWith(dir + '/'))).map(pr => pr.title);
+}
+
 async function existingPosts(dir: string, signal: AbortSignal, cache = new Map<string, string>()) {
   const headers = {'Accept': 'application/vnd.github+json', 'User-Agent': 'dream-topic-engine'};
   const treeResponse = await fetch('https://api.github.com/repos/Trollz1004/ANTIGRAVITY/git/trees/main?recursive=1', {headers, signal});
@@ -130,7 +163,7 @@ async function existingPosts(dir: string, signal: AbortSignal, cache = new Map<s
     }));
     posts.push(...batch);
   }
-  return {titles: posts, names: files.map(file => path.posix.basename(file.path))};
+  return {titles: posts, names: files.map(file => path.posix.basename(file.path)), pending: await pendingTitles(dir, signal)};
 }
 export interface RefillOptions { posts?: Posts; kitchenDir: string; fileName: string; modelUrl?: string; model?: string; titles?: string[]; timeoutMs?: number; modelFile?: string; fleetMapPath?: string }
 export async function refillTopics(options: RefillOptions): Promise<{kept: number; dropped: number; status: string}> {
@@ -172,11 +205,13 @@ export async function refillTopics(options: RefillOptions): Promise<{kept: numbe
       const created = await post('create', {from, system, parameters, stream: false});
       if (!created.ok || (await created.json()).status !== 'success') throw new Error('Model creation failed');
     }
-    const {titles, names} = options.posts ?? (options.titles
+    const posts = options.posts ?? (options.titles
       ? {titles: options.titles, names: options.titles}
       : await existingPosts(site.dir, signal));
+    const {names} = posts;
     const prompt = [
       'Give 25 specific, useful post ideas for ' + site.audience + '.',
+      'Name one specific business type or situation in each topic. No slogan endings.',
       'Avoid all subjects in these published post filenames:', ...names,
       'Avoid these existing topics, oldest to newest:', ...lines,
       'Match the style of the newest topics. One short, plain lowercase topic per line.',
@@ -188,8 +223,8 @@ export async function refillTopics(options: RefillOptions): Promise<{kept: numbe
     const data = await response.json() as {response?: string};
     if (typeof data.response !== 'string') throw new Error('model response invalid');
     const subject = subjectReader(names);
-    const check = available ?? topicFilter(fileName, {names, titles});
-    const seen = lines.map(subject);
+    const check = available ?? topicFilter(fileName, posts);
+    const seen = lines.map(line => subject(cleanTopic(line)));
     const accepted: string[] = [];
     for (const line of data.response.split(/\r?\n/)) {
       if (!line.trim()) continue;
