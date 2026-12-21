@@ -102,6 +102,12 @@ Routine work is done by the lanes from routines written once. The head of kitche
 
 ## 7. Console credit lane (ships switched off)
 
+1. In a web browser, open claude.ai and claim the credit under Settings > Billing > API credits.
+2. Make one key in the Console.
+3. From the Alienware repo root, run `.\ops\router\enable-console-lane.ps1` to preview the settings and cost.
+4. Run `.\ops\router\enable-console-lane.ps1 -Apply` and enter the key at the hidden prompt.
+5. Run `.\ops\router\enable-console-lane.ps1 -Off` to switch it off and keep the key.
+
 The Console credit lane is for the judge side only. Code: `ops/router/adapters/console-credit.ts`. It never picks a lane.
 
 - It refuses to run unless `ROUTER_CONSOLE_ENABLED` is `true`. It ships `false`.
