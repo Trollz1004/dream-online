@@ -25,7 +25,7 @@ The house docs live in the public repo Trollz1004/dream-online, under `docs/hous
 - `docs/house/TOOLS.md`: skills, MCP servers and tools, and who may use which.
 - `docs/house/PIPELINE.md`: the two-offering build loop for game and engine work. Its model names are dated; `docs/house/TRUSTED-MODELS.md` and the laws above win.
 - `docs/house/TRUSTED-MODELS.md`: the trusted three, the tool gates and the official browsers.
-- House rules: `docs/house/HOUSE-MOTION-RULE.md`, `docs/house/THE-HOUSE.md` and `docs/house/PAYMENT-ACCOUNTS-RULE.md`. Read before any design, site, dashboard or header job. Pointers only; do not restate rules here.
+- House rules: `docs/house/HOUSE-MOTION-RULE.md`, `docs/house/THE-HOUSE.md`, `docs/house/PAYMENT-ACCOUNTS-RULE.md`, `docs/house/HEART-MARK.md` and `docs/house/PAGE-METHOD.md`. Read before any design, site, dashboard or header job. Pointers only; do not restate rules here.
 - The wheel: tickets in the .fable-kitchen inbox on the Alienware; runner `ops/router/inbox-runner.ts` in dream-online; lane rules in orders/RULES.md in the kitchen.
 - Marketing team log: https://github.com/Trollz1004/ANTIGRAVITY/tree/main/marketing/team (public; nothing private goes in).
 - Newest rulings: the claude.ai project "Ai-Dream-Team". A lane that cannot reach it works from its ticket.
