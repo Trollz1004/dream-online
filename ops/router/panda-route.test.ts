@@ -278,7 +278,7 @@ test('header override: task header model line wins over a model named on the lan
   }
 });
 
-test('engine floor: lane engine never runs below claude-opus-5-5 or gemini-4-argon (including with a lower model header) and logs floor on first line of task log', async () => {
+test('engine floor: lane engine uses Opus while Argon is down (including with a lower model header) and logs floor on first line of task log', async () => {
   const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'jev-panda-floor-'));
   try {
     const inboxDir = path.join(tmpRoot, 'antigravity', '.fable-kitchen', 'inbox');
@@ -336,18 +336,18 @@ test('engine floor: lane engine never runs below claude-opus-5-5 or gemini-4-arg
       }) as typeof fetch,
     });
 
-    // Tick 1: Panda answered gemini-4-hydrogen-low -> clamped to gemini-pro-orchestrator-argon by floor
+    // Tick 1: Panda answered gemini-4-hydrogen-low -> clamped to claude-opus-5-5 by floor
     const tick1 = await inboxRunner.tick();
     assert.equal(tick1.status, 'done');
     assert.equal(tick1.jobClass, 'engine');
-    assert.equal(tick1.lane, 'gemini-pro-orchestrator-argon');
+    assert.equal(tick1.lane, 'claude-opus-5-5');
     assert.equal(tick1.modelPickedBy, 'floor');
-    assert.equal(seen[0].lane, 'gemini-pro-orchestrator-argon');
+    assert.equal(seen[0].lane, 'claude-opus-5-5');
 
     const log1Lines = fs
       .readFileSync(path.join(folders.done, '01-engine-floor-flash.log'), 'utf8')
       .split(/\r?\n/);
-    assert.ok(log1Lines[0].startsWith('model: gemini-pro-orchestrator-argon (picked by: floor) | code map: '), log1Lines[0]);
+    assert.ok(log1Lines[0].startsWith('model: claude-opus-5-5 (picked by: floor) | code map: '), log1Lines[0]);
 
     // Tick 2: Panda answered claude-opus-5.5 -> meets floor so Panda answer is used
     const tick2 = await inboxRunner.tick();
@@ -362,19 +362,19 @@ test('engine floor: lane engine never runs below claude-opus-5-5 or gemini-4-arg
       .split(/\r?\n/);
     assert.ok(log2Lines[0].startsWith('model: claude-opus-5-5 (picked by: panda) | code map: '), log2Lines[0]);
 
-    // Tick 3: task has lane: engine + model: gemini-4-hydrogen-low -> clamped to gemini-pro-orchestrator-argon by floor without calling Panda
+    // Tick 3: task has lane: engine + model: gemini-4-hydrogen-low -> clamped to claude-opus-5-5 by floor without calling Panda
     const tick3 = await inboxRunner.tick();
     assert.equal(tick3.status, 'done');
     assert.equal(tick3.jobClass, 'engine');
-    assert.equal(tick3.lane, 'gemini-pro-orchestrator-argon');
+    assert.equal(tick3.lane, 'claude-opus-5-5');
     assert.equal(tick3.modelPickedBy, 'floor');
     assert.equal(callIndex, 2, 'Panda must not be called when header + engine floor decide the model');
-    assert.equal(seen[2].lane, 'gemini-pro-orchestrator-argon');
+    assert.equal(seen[2].lane, 'claude-opus-5-5');
 
     const log3Lines = fs
       .readFileSync(path.join(folders.done, '03-engine-floor-lower-header.log'), 'utf8')
       .split(/\r?\n/);
-    assert.ok(log3Lines[0].startsWith('model: gemini-pro-orchestrator-argon (picked by: floor) | code map: '), log3Lines[0]);
+    assert.ok(log3Lines[0].startsWith('model: claude-opus-5-5 (picked by: floor) | code map: '), log3Lines[0]);
   } finally {
     fs.rmSync(tmpRoot, { recursive: true, force: true });
   }
@@ -1079,11 +1079,11 @@ test('quota group warms again once reset time + 5m has passed and is then picked
     });
 
     // Tick 1 at t0: Panda picks claude-opus-5-5, attempt 1 hits 429 ('Resets in 29m23s'),
-    // runner marks agy-claude cold until t0 + 34m23s and completes on fallback gemini-pro-orchestrator-argon.
+    // runner marks agy-claude cold until t0 + 34m23s and completes on fallback last-resort.
     const tick1 = await inboxRunner.tick();
     assert.equal(tick1.status, 'done');
     assert.equal(tick1.quotaFallbackTriggered, true);
-    assert.equal(tick1.lane, 'gemini-pro-orchestrator-argon');
+    assert.equal(tick1.lane, 'last-resort');
     assert.equal(tick1.modelPickedBy, 'fallback');
 
     const log1 = fs.readFileSync(path.join(folders.done, '01-hit-429.log'), 'utf8');
@@ -1092,11 +1092,11 @@ test('quota group warms again once reset time + 5m has passed and is then picked
       `Expected cold log line with until=${expectedColdUntil} and source=message, got:\n${log1}`
     );
 
-    // Tick 2 at t0 + 20m (before 34m23s reset+buffer): agy-claude is still cold -> falls back to gemini-pro-orchestrator-argon
+    // Tick 2 at t0 + 20m (before 34m23s reset+buffer): agy-claude is still cold -> falls back to last-resort
     currentTime = new Date(currentTime.getTime() + 20 * 60_000);
     const tick2 = await inboxRunner.tick();
     assert.equal(tick2.status, 'done');
-    assert.equal(tick2.lane, 'gemini-pro-orchestrator-argon');
+    assert.equal(tick2.lane, 'last-resort');
     assert.equal(tick2.modelPickedBy, 'fallback');
 
     // Tick 3 at t0 + 35m (after 34m23s reset+buffer, well before 2h/24h):
@@ -1116,8 +1116,8 @@ test('quota group warms again once reset time + 5m has passed and is then picked
     );
     assert.deepEqual(dispatchedLanes, [
       'claude-opus-5-5',
-      'gemini-pro-orchestrator-argon',
-      'gemini-pro-orchestrator-argon',
+      'last-resort',
+      'last-resort',
       'claude-opus-5-5',
     ]);
   } finally {

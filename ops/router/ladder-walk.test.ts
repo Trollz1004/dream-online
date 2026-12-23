@@ -71,7 +71,6 @@ test('LADDER-WALK quota error walks whole ladder ends on last-resort in done', a
       'gemini-4-hydrogen-low',
       'gemini-cli',
       'claude-sonnet-5-5',
-      'gemini-pro-orchestrator-argon',
       'last-resort',
     ]);
     assert.equal(result.attempts.filter((a) => !a.quotaError).length, 1);

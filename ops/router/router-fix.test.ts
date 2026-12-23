@@ -732,7 +732,7 @@ const TRIGGER_WORDS_BODY = [
   'Even if AI lanes disagree or ask a supreme judge to arbitrate, check the land and decision.',
 ].join('\n');
 
-test('explicit lane: a body full of trigger words with lane: engine runs on Argon and never parks', async () => {
+test('explicit lane: a body full of trigger words with lane: engine skips down Argon for Opus and never parks', async () => {
   const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'jev-inbox-explicit-engine-'));
   try {
     const inboxDir = path.join(tmpRoot, 'antigravity', '.fable-kitchen', 'inbox');
@@ -760,11 +760,11 @@ test('explicit lane: a body full of trigger words with lane: engine runs on Argo
     const tick = await inboxRunner.tick();
     assert.equal(tick.status, 'done', tick.reason);
     assert.equal(tick.jobClass, 'engine');
-    assert.equal(tick.lane, 'gemini-pro-orchestrator-argon');
+    assert.equal(tick.lane, 'claude-opus-5-5');
     assert.equal(tick.forcedLaneRequested, 'engine');
     assert.equal(tick.forcedLaneHonoured, true);
     assert.equal(seen.length, 1);
-    assert.equal(seen[0].lane, 'gemini-pro-orchestrator-argon');
+    assert.equal(seen[0].lane, 'claude-opus-5-5');
     assert.equal(seen[0].jobClass, 'engine');
     assert.ok(fs.existsSync(path.join(folders.done, 'engine-with-triggers.md')));
     assert.ok(!fs.existsSync(path.join(folders.forJudge, 'engine-with-triggers.md')));
@@ -779,7 +779,7 @@ test('explicit lane: all six executor lane headers (engine, mechanical, code-bul
     expectedModel: string;
     output: string;
   }> = [
-    { headerLane: 'engine', expectedModel: 'gemini-pro-orchestrator-argon', output: `Opened pull request ${OWNER_PR_URL}` },
+    { headerLane: 'engine', expectedModel: 'claude-opus-5-5', output: `Opened pull request ${OWNER_PR_URL}` },
     { headerLane: 'mechanical', expectedModel: 'gemini-4-hydrogen-low', output: `Opened pull request ${OWNER_PR_URL}` },
     { headerLane: 'code-bulk', expectedModel: 'claude-sonnet-5-5', output: `Opened pull request ${OWNER_PR_URL}` },
     { headerLane: 'code-hard', expectedModel: 'claude-opus-5-5', output: `Opened pull request ${OWNER_PR_URL}` },
@@ -898,7 +898,7 @@ test('title-only Fable signals: a body with the trigger words, no lane header, a
     const tick1 = await inboxRunner.tick();
     assert.equal(tick1.status, 'done', tick1.reason);
     assert.equal(tick1.jobClass, 'engine');
-    assert.equal(tick1.lane, 'gemini-pro-orchestrator-argon');
+    assert.equal(tick1.lane, 'claude-opus-5-5');
 
     const tick2 = await inboxRunner.tick();
     assert.equal(tick2.status, 'done', tick2.reason);

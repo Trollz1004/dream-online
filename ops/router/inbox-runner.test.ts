@@ -141,7 +141,7 @@ test("Inbox Item 5a: a task flows queued to done with a PR (oldest first, worktr
     assert.equal(tick1.status, "done");
     assert.equal(tick1.taskId, "01-shader-water");
     assert.equal(tick1.jobClass, "engine");
-    assert.equal(tick1.lane, "gemini-pro-orchestrator-argon");
+    assert.equal(tick1.lane, "claude-opus-5-5");
     assert.equal(
       tick1.prUrl,
       "https://github.com/Trollz1004/dream-online/pull/101",
@@ -178,10 +178,10 @@ test("Inbox Item 5a: a task flows queued to done with a PR (oldest first, worktr
     const commentLines = tick1.prCommentBody!.split("\n");
     assert.equal(
       commentLines[0],
-      "Router report: gemini-pro-orchestrator-argon on Alienware",
+      "Router report: claude-opus-5-5 on Alienware",
     );
     assert.ok(
-      tick1.prCommentBody!.includes("Lane: gemini-pro-orchestrator-argon"),
+      tick1.prCommentBody!.includes("Lane: claude-opus-5-5"),
     );
     assert.ok(tick1.prCommentBody!.includes("Job class: engine"));
     assert.ok(
@@ -311,7 +311,7 @@ test("Inbox Item 5c: a forced lane that does not exist falls back to profiling, 
     const decisionsLogPath = path.join(tmpRoot, "decisions.log");
     const folders = ensureInboxFolders(inboxDir);
 
-    // Task 1: invalid forced lane -> falls back to profiling (engine -> gemini-pro-orchestrator-argon)
+    // Task 1: invalid forced lane -> falls back to profiling (engine -> claude-opus-5-5)
     const invalidTaskPath = path.join(folders.queued, "01-invalid-lane.md");
     fs.writeFileSync(
       invalidTaskPath,
@@ -377,13 +377,13 @@ test("Inbox Item 5c: a forced lane that does not exist falls back to profiling, 
       now: () => new Date("2026-11-04T03:20:00Z"),
     });
 
-    // Tick 1: nonexistent-model-999 is not in lanes.json -> falls back to profiling (engine -> gemini-pro-orchestrator-argon)
+    // Tick 1: nonexistent-model-999 is not in lanes.json -> falls back to profiling (engine -> claude-opus-5-5)
     const res1 = await inboxRunner.tick();
     assert.equal(res1.status, "done");
     assert.equal(res1.forcedLaneRequested, "nonexistent-model-999");
     assert.equal(res1.forcedLaneHonoured, false);
     assert.equal(res1.jobClass, "engine");
-    assert.equal(res1.lane, "gemini-pro-orchestrator-argon");
+    assert.equal(res1.lane, "claude-opus-5-5");
 
     // Tick 2: gemini-4-hydrogen-low exists in lanes.json -> honoured even though task profiles as code-bulk
     const res2 = await inboxRunner.tick();
