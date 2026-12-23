@@ -1614,7 +1614,8 @@ export class JevRouter {
     return active;
   }
 
-  public isLaneCold(lane: string, now: Date = new Date()): boolean {
+  public isLaneCold(lane: string, now: Date = new Date(), table = loadLaneTable(this.lanesPath)): boolean {
+    if (table.laneSettings?.[lane]?.down) return true;
     const active = this.getActiveColdLanes(now);
     return Boolean(active[lane]);
   }
@@ -1641,7 +1642,7 @@ export class JevRouter {
     for (const candidate of ordered) {
       if (!candidate || seen.has(candidate)) continue;
       seen.add(candidate);
-      if (!this.isLaneCold(candidate, now)) return candidate;
+      if (!this.isLaneCold(candidate, now, table)) return candidate;
     }
     return null;
   }
@@ -1714,12 +1715,13 @@ export class JevRouter {
     let quotaFallbackUsed = false;
     const coldInfo = activeColdLanes[candidateLane];
 
-    if (coldInfo) {
+    const down = table.laneSettings?.[candidateLane]?.down;
+    if (coldInfo || down) {
       quotaFallbackUsed = true;
       const ordered = [row.lane, ...(row.ladder ?? []), row.fallback];
       let fallbackLane: string | null = null;
       for (const candidate of ordered) {
-        if (candidate === candidateLane || activeColdLanes[candidate]) continue;
+        if (candidate === candidateLane || this.isLaneCold(candidate, now, table)) continue;
         // Tonight's fact: Claude models inside agy share one quota separate from Gemini models,
         // so a Claude fallback is never another Claude lane in agy.
         // That rule skips other Claude lanes in agy only; the last-resort rung stays reachable.
@@ -1730,8 +1732,9 @@ export class JevRouter {
       // Every rung cold: keep the cold lane only when nothing warm exists at all,
       // and never substitute one cold lane for another.
       selectedLane = fallbackLane ?? candidateLane;
-      const sourceLabel = coldInfo.source ?? 'default';
+      const sourceLabel = coldInfo?.source ?? 'default';
       reasonParts.push(
+        down ? `${candidateLane} is down (${down}). Fallback: ${fallbackLane ?? 'none'}.` :
         `Quota fallback: ${candidateLane} (${coldInfo.quotaGroup}) is cold for ${coldInfo.hours}h until ${coldInfo.until} (time from ${sourceLabel}), routed to fallback ${selectedLane}.`
       );
     }
