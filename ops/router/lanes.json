@@ -7,7 +7,7 @@
     "gemini-pro-orchestrator-argon": {
       "officialWeb": true,
       "effort": "none",
-      "note": "agy 1.5.20 lists Argon only as Orchestrator (Argon) and rejects --effort for this model, so the adapter omits the flag."
+      "down": "agy does not recognise this model name"
     },
     "gemini-4-carbon": { "officialWeb": true, "effort": "high" },
     "gemini-4-neon": { "officialWeb": true, "effort": "high" },

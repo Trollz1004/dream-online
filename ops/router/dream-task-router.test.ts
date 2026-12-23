@@ -410,6 +410,19 @@ test('Rule that judge never receives a route task or the router own routing deci
   }
 });
 
+test('down Argon stays unavailable after cooldown and engine takes the next rung', () => {
+  const router = new JevRouter({
+    decisionsLogPath: path.join(os.tmpdir(), `jev-down-${Date.now()}.log`),
+  });
+  const argon = 'gemini-pro-orchestrator-argon';
+  const now = new Date('2026-12-23T15:00:00Z');
+  router.reportQuotaError(argon, 'HTTP 429 quota exceeded', new Date('2026-12-23T12:00:00Z'));
+  assert.equal(router.isLaneCold('gemini-4-carbon', now), false);
+  assert.equal(router.isLaneCold(argon, now), true);
+  assert.equal(router.firstWarmRung('engine', now, argon), 'claude-opus-5-5');
+  assert.equal(router.route('Engine work', { lane: 'engine', now }).lane, 'claude-opus-5-5');
+});
+
 test('Quota and 429 cold-lane fallback with shared agy Claude quota and secret-free decision log', () => {
   const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'jev-router-quota-'));
   try {
@@ -438,7 +451,7 @@ test('Quota and 429 cold-lane fallback with shared agy Claude quota and secret-f
     // Gemini lanes in agy have a separate quota and stay warm
     assert.equal(router.isLaneCold('gemini-4-carbon', now), false);
     assert.equal(router.isLaneCold('gemini-4-neon', now), false);
-    assert.equal(router.isLaneCold('gemini-pro-orchestrator-argon', now), false);
+    assert.equal(router.isLaneCold('gemini-pro-orchestrator-argon', now), true);
     assert.equal(router.isLaneCold('gemini-4-hydrogen-low', now), false);
 
     // Routing a code-hard task falls back from claude-opus-5-5 to gemini-4-carbon

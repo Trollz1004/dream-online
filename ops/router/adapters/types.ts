@@ -53,6 +53,8 @@ export const LANE_EFFORT_VALUES: readonly LaneEffort[] = [
 ];
 
 export interface LaneSetting {
+  /** Reason this lane is unavailable until the setting is removed. */
+  down?: string;
   officialWeb?: boolean;
   effort?: LaneEffort;
   note?: string;
