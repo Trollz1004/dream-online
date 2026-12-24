@@ -7,6 +7,7 @@ const SITES: Record<string, {dir: string; audience: string}> = {
   'dateapp-topics.txt': {dir: 'domains/youandinotai.com/frontend/public/blog', audience: 'adults on a dating site that blocks bots'},
   'recycle-howtos.txt': {dir: 'domains/onlinerecycle.net/site/blog', audience: 'Central Florida businesses and homes getting rid of electronics'},
 };
+const CLOSED_LISTS = new Set(['recycle-howtos.txt']);
 const HOUR = 60 * 60 * 1000;
 const smallWords = new Set('a an the to for of in on and how what where your you is when with do from at or by can are if old out'.split(' '));
 
@@ -295,6 +296,7 @@ export class TopicEngine {
       if (match) logSkip(this.kitchenDir, fileName, topic, match);
       return match;
     });
+    if (CLOSED_LISTS.has(fileName)) return;
     const stamp = path.join(this.kitchenDir, 'logs', `topic-engine-${fileName}.stamp`);
     try {
       const previous = Number(fs.readFileSync(stamp, 'utf8'));
