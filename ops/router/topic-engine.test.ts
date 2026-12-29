@@ -277,6 +277,29 @@ test('wheel filters exhausted recycling how-tos without calling the model or app
   assert.equal(fs.existsSync(path.join(dir, 'logs', 'topic-engine-' + file + '.stamp')), false);
 });
 
+test('wheel does not refill the date app list, so covered topics are not handed out again', async t => {
+  mockPulls(t);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'closed-dateapp-'));
+  t.after(() => fs.rmSync(dir, {recursive:true, force:true}));
+  const file = 'dateapp-topics.txt';
+  const topics = path.join(dir, 'orders', 'topics');
+  fs.mkdirSync(topics, {recursive:true});
+  fs.writeFileSync(path.join(topics, file), '');
+  const calls: string[] = [];
+  t.mock.method(globalThis, 'fetch', async (url: string) => {
+    if (url.includes('api.github.com')) return Response.json({tree: []});
+    calls.push(url.split('/').pop()!);
+    return Response.json({status:'success', response:'tips for spotting catfishers'});
+  });
+  const engine = new TopicEngine(dir, 'ops/fleet/fleet-map.json');
+  engine.runDue();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(typeof engine.filterFor(file), 'function');
+  assert.deepEqual(calls, []);
+  assert.equal(fs.readFileSync(path.join(topics, file), 'utf8'), '');
+  assert.equal(fs.existsSync(path.join(dir, 'logs', 'topic-engine-' + file + '.stamp')), false);
+});
+
 test('wheel checks queued topics even when no refill is due and logs the title match', async t => {
   mockPulls(t);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'topic-index-'));
