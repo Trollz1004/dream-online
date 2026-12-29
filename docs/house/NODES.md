@@ -58,6 +58,7 @@ Read this page to learn which PC does what, how to reach it, and where each agen
 ## Studio PC (id i9, device STUDIO-4070TI): Mission OS, streaming and 3D
 
 - Role: Mission OS, streaming and 3D work.
+- Current plan, 2026-12-29, not yet confirmed by Josh: games, 3D, test servers and big local models. Helpers here read GitHub and never write to it. `docs/house/STUDIO-PC.md` has the rules.
 - Hardware: Intel Core i9-11900K, 64 GB RAM, RTX 4070 Ti with 12 GB, 2 TB M.2.
 - Claude Code user MCP servers: MCP_DOCKER, browse. Codex MCP servers: MCP_DOCKER, hyper3d, browse, blender, node_repl.
 - A scheduled task named STUDIO Mission Control exists. Whether Mission OS answers here was not verified 2026-12-14.

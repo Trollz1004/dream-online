@@ -35,6 +35,7 @@ One fact has one home. If the same fact sits in two places, keep the home, repla
 
 - `ops/fleet/fleet-map.json`: the only source for nodes, services and ports. Never copy an address out of it into another doc.
 - `docs/house/NODES.md` and `docs/house/ADDRESS-DOCTRINE.md`: what each of the three PCs (Alienware, T5500, and the studio PC, fleet id i9) is for, how each is reached, where each agent keeps its files, and how addresses are written.
+- `docs/house/STUDIO-PC.md`: the one page for Copilot or any helper on the studio PC: what it may do, how it takes a ticket and how it hands work back (current plan, 2026-12-29).
 - `ops/router/repos.json`: the repositories the wheel may work in.
 - Platform code (the date app and OnlineRecycle) is in Trollz1004/ANTIGRAVITY. Lane reports are in Trollz1004/dream-intake. Private lanes are not indexed here on purpose.
 
