@@ -122,7 +122,7 @@ The live list is the session's own tool list. Used so far: the link to the Alien
 
 ## Known stale, do not follow
 
-- The studio PC's address: `ops/fleet/fleet-map.json` holds one address, while `docs/house/ADDRESS-DOCTRINE.md`, `docs/house/THE-HOUSE.md` and `ops/fleet/firewall-allowlist.ps1` hold another. The PC has two network adapters. On 2026-12-29 the network cable was not plugged in, the address in `ADDRESS-DOCTRINE.md` answered and the one in the fleet map did not. Keep both until each adapter's address has been read on that PC, and reach it by its name, STUDIO-4070TI.
+- The studio PC's address: `ops/fleet/fleet-map.json` holds one address, while `docs/house/ADDRESS-DOCTRINE.md`, `docs/house/THE-HOUSE.md` and `ops/fleet/firewall-allowlist.ps1` hold another. The PC has two network adapters. On 2026-12-29 the network cable was not plugged in, the address in `docs/house/ADDRESS-DOCTRINE.md` answered and the one in the fleet map did not. Keep both until each adapter's address has been read on that PC, and reach it by its name, STUDIO-4070TI.
 - `docs/house/THE-HOUSE.md` and `docs/house/ADDRESS-DOCTRINE.md` place Mission OS on the T5500. It runs there today, and the ruling of 2026-12-11 moves it to the studio PC.
 - `docs/house/PIPELINE.md` names model versions and says nothing about the wheel or the merging ruling of 2026-11-16. `AGENTS.md` carries both.
 - `ops/router/lanes.json` still sends two lanes to a retired node, and `ops/router/repos.json` has no entry for the sandbox repository.
