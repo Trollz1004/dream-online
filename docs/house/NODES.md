@@ -64,7 +64,7 @@ Read this page to learn which PC does what, how to reach it, and where each agen
 - A scheduled task named STUDIO Mission Control exists. Whether Mission OS answers here was not verified 2026-12-14.
 - The shared drop box is present and current here, on the same OneDrive account as the Alienware.
 - Clones and user instruction files: not seen (not verified 2026-12-14). The older page also placed the daily news video pipeline, a clean Freebuff lane and Ollama here (not verified 2026-12-14).
-- The PC has two network adapters, so it can have two addresses. Josh said on 2026-12-29 that its network cable is not plugged in. That day it answered from the Alienware by its name, STUDIO-4070TI, and the address in the fleet map did not answer. That address is probably the cable one (not verified). Reach this PC by its name, because an address can change. `docs/house/INDEX.md` lists the disagreement.
+- The PC has two network adapters, so it can have two addresses. On 2026-12-29, after Josh plugged in a network cable, both answered from the Alienware, and its name, STUDIO-4070TI, led to the address in the fleet map. Reach this PC by its name, because an address can change.
 - Do not touch: anything on this PC without a ticket from the head chef; until then, read only.
 
 ## Cloud sessions
