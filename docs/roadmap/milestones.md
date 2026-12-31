@@ -59,7 +59,7 @@ Goal: make repeat play meaningful.
 
 Build:
 
-- Five starter paths: blade, hammer, spear, bow, focus.
+- Six classes: Knight, Healer, Dragonclaw, Monk, Mage, Archer.
 - Level 20 combat shift preview.
 - Four resource node types.
 - One processing or cooking chain.

@@ -33,9 +33,9 @@ The first playable must prove:
 
 ## Character creation
 
-- [ ] Player can choose one starter path: blade, hammer, spear, bow, or focus.
+- [ ] Player can choose one of six classes: Knight, Healer, Dragonclaw, Monk, Mage or Archer.
 - [ ] Player can choose basic appearance preset values.
-- [ ] Player profile stores starter path and life-skill interest.
+- [ ] Player profile stores class and life-skill interest.
 - [ ] Level 45 awakening preview exists as locked future identity.
 - [ ] `Nightmare Class` and `DREAM Class` are visible as future goals without implying
   immediate access.

@@ -39,11 +39,11 @@ The house docs live in the public repo Trollz1004/dream-online, under `docs/hous
 ## How to work
 - Current beats existing: fetch and pull main first; origin main wins over clone, cache, journal and definition file; a clone that cannot fast-forward stops and reports.
 - Start and finish every session with the house skill, `.agents/skills/house`. It is one page.
-- Funding comes first and game work is paused (ruled 2026-11-13). A task that does not bring money into a live product, or unblock that, waits: say so in your report and stop.
+- Money first, proven first (ruled 2026-12-25): nothing new is built until a cheap test shows someone will pay. Game work is not paused (the 2026-11-13 pause is retired): do it when Josh or a ticket asks.
 - Before code, follow the six steps on the method card in dream-online, `ops/kit/METHOD.md`: three ways, a plan, a failing test, code that passes, a check on the real thing, a handoff note.
 - When a rule blocks you, stop and say so in your pull request or report. Never work around it.
 - Write less. To Josh: the outcome first, a few plain full sentences, no tables. To other agents, in logs and in notes: short, with no filler.
 <!-- HOUSE:END -->
 
 ## This repo
-dream-online is the house's home repo. It holds the house docs (`docs/house`), the wheel that runs tickets (`ops/router`), the house MCP server (`ops/kit`), the source of every agent file (`ops/agents/house`) and the game, which is paused. Check a change with `npm run lint` and `npm test`. `.mcp.json` starts the house MCP server read-only for Claude Code. It gives `house_index`, `house_search`, `memory_search`, `skills_get` and `wheel_status`.
+dream-online is the house's home repo. It holds the house docs (`docs/house`), the wheel that runs tickets (`ops/router`), the house MCP server (`ops/kit`), the source of every agent file (`ops/agents/house`) and the game. Check a change with `npm run lint` and `npm test`. `.mcp.json` starts the house MCP server read-only for Claude Code. It gives `house_index`, `house_search`, `memory_search`, `skills_get` and `wheel_status`.

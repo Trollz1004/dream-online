@@ -36,7 +36,7 @@ Checked 2026-12-29. Josh or Claude picks the next one. Don't start one from this
 - **Studio PC (you are here)**: the heavy work. Games, 3D, test servers and big local AI models. It has an RTX 4070 Ti with 12 GB, and 64 GB of RAM.
 - **T5500**: runs the live websites. It gets no new work. Leave it alone.
 
-Large game building is paused until the live products bring in money. Do game work only when a ticket asks for it, and only as much as it asks for.
+Do game work when Josh or a ticket asks for it, and only as much as it asks for.
 
 ## What you may do
 

@@ -73,7 +73,7 @@ Paid items must not sell combat power.
 
 First playable character creation can be data-only:
 
-- Five starter paths.
+- Six classes: Knight, Healer, Dragonclaw, Monk, Mage, Archer.
 - Ten appearance presets.
 - Two voice styles.
 - One kid-safe basics set shared by every character.

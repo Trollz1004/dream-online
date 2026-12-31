@@ -97,19 +97,23 @@ DREAM ONLINE takes place in a single geography that transforms across the Day/Ni
 
 ## 4. Classes, Combat Progression & Awakenings
 
-### Five Starter Paths (Levels 1–19)
-Players begin at the Moon Gate choosing from five foundational action-combat paths:
-1. **Blade:** Fast melee command chains, gap-closers (`W + Shift + F`), retreating counter slashes (`S + LMB`), and side-evade cuts.
-2. **Guard / Hammer:** Shield bash, directional block/parry stance (`Q`), shield rush, and heavy posture-breaking strikes.
-3. **Spear:** Mid-range reach, sweep control, and lunging thrust combos.
-4. **Bow:** Mobile ranged volleys, back-roll shots, and piercing line arrows.
-5. **Focus / Arc:** Projectile shaping, charged energy blasts, and field-control traps.
+### Six Classes (founder ruling, 2026-11-12)
+Players choose one of six classes. This replaces the earlier five starter paths. Each class awakens into one of two branches at Level 45:
+1. **Knight** (human): **Guard** (damage) or **Defender** (health and area).
+2. **Healer:** **Priest** (heals, defense buffs and auras) or **Templar** (area caster).
+3. **Dragonclaw:** **Sage** (area) or **Knight** (assassin). The crimson dragon form comes only after awakening.
+4. **Monk:** **Herald** (speed, single target) or **Seer** (area control). These two branch names are Claude's and wait for the founder's yes.
+5. **Mage:** **Warlock** (solo duels) or **Wizard** (group fights and farming).
+6. **Archer:** **Ranger** (solo damage) or **Scout** (area).
+
+### Half Awake: the look that grows with the player (founder pick, 2026-12-31)
+The founder chose the look that evolves, because it is harder and has not been done. A dreamer starts in solid clothes. From Level 20 the outer cloth opens into a window on the other world: dawn shows through it at night, stars show through it by day. At Level 45 the whole outer layer is awake and its hem breaks into dust. The full outfit underneath always stays solid. Colours are gold, dawn and starlight, never neon purple. The window idea and the exact steps are Claude's reading of that pick.
 
 ### Level 20 Combat Shift
 - Levels 1–20 serve as the onboarding combat arc. At **Level 20**, combat unlocks wider AoE geometry, expressive combo extensions, and coordinated party pull potential.
 
 ### Level 45 Class Awakening (Prestige Identity Spike)
-At **Level 45** (working cap target: Level 50), Dreamers unlock a transformative visual and mechanical awakening—designed to feel five times more expressive and impactful through silhouette, trail effects, stance, and combo geometry while remaining balanced for PvP:
+At **Level 45** (working cap target: Level 50), Dreamers take one of their class's two branches and unlock a transformative visual and mechanical awakening—designed to feel five times more expressive and impactful through silhouette, trail effects, stance, and combo geometry while remaining balanced for PvP:
 - **Nightmare Class (Dark Melee / Assassin Awakening):** For non-mage paths. Focuses on shadow movement, close-range burst, execution windows, bleed/mark pressure, and sharp dark silhouettes.
 - **DREAM Class (Radiant Mage / Projectile Awakening):** For non-melee paths. Focuses on surreal projectile shaping, luminous floating accents, zone control, and high-visibility ranged combos.
 - **Top Character Reference & Awakened Dragon Form:** Character realism bar is set by `%USERPROFILE%\OneDrive\claude-to-claude\images\game-look\four-classes-nightfall-city-2026-11-12.jpg` (knight in plate with goggles, archer in fitted leather with compound bow, mage in purple/gold coat with glasses, and a dragon in evolving form with spiked crimson/black plate and glowing red eyes). Founder ruling: the fourth figure is an evolving dragon form that comes after awakening, not at character creation (human choices at creation are knight, guard or defense knight). Build to it; do not trace it.
