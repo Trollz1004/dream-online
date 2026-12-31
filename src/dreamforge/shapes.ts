@@ -179,6 +179,20 @@ export function windmill(g: THREE.Group, k: Kit, d: Dress, night: boolean) {
   if (night) k.lamp(g, d.glow, 24, 14, 3, 2); else if (d.dusk) k.lamp(g, 0xffa64d, 16, 11, 2, 4);
 }
 
+/** A bridge laid along the road, plank by plank, so it bends when the road does. `at` gives the middle of the deck and the way it runs. */
+export function bridge(g: THREE.Group, k: Kit, d: Dress, night: boolean, at: (u: number) => { x: number; y: number; z: number; turn: number }, long: number, deep: number) {
+  const timber = !night && !d.land.wallTex, wide = night ? 6 : 4.4, plank = night ? k.stone(0x9aa3a8, 'facade') : timber ? k.flat(0x8a6240) : k.stone(d.land.stone ?? 0xc9b594), side = night ? k.flat(0x2a3036) : timber ? k.flat(0x5f4129) : k.stone(d.land.stone ?? 0xc9b594), glow = k.lit(night ? d.glow : 0xffb65c, 2.6);
+  const n = Math.ceil(long / 0.6), step = long / n;
+  const slab = (u: number, w: number, h: number, dp: number, m: THREE.Material, across: number, up: number) => { const p = at(u), b = new THREE.Group(); b.position.set(p.x, p.y, p.z); b.rotation.y = p.turn; box(b, w, h, dp, m, across, up, 0); g.add(b); };
+  for (let i = 0; i < n; i++) {
+    const u = (i + 0.5) / n; slab(u, wide, timber ? 0.18 : 0.34, timber ? step * 0.84 : step * 1.12, plank, 0, timber ? -0.02 : -0.1);
+    for (const s of [-1, 1]) { const x = s * (wide / 2 - 0.12); if (timber) slab(u, 0.12, 0.13, step * 1.12, side, x, 0.98); else slab(u, 0.34, night ? 0.22 : 0.85, step * 1.12, side, x, night ? 0.12 : 0.42); if (night) slab(u, 0.09, 0.09, step * 1.1, glow, x, 1); }
+  }
+  const posts = Math.max(2, Math.round(long / 2.2));
+  for (let i = 0; i <= posts; i++) for (const s of [-1, 1]) { const u = i / posts, x = s * (wide / 2 - 0.12); slab(u, timber || night ? 0.17 : 0.46, timber || night ? 1.05 : 1.12, timber || night ? 0.17 : 0.46, side, x, 0.5); if ((night || d.dusk) && i % 2 === 0) slab(u, 0.24, 0.3, 0.24, glow, x, timber || night ? 1.2 : 1.3); }
+  for (const u of [0.3, 0.7]) for (const s of timber ? [-1, 1] : [0]) slab(u, timber ? 0.34 : wide * 0.86, deep, timber ? 0.34 : 1.1, side, s * (wide / 2 - 0.4), -deep / 2 - 0.1);
+}
+
 /** Neon city blocks: four different silhouettes, so a street does not repeat itself. */
 export function cityHouse(g: THREE.Group, k: Kit, d: Dress) {
   const r = d.rnd, form = Math.floor(r() * 4), dark = k.flat(0x272d33, 0.5), neon = k.lit(d.glow, 2.6), warm = k.lit(0xffdca0, 1.3), other = k.lit(pick(r, [0xff5a3c, 0x36d6c4, 0xffc24a, 0x5fb8ff]), 2.4), h = 6 + Math.floor(r() * 4) * 2.2;
