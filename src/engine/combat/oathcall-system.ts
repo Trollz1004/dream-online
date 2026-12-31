@@ -2,19 +2,32 @@
  * DREAM Engine — Server-Authoritative Oathcall, Townships & Champion Regalia System
  * 100% Clean-Room World-Native Design (Founder Joshua Coleman)
  *
- * Rules Enforced:
- * - Part 1 (Oathcall):
- *   1. Knockout in a PvP-enabled zone creates an Oathcall mark on the attacker (default 10 min = 600s, tunable).
- *   2. Victim selects up to 5 allies (tunable) strictly from their own Party, Guild, or Friends list (never strangers).
- *   3. Answering allies travel to the attacker's location (blocked if attacker is in a safe zone/town),
- *      receive a 2-second arrival shield, and trigger a dramatic warning on the attacker ("Oathcall answered: N incoming").
- *   4. Bully Rule: if attacker is far above victim in level (>= +10 levels) or gear (>= +150 gear score),
- *      mark duration scales up (1.75x = 17.5 min) and answering allies receive an arrival valor buff (+18% offense/defense).
- *      Equal fights get a plain mark (600s) and 0% buff. Victims far below attacker lose 0 XP / 0 items / 0 gold on knockout.
- *   5. Contested World-Boss Return: a wiped team can Oathcall back to a contested boss area once per fight (900s cooldown).
- *   6. Anti-Abuse: 1 active mark per attacker-victim pair, 180s call cooldown, max 3 remarks per 30-min rolling window,
+ * Rules Enforced (docs/gdd/15-oathcall-revenge.md, founder ruling 2026-12-31):
+ * - Part 1 (Oathcall, player revenge):
+ *   1. Any player who kills you outside a safe area owes you one revenge on that killer (default 7 days, tunable).
+ *   2. Victim goes alone or brings up to 5 allies (tunable) strictly from their own Party, Guild, or Friends list
+ *      (never strangers, and only after the friend has said yes — the yes lives here, not on the screen).
+ *   3. The victim AND the answering allies travel to the killer's location (blocked if the killer is in a safe
+ *      zone/town or offline BEFORE Go is pressed: nothing starts, nothing is used, no wait), each receives a
+ *      2-second arrival shield that ends early on attacking, and the killer sees a warning with the number of
+ *      people coming ("Oathcall answered: N incoming").
+ *   4. A revenge is used up only when the killer dies to the group (a friend's killing blow counts; a monster's
+ *      or an outsider's returns it). Disconnecting is no escape: the killer's character stays and can be beaten.
+ *   5. Bully Rule: a kill is a bully kill when the killer is >= +10 levels or >= +150 gear above the victim, or
+ *      two or more players killed the victim together. After a bully kill the group hits +18% harder during the
+ *      hunt; an even one-on-one gives no bonus. The victim loses 0 XP / 0 gold / 0 items to a bully kill.
+ *   6. Everyone Answers: a gang kill gives one revenge per real participant — at least the tunable share of the
+ *      damage over the WHOLE fight (a fight ends once the tunable idle seconds pass with no player hitting the
+ *      victim); the last hitter always counts.
+ *   7. Hunt rules: a hunt lasts up to the tunable 5 minutes; one killer faces one hunt at a time; failures
+ *      (group wiped, killer reaches a safe area, time out, outside kill) return the revenge after the tunable
+ *      3-minute wait; successes consume it; revenges expire after the tunable 7 days but a running hunt may finish.
+ *   8. Anti-Abuse: a revenge kill never gives the killer a revenge back; hunters who die in a hunt gain nothing;
+ *      kills inside a hunt count for nothing; 1 active revenge per attacker-victim pair; a second kill while one
+ *      is unused adds nothing (a new kill after use does); max 3 new revenges per pair per 30-min rolling window;
  *      immutable server-side audit log.
- *   7. Staff Parity: Founder & staff play on normal accounts with zero stat/gear boost, flagged in logs (`isStaffAccount`),
+ *   9. Contested World-Boss Return: a wiped team can Oathcall back to a contested boss area once per fight (900s cooldown).
+ *   10. Staff Parity: Founder & staff play on normal accounts with zero stat/gear boost, flagged in logs (`isStaffAccount`),
  *      and any attempt to invoke GM/admin powers in PvP is hard-rejected and logged.
  * - Part 2 (Townships):
  *   1. World townships contested via scheduled battles with advance guild sign-ups and fixed start/end windows.
@@ -30,15 +43,17 @@
  */
 
 export interface OathcallTuningConfig {
-  baseMarkDurationSec: number; // Default: 600s (10 minutes)
-  bullyMarkDurationMultiplier: number; // Default: 1.75x (1050s = 17.5 minutes)
+  baseMarkDurationSec: number; // Default: 604800s (7 days) — how long an unused revenge lasts
   bullyLevelDeltaThreshold: number; // Default: 10 levels higher
   bullyGearDeltaThreshold: number; // Default: 150 gear score higher
-  bullyAllyValorBuffPct: number; // Default: 18% (+18% damage/mitigation for answering allies against a bully)
-  maxAlliesPerCall: number; // Default: 5 allies
-  arrivalShieldDurationSec: number; // Default: 2.0 seconds
-  callCooldownSec: number; // Default: 180 seconds (3 minutes)
-  maxRemarksPerPairWindow: number; // Default: 3 marks per pair in rolling window
+  bullyAllyValorBuffPct: number; // Default: 18% (+18% damage/mitigation for the group during a bully hunt only)
+  maxAlliesPerCall: number; // Default: 5 allies (0 allowed: go alone)
+  arrivalShieldDurationSec: number; // Default: 2.0 seconds (ends early on attacking)
+  gangDamageSharePct: number; // Default: 10 — min share of WHOLE-fight damage for a gang member to owe a revenge
+  gangFightIdleCutoffSec: number; // Default: 30 — a fight ends once this many quiet seconds pass with no player hitting the victim
+  huntDurationSec: number; // Default: 300 seconds (5 minutes) — max hunt length
+  retryWaitSec: number; // Default: 180 seconds (3 minutes) — wait after a failed hunt (practice may tune it shorter)
+  maxRemarksPerPairWindow: number; // Default: 3 new revenges per pair in rolling window
   pairRemarkWindowSec: number; // Default: 1800 seconds (30 minutes)
   bossFightReturnCooldownSec: number; // Default: 900 seconds (15 minutes, once per boss fight)
   townshipMaxTaxRatePct: number; // Default: 33% hard cap
@@ -47,14 +62,16 @@ export interface OathcallTuningConfig {
 }
 
 export const DEFAULT_OATHCALL_TUNING: OathcallTuningConfig = {
-  baseMarkDurationSec: 600,
-  bullyMarkDurationMultiplier: 1.75,
+  baseMarkDurationSec: 604800,
   bullyLevelDeltaThreshold: 10,
   bullyGearDeltaThreshold: 150,
   bullyAllyValorBuffPct: 18,
   maxAlliesPerCall: 5,
   arrivalShieldDurationSec: 2.0,
-  callCooldownSec: 180,
+  gangDamageSharePct: 10,
+  gangFightIdleCutoffSec: 30,
+  huntDurationSec: 300,
+  retryWaitSec: 180,
   maxRemarksPerPairWindow: 3,
   pairRemarkWindowSec: 1800,
   bossFightReturnCooldownSec: 900,
@@ -62,6 +79,9 @@ export const DEFAULT_OATHCALL_TUNING: OathcallTuningConfig = {
   townshipBattleDurationSec: 3600,
   sigilRotationSpeedRadPerSec: 0.85,
 };
+
+/** Revenge lifecycle states (rules page section 3). `used` and `expired` are final. */
+export type OathcallRevengeState = 'ready' | 'hunting' | 'used' | 'waiting' | 'expired';
 
 export type ZoneSafetyType = 'pvp_open' | 'town_safe' | 'contested_boss' | 'township_battlefield';
 
@@ -97,7 +117,12 @@ export interface AuthoritativePlayerRecord {
   staffRoleLabel?: 'Founder' | 'Staff';
   activeArrivalShieldUntilSec: number;
   activeValorBuffPct: number;
-  lastOathcallIssuedAtSec: number | null;
+  /** Says yes for a specific victim's Oathcall. Moved only after this. */
+  consentedOathcallFrom: string[];
+  /** Failure wait: no new hunt may start until this second. */
+  retryNotBeforeSec: number | null;
+  /** Offline killers cannot be hunted (before Go). Mid-hunt this changes nothing: the character stays. */
+  isOnline: boolean;
   seasonPvpRank: number | null;
   pastChampionSeasons: string[];
 }
@@ -116,6 +141,7 @@ export interface OathcallMark {
   levelDelta: number;
   gearDelta: number;
   allyValorBuffPct: number;
+  state: OathcallRevengeState;
   victimPenaltyApplied: {
     xpLost: 0;
     goldLost: 0;
@@ -125,18 +151,21 @@ export interface OathcallMark {
   consumed: boolean;
 }
 
-export interface OathcallArrivalEvent {
-  eventId: string;
+/** One hunt running on a killer: the victim, their friends, the deadline and the killer's warning. */
+export interface OathcallHuntRecord {
+  huntId: string;
   markId: string;
   victimId: string;
-  attackerId: string;
-  arrivingAllyIds: string[];
-  arrivingAllyNames: string[];
+  killerId: string;
+  /** Everyone who landed beside the killer: the victim plus the friends. */
+  groupIds: string[];
   destination: { x: number; y: number; z: number; zoneId: string };
   arrivalShieldSec: number;
   valorBuffPct: number;
-  attackerWarningBanner: string; // e.g. "Oathcall answered: 3 incoming"
-  timestampSec: number;
+  /** e.g. "Oathcall answered: 3 incoming" — the number of people coming. */
+  warningBanner: string;
+  startedAtSec: number;
+  endsAtSec: number;
 }
 
 export interface ContestedBossOathcallEvent {
@@ -202,6 +231,7 @@ export interface ServerAuditLogEntry {
   category:
     | 'OATHCALL_MARK_CREATED'
     | 'OATHCALL_ANSWERED'
+    | 'OATHCALL_HUNT_ENDED'
     | 'OATHCALL_BOSS_RETURN'
     | 'OATHCALL_REJECTED'
     | 'STAFF_PARITY_ENFORCED'
@@ -223,7 +253,15 @@ export class OathcallTownshipServer {
   private players = new Map<string, AuthoritativePlayerRecord>();
   private zones = new Map<string, ZoneDescriptor>();
   private activeMarksByPair = new Map<string, OathcallMark>(); // key: `${victimId}::${attackerId}`
+  private lastMarkByPair = new Map<string, OathcallMark>(); // every revenge ever issued, for state lookup
   private pairRemarkHistory = new Map<string, number[]>(); // key: `${victimId}::${attackerId}` -> timestamps
+  /** Running hunts, one per killer at a time. */
+  private huntsByKiller = new Map<string, OathcallHuntRecord>();
+  /** Whole-fight damage tracking per victim (Everyone Answers). Cleared when a fight goes idle. */
+  private fightStatsByVictim = new Map<
+    string,
+    { byAttacker: Map<string, number>; lastPlayerHitAtSec: number }
+  >();
   private bossFightReturnUsed = new Set<string>(); // key: `${fightInstanceId}::${partyLeaderId}`
   private bossReturnCooldownByParty = new Map<string, number>(); // key: partyLeaderId -> lastUsedSec
   private townships = new Map<string, TownshipRecord>();
@@ -374,7 +412,9 @@ export class OathcallTownshipServer {
       staffRoleLabel: input.staffRoleLabel,
       activeArrivalShieldUntilSec: 0,
       activeValorBuffPct: 0,
-      lastOathcallIssuedAtSec: null,
+      consentedOathcallFrom: [],
+      retryNotBeforeSec: null,
+      isOnline: true,
       seasonPvpRank: input.seasonPvpRank ?? null,
       pastChampionSeasons: input.pastChampionSeasons ? [...input.pastChampionSeasons] : [],
     };
@@ -396,6 +436,61 @@ export class OathcallTownshipServer {
     return this.players.get(id);
   }
 
+  /** The killer (or anyone) goes offline. Before Go this blocks a hunt; mid-hunt it changes nothing. */
+  setPlayerOnline(playerId: string, isOnline: boolean): void {
+    const player = this.players.get(playerId);
+    if (player) player.isOnline = isOnline;
+  }
+
+  /** A friend says yes to a specific victim's Oathcall. Without this yes they are never moved. */
+  grantOathcallConsent(allyId: string, victimId: string): void {
+    const ally = this.players.get(allyId);
+    if (ally && !ally.consentedOathcallFrom.includes(victimId)) {
+      ally.consentedOathcallFrom.push(victimId);
+    }
+  }
+
+  /**
+   * Records one player's hit on a victim for Everyone Answers damage shares.
+   * A fight starts with the first player hit and is over once `gangFightIdleCutoffSec`
+   * pass with no player hitting the victim: the next hit opens a fresh fight.
+   */
+  recordPlayerHitOnVictim(attackerId: string, victimId: string, damage: number, nowSec: number): void {
+    if (damage <= 0) return;
+    let stats = this.fightStatsByVictim.get(victimId);
+    if (!stats || nowSec - stats.lastPlayerHitAtSec > this.tuning.gangFightIdleCutoffSec) {
+      stats = { byAttacker: new Map(), lastPlayerHitAtSec: nowSec };
+      this.fightStatsByVictim.set(victimId, stats);
+    }
+    stats.byAttacker.set(attackerId, (stats.byAttacker.get(attackerId) || 0) + damage);
+    stats.lastPlayerHitAtSec = nowSec;
+  }
+
+  /** Reads the latest revenge record held by a victim on a killer (for UI cards and tests). */
+  getRevengeRecord(victimId: string, attackerId: string): OathcallMark | undefined {
+    return this.lastMarkByPair.get(`${victimId}::${attackerId}`);
+  }
+
+  /** The revenge lifecycle state right now (rules page section 3). */
+  getRevengeState(victimId: string, attackerId: string, nowSec: number): OathcallRevengeState | 'none' {
+    const mark = this.lastMarkByPair.get(`${victimId}::${attackerId}`);
+    if (!mark) return 'none';
+    if (mark.state === 'used') return 'used';
+    if (mark.state === 'hunting') return 'hunting'; // a running hunt is allowed to finish, even past 7 days
+    if (mark.expiresAtSec <= nowSec) return 'expired';
+    if (mark.state === 'waiting') {
+      const victim = this.players.get(victimId);
+      if (victim?.retryNotBeforeSec != null && nowSec < victim.retryNotBeforeSec) return 'waiting';
+      return 'ready';
+    }
+    return 'ready';
+  }
+
+  /** The hunt currently running on a killer, if any. */
+  getActiveHunt(killerId: string): OathcallHuntRecord | undefined {
+    return this.huntsByKiller.get(killerId);
+  }
+
   /**
    * Rule 1.7: Hard-blocks any attempt to invoke GM/admin powers or stat overrides in PvP.
    */
@@ -408,9 +503,11 @@ export class OathcallTownshipServer {
   }
 
   /**
-   * Rule 1.1, 1.4, 1.6 & Kid-Safe Rule:
    * Records a player-vs-player knockout (a clean flash of light and respawn, zero blood/gore).
-   * Players far below their attacker lose nothing (0 XP, 0 gold, 0 items).
+   * Every real participant of the kill owes the victim a revenge (Everyone Answers): at least
+   * `gangDamageSharePct` of the WHOLE-fight damage, and the last hitter always counts. A gang kill
+   * (two or more players together) is always a bully kill. A second kill while an unused revenge
+   * is held adds nothing. A revenge lasts `baseMarkDurationSec` (default 7 days).
    */
   recordPvpKnockout(
     attackerId: string,
@@ -434,156 +531,248 @@ export class OathcallTownshipServer {
       return { ok: false, reason: 'Zone is not PvP-enabled.' };
     }
 
-    // Rule 1.6: One active mark per attacker per victim
-    const pairKey = `${victimId}::${attackerId}`;
-    const existing = this.activeMarksByPair.get(pairKey);
-    if (existing && !existing.consumed && existing.expiresAtSec > nowSec) {
-      this.logEvent(
-        nowSec,
-        'OATHCALL_REJECTED',
-        victimId,
-        `Active Oathcall mark already exists on ${attacker.name} for ${victim.name}.`,
-        { existingMarkId: existing.markId }
-      );
-      return { ok: false, reason: 'An active Oathcall mark already exists for this attacker and victim.' };
+    // Hunt anti-abuse: kills made inside a hunt, by either side, give nothing.
+    // A revenge kill never gives the killer a revenge back, and hunters who die in a hunt
+    // they chose to join get no new revenge from it.
+    for (const hunt of this.huntsByKiller.values()) {
+      const involved =
+        hunt.victimId === victimId ||
+        hunt.victimId === attackerId ||
+        hunt.killerId === victimId ||
+        hunt.killerId === attackerId ||
+        hunt.groupIds.includes(victimId) ||
+        hunt.groupIds.includes(attackerId);
+      if (involved) {
+        this.logEvent(
+          nowSec,
+          'OATHCALL_REJECTED',
+          victimId,
+          'Kills made inside a hunt give nothing to either side: no new revenges, no revenge back.',
+          { huntId: hunt.huntId, killerId: hunt.killerId }
+        );
+        return { ok: false, reason: 'No revenges are created during a hunt, in either direction.' };
+      }
     }
 
-    // Rule 1.6: Capped re-marks between the same players within rolling window
-    const history = (this.pairRemarkHistory.get(pairKey) || []).filter(
-      (t) => nowSec - t <= this.tuning.pairRemarkWindowSec
-    );
-    if (history.length >= this.tuning.maxRemarksPerPairWindow) {
+    // Everyone Answers: real part means at least gangDamageSharePct of the whole-fight damage.
+    // A fight starts with the first player hit and is over once gangFightIdleCutoffSec pass
+    // with no player hitting the victim. The last hitter always counts.
+    const stats = this.fightStatsByVictim.get(victimId);
+    const participants: string[] = [];
+    if (stats && nowSec - stats.lastPlayerHitAtSec <= this.tuning.gangFightIdleCutoffSec) {
+      let totalDamage = 0;
+      const entries: Array<{ id: string; dmg: number }> = [];
+      for (const [id, dmg] of stats.byAttacker) {
+        if (dmg > 0) {
+          entries.push({ id, dmg });
+          totalDamage += dmg;
+        }
+      }
+      for (const entry of entries) {
+        if ((entry.dmg / totalDamage) * 100 >= this.tuning.gangDamageSharePct) {
+          participants.push(entry.id);
+        }
+      }
+    }
+    if (!participants.includes(attackerId)) participants.push(attackerId);
+
+    const isGangKill = participants.length >= 2;
+
+    let killerMark: OathcallMark | null = null;
+    for (const participantId of participants) {
+      const participant = this.players.get(participantId);
+      if (!participant) continue;
+      const pairKey = `${victimId}::${participantId}`;
+
+      // One active revenge per attacker-victim pair: a second kill while one is unused adds nothing.
+      const existing = this.activeMarksByPair.get(pairKey);
+      if (existing && !existing.consumed && existing.expiresAtSec > nowSec) {
+        this.logEvent(
+          nowSec,
+          'OATHCALL_REJECTED',
+          victimId,
+          `An unused revenge already exists on ${participant.name} for ${victim.name}; the second kill adds nothing.`,
+          { existingMarkId: existing.markId }
+        );
+        continue;
+      }
+
+      // Max 3 new revenges per pair in the rolling window (stop endless feuds and farming).
+      const history = (this.pairRemarkHistory.get(pairKey) || []).filter(
+        (t) => nowSec - t <= this.tuning.pairRemarkWindowSec
+      );
+      if (history.length >= this.tuning.maxRemarksPerPairWindow) {
+        this.logEvent(
+          nowSec,
+          'OATHCALL_REJECTED',
+          victimId,
+          `Re-mark cap (${this.tuning.maxRemarksPerPairWindow}) reached between ${victim.name} and ${participant.name}.`,
+          { windowSec: this.tuning.pairRemarkWindowSec }
+        );
+        continue;
+      }
+
+      const levelDelta = participant.level - victim.level;
+      const gearDelta = participant.gearScore - victim.gearScore;
+      const isBullyMark =
+        isGangKill ||
+        levelDelta >= this.tuning.bullyLevelDeltaThreshold ||
+        gearDelta >= this.tuning.bullyGearDeltaThreshold;
+
+      const allyValorBuffPct = isBullyMark ? this.tuning.bullyAllyValorBuffPct : 0;
+
+      const mark: OathcallMark = {
+        markId: `oath_${victimId}_${participantId}_${Math.round(nowSec * 1000)}`,
+        victimId,
+        victimName: victim.name,
+        attackerId: participantId,
+        attackerName: participant.name,
+        createdAtSec: nowSec,
+        expiresAtSec: nowSec + this.tuning.baseMarkDurationSec,
+        zoneId: victim.zoneId,
+        isTownshipBattle: zone.safety === 'township_battlefield',
+        isBullyMark,
+        levelDelta,
+        gearDelta,
+        allyValorBuffPct,
+        state: 'ready',
+        victimPenaltyApplied: {
+          xpLost: 0,
+          goldLost: 0,
+          itemsLost: 0,
+          visualEffect: 'LIGHT_FLASH_RESPAWN',
+        },
+        consumed: false,
+      };
+
+      history.push(nowSec);
+      this.pairRemarkHistory.set(pairKey, history);
+      this.activeMarksByPair.set(pairKey, mark);
+      this.lastMarkByPair.set(pairKey, mark);
+
       this.logEvent(
         nowSec,
-        'OATHCALL_REJECTED',
+        'OATHCALL_MARK_CREATED',
         victimId,
-        `Re-mark cap (${this.tuning.maxRemarksPerPairWindow}) reached between ${victim.name} and ${attacker.name}.`,
-        { windowSec: this.tuning.pairRemarkWindowSec }
+        `Revenge owed by ${participant.name} for ${this.tuning.baseMarkDurationSec}s (Bully=${isBullyMark}, ValorBuff=+${allyValorBuffPct}%, Gang=${isGangKill}).`,
+        {
+          markId: mark.markId,
+          attackerId: participantId,
+          victimId,
+          isBullyMark,
+          allyValorBuffPct,
+          isGangKill,
+          isTownshipBattle: mark.isTownshipBattle,
+        }
       );
+
+      if (participantId === attackerId) killerMark = mark;
+    }
+
+    // The fight is over: clear the damage ledger.
+    this.fightStatsByVictim.delete(victimId);
+
+    if (!killerMark) {
       return {
         ok: false,
-        reason: `Maximum re-marks (${this.tuning.maxRemarksPerPairWindow}) reached between these players in the current window.`,
+        reason: 'No new revenge was owed by the last hitter (an unused one is already held, or the re-mark cap applies).',
       };
     }
-
-    // Rule 1.4: Bully Rule evaluation
-    const levelDelta = attacker.level - victim.level;
-    const gearDelta = attacker.gearScore - victim.gearScore;
-    const isBullyMark =
-      levelDelta >= this.tuning.bullyLevelDeltaThreshold ||
-      gearDelta >= this.tuning.bullyGearDeltaThreshold;
-
-    const durationSec = isBullyMark
-      ? Math.round(this.tuning.baseMarkDurationSec * this.tuning.bullyMarkDurationMultiplier)
-      : this.tuning.baseMarkDurationSec;
-
-    const allyValorBuffPct = isBullyMark ? this.tuning.bullyAllyValorBuffPct : 0;
-
-    const mark: OathcallMark = {
-      markId: `oath_${victimId}_${attackerId}_${Math.round(nowSec * 1000)}`,
-      victimId,
-      victimName: victim.name,
-      attackerId,
-      attackerName: attacker.name,
-      createdAtSec: nowSec,
-      expiresAtSec: nowSec + durationSec,
-      zoneId: victim.zoneId,
-      isTownshipBattle: zone.safety === 'township_battlefield',
-      isBullyMark,
-      levelDelta,
-      gearDelta,
-      allyValorBuffPct,
-      victimPenaltyApplied: {
-        xpLost: 0,
-        goldLost: 0,
-        itemsLost: 0,
-        visualEffect: 'LIGHT_FLASH_RESPAWN',
-      },
-      consumed: false,
-    };
-
-    history.push(nowSec);
-    this.pairRemarkHistory.set(pairKey, history);
-    this.activeMarksByPair.set(pairKey, mark);
-
-    this.logEvent(
-      nowSec,
-      'OATHCALL_MARK_CREATED',
-      victimId,
-      `Oathcall mark placed on ${attacker.name} for ${durationSec}s (Bully=${isBullyMark}, ValorBuff=+${allyValorBuffPct}%).`,
-      {
-        markId: mark.markId,
-        attackerId,
-        victimId,
-        isBullyMark,
-        durationSec,
-        allyValorBuffPct,
-        isTownshipBattle: mark.isTownshipBattle,
-      }
-    );
-
-    return { ok: true, mark };
+    return { ok: true, mark: killerMark };
   }
 
   /**
-   * Rule 1.2, 1.3, 1.4, 1.6 & Kid-Safe Rule:
-   * Victim answers an active Oathcall mark by selecting up to `maxAlliesPerCall` (5) trusted allies
-   * from their Party, Guild, or Friends list. Allies travel to the attacker's location (never to a
-   * safe zone and never to the victim's own location), receive a 2-second arrival shield, and trigger
-   * the attacker's incoming warning banner.
+   * Rule 3 (rules page): the victim — alone or with up to `maxAlliesPerCall` friends who said yes —
+   * goes straight to the killer alongside their friends. Nothing is used yet: the revenge is spent
+   * only when the killer dies to the group. A killer in a safe area or offline BEFORE Go is pressed
+   * is refused: nothing starts, nothing is used and there is no wait.
    */
-  answerOathcall(
+  startOathcallHunt(
     victimId: string,
-    attackerId: string,
+    killerId: string,
     chosenAllyIds: string[],
     nowSec: number
-  ): { ok: true; arrival: OathcallArrivalEvent } | { ok: false; reason: string } {
+  ): { ok: true; hunt: OathcallHuntRecord } | { ok: false; reason: string } {
     const victim = this.players.get(victimId);
-    const attacker = this.players.get(attackerId);
-    if (!victim || !attacker) {
-      return { ok: false, reason: 'Unknown victim or attacker.' };
+    const killer = this.players.get(killerId);
+    if (!victim || !killer) {
+      return { ok: false, reason: 'Unknown victim or killer.' };
+    }
+    if (victimId === killerId) {
+      return { ok: false, reason: 'You cannot hunt yourself.' };
     }
 
-    const pairKey = `${victimId}::${attackerId}`;
-    const mark = this.activeMarksByPair.get(pairKey);
-    if (!mark || mark.consumed) {
-      return { ok: false, reason: 'No active Oathcall mark found for this attacker.' };
+    const pairKey = `${victimId}::${killerId}`;
+    const mark = this.activeMarksByPair.get(pairKey) ?? this.lastMarkByPair.get(pairKey);
+    if (!mark || mark.consumed || mark.state === 'used') {
+      return { ok: false, reason: 'No unused revenge is held on this killer.' };
     }
-    if (nowSec > mark.expiresAtSec) {
-      return { ok: false, reason: 'Oathcall mark has expired.' };
+    if (mark.state === 'hunting') {
+      return { ok: false, reason: 'A hunt is already running on this killer.' };
     }
-
-    // Rule 1.6: Cooldown on calling
-    if (
-      victim.lastOathcallIssuedAtSec !== null &&
-      nowSec - victim.lastOathcallIssuedAtSec < this.tuning.callCooldownSec
-    ) {
-      this.logEvent(nowSec, 'OATHCALL_REJECTED', victimId, 'Oathcall is on cooldown.', {
-        cooldownRemainingSec: this.tuning.callCooldownSec - (nowSec - victim.lastOathcallIssuedAtSec),
+    if (mark.expiresAtSec <= nowSec) {
+      mark.state = 'expired';
+      this.logEvent(nowSec, 'OATHCALL_REJECTED', victimId, 'The revenge expired after 7 days.', {
+        markId: mark.markId,
       });
-      return { ok: false, reason: 'Oathcall is still on cooldown.' };
+      return { ok: false, reason: 'This revenge has expired.' };
+    }
+    if (victim.retryNotBeforeSec !== null && nowSec < victim.retryNotBeforeSec) {
+      this.logEvent(nowSec, 'OATHCALL_REJECTED', victimId, 'The retry wait after a failed hunt is still running.', {
+        retryNotBeforeSec: victim.retryNotBeforeSec,
+      });
+      return {
+        ok: false,
+        reason: `You must wait ${Math.ceil(victim.retryNotBeforeSec - nowSec)} seconds before trying again.`,
+      };
     }
 
-    // Rule 1.2: Ally count cap (1 .. maxAlliesPerCall)
-    const uniqueAllies = Array.from(new Set(chosenAllyIds)).filter((id) => id !== victimId && id !== attackerId);
-    if (uniqueAllies.length === 0) {
-      return { ok: false, reason: 'Must select at least 1 ally to answer the Oathcall.' };
+    // A killer in a safe area cannot be reached. Nothing starts, nothing is used, no wait.
+    const killerZone = this.zones.get(killer.zoneId);
+    if (!killerZone || killerZone.safety === 'town_safe') {
+      this.logEvent(
+        nowSec,
+        'OATHCALL_REJECTED',
+        victimId,
+        `Go refused: ${killer.name} is inside safe zone ${killer.zoneId}.`,
+        { killerZoneId: killer.zoneId }
+      );
+      return {
+        ok: false,
+        reason: 'The killer is inside a safe area. Nothing starts, nothing is used and there is no wait.',
+      };
     }
+
+    // A killer who is offline before Go: nothing starts, nothing is used, no wait.
+    if (!killer.isOnline) {
+      this.logEvent(nowSec, 'OATHCALL_REJECTED', victimId, `Go refused: ${killer.name} is offline.`, {});
+      return {
+        ok: false,
+        reason: 'The killer is offline. Nothing starts, nothing is used and there is no wait.',
+      };
+    }
+
+    // One killer faces one hunt at a time. Anyone else with a revenge on them waits.
+    if (this.huntsByKiller.has(killerId)) {
+      return { ok: false, reason: 'This killer already faces a hunt. The other hunters wait.' };
+    }
+
+    // Go alone (zero friends) or bring up to `maxAlliesPerCall` trusted friends who said yes.
+    const uniqueAllies = Array.from(new Set(chosenAllyIds)).filter((id) => id !== victimId && id !== killerId);
     if (uniqueAllies.length > this.tuning.maxAlliesPerCall) {
       this.logEvent(
         nowSec,
         'OATHCALL_REJECTED',
         victimId,
-        `Selected ${uniqueAllies.length} allies, exceeding max cap of ${this.tuning.maxAlliesPerCall}.`,
+        `Selected ${uniqueAllies.length} friends, exceeding max cap of ${this.tuning.maxAlliesPerCall}.`,
         { requestedCount: uniqueAllies.length }
       );
       return {
         ok: false,
-        reason: `Cannot summon more than ${this.tuning.maxAlliesPerCall} allies per Oathcall.`,
+        reason: `Cannot bring more than ${this.tuning.maxAlliesPerCall} friends on a hunt.`,
       };
     }
 
-    // Rule 1.2: Only people the victim chooses from their own Party, Guild, or Friends list (never strangers)
     const trustedSet = new Set<string>([
       ...victim.social.partyIds,
       ...victim.social.guildMemberIds,
@@ -600,83 +789,170 @@ export class OathcallTownshipServer {
         );
         return {
           ok: false,
-          reason: `Ally ${allyId} is not in the victim's party, guild, or friends list. Strangers cannot answer Oathcall.`,
+          reason: `Ally ${allyId} is not in your party, guild, or friends list. Strangers cannot answer Oathcall.`,
         };
       }
-      if (!this.players.has(allyId)) {
+      const ally = this.players.get(allyId);
+      if (!ally) {
         return { ok: false, reason: `Ally ${allyId} is not online.` };
+      }
+      // The yes lives in the rules code, not only on the screen.
+      if (!ally.consentedOathcallFrom.includes(victimId)) {
+        this.logEvent(
+          nowSec,
+          'OATHCALL_REJECTED',
+          victimId,
+          `Rejected ${ally.name}: has not said yes to this Oathcall.`,
+          { allyId }
+        );
+        return { ok: false, reason: `Ally ${ally.name} has not said yes to this hunt.` };
       }
     }
 
-    // Rule 1.3: Never travel into towns or safe zones
-    const attackerZone = this.zones.get(attacker.zoneId);
-    if (!attackerZone || attackerZone.safety === 'town_safe') {
-      this.logEvent(
-        nowSec,
-        'OATHCALL_REJECTED',
-        victimId,
-        `Cannot answer Oathcall while ${attacker.name} is inside safe zone ${attacker.zoneId}.`,
-        { attackerZoneId: attacker.zoneId }
-      );
-      return {
-        ok: false,
-        reason: 'Attacker is currently in a town or safe zone; Oathcall arrival is blocked in safe zones.',
+    // The victim AND the friends land beside the killer. Each gets the arrival shield,
+    // which ends early if they attack.
+    const groupIds = [victimId, ...uniqueAllies];
+    for (let i = 0; i < groupIds.length; i++) {
+      const member = this.players.get(groupIds[i])!;
+      const angle = (i / groupIds.length) * Math.PI * 2;
+      member.zoneId = killer.zoneId;
+      member.position = {
+        x: Number((killer.position.x + Math.cos(angle) * 2.5).toFixed(2)),
+        y: killer.position.y,
+        z: Number((killer.position.z + Math.sin(angle) * 2.5).toFixed(2)),
       };
+      member.activeArrivalShieldUntilSec = nowSec + this.tuning.arrivalShieldDurationSec;
+      member.activeValorBuffPct = mark.allyValorBuffPct;
     }
 
-    // Execute arrival at the attacker's area (never the victim's location)
-    const arrivingNames: string[] = [];
-    for (let i = 0; i < uniqueAllies.length; i++) {
-      const ally = this.players.get(uniqueAllies[i])!;
-      const angle = (i / uniqueAllies.length) * Math.PI * 2;
-      ally.zoneId = attacker.zoneId;
-      ally.position = {
-        x: Number((attacker.position.x + Math.cos(angle) * 2.5).toFixed(2)),
-        y: attacker.position.y,
-        z: Number((attacker.position.z + Math.sin(angle) * 2.5).toFixed(2)),
-      };
-      ally.activeArrivalShieldUntilSec = nowSec + this.tuning.arrivalShieldDurationSec;
-      ally.activeValorBuffPct = mark.allyValorBuffPct;
-      arrivingNames.push(ally.name);
-    }
-
-    mark.consumed = true;
-    victim.lastOathcallIssuedAtSec = nowSec;
-
-    const arrival: OathcallArrivalEvent = {
-      eventId: `oath_arr_${Math.round(nowSec * 1000)}`,
+    const hunt: OathcallHuntRecord = {
+      huntId: `hunt_${victimId}_${killerId}_${Math.round(nowSec * 1000)}`,
       markId: mark.markId,
       victimId,
-      attackerId,
-      arrivingAllyIds: uniqueAllies,
-      arrivingAllyNames: arrivingNames,
+      killerId,
+      groupIds,
       destination: {
-        x: attacker.position.x,
-        y: attacker.position.y,
-        z: attacker.position.z,
-        zoneId: attacker.zoneId,
+        x: killer.position.x,
+        y: killer.position.y,
+        z: killer.position.z,
+        zoneId: killer.zoneId,
       },
       arrivalShieldSec: this.tuning.arrivalShieldDurationSec,
       valorBuffPct: mark.allyValorBuffPct,
-      attackerWarningBanner: `Oathcall answered: ${uniqueAllies.length} incoming`,
-      timestampSec: nowSec,
+      warningBanner: `Oathcall answered: ${groupIds.length} incoming`,
+      startedAtSec: nowSec,
+      endsAtSec: nowSec + this.tuning.huntDurationSec,
     };
 
+    this.huntsByKiller.set(killerId, hunt);
+    mark.state = 'hunting';
+    victim.retryNotBeforeSec = null;
+
+    const arrivingNames = groupIds.map((id) => this.players.get(id)!.name);
     this.logEvent(
       nowSec,
       'OATHCALL_ANSWERED',
       victimId,
-      `${victim.name}'s Oathcall answered by ${arrivingNames.join(', ')} -> "${arrival.attackerWarningBanner}".`,
+      `${victim.name}'s hunt on ${killer.name} started by ${arrivingNames.join(', ')} -> "${hunt.warningBanner}".`,
       {
+        huntId: hunt.huntId,
         markId: mark.markId,
-        attackerId,
-        arrivingAllyIds: uniqueAllies,
-        arrivalShieldSec: arrival.arrivalShieldSec,
-        valorBuffPct: arrival.valorBuffPct,
+        killerId,
+        groupIds,
+        arrivalShieldSec: hunt.arrivalShieldSec,
+        valorBuffPct: hunt.valorBuffPct,
       }
     );
 
-    return { ok: true, arrival };
+    return { ok: true, hunt };
+  }
+
+  /**
+   * The killer dies during the hunt. A killing blow from the victim or any friend uses the
+   * revenge up. A monster's or an outsider's blow returns the revenge (after the retry wait).
+   * Disconnecting is no escape: an offline killer's character stays and can be beaten.
+   */
+  resolveOathcallHunt(
+    killerId: string,
+    killedById: string | null,
+    nowSec: number
+  ): { ok: true; outcome: 'used' | 'returned' } | { ok: false; reason: string } {
+    const hunt = this.huntsByKiller.get(killerId);
+    if (!hunt) {
+      return { ok: false, reason: 'No hunt is running on this killer.' };
+    }
+    const victim = this.players.get(hunt.victimId);
+    if (!victim) {
+      return { ok: false, reason: 'Unknown victim.' };
+    }
+    const pairKey = `${hunt.victimId}::${killerId}`;
+    const mark = this.lastMarkByPair.get(pairKey);
+    if (!mark) {
+      return { ok: false, reason: 'No revenge record found for this hunt.' };
+    }
+
+    if (killedById !== null && hunt.groupIds.includes(killedById)) {
+      // Success: the killer died to the group. The revenge is used up and cannot repeat.
+      mark.state = 'used';
+      mark.consumed = true;
+      this.activeMarksByPair.delete(pairKey);
+      this.huntsByKiller.delete(killerId);
+      this.logEvent(
+        nowSec,
+        'OATHCALL_HUNT_ENDED',
+        hunt.victimId,
+        `${killerId} died to the group; the revenge is used up and cannot repeat.`,
+        { huntId: hunt.huntId, markId: mark.markId, killedById }
+      );
+      return { ok: true, outcome: 'used' };
+    }
+
+    // Something outside the group killed the killer: the revenge is kept, after the retry wait.
+    mark.state = 'waiting';
+    victim.retryNotBeforeSec = nowSec + this.tuning.retryWaitSec;
+    this.huntsByKiller.delete(killerId);
+    this.logEvent(
+      nowSec,
+      'OATHCALL_HUNT_ENDED',
+      hunt.victimId,
+      `An outside killer (${killedById ?? 'unknown'}) ended the hunt; the revenge is kept after the retry wait.`,
+      { huntId: hunt.huntId, markId: mark.markId, killedById }
+    );
+    return { ok: true, outcome: 'returned' };
+  }
+
+  /**
+   * A hunt failure: everyone in the group is down, the killer reaches a safe area, or time runs
+   * out. The revenge is kept; the victim waits `retryWaitSec` before trying again.
+   */
+  failOathcallHunt(
+    killerId: string,
+    cause: 'group_wiped' | 'killer_reached_safe_area' | 'time_out',
+    nowSec: number
+  ): { ok: true; outcome: 'returned' } | { ok: false; reason: string } {
+    const hunt = this.huntsByKiller.get(killerId);
+    if (!hunt) {
+      return { ok: false, reason: 'No hunt is running on this killer.' };
+    }
+    const victim = this.players.get(hunt.victimId);
+    if (!victim) {
+      return { ok: false, reason: 'Unknown victim.' };
+    }
+    const pairKey = `${hunt.victimId}::${killerId}`;
+    const mark = this.lastMarkByPair.get(pairKey);
+    if (mark) {
+      mark.state = 'waiting';
+    }
+    victim.retryNotBeforeSec = nowSec + this.tuning.retryWaitSec;
+    this.huntsByKiller.delete(killerId);
+    this.logEvent(
+      nowSec,
+      'OATHCALL_HUNT_ENDED',
+      hunt.victimId,
+      `Hunt failed (${cause}); the revenge is kept after the retry wait.`,
+      { huntId: hunt.huntId, cause }
+    );
+    return { ok: true, outcome: 'returned' };
   }
 
   /**

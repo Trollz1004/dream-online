@@ -334,18 +334,23 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <div className="flex justify-between mb-1 text-neutral-300">
-                      <span>Base Oathcall Mark Timer</span>
-                      <span className="font-mono text-amber-300">{tuning.baseMarkDurationSec}s ({Math.round(tuning.baseMarkDurationSec / 60)}m)</span>
+                      <span>Oathcall Revenge Timer</span>
+                      <span className="font-mono text-amber-300">
+                        {tuning.baseMarkDurationSec >= 86400
+                          ? `${Math.floor(tuning.baseMarkDurationSec / 86400)}d ${Math.round((tuning.baseMarkDurationSec % 86400) / 3600)}h`
+                          : `${Math.round(tuning.baseMarkDurationSec / 60)}m`}
+                      </span>
                     </div>
                     <input
                       type="range"
-                      min="180"
-                      max="1800"
-                      step="60"
+                      min="1800"
+                      max="604800"
+                      step="3600"
                       value={tuning.baseMarkDurationSec}
                       onChange={(e) => updateOathcallTuning('baseMarkDurationSec', parseInt(e.target.value, 10))}
                       className="w-full accent-amber-400 bg-neutral-800 rounded h-1 cursor-pointer"
                     />
+                    <div className="text-[10px] text-neutral-500 mt-1">30 minutes to 7 days (rules page: 7 days)</div>
                   </div>
 
                   <div>

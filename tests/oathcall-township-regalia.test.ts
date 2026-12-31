@@ -50,7 +50,7 @@ test('Oathcall Rule 1 & 4: Bully knockout vs Equal knockout timers, valor buff, 
     },
   });
 
-  // 1. Equal fight -> plain 10-minute (600s) mark and 0% valor buff
+  // 1. Equal fight -> plain 7-day revenge and 0% valor buff (rules page: "A revenge lasts 7 days", even fights give no bonus)
   const equalRes = server.recordPvpKnockout('attacker_high', 'victim_equal', 100);
   assert.equal(equalRes.ok, true);
   if (equalRes.ok) {
@@ -59,15 +59,13 @@ test('Oathcall Rule 1 & 4: Bully knockout vs Equal knockout timers, valor buff, 
     assert.equal(equalRes.mark.allyValorBuffPct, 0);
   }
 
-  // 2. Bully fight -> extended 17.5-minute (1050s) mark, +18% ally valor buff, and 0 XP/gold/item loss with light-flash respawn
+  // 2. Bully fight -> same 7-day revenge (no duration scaling in the new rules), +18% ally valor buff,
+  //    and 0 XP/gold/item loss with light-flash respawn
   const bullyRes = server.recordPvpKnockout('attacker_high', 'victim_low', 100);
   assert.equal(bullyRes.ok, true);
   if (bullyRes.ok) {
     assert.equal(bullyRes.mark.isBullyMark, true);
-    assert.equal(
-      bullyRes.mark.expiresAtSec - bullyRes.mark.createdAtSec,
-      Math.round(DEFAULT_OATHCALL_TUNING.baseMarkDurationSec * DEFAULT_OATHCALL_TUNING.bullyMarkDurationMultiplier)
-    );
+    assert.equal(bullyRes.mark.expiresAtSec - bullyRes.mark.createdAtSec, DEFAULT_OATHCALL_TUNING.baseMarkDurationSec);
     assert.equal(bullyRes.mark.allyValorBuffPct, DEFAULT_OATHCALL_TUNING.bullyAllyValorBuffPct);
     assert.deepEqual(bullyRes.mark.victimPenaltyApplied, {
       xpLost: 0,
@@ -112,6 +110,8 @@ test('Oathcall Rule 2 & 3: Ally cap (max 5), trusted-only check (never strangers
       level: 88,
       gearScore: 490,
     });
+    // The yes lives in the rules code: a friend is moved only after saying yes.
+    server.grantOathcallConsent(`ally_${i}`, 'victim_kid');
   }
   server.registerPlayer({
     id: 'stranger_99',
@@ -123,8 +123,8 @@ test('Oathcall Rule 2 & 3: Ally cap (max 5), trusted-only check (never strangers
   const ko = server.recordPvpKnockout('attacker_bully', 'victim_kid', 50);
   assert.equal(ko.ok, true);
 
-  // Reject > 5 allies
-  const overCap = server.answerOathcall(
+  // Reject > 5 friends
+  const overCap = server.startOathcallHunt(
     'victim_kid',
     'attacker_bully',
     ['ally_1', 'ally_2', 'ally_3', 'ally_4', 'ally_5', 'ally_6'],
@@ -133,7 +133,7 @@ test('Oathcall Rule 2 & 3: Ally cap (max 5), trusted-only check (never strangers
   assert.equal(overCap.ok, false);
 
   // Reject stranger not in victim's party, guild, or friends list
-  const strangerCall = server.answerOathcall(
+  const strangerCall = server.startOathcallHunt(
     'victim_kid',
     'attacker_bully',
     ['ally_1', 'stranger_99'],
@@ -141,9 +141,9 @@ test('Oathcall Rule 2 & 3: Ally cap (max 5), trusted-only check (never strangers
   );
   assert.equal(strangerCall.ok, false);
 
-  // Reject arrival if attacker fled into a safe town
+  // Reject the hunt if the killer fled into a safe town
   server.getPlayer('attacker_bully')!.zoneId = 'zone_sanctuary_harbor';
-  const safeZoneCall = server.answerOathcall(
+  const safeZoneCall = server.startOathcallHunt(
     'victim_kid',
     'attacker_bully',
     ['ally_1', 'ally_2', 'ally_3'],
@@ -151,9 +151,9 @@ test('Oathcall Rule 2 & 3: Ally cap (max 5), trusted-only check (never strangers
   );
   assert.equal(safeZoneCall.ok, false);
 
-  // Move attacker back to PvP field and answer with 3 trusted allies
+  // Move the killer back to the PvP field and start the hunt with 3 trusted friends
   server.getPlayer('attacker_bully')!.zoneId = 'zone_emerald_shoals';
-  const validCall = server.answerOathcall(
+  const validCall = server.startOathcallHunt(
     'victim_kid',
     'attacker_bully',
     ['ally_1', 'ally_2', 'ally_3'],
@@ -161,12 +161,13 @@ test('Oathcall Rule 2 & 3: Ally cap (max 5), trusted-only check (never strangers
   );
   assert.equal(validCall.ok, true);
   if (validCall.ok) {
-    assert.equal(validCall.arrival.attackerWarningBanner, 'Oathcall answered: 3 incoming');
-    assert.equal(validCall.arrival.arrivalShieldSec, 2.0);
-    assert.equal(validCall.arrival.valorBuffPct, 18);
-    // Allies arrive at the attacker's area (x=25, z=-18), NEVER at victim_kid's respawn (-40, 30)
-    assert.equal(validCall.arrival.destination.x, 25);
-    assert.equal(validCall.arrival.destination.z, -18);
+    // The victim comes too now (rules page rule 3), so the killer's warning counts 4 people coming.
+    assert.equal(validCall.hunt.warningBanner, 'Oathcall answered: 4 incoming');
+    assert.equal(validCall.hunt.arrivalShieldSec, 2.0);
+    assert.equal(validCall.hunt.valorBuffPct, 18);
+    // The group lands at the killer's area (x=25, z=-18), NEVER at victim_kid's respawn (-40, 30)
+    assert.equal(validCall.hunt.destination.x, 25);
+    assert.equal(validCall.hunt.destination.z, -18);
     const ally1 = server.getPlayer('ally_1')!;
     assert.equal(ally1.activeArrivalShieldUntilSec, 62);
     assert.equal(ally1.activeValorBuffPct, 18);
@@ -197,6 +198,8 @@ test('Oathcall Rule 5, 6 & 7: Contested boss return once per fight, anti-abuse p
   });
   server.registerPlayer({ id: 'p2', name: 'PartyMember2', level: 60, gearScore: 350 });
   server.registerPlayer({ id: 'p3', name: 'PartyMember3', level: 60, gearScore: 350 });
+  server.grantOathcallConsent('p2', 'joshua_founder');
+  server.grantOathcallConsent('p3', 'joshua_founder');
 
   assert.deepEqual(founder.baseStats, normalPeer.baseStats);
 
@@ -229,19 +232,23 @@ test('Oathcall Rule 5, 6 & 7: Contested boss return once per fight, anti-abuse p
   const mDuplicateActive = server.recordPvpKnockout('normal_peer', 'joshua_founder', 310);
   assert.equal(mDuplicateActive.ok, false);
 
-  // Consume marks inside the 1800s (30-min) window, then verify 4th mark in the same window is blocked
-  const ans1 = server.answerOathcall('joshua_founder', 'normal_peer', ['p2'], 320);
+  // Consume revenges inside the 1800s (30-min) window — a revenge is used only when the killer dies
+  // to the group (rules page rule 4) — then verify a 4th revenge in the same window is blocked
+  const ans1 = server.startOathcallHunt('joshua_founder', 'normal_peer', ['p2'], 320);
   assert.equal(ans1.ok, true);
+  server.resolveOathcallHunt('normal_peer', 'joshua_founder', 340);
 
   const m2 = server.recordPvpKnockout('normal_peer', 'joshua_founder', 600);
   assert.equal(m2.ok, true);
-  const ans2 = server.answerOathcall('joshua_founder', 'normal_peer', ['p2'], 620);
+  const ans2 = server.startOathcallHunt('joshua_founder', 'normal_peer', ['p2'], 620);
   assert.equal(ans2.ok, true);
+  server.resolveOathcallHunt('normal_peer', 'joshua_founder', 640);
 
   const m3 = server.recordPvpKnockout('normal_peer', 'joshua_founder', 900);
   assert.equal(m3.ok, true);
-  const ans3 = server.answerOathcall('joshua_founder', 'normal_peer', ['p2'], 920);
+  const ans3 = server.startOathcallHunt('joshua_founder', 'normal_peer', ['p2'], 920);
   assert.equal(ans3.ok, true);
+  server.resolveOathcallHunt('normal_peer', 'joshua_founder', 940);
 
   // Now 3 marks have been created at t=300, 600, 900. At t=1200 (all 3 within the 1800s rolling window), a 4th mark is blocked:
   const m4Blocked = server.recordPvpKnockout('normal_peer', 'joshua_founder', 1200);
@@ -270,6 +277,7 @@ test('Part 2 & Part 3: Townships (scheduled battles, 33% in-game gold tax cap, m
     zoneId: 'zone_sunspire_stronghold',
     social: { guildId: 'guild_famous', guildMemberIds: ['champ_1'] },
   });
+  server.grantOathcallConsent('champ_2', 'champ_1');
   server.registerPlayer({
     id: 'rival_1',
     name: 'RivalArchon',
@@ -296,8 +304,9 @@ test('Part 2 & Part 3: Townships (scheduled battles, 33% in-game gold tax cap, m
   if (battleKo.ok) {
     assert.equal(battleKo.mark.isTownshipBattle, true);
   }
-  const battleCall = server.answerOathcall('champ_1', 'rival_1', ['champ_2'], 3710);
+  const battleCall = server.startOathcallHunt('champ_1', 'rival_1', ['champ_2'], 3710);
   assert.equal(battleCall.ok, true);
+  server.resolveOathcallHunt('rival_1', 'champ_1', 3760);
 
   // Win township battle -> grants earned-only Champion Regalia and sets mustDefendAtNextBattle = true
   const victory = server.concludeTownshipBattle(
