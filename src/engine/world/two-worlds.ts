@@ -107,8 +107,8 @@ const TOWER_FRAGMENT = /* glsl */ `
     if (abs(vN.y) < 0.5) {
       float along = abs(vN.x) > 0.5 ? vCell.z : vCell.x;
       float wide = abs(vN.x) > 0.5 ? vSize.z : vSize.x;
-      float big = vSize.y > 30.0 ? 1.7 : 1.0; // far towers get larger panes, or they shimmer
-      vec2 grid = vec2(along / (1.5 * big) + 0.5, vCell.y / (2.1 * big));
+      float big = vSize.y > 30.0 ? 1.45 : 1.0; // far towers get larger panes, or they shimmer
+      vec2 grid = vec2(along / (0.95 * big) + 0.5, vCell.y / (1.5 * big));
       vec2 cell = floor(grid); vec2 f = fract(grid);
       float px = fwidth(grid.x) + fwidth(grid.y);
       float pane = smoothstep(0.14, 0.14 + px, f.x) * smoothstep(0.14, 0.14 + px, 1.0 - f.x)

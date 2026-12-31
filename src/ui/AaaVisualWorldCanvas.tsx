@@ -1080,6 +1080,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     // ---------------------------------------------------------------------------
     let camYaw = initialYawParam !== null ? initialYawParam : 0.0;
     let camPitch = initialPitchParam !== null ? initialPitchParam : 0.24;
+    let stepBack = 0;
     let camDist = initialDistParam !== null ? initialDistParam : 7.6;
     const smoothFocus = new THREE.Vector3(0, 1.65, 1.5);
     const raycaster = new THREE.Raycaster();
@@ -1430,11 +1431,14 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
         heroRoot.position.z * 0.55 - 0.8
       );
       if (isSoloMode) desiredFocus.copy(heroRoot.position).setY(heroRoot.position.y + 1.0);
+      // While the ring is on the ground the camera eases back, so all of it shows above the skill bar.
+      stepBack += ((markView.root.visible && !isSoloMode ? 1 : 0) - stepBack) * Math.min(1, dt * 5);
+      desiredFocus.y -= stepBack * 0.55;
       smoothFocus.lerp(desiredFocus, Math.min(1, dt * 8.0));
 
       let effectiveYaw = camYaw;
       let effectivePitch = camPitch;
-      let effectiveDist = camDist;
+      let effectiveDist = camDist + stepBack * 2.6;
 
       if ((isCaptureMode || pinnedTimeParam !== null) && initialYawParam === null) {
         effectiveYaw = 0.0;
@@ -1643,7 +1647,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
           <div className="absolute inset-x-0 top-[44%] text-3xl md:text-4xl text-amber-100">Loading the heroes…</div>
         )}
         {showDodgeHint && !duelOutcome && (
-          <div className="absolute inset-x-0 bottom-28 flex justify-center">
+          <div className="absolute inset-x-0 top-[196px] xl:top-[146px] flex justify-center">{/* under the boss bar, never over the ring */}
             <span className="rounded-xl bg-black/85 border-2 border-amber-400 px-6 py-2 text-2xl md:text-3xl text-white">
               Get out of the ring! Run, or SPACE to roll
             </span>
