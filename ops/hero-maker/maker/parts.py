@@ -13,7 +13,8 @@ def person(k,skin,hair):
             o.vertex_groups.clear(); o.vertex_groups.new(name=H).add(range(len(o.data.vertices)),1,'REPLACE')
         k.out.append(o)
     pass
-def coat_skirt(k,extra,z0=1.0,hem=.40,back=.30,open0=20,open1=42,flare=.55,mat='coat',cut=None,side=(1,-1),fold=1.,orn='band',res=(36,22)):
+def coat_skirt(k,extra,z0=1.0,hem=.40,back=.30,open0=20,open1=42,flare=.55,mat='coat',cut=None,side=(1,-1),fold=1.,orn='band',res=(36,22),gap=0,hips=.045):
+    """the open coat below the belt. gap: degrees left bare each side of the spine, which makes two separate panels"""
     hip=k.J['DEF-hips']; c0=V((0,-.005,z0)); R=k.radius(V((0,0,z0-.05)),V((0,0,z0+.05)),F)
     # smooth waist outline as an ellipse
     rad=lambda th:(R(.5,th,.0)-V((0,0,z0))).length
@@ -22,12 +23,12 @@ def coat_skirt(k,extra,z0=1.0,hem=.40,back=.30,open0=20,open1=42,flare=.55,mat='
     for sd in side:
         S='L' if sd>0 else 'R'
         def pt(u,v,sd=sd,add=0.):
-            o0,o1=D2(open0),D2(open1); th=(o0+(o1-o0)*v**.8)*(1-u)+math.pi*(1-.035*max(0,v-.35))*u
+            o0,o1=D2(open0),D2(open1); th=(o0+(o1-o0)*v**.8)*(1-u)+(math.pi*(1-.035*max(0,v-.35))-D2(gap))*u
             zl=hem+(back-hem)*u**2
             if cut: zl=cut(sd,u,zl)
             z=z0+(zl-z0)*v; g=v**.85
             e=1/math.sqrt((math.sin(th)/a)**2+(math.cos(th)/f)**2)
-            hipb=.045*math.sin(min(1,v*3.2)*math.pi/2)               # goes over the hips
+            hipb=hips*math.sin(min(1,v*3.2)*math.pi/2)               # goes over the hips
             r=e+.012+add+hipb+flare*g*.30*(.75+.35*math.sin(th)**2)
             r+=fold*.021*g*math.sin(th*6.5+.8*sd+v*1.2)+fold*.008*g*math.sin(th*15+2*sd)
             return V((math.sin(th)*r*sd,-math.cos(th)*r-.005,z))
@@ -59,7 +60,7 @@ def coat_skirt(k,extra,z0=1.0,hem=.40,back=.30,open0=20,open1=42,flare=.55,mat='
             return r
         k.skin(o,fn=w)
         if orn:[k.skin(q,fn=w) for q in OR]
-        L=[resamp([pt(0,v/40,add=.006) for v in range(41)]+[pt(u/50,1,add=.006) for u in range(1,51)]+[pt(1,1-v/40,add=.006) for v in range(1,24)],.014,False)]
+        L=[resamp([pt(0,v/40,add=.006) for v in range(41)]+[pt(u/50,1,add=.006) for u in range(1,51)]+[pt(1,1-v/40,add=.006) for v in range(1,41 if gap else 24)],.014,False)]
         s=k.tubes('seam_skirt'+S,[(L[0],False)],.0032,'seam'); k.skin(s,fn=w)
         objs.append(o)
     return objs
@@ -230,7 +231,7 @@ def bell(k,mat='coat',orn='band',size=1.):
         k.skin(k.edges(g,.0028,'seam','bs'+S,flt=lambda c,x1=x1:abs(c.x)>abs(x1)-.05),fn=fn);orn and k.skin(k.orn(g,orn,v=(.78,1),rep=(4,1)),fn=fn);k.solid(g,.003);k.skin(g,fn=fn)
 
 # ---------------------------------------------------------------- pieces added for the Healer, Dragonclaw and Monk
-NEEDS_BONES={'coat_skirt','mantle','tail_panel','sash'}
+NEEDS_BONES={'coat_skirt','mantle','sash'}
 CHAINS=['coat_L0','coat_L1','coat_L2','coat_R2','coat_R1','coat_R0']
 def outward(g,c):
     """turn the faces of a shell away from c (a point, or a function of the face centre)"""
@@ -381,7 +382,7 @@ def scale_coat(k,size=.052):
             p=P(t,h,.020);ax=(b-a).normalized();c=a+ax*((p-a).dot(ax));return p,(p-c),ax
         scales(k,'arm_scales'+S,at,n,size,None)
         for o in k.out[-2:]:k.skin(o,near=6)
-    # across the back, from the collar down to the top of the tail
+    # across the back, from the collar down to the shoulder blades
     z1=J['DEF-neck'].z+.005;z0=J['DEF-spine.003'].z-.05;c0=V((0,.01,0));tree=BVHTree.FromPolygons(*[sum(q,[]) for q in zip(*[([v.co.copy() for v in o.data.vertices],[tuple(p.vertices) for p in o.data.polygons]) for o in [next((x for x in k.out if x.name.startswith('breast') and x['mat']=='plate'),k.suit)]])])
     n=int((z1-z0)/(size*.60))
     def back(r,i):
@@ -392,29 +393,6 @@ def scale_coat(k,size=.052):
         if not t[0] or abs(t[0].x)>.150:return False
         return t[0]+d*.016,d+V((0,0,.22)),V((0,.05,-1))
     scales(k,'back_scales',back,n,size*1.12,lambda co,_:{'DEF-spine.003':1.})
-def tail_panel(k,extra,hem=.30,size=.056):
-    """one narrow panel down the back that tapers to a point, like a tail"""
-    J=k.J;hz=J['DEF-hips'].z;z0=J['DEF-spine.003'].z-.02
-    P=k.radius(V((0,.01,hz-.12)),V((0,.01,z0+.02)),F,.4);H=(z0+.02)-(hz-.12)
-    def r0(z):
-        z=max(hz-.02,z);p=P((z-(hz-.12))/H,math.pi,0);return p.y
-    ys=[r0(z0+(hz-.02-z0)*i/20) for i in range(21)]
-    for _ in range(6):ys=[max(y,(ys[max(0,i-1)]+ys[min(20,i+1)])/2) for i,y in enumerate(ys)]
-    def shape(a,z):
-        t=max(0,(hz-.02-z)/(hz-.02-hem));q=max(0,min(20,(z0-z)/(z0-hz+.02)*20));i=min(19,int(q));y=ys[i]+(ys[i+1]-ys[i])*(q-i)
-        return V((math.sin(a)*(.19+.05*t),max(0,-math.cos(a))*(y+.030+.13*t**1.2)+min(0,-math.cos(a))*.14,z))
-    w=coat_bones(k,extra,hz+.0,hem,shape)
-    wd=lambda v:.150*(1-.10*v) if v<.55 else .135*(1-((v-.55)/.45)**1.5)+.006
-    def pt(u,v,add=0.):
-        z=z0+(hem-z0)*v;c=shape(math.pi,z);x=(u-.5)*2*wd(v);return V((x,c.y+add-.35*x*x/.15+.010*math.cos(x*40)*v,z))
-    g=k.grid('tail',lambda u,v:pt(u,v),13,40,'coat');outward(g,lambda p:(p.x,p.y-1,p.z));fn=lambda co,_:w(co)
-    rim=[pt(0,j/40,.004) for j in range(41)]+[pt(1,1-j/40,.004) for j in range(41)];k.skin(k.tubes('tail_rim',[(resamp(rim,.018,False),False)],.0038,'seam'),fn=fn)
-    k.solid(g,.005);k.skin(g,fn=fn);n=int((z0-hem)/(size*.66))
-    def at(r,i):
-        v=(r+.2)/n;m=max(1,round(2*wd(v)/(size*.92)))
-        if i>=m or v>.985:return None
-        u=(i+.5+(.25 if r%2 else -.25)*(m>1))/m;p=pt(u,v,.006);return p,V((0,1,.10)),pt(u,min(1,v+.02))-pt(u,v)
-    scales(k,'tail_scales',at,n,size,fn)
 def claws(k,length=.20):
     """a pair of dragon claws: two rails along each forearm, two heavy talons over the fist and one from below"""
     for S,sd in(('L',1),('R',-1)):

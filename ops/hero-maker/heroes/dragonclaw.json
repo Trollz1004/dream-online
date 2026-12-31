@@ -83,12 +83,16 @@
   ],
   "eyes": "brown_eye",
   "colours": {
-   "coat": "64290b",
+   "coat": "4b4537",
    "leather": "181517",
    "plate": "6a665c",
    "cloth": "1c1d21",
    "skin": "e2c3ae"
   }
+ },
+ "keep": {
+  "cloth": 0.42,
+  "leather": 0.4
  },
  "parts": [
   [
@@ -123,8 +127,18 @@
    {}
   ],
   [
-   "tail_panel",
-   {}
+   "coat_skirt",
+   {
+    "z0": "waist-0.15",
+    "hips": 0.0,
+    "hem": 0.56,
+    "back": 0.4,
+    "open0": 62,
+    "open1": 74,
+    "gap": 44,
+    "flare": 0.45,
+    "fold": 0.7
+   }
   ],
   [
    "collar",
