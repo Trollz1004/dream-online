@@ -41,18 +41,20 @@ const WORDS: { re: RegExp; kind: Kind; n: number; size?: Size; names: string[]; 
   { re: /\b(temples?|shrines?|monastery|sanctuary|crypt)\b/i, kind: 'temple', n: 1, size: 'large', names: ['The House of Steps', 'The Listening Hall', 'Old Mercy'], day: 'Tall columns and a door that is never shut.', night: 'White columns with light on every step.' },
   { re: /\b(towers?|castles?|keeps?|forts?|fortress|lighthouses?|spires?|citadels?|watchtowers?)\b/i, kind: 'tower', n: 1, size: 'large', names: ['The Long Watch', 'Old Stonehand', 'The Last Lamp', 'Highkeep'], day: 'Weathered stone, taller than anything near it.', night: 'A lit tower that can be seen for miles.' },
   { re: /\b(windmills?|mills?|farm\w*|grain|wheat)\b/i, kind: 'windmill', n: 1, size: 'large', names: ['Grindwell', 'The Slow Sails', 'Four Arms'], day: 'Wide sails, turning when they feel like it.', night: 'A white turbine with a line of light on each blade.' },
-  { re: /\b(lakes?|ponds?|mere|rivers?|water\w*|marsh|swamps?|ferry|oasis|well-?springs?)\b/i, kind: 'pond', n: 1, size: 'large', names: ['The Still Water', 'Glass Mere', 'The Cold Pool', 'Heron Water'], day: 'Flat water with the sky in it.', night: 'Black water holding every light upside down.' },
+  { re: /\b(lakes?|ponds?|mere|water\w*|marsh|swamps?|oasis|well-?springs?)\b/i, kind: 'pond', n: 1, size: 'large', names: ['The Still Water', 'Glass Mere', 'The Cold Pool', 'Heron Water'], day: 'Flat water with the sky in it.', night: 'Black water holding every light upside down.' },
   { re: /\b(boats?|ships?|harbou?rs?|docks?|ports?|fishing|sail\w*|pirates?|fleet)\b/i, kind: 'boat', n: 3, names: ['The Patient Oar', 'Second Tide', 'Little Thunder', 'The Dry Joke'], day: 'Paint worn thin where the ropes run.', night: 'A dark hull with one warm lamp.' },
   { re: /\b(markets?|bazaar|traders?|shops?|merchants?|fair|stalls?|festival)\b/i, kind: 'stall', n: 6, names: ['The Early Table', 'Salt and Rope', 'The Copper Scale', 'Second Bell', 'The Loud Corner', 'Last Price'], day: 'Goods laid out under patched cloth.', night: 'A bright counter with steam rising.' },
   { re: /\b(arenas?|battles?|battlefield|boss|duels?|fight|stadium|training)\b/i, kind: 'arena', n: 1, size: 'medium', names: ['The Ring', 'Oathground', 'The Broken Circle'], day: 'Packed earth inside a ring of old columns.', night: 'The same ring under floodlights.' },
   { re: /\b(ruins?|ruined|abandoned|ancient|lost|fallen|forgotten|haunted|graveyard)\b/i, kind: 'ruin_wall', n: 6, names: ['The Half Wall', 'Nobody’s Door', 'The Leaning Stones', 'Old Boundary', 'The Quiet Corner', 'What Stayed Up'], day: 'Walls with the roof long gone.', night: 'Low walls with a thin line of light.' },
-  { re: /\b(gates?|bridge|arch|archway|walls?|walled|kingdom|entrance)\b/i, kind: 'arch', n: 1, size: 'large', names: ['The Open Gate', 'Traveller’s Arch', 'The First Door'], day: 'A stone arch with nothing left to guard.', night: 'A gateway edged in light.' },
+  { re: /\b(gates?|arch|archway|walls?|walled|kingdom|entrance)\b/i, kind: 'arch', n: 1, size: 'large', names: ['The Open Gate', 'Traveller’s Arch', 'The First Door'], day: 'A stone arch with nothing left to guard.', night: 'A gateway edged in light.' },
   { re: /\b(trees?|orchards?|grove|garden|oaks?|pines?)\b/i, kind: 'tree', n: 8, names: ['The Crooked Tree', 'Windward', 'The Old Tall One', 'Three Crows', 'Bent Back'], day: 'Roots in the path and birds overhead.', night: 'Branches lit from below.' },
   { re: /\b(statues?|gods?|heroes|hero|king|queen|monument|sacred|holy)\b/i, kind: 'statue', n: 2, size: 'large', names: ['The One Who Stayed', 'The Patient Beast'], day: 'Worn smooth where hands have touched it.', night: 'Stone with light at its feet.' },
   { re: /\b(tents?|camps?|bandits?|nomads?|caravans?|circus|expedition)\b/i, kind: 'tent', n: 5, names: ['The Patched One', 'Red Flap', 'Quiet Canvas', 'The Leaking Tent', 'Captain’s Corner'], day: 'Canvas, rope and somebody’s boots outside.', night: 'A pop-up shelter glowing from within.' },
   { re: /\b(camps?|camp-?fires?|fires?|forge|smith\w*|bandits?|dragons?)\b/i, kind: 'fire', n: 2, names: ['The Shared Fire', 'Ember Post', 'The Warm Stones'], day: 'A fire someone never lets go out.', night: 'A pool of warm light.' },
   { re: /\b(mountains?|cliffs?|rocky|rocks?|quarry|mines?|mining|canyons?|stones?)\b/i, kind: 'rocks', n: 6, size: 'large', names: ['The Shoulder', 'Split Rock', 'The Heap', 'Grey Teeth', 'Old Knuckle', 'The Sitting Stone'], day: 'Boulders warm from the sun.', night: 'Hard shapes at the edge of the light.' },
 ];
+const RIVER = /\b(rivers?|riverside|streams?|brooks?|creeks?|bridges?|fords?|canals?|rapids|ferry|crossing|lava flow)\b/i;
+const RIVERS = ['The Long Cold', 'Eelwater', 'The Hurry', 'Slow Annie', 'The Silver Mile'], BRIDGES = ['Nobody’s Toll', 'The Old Crossing', 'Wet Boots Bridge', 'The Humped One'];
 const HILL = /\b(hills?|hilltop|cliffs?|mountains?|ridge|high|highlands?|peak|above|top)\b/i;
 const EMPTY = /\b(abandoned|empty|nobody|deserted|haunted|lonely|silent|forgotten)\b/i;
 const GLOW: [RegExp, Glow][] = [[/\b(blood|war|battle|dragons?|lava|volcan\w+|boss|bandits?)\b/i, 'red'], [/\b(snow\w*|holy|moon|ghosts?|haunted|sacred)\b/i, 'white'], [/\b(ice|frozen|winter|night|storm)\b/i, 'blue'], [/\b(sea|lake|harbou?r|water|fish\w*|river|marsh|port|coast)\b/i, 'teal'], [/\b(forest|swamp|garden|poison|jungle|orchard|farm)\b/i, 'green']];
@@ -81,7 +83,7 @@ const MOOD: Record<Land, string> = {
 /** The words in a line that this maker understands, in the order they were typed. */
 export function wordsKnown(line: string): string[] {
   const text = line.slice(0, 400), hits = new Map<string, number>();
-  for (const re of [...COUNTRY.map((c) => c[0]), ...PLAN.map((p) => p[0]), ...WORDS.map((w) => w.re), HILL, EMPTY, ...GLOW.map((g) => g[0])]) for (const m of text.matchAll(new RegExp(re.source, 'gi'))) hits.set(m[0].toLowerCase(), Math.min(hits.get(m[0].toLowerCase()) ?? 999, m.index));
+  for (const re of [...COUNTRY.map((c) => c[0]), ...PLAN.map((p) => p[0]), ...WORDS.map((w) => w.re), RIVER, HILL, EMPTY, ...GLOW.map((g) => g[0])]) for (const m of text.matchAll(new RegExp(re.source, 'gi'))) hits.set(m[0].toLowerCase(), Math.min(hits.get(m[0].toLowerCase()) ?? 999, m.index));
   return [...hits].sort((a, b) => a[1] - b[1]).map(([w]) => w);
 }
 
@@ -121,8 +123,9 @@ function design(line: string, fewer: number): Place {
   if (plan === 'keep') { for (const [x, z] of [[-26, 16], [27, 14], [-14, 23], [30, -4], [-29, -4]]) homes.push([x, z, facing(x, z, 0, 14)]); }
   if (plan === 'temple') for (const s of [-1, 1]) homes.push([s * 27, 8, s < 0 ? 90 : 270], [s * 24, 23, s < 0 ? 110 : 250]);
   if (plan === 'quay') for (let i = 0; i < 6; i++) { const x = -27 + i * 11, z = (land === 'shore' ? -9 : -4) - x * 0.36 + (i % 2) * 3; if (Math.hypot(x - hx, z - hz) > 12) homes.push([x, z, 200 + r() * 20 - (land === 'shore' ? 180 : 0)]); }
-  const firstHouse = Math.floor(r() * HOUSES.length);
-  homes.slice(0, empty ? 3 : 12).forEach(([x, z, turn], i) => {
+  const wet = RIVER.test(text), firstHouse = Math.floor(r() * HOUSES.length);
+  // With a river, nothing tall may stand between the way in and the bridge.
+  homes.filter(([x, z]) => !wet || x < 5 || z < 6).slice(0, empty ? 3 : 12).forEach(([x, z, turn], i) => {
     const name = HOUSES[(firstHouse + i) % HOUSES.length];
     if (empty) add('ruin_wall', 'large', x, z, name, 'One wall and an empty doorway.', 'A dark gap between two lights.', turn);
     else add('cottage', plan === 'street' ? 'medium' : pick(r, ['small', 'medium', 'medium', 'large'] as const), x, z, name, 'A lived-in place, with its door left open.', 'A lit front with someone still inside.', turn);
@@ -148,6 +151,10 @@ function design(line: string, fewer: number): Place {
   const small: [Kind, string, string, string][] = [['well', 'The Deep Well', 'Cold water and a worn rope.', 'Water moving in the light.'], ['cart', 'Somebody’s Cart', 'Half unloaded.', 'Parked, with the lamps on.'], ['fire', 'The Corner Fire', 'Low flames, three stones.', 'A lamp on a post.'], ['tree', 'The Meeting Tree', 'Everyone knows it.', 'Lit from below.'], ['rocks', 'The Old Pile', 'Nobody moved them.', 'A dark edge.']];
   small.forEach(([k, n, d, t]) => { if (landmarks.length < 27 && !landmarks.some((l) => l.kind === k)) add(k, 'medium', (r() < 0.5 ? -1 : 1) * (5 + r() * 16), (r() - 0.3) * 40, n, d, t); });
   if (fewer) landmarks.splice(Math.max(4, landmarks.length - fewer));
+
+  // A river runs from one side to the other, across the road, so there is always a bridge to cross.
+  const cross = plan === 'road' || plan === 'street' || plan === 'scatter' ? 3 : 11, sway = (r() - 0.5) * 12;
+  const river = wet ? { name: pick(r, RIVERS), bridge: pick(r, BRIDGES), path: [{ x: -40, z: cross - 6 + sway }, { x: -20, z: cross + 4 + sway * 0.5 }, { x: 0, z: cross }, { x: 20, z: cross - 3 - sway * 0.5 }, { x: 40, z: cross + 4 - sway }] } : undefined;
 
   // The road goes in from the south, and nothing may stand on it.
   const bend = plan === 'road' || plan === 'scatter' ? -side * (3 + r() * 5) : 0, stop = hz + RADIUS[hero.kind] * SCALE.large + 2;
@@ -175,6 +182,6 @@ function design(line: string, fewer: number): Place {
     dayMood: empty ? `${MOOD[land].split(',')[0]}, and nobody to ask.` : MOOD[land],
     nightMood: 'The same place after dark, lit and awake.',
     glow: GLOW.find(([re]) => re.test(text))?.[1] ?? pick(r, ['amber', 'teal', 'amber', 'blue'] as const),
-    land, hills, spawn: { x: 0, z: 35 }, road, landmarks, people,
+    land, river, hills, spawn: { x: 0, z: 35 }, road, landmarks, people,
   });
 }

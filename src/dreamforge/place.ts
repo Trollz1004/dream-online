@@ -25,10 +25,12 @@ export const RADIUS: Record<Kind, number> = {
 };
 export const SCALE: Record<Size, number> = { small: 0.75, medium: 1, large: 1.35 };
 
+/** Water that crosses the whole place. Where the road meets it there is a bridge. An empty path means no river. */
+export interface River { name: string; bridge: string; path: { x: number; z: number }[] }
 export interface Landmark { id: string; name: string; kind: Kind; size: Size; x: number; z: number; turn: number; day: string; night: string }
 export interface Person { id: string; name: string; x: number; z: number; dayJob: string; nightJob: string; line: string }
 export interface Place {
-  name: string; story: string; dayMood: string; nightMood: string; glow: Glow; land?: Land;
+  name: string; story: string; dayMood: string; nightMood: string; glow: Glow; land?: Land; river?: River;
   hills: { x: number; z: number; radius: number; height: number }[];
   spawn: { x: number; z: number }; road: { x: number; z: number }[];
   landmarks: Landmark[]; people: Person[];
@@ -49,6 +51,7 @@ export const ANSWER_SCHEMA = obj({
   place: obj({
     name: str, story: str, dayMood: str, nightMood: str, glow: { type: 'string', enum: [...GLOWS] }, land: { type: 'string', enum: [...LANDS] },
     hills: { type: 'array', items: obj({ x: num, z: num, radius: num, height: num }) },
+    river: obj({ name: str, bridge: str, path: { type: 'array', items: point } }),
     spawn: point, road: { type: 'array', items: point },
     landmarks: { type: 'array', items: obj({
       id: str, name: str, kind: { type: 'string', enum: [...KINDS] }, size: { type: 'string', enum: [...SIZES] },
@@ -70,12 +73,67 @@ function dry<T extends { x: number; z: number }>(land: Land, o: T, boat = false)
   if (boat && seaward(o.x, o.z) < 7) o.x = coord(o.x - (7.3 - seaward(o.x, o.z)) / 0.35);
   return o;
 }
-/** Where a landmark rests: boats on a shore float, everything else stands on the ground. */
-export const restAt = (place: Pick<Place, 'hills' | 'land'>, l: Pick<Landmark, 'kind' | 'x' | 'z'>) =>
-  (l.kind === 'boat' && place.land === 'shore' ? Math.max(SEA, groundAt(place, l.x, l.z)) : groundAt(place, l.x, l.z));
+type Point = { x: number; z: number };
+/** The river as it is drawn: corners rounded off, and both ends carried on beyond the map. */
+const lines = new WeakMap<River, Point[]>();
+export function riverLine(river: River | undefined): Point[] {
+  if (!river || river.path.length < 2) return [];
+  let line = lines.get(river);
+  if (!line) {
+    const p = river.path, out = (a: Point, b: Point) => { const d = Math.hypot(b.x - a.x, b.z - a.z) || 1; return { x: b.x + ((b.x - a.x) / d) * 170, z: b.z + ((b.z - a.z) / d) * 170 }; };
+    line = [...p];
+    for (let n = 0; n < 2; n++) line = line.flatMap((a, i) => { const b = line![i + 1]; return b ? [...(i ? [] : [a]), { x: a.x * 0.75 + b.x * 0.25, z: a.z * 0.75 + b.z * 0.25 }, { x: a.x * 0.25 + b.x * 0.75, z: a.z * 0.25 + b.z * 0.75 }] : [a]; });
+    line = [out(line[1], line[0]), ...line, out(line[line.length - 2], line[line.length - 1])];
+    lines.set(river, line);
+  }
+  return line;
+}
+/** The nearest point on the river, how far off it is, and which way the water runs there. */
+export function nearRiver(river: River | undefined, x: number, z: number) {
+  const best = { d: Infinity, x: 0, z: 0, dx: 1, dz: 0 };
+  const line = riverLine(river);
+  for (let i = 0; i + 1 < line.length; i++) {
+    // Skip a stretch whose box is already further off than the best so far: this runs for every corner of the ground.
+    const a = line[i], b = line[i + 1];
+    if (x < Math.min(a.x, b.x) - best.d || x > Math.max(a.x, b.x) + best.d || z < Math.min(a.z, b.z) - best.d || z > Math.max(a.z, b.z) + best.d) continue;
+    const vx = b.x - a.x, vz = b.z - a.z, len = vx * vx + vz * vz || 1, u = Math.max(0, Math.min(1, ((x - a.x) * vx + (z - a.z) * vz) / len));
+    const px = a.x + vx * u, pz = a.z + vz * u, d = Math.hypot(x - px, z - pz);
+    if (d < best.d) { best.d = d; best.x = px; best.z = pz; best.dx = vx / Math.sqrt(len); best.dz = vz / Math.sqrt(len); }
+  }
+  return best;
+}
+/** From the middle of the river to the top of its bank, in metres. */
+export const BANK = 5;
+/** Moves something out of the river until it is this far from the middle. True if it had to move. */
+function ashore(river: River | undefined, o: Point, need: number) {
+  const n = nearRiver(river, o.x, o.z);
+  if (n.d >= need) return false;
+  const side = (o.x - n.x) * -n.dz + (o.z - n.z) * n.dx < 0 ? -1 : 1;
+  o.x = coord(n.x - n.dz * side * (need + 0.2)); o.z = coord(n.z + n.dx * side * (need + 0.2));
+  return true;
+}
+/** Boats lie along the river, clear of each other and of the bridge. */
+function moor(river: River, road: Point[], boats: Landmark[]) {
+  const line = riverLine(river), spots: (Point & { turn: number })[] = [];
+  for (let i = 0; i + 1 < line.length; i++) {
+    const a = line[i], b = line[i + 1], n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 1.5);
+    for (let k = 0; k < n; k++) spots.push({ x: Math.round((a.x + ((b.x - a.x) * k) / n) * 10) / 10, z: Math.round((a.z + ((b.z - a.z) * k) / n) * 10) / 10, turn: (Math.round((Math.atan2(-(b.z - a.z), b.x - a.x) * 180) / Math.PI) + 360) % 360 });
+  }
+  const crossed = (p: Point) => road.some((a, i) => { const b = road[i + 1]; if (!b) return false; const vx = b.x - a.x, vz = b.z - a.z, u = Math.max(0, Math.min(1, ((p.x - a.x) * vx + (p.z - a.z) * vz) / (vx * vx + vz * vz || 1))); return Math.hypot(a.x + vx * u - p.x, a.z + vz * u - p.z) < 8; });
+  const taken: Point[] = [];
+  for (const l of boats) {
+    const free = spots.filter((p) => Math.abs(p.x) <= HALF - 2 && Math.abs(p.z) <= HALF - 2 && !crossed(p) && taken.every((t) => Math.hypot(t.x - p.x, t.z - p.z) > 10));
+    const best = free.sort((a, b) => Math.hypot(a.x - l.x, a.z - l.z) - Math.hypot(b.x - l.x, b.z - l.z))[0];
+    if (!best) throw new Error(`Too much for the space: there is no room on the river for ${l.name}`);
+    Object.assign(l, best); taken.push(best);
+  }
+}
+/** Where a landmark rests: boats float where there is water, everything else stands on the ground. */
+export const restAt = (place: Pick<Place, 'hills' | 'land' | 'river'>, l: Pick<Landmark, 'kind' | 'x' | 'z'>) =>
+  (l.kind === 'boat' && (place.land === 'shore' || riverLine(place.river).length) ? Math.max(SEA, groundAt(place, l.x, l.z)) : groundAt(place, l.x, l.z));
 
-/** Ground height in metres at a point: the tallest hill there, with smooth sides, falling away under the sea on a shore. */
-export function groundAt(place: Pick<Place, 'hills' | 'land'>, x: number, z: number): number {
+/** Ground height in metres at a point: the tallest hill there, with smooth sides, falling away under the sea or a river. */
+export function groundAt(place: Pick<Place, 'hills' | 'land' | 'river'>, x: number, z: number): number {
   let h = 0;
   for (const hill of place.hills || []) {
     const t = Math.max(0, 1 - Math.hypot(x - hill.x, z - hill.z) / hill.radius);
@@ -84,6 +142,7 @@ export function groundAt(place: Pick<Place, 'hills' | 'land'>, x: number, z: num
     h = Math.max(h, hill.height * s * s * (3 - 2 * s));
   }
   if (place.land === 'shore') { const t = Math.max(0, Math.min(1, (seaward(x, z) + 3) / 9)); h -= (h + 4) * t * t * (3 - 2 * t); }
+  if (place.river) { const t = Math.max(0, Math.min(1, (BANK - nearRiver(place.river, x, z).d) / 3)); h -= Math.max(0, h + 2.4) * t * t * (3 - 2 * t); }
   return Math.round(h * 100) / 100;
 }
 
@@ -107,7 +166,11 @@ export function cleanPlace(raw: any): Place {
     return out;
   };
   const land: Land = LANDS.includes(raw.land) ? raw.land : 'heath';
-  const spawn = dry(land, { x: coord(raw.spawn?.x), z: coord(raw.spawn?.z) });
+  const path = (Array.isArray(raw.river?.path) ? raw.river.path : []).slice(0, 8).map((p: any) => ({ x: coord(p.x, 0), z: coord(p.z, 0) }));
+  const river: River | undefined = path.length > 1 ? { name: text(raw.river.name, 40) || 'The River', bridge: text(raw.river.bridge, 40) || 'The Bridge', path } : undefined;
+  const spawn = dry(land, { x: coord(raw.spawn?.x), z: coord(raw.spawn?.z) }); ashore(river, spawn, BANK + 2);
+  const road: Point[] = raw.road.slice(0, 10).map((p: any) => dry(land, { x: coord(p.x, 0), z: coord(p.z, 0) }));
+  for (const p of road) ashore(river, p, BANK + 1);
   const hills = (Array.isArray(raw.hills) ? raw.hills : []).slice(0, 4).map((h: any) => ({
     x: coord(h.x, 0), z: coord(h.z, 0),
     radius: Math.max(8, Math.min(30, Number(h.radius) || 14)), height: Math.max(1, Math.min(12, Number(h.height) || 5)),
@@ -125,12 +188,16 @@ export function cleanPlace(raw: any): Place {
     id: id(p.id || p.name, `person-${i + 1}`), name: text(p.name, 40), x: coord(p.x), z: coord(p.z),
     dayJob: text(p.dayJob, 80), nightJob: text(p.nightJob, 80), line: text(p.line, 200),
   }));
-  const r = (l: Landmark) => RADIUS[l.kind] * SCALE[l.size];
+  for (const p of people) ashore(river, p, BANK + 0.6);
+  const r = (l: Landmark) => RADIUS[l.kind] * SCALE[l.size], afloat = (l: Landmark) => l.kind === 'boat' && !!river && land !== 'shore';
+  if (river) moor(river, road, landmarks.filter(afloat));
   for (let pass = 0; pass < 240; pass++) {
     let moved = false;
     for (let i = 0; i < landmarks.length; i++) {
       const a = landmarks[i];
-      const others = [...landmarks.slice(i + 1).map((b) => ({ b, need: (r(a) + r(b)) * 0.9 })), { b: null, need: r(a) + 2 }];
+      if (afloat(a)) continue;
+      if (ashore(river, a, BANK + r(a) * 0.75)) moved = true;
+      const others = [...landmarks.slice(i + 1).filter((b) => !afloat(b)).map((b) => ({ b, need: (r(a) + r(b)) * 0.9 })), { b: null, need: r(a) + 2 }];
       for (const { b, need } of others) {
         const to = b ?? spawn;
         let dx = a.x - to.x, dz = a.z - to.z, d = Math.hypot(dx, dz);
@@ -149,10 +216,11 @@ export function cleanPlace(raw: any): Place {
     const a = landmarks[i], b = landmarks[j];
     if (Math.hypot(a.x - b.x, a.z - b.z) < (r(a) + r(b)) * 0.6) throw new Error(`Too much for the space: ${a.name} and ${b.name} sit inside each other`);
   }
+  for (const l of landmarks) if (!afloat(l) && nearRiver(river, l.x, l.z).d < BANK - 1) throw new Error(`Too much for the space: ${l.name} stands in the river`);
   const place: Place = {
     name: text(raw.name, 60), story: text(raw.story, 700), dayMood: text(raw.dayMood, 240), nightMood: text(raw.nightMood, 240),
-    glow: GLOWS.includes(raw.glow) ? raw.glow : 'amber', land, hills, spawn,
-    road: raw.road.slice(0, 10).map((p: any) => dry(land, { x: coord(p.x, 0), z: coord(p.z, 0) })), landmarks, people,
+    glow: GLOWS.includes(raw.glow) ? raw.glow : 'amber', land, ...(river ? { river } : {}), hills, spawn,
+    road, landmarks, people,
   };
   if (!place.name) throw new Error('The place has no name');
   return place;

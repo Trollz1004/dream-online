@@ -5,7 +5,7 @@ import { placeFromLine, wordsKnown } from './rules-maker.ts';
 import { type Look, PlaceView } from './view.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const LINES = ['A quarry town under a ruined tower, with a night market', 'A frozen castle in the mountains', 'A harbour with a lighthouse and too many boats', 'A desert bazaar beside an oasis', 'A forest temple nobody visits', 'A dragon’s forge under a volcano', 'A farm with a windmill and an orchard', 'A bandit camp in the marsh'];
+const LINES = ['A quarry town under a ruined tower, with a night market', 'A frozen castle in the mountains', 'A harbour with a lighthouse and too many boats', 'A desert bazaar beside an oasis', 'A forest temple nobody visits', 'A dragon’s forge under a volcano', 'A mill town on a river, with an old bridge', 'A farm with a windmill and an orchard', 'A bandit camp in the marsh'];
 let view: PlaceView | null = null;
 let place: Place | null = null;
 let admin = false, busy = false;
@@ -90,7 +90,7 @@ $('anvil').onsubmit = (e) => {
   if (line.length < 3) { status('Type a few words first.'); $('line').focus(); return; }
   if (admin) void withClaude(line); else {
     const knew = wordsKnown(line);
-    void raise(placeFromLine(line), knew.length ? `Built by rules, not AI, from: ${knew.slice(0, 6).join(', ')}` : 'I don’t know any of those words yet, so this is an ordinary village. Try snow, desert, castle, market or harbour');
+    void raise(placeFromLine(line), knew.length ? `Built by rules, not AI, from: ${knew.slice(0, 6).join(', ')}` : 'I don’t know any of those words yet, so this is an ordinary village. Try snow, desert, castle, river or harbour');
   }
 };
 $('dice').onclick = () => { const i = $<HTMLInputElement>('line'); i.value = LINES[(LINES.indexOf(i.value) + 1) % LINES.length]; i.focus(); };

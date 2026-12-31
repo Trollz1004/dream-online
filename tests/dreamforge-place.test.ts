@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { cleanPlace, groundAt, hasPurple, restAt, sceneObjects, HALF, SEA } from '../src/dreamforge/place.ts';
+import { cleanPlace, groundAt, hasPurple, nearRiver, restAt, sceneObjects, BANK, HALF, SEA } from '../src/dreamforge/place.ts';
 import { placeFromLine, wordsKnown } from '../src/dreamforge/rules-maker.ts';
 import { parseScene, serializeScene } from '../src/engine/contracts/scene-format.ts';
 import { DREAMFORGE_MODES } from '../src/engine/combat/skill-vfx.ts';
@@ -79,6 +79,20 @@ test('DreamForge: on a shore, boats float and nothing else gets wet', () => {
     for (const l of p.landmarks) assert.ok(l.kind === 'boat' ? restAt(p, l) === SEA : groundAt(p, l.x, l.z) > SEA, `${line}: ${l.name}`);
     for (const m of p.people) assert.ok(groundAt(p, m.x, m.z) > SEA, m.name);
   }
+});
+
+test('DreamForge: a river crosses the road, floats its boats and keeps everything else dry', () => {
+  for (const line of ['a mill town on a river', 'a castle by a frozen river with boats', 'a bridge over lava', 'bandits by a stream with ruins and a market', 'a river city with a temple and an orchard']) {
+    const p = placeFromLine(line), off = (o: { x: number; z: number }) => nearRiver(p.river, o.x, o.z).d;
+    assert.ok(p.river && p.river.path.length > 1, line);
+    const sides = new Set(p.road.map((o) => { const n = nearRiver(p.river, o.x, o.z); return Math.sign((o.x - n.x) * -n.dz + (o.z - n.z) * n.dx); }));
+    assert.equal(sides.size, 2, `${line}: the road must reach both banks`);
+    for (const l of p.landmarks) assert.ok(l.kind === 'boat' ? off(l) < 1 && restAt(p, l) === SEA : off(l) > BANK - 1, `${line}: ${l.name}`);
+    for (const m of [...p.people, ...p.road, p.spawn]) assert.ok(off(m) >= BANK, line);
+    assert.deepEqual(cleanPlace(JSON.parse(JSON.stringify(p))), p, line);
+  }
+  assert.equal(placeFromLine('a desert').river, undefined);
+  assert.equal(cleanPlace({ ...sample(), river: { name: 'x', bridge: 'y', path: [] } }).river, undefined);
 });
 
 test('DreamForge: a place saved before lands existed is still heath', () => {

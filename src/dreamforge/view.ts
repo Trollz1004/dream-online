@@ -6,9 +6,9 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { type Glow, type Land, type Landmark, type Place, RADIUS, SCALE, SEA, groundAt, restAt, seaward } from './place.ts';
+import { type Glow, type Land, type Landmark, type Place, BANK, RADIUS, SCALE, SEA, groundAt, nearRiver, restAt, riverLine, seaward } from './place.ts';
 import { LAND, type LandLook } from './lands.ts';
-import { type Kit, boat, cityHouse, fuse, house, temple, tent, tower, windmill } from './shapes.ts';
+import { type Kit, boat, bridge, cityHouse, fuse, house, temple, tent, tower, windmill } from './shapes.ts';
 
 const PACK = '/assets/third_party/quaternius/';
 const TEX = '/assets/third_party/textures/';
@@ -232,7 +232,7 @@ export class PlaceView implements Kit {
       case 'cottage': if (night) cityHouse(g, this, dress); else house(g, this, dress); break;
       case 'temple': temple(g, this, dress, night); break;
       case 'tent': tent(g, this, dress, night); break;
-      case 'boat': boat(g, this, dress, night, landName === 'shore'); break;
+      case 'boat': boat(g, this, dress, night, landName === 'shore' || !!this.raising?.river); break;
       case 'windmill': windmill(g, this, dress, night); break;
       case 'ruin_wall':
         if (night) g.add(this.box(6, 1.3, 0.6, this.stone(0x7b838a, 'facade')), this.box(6, 0.12, 0.1, this.lit(glow), 0, 1.1, 0.34));
@@ -345,6 +345,7 @@ export class PlaceView implements Kit {
       if (l.kind === 'arena') continue;
       const need = RADIUS[l.kind] * SCALE[l.size] + 0.6, dx = x - l.x, dz = z - l.z, d = Math.hypot(dx, dz);
       if (d < need) { x = l.x + (d > 0.01 ? dx / d : 0) * need; z = l.z + (d > 0.01 ? dz / d : 1) * need; }
+      const n = nearRiver(place.river, x, z); if (n.d < BANK) { const k = (BANK + 0.3) / Math.max(n.d, 0.01); x = n.x + (x - n.x) * k; z = n.z + (z - n.z) * k; }
     }
     return { x, z };
   }
@@ -352,7 +353,7 @@ export class PlaceView implements Kit {
   private figure(name: string, look: Look, glow: number) {
     const g = new THREE.Group(), r = seeded(name), any = <T>(list: readonly T[]) => list[Math.floor(r() * list.length)], night = look === 'night';
     const skin = this.flat(any([0xf0c8a4, 0xd9a57c, 0xb07a50, 0x7d5236, 0x5a3a28])), hair = this.flat(any([0x1d1714, 0x4a2d1b, 0x8a5a2c, 0xb9b2a8, 0x9a3f22]));
-    const coatC = any([0x9c3f2a, 0x2f6468, 0xb5842f, 0x55683a, 0x3f5c80, 0xc9b594]), trimC = any([0xe8dcc6, 0x3a2a20, 0xc98a3a]);
+    const coatC = any([0x9c3f2a, 0x2f6468, 0xb5842f, 0x55683a, 0x7a5a3c, 0xc9b594]), trimC = any([0xe8dcc6, 0x3a2a20, 0xc98a3a]);
     const wide = 0.85 + r() * 0.35, tall = 0.92 + r() * 0.18, wear = Math.floor(r() * 4), long = r() < 0.5;
     const coat = this.flat(night ? new THREE.Color(coatC).multiplyScalar(0.6).getHex() : coatC), trim = night ? this.lit(glow, 1.8) : this.flat(trimC), dark = this.flat(0x2a201b);
     const put = (geo: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number, sx = 1, sy = 1, sz = 1) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); g.add(o); return o; };
@@ -393,8 +394,9 @@ export class PlaceView implements Kit {
   }
   /** How the land lies: the place itself, then rolling country beyond its edge. */
   private lie(place: Place, x: number, z: number, city = false) {
-    const land = place.land ?? 'heath', h = groundAt(place, x, z); if (city) return h;
+    const land = place.land ?? 'heath', h = groundAt(place, x, z); if (city || Math.hypot(x, z) < 43) return h;
     let t = Math.max(0, Math.min(1, (Math.hypot(x, z) - 43) / 35)); if (land === 'shore') t *= Math.max(0, Math.min(1, -seaward(x, z) / 20));
+    if (place.river) t *= Math.max(0, Math.min(1, (nearRiver(place.river, x, z).d - BANK) / 22));
     return h + LAND[land].roll * t * Math.max(0, 0.45 + 0.5 * Math.sin(x * 0.045 + 1.3) * Math.cos(z * 0.052) + 0.25 * Math.sin(x * 0.11 + z * 0.07));
   }
 
@@ -421,6 +423,7 @@ export class PlaceView implements Kit {
     this.clear(); this.place = place;
     this.raise(place, 0, first); this.raise(place, 1, second);
     if (first !== 'day' && second !== 'day') this.raiseLabels(place);
+    if (place.river) { const line = riverLine(place.river), p = line[Math.floor(line.length * 0.72)]; this.label(place.river.name, 'spot', new THREE.Vector3(p.x, 1.2, p.z), 2); }
     for (const p of place.people) { const { x, z } = this.standing(place, p); this.label(p.name, 'person', new THREE.Vector3(x, groundAt(place, x, z) + 3.3, z), 1); }
     this.label('You arrive here', 'start', new THREE.Vector3(place.spawn.x, groundAt(place, place.spawn.x, place.spawn.z) + 1.5, place.spawn.z), 4);
     this.renderer.shadowMap.needsUpdate = true;
@@ -440,6 +443,7 @@ export class PlaceView implements Kit {
     root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) m.material = Array.isArray(m.material) ? m.material.map(one) : one(m.material); });
   }
 
+  private raising: Place | null = null;
   /** Snow, embers or summer motes. It moves in the shader, and holds still in calm motion. */
   private air: THREE.Points[] = [];
   private weather(s: THREE.Scene, land: LandLook) {
@@ -462,7 +466,7 @@ export class PlaceView implements Kit {
 
   private raise(place: Place, side: 0 | 1, look: Look) {
     const night = look === 'night', dusk = look === 'dusk', s = this.worlds[side], glow = GLOW[place.glow] ?? GLOW.amber, landName = place.land ?? 'heath', land = LAND[landName];
-    this.mats.clear(); this.empty(s); this.looks[side] = look; this.solid = this.solid.filter((x) => x.side !== side); this.skyline = night ? [] : this.skyline;
+    this.raising = place; this.mats.clear(); this.empty(s); this.looks[side] = look; this.solid = this.solid.filter((x) => x.side !== side); this.skyline = night ? [] : this.skyline;
     const at = (x: number, z: number) => this.lie(place, x, z, night);
     s.fog = new THREE.Fog(night || dusk ? FOG[look] : land.fog, night ? 70 : Math.min(60, land.far * 0.24), night ? 230 : land.far);
     s.add(new THREE.HemisphereLight(night ? 0x9db4c4 : dusk ? 0x7b9ab4 : 0xcfe0ec, night ? 0x39444c : dusk ? 0x2a2a30 : 0x8a7050, night ? 2.4 : dusk ? 1.5 : 1.55));
@@ -472,8 +476,9 @@ export class PlaceView implements Kit {
     Object.assign(sun.shadow.camera, { left: -58, right: 58, top: 58, bottom: -58, near: 1, far: 170 });
     s.add(sun);
 
-    // Ground: the place itself, then the land around it.
-    const geo = new THREE.PlaneGeometry(320, 320, 128, 128); geo.rotateX(-Math.PI / 2);
+    // Ground: the place itself, then the land around it. A river bank needs a finer mesh.
+    const cells = place.river ? 224 : 128, bankside = (x: number, z: number) => (place.river ? nearRiver(place.river, x, z).d : Infinity);
+    const geo = new THREE.PlaneGeometry(320, 320, cells, cells); geo.rotateX(-Math.PI / 2);
     const pos = geo.attributes.position;
     for (let i = 0; i < pos.count; i++) pos.setY(i, at(pos.getX(i), pos.getZ(i)));
     geo.computeVertexNormals();
@@ -482,6 +487,7 @@ export class PlaceView implements Kit {
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i), z = pos.getZ(i), k = 0.5 + 0.5 * Math.sin(x * 0.09 + Math.sin(z * 0.07) * 2) * Math.cos(z * 0.08 + 0.6);
       tint.copy(one).lerp(two, k); if (landName === 'shore') tint.lerp(new THREE.Color(0xf7e6bd), Math.max(0, Math.min(1, (seaward(x, z) + 11) / 8)));
+      const wetness = bankside(x, z); if (wetness < BANK + 1.5 && landName !== 'snow') tint.multiplyScalar(0.62 + 0.38 * Math.max(0, Math.min(1, (wetness - BANK + 1) / 2.5)));
       if (night) tint.lerp(city, landName === 'snow' ? 0.4 : 0.66); else tint.multiply(wash);
       cols.set([tint.r, tint.g, tint.b], i * 3);
     }
@@ -502,20 +508,55 @@ export class PlaceView implements Kit {
       for (const [d, o] of [[2.6, 0.85], [5.4, 0.35]]) { const f = new THREE.Mesh(foam, new THREE.MeshBasicMaterial({ color: night ? 0x3d6a74 : dusk ? 0x7f9fb0 : 0xffffff, transparent: true, opacity: o, side: THREE.DoubleSide })); f.rotation.set(-Math.PI / 2, 0, Math.atan2(-0.35, 0.937)); f.position.set(-0.35 * (24 + d), SEA + 0.03, -0.937 * (24 + d)); s.add(f); }
     }
 
+    if (place.river) {
+      // Water by most rivers, ice in the snow, lava under the volcano.
+      const line = riverLine(place.river), hot = landName === 'ash' && !night, ice = landName === 'snow' && !night;
+      // Short steps, so the streaks on the water can bend and break.
+      const fine = line.flatMap((a, i) => { const b = line[i + 1]; if (!b) return [a]; const n = Math.max(1, Math.round(Math.hypot(b.x - a.x, b.z - a.z) / 3)); return Array.from({ length: n }, (_, k) => ({ x: a.x + ((b.x - a.x) * k) / n, z: a.z + ((b.z - a.z) * k) / n })); });
+      const strip = (from: number, to: number, y: number, broken = 0) => {
+        const v: number[] = [], idx: number[] = [];
+        const line = fine;
+        line.forEach((p, i) => { const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)], len = Math.hypot(b.x - a.x, b.z - a.z) || 1, nx = -(b.z - a.z) / len, nz = (b.x - a.x) / len, sway = broken ? Math.sin(i * 1.7 + broken * 9) * 0.45 : 0; v.push(p.x + nx * (from + sway), y, p.z + nz * (from + sway), p.x + nx * (to + sway), y, p.z + nz * (to + sway)); if (i && (!broken || Math.sin(i * 2.3 + broken * 5) > -0.1)) { const q = i * 2; idx.push(q - 2, q, q - 1, q - 1, q, q + 1); } });
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+      };
+      const water = hot ? new THREE.MeshStandardMaterial({ color: 0x1a0804, emissive: 0xff4a10, emissiveIntensity: 1.7, side: THREE.DoubleSide }) : new THREE.MeshStandardMaterial({ color: night ? 0x143843 : ice ? (dusk ? 0x6f93ad : 0xbfe0ee) : dusk ? 0x2a5a6c : landName === 'marsh' ? 0x5f7f66 : 0x4a9fb0, roughness: ice ? 0.3 : 0.14, metalness: ice ? 0.05 : 0.35, side: THREE.DoubleSide });
+      const flow = new THREE.Mesh(strip(-BANK - 0.6, BANK + 0.6, SEA), water); flow.receiveShadow = true; s.add(flow);
+      const streak = new THREE.MeshBasicMaterial({ color: hot ? new THREE.Color(3, 1.6, 0.4) : night ? glow : dusk ? 0x8fb4c8 : 0xffffff, transparent: true, opacity: hot ? 0.9 : night ? 0.35 : ice ? 0.55 : 0.4, side: THREE.DoubleSide });
+      for (const [a, b] of [[-3.25, -3.05], [-1.3, -1.16], [0.9, 1.1], [2.95, 3.2]]) s.add(new THREE.Mesh(strip(a, b, SEA + 0.04, a), streak));
+      if (night) { // small lamps along both banks
+        const post = new THREE.InstancedMesh(new THREE.BoxGeometry(0.22, 0.7, 0.22), this.lit(glow, 2.4), 64), o = new THREE.Object3D(); let n = 0;
+        for (let i = 1; i + 1 < fine.length && n < 63; i += 2) {
+          const { x, z } = fine[i], vx = fine[i + 1].x - fine[i - 1].x, vz = fine[i + 1].z - fine[i - 1].z, len = Math.hypot(vx, vz) || 1; if (Math.hypot(x, z) > 62) continue;
+          for (const q of [-1, 1]) { const px = x - (vz / len) * q * (BANK + 0.6), pz = z + (vx / len) * q * (BANK + 0.6); o.position.set(px, at(px, pz) + 0.35, pz); o.updateMatrix(); post.setMatrixAt(n++, o.matrix); }
+        }
+        post.count = n; s.add(post);
+      }
+    }
+
     // Road, laid on the ground as it is drawn: flat between points 2.5 metres apart.
     const drawn = (x: number, z: number) => {
-      const g = 2.5, gx = Math.floor(x / g) * g, gz = Math.floor(z / g) * g, u = (x - gx) / g, v = (z - gz) / g;
+      const g = 320 / cells, gx = Math.floor(x / g) * g, gz = Math.floor(z / g) * g, u = (x - gx) / g, v = (z - gz) / g;
       return u + v <= 1
         ? at(gx, gz) + (at(gx + g, gz) - at(gx, gz)) * u + (at(gx, gz + g) - at(gx, gz)) * v
         : at(gx + g, gz + g) + (at(gx, gz + g) - at(gx + g, gz + g)) * (1 - u) + (at(gx + g, gz) - at(gx + g, gz + g)) * (1 - v);
     };
     if (place.road.length > 1) {
       const curve = new THREE.CatmullRomCurve3(place.road.map((p) => new THREE.Vector3(p.x, 0, p.z)), false, 'centripetal');
+      // Wherever the road is over the river, a bridge carries it.
+      const over: [number, number][] = []; let from = -1;
+      for (let i = 0; i <= 400; i++) { const p = curve.getPoint(i / 400), wetHere = bankside(p.x, p.z) < BANK - 0.3; if (wetHere && from < 0) from = i / 400; if (from >= 0 && (!wetHere || i === 400)) { over.push([from, i / 400]); from = -1; } }
+      for (const [a, b] of over) {
+        const span = Math.max(1, curve.getPoint(a).distanceTo(curve.getPoint(b))), pad = ((b - a) / span) * 1.1, lo = Math.max(0, a - pad), hi = Math.min(1, b + pad), one = curve.getPoint(lo), two = curve.getPoint(hi), y1 = drawn(one.x, one.z), y2 = drawn(two.x, two.z), g = new THREE.Group();
+        const spot = (u: number) => { const p = curve.getPoint(lo + (hi - lo) * u), t = curve.getTangent(lo + (hi - lo) * u); return { x: p.x, y: y1 + (y2 - y1) * u + 0.16 + Math.sin(u * Math.PI) * (night ? 0.5 : 1), z: p.z, turn: Math.atan2(t.x, t.z) }; };
+        bridge(g, this, { land, dusk, rnd: seeded(place.name), glow }, night, spot, span + 2.2, 3.6);
+        fuse(g, { castShadow: true }); g.traverse((c) => { if ((c as THREE.Mesh).isMesh) { c.castShadow = true; c.receiveShadow = true; } }); s.add(g);
+        const m = spot(0.5); if (look === 'day' && a === over[0][0]) this.label(place.river!.bridge, 'spot', new THREE.Vector3(m.x, m.y + 2.6, m.z), 1);
+      }
       const n = 160, across = 4, verts: number[] = [], uv: number[] = [], idx: number[] = [];
       for (let i = 0; i <= n; i++) {
         const p = curve.getPoint(i / n), t = curve.getTangent(i / n), w = night ? 2.6 : 1.7;
         for (let k = 0; k <= across; k++) { const side = (k / across) * 2 - 1, x = p.x - t.z * w * side, z = p.z + t.x * w * side; verts.push(x, drawn(x, z) + 0.12, z); uv.push(k / across, i / 8); }
-        if (i < n) for (let k = 0; k < across; k++) { const a = i * (across + 1) + k, b = a + across + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+        if (i < n && !over.some(([a, b]) => i / n >= a - 0.004 && (i + 1) / n <= b + 0.004)) for (let k = 0; k < across; k++) { const a = i * (across + 1) + k, b = a + across + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
       }
       const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3)); rg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); rg.setIndex(idx); rg.computeVertexNormals();
       const road = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ map: this.tex.get(night ? 'street' : 'dirt'), color: night ? 0x7e8a92 : dusk ? new THREE.Color(land.road).multiply(wash) : land.road, roughness: night ? 0.28 : 1, metalness: 0, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
@@ -553,7 +594,7 @@ export class PlaceView implements Kit {
     }
     // Dry grass and loose stone, thick at the edges, off the road and out of the buildings.
     if (!night) {
-      const free = (x: number, z: number, gap: number) => !(landName === 'shore' && seaward(x, z) > -3) && !place.landmarks.some((l) => Math.hypot(l.x - x, l.z - z) < RADIUS[l.kind] * SCALE[l.size] * 0.95 + gap) && !place.people.some((p) => Math.hypot(p.x - x, p.z - z) < 1 + gap) && !place.road.some((p, k) => { const q = place.road[k + 1]; if (!q) return false; const dx = q.x - p.x, dz = q.z - p.z, u = Math.max(0, Math.min(1, ((x - p.x) * dx + (z - p.z) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(p.x + dx * u - x, p.z + dz * u - z) < 2.6 + gap; });
+      const free = (x: number, z: number, gap: number) => bankside(x, z) > BANK - 0.4 + gap * 0.5 && !(landName === 'shore' && seaward(x, z) > -3) && !place.landmarks.some((l) => Math.hypot(l.x - x, l.z - z) < RADIUS[l.kind] * SCALE[l.size] * 0.95 + gap) && !place.people.some((p) => Math.hypot(p.x - x, p.z - z) < 1 + gap) && !place.road.some((p, k) => { const q = place.road[k + 1]; if (!q) return false; const dx = q.x - p.x, dz = q.z - p.z, u = Math.max(0, Math.min(1, ((x - p.x) * dx + (z - p.z) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(p.x + dx * u - x, p.z + dz * u - z) < 2.6 + gap; });
       const blade = new THREE.ConeGeometry(0.07, 0.75 * land.tall, 3, 1, true); blade.translate(0, 0.32 * land.tall, 0);
       const spots: THREE.Matrix4[] = [], stones: THREE.Matrix4[] = [], wood: THREE.Matrix4[] = [], bush: THREE.Matrix4[] = [], bloom: THREE.Matrix4[] = [], o = new THREE.Object3D();
       const lay = (list: THREE.Matrix4[], x: number, y: number, z: number, size: number, flat = 1) => { o.position.set(x, y, z); o.rotation.set(0, far() * 6.28, 0); o.scale.set(size, size * flat, size); o.updateMatrix(); list.push(o.matrix.clone()); };
