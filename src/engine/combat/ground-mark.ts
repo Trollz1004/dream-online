@@ -85,6 +85,12 @@ export class GroundMarkView {
     this.uniforms.uBlast.value = 0;
   }
 
+  /** Ring and fire both drawn once while the game still loads, so the first real blow has nothing left to build. */
+  rehearse(): void {
+    this.show(0, 0.31, 0, 0.5);
+    this.parts[1].visible = true;
+  }
+
   hide(): void {
     this.root.visible = false;
     this.uniforms.uBlast.value = 1;
