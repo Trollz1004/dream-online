@@ -1,28 +1,24 @@
-# Dreamforge — AI World Builder
+# DreamForge: a studio for making worlds
 
-A studio that turns one idea into a living world. 100% AI-built, built with Google Gemini.
-100% ToS-compliant rebuild of a world-builder site (neta.art -> Dreamforge), all 131 content
-slots de-branded and re-authored. SFW.
+Describe a place, see it in 3D by day and by night, save it, open it again and change it. That part works today. Characters, people, stories, cut scenes, regions and rooms are being built, and the page says so on each one.
 
-## The functions — 7 ways to start a world
+## What the page shows
 
-1. **World Seed** — one sentence -> a map, characters, lore, factions, and a magic system with rules.
-2. **IP Jump** — start from a world you already love (fandom-safe).
-3. **World Map** — name a place -> a map that grows rivers, mountains, borders, and trade routes.
-4. **POV Video** — a single shot -> the rest of the scene unfolds.
-5. **Roleplay** — pick a character, chat, and the conversation becomes a story.
-6. **Pixel Room** — build a pixel home.
-7. **Scroll World** — describe a place -> one continuously scrolling journey.
+| People read | Inner name in the code | State |
+| --- | --- | --- |
+| Places | `world-seed` | Works, for the admin |
+| Characters | `ip-jump` | Not hooked up yet |
+| People | `roleplay` | Not hooked up yet |
+| Stories | `scroll-world` | Not hooked up yet |
+| Cut Scenes | `pov-video` | Not hooked up yet |
+| Regions | `world-map` | Not hooked up yet |
+| Rooms | `pixel-room` | Not hooked up yet |
 
-## Skills — 13, per-mode preloaded, admin unlocks all
+The inner names are older and stay because other code uses them. Never show them to a visitor. The same goes for the 13 focus choices (`ALL_SKILLS`) and the 43 looks (`STYLE_LABELS`): each has an inner name and the words people read. The builder does not read either of them yet.
 
-Map & Geography, Character Creation, Dialogue Engine, Combat System, Magic System,
-Factions & Politics, Lore & History, Weather & Ecology, Music & Ambience,
-Camera & Cinematics, Economy & Trade, Lighting & Atmosphere, World Events.
+The studio panel inside the game (`src/ui/OpenUiGameDevStudioModal.tsx`) still shows the older names.
 
-Each mode pre-selects its own skill subset (World Seed = 6, Roleplay = 3, POV Video = 4, etc.).
-Admin login (checked by `dreamforge-admin.ts` against `%USERPROFILE%\.dreamforge\admin.env`, this PC only) unlocks all 13 with no limits. Non-admin sees only
-the mode's skills with a paid-plan lock note — the paywall structure is ready for a shipped build.
+No prices, plans or visitor accounts exist. Do not add any to the page until Josh sets them.
 
 ## Place Studio: the part that really builds
 
@@ -34,45 +30,17 @@ the mode's skills with a paid-plan lock note — the paywall structure is ready 
 - `src/dreamforge/house-settings.ts`: whose world it is, its rules and which AI answers. A product for sale replaces this file.
 - `src/dreamforge/view.ts`, `studio.ts`: the 3D view and the page.
 - `dreamforge-studio.ts`: the local routes, admin only, wired in `vite.config.ts` (dev server only).
-- Not hooked up yet: the game does not load these scene files, and hills are only in the place file. The other six modes still show a stock picture.
-- Not for sale as it stands: the seven pictures in `assets/` and the look of `index.html` came from another site and have to be replaced.
+- Not hooked up yet: the game does not load these scene files, and hills are only in the place file. The other six parts say they are not hooked up yet.
+- The page draws its own simple line art in code and loads no picture files, so a fresh copy looks the same as ours.
+- **Not for sale as it stands: the layout of `index.html` still follows another site and has to be replaced.** The words and the drawings are our own.
+- Never use the seven pictures in `assets/`: they were captured from that site. The page no longer loads them. `brand/og.png` has no record of how it was made, so leave it out too. `brand/logo.svg` and `brand/favicon.svg` are plain shapes written as code.
 - Example data: `tests/fixtures/dreamforge-place.json`.
-
-## Art styles — 43
-
-Same world, 43 looks (aged-paper-painting, american-comics, pixel-art, watercolor-sketch, ...).
-See `index.html` `STYLES` array for the full list.
-
-## UX
-
-- Dark mode toggle (localStorage-persisted).
-- Genie-style scroll-zoom hero (scales 1x -> 1.7x while fading as you scroll) + shrinking header.
-- 7-mode carousel, 43-style grid, generate flow, dismissible banner.
-
-## Where it plugs into game dev
-
-- **World Seed** -> procedural worldgen seed (terrain + lore + faction generator).
-- **Skills: Magic System / Combat System / Economy** -> rule & mechanic definitions to feed the
-  DREAM-Engine (zero Unreal, Godot is retired) and its three visual states
-  (MODERN_3D_DAYDREAM / NIGHTMARE_CRISIS / RETRO_16BIT_CIRCLES).
-- **Roleplay / Dialogue Engine** -> NPC dialogue systems for the Live NPC Lab.
-- **World Map** -> overworld + trade-route generation.
-- **43 styles** -> art-direction presets for textures, skyboxes, and thumbnails (ComfyUI offload).
-
-## Where it plugs into YouTube automation
-
-- World-art generation for Shorts thumbnails / B-roll.
-- World Seed -> one-line hook material for a <=59s Short (one sentence -> a story).
-- Style presets -> consistent channel art across the DREAM Online channels.
 
 ## Notes for running it
 
-- `index.html` is the self-contained app (all logic: MODES, ALL_SKILLS, MODE_SKILLS, STYLES,
-  generate flow, dark mode, admin, scroll-zoom).
-- Mode images are referenced as `../assets/<mode>.png`; brand assets live in `brand/`.
-- Style thumbnails are re-encoded by the remake engine and served from `../_ext/...` (the `const base`
-  in `index.html`), so those 43 thumbs need the remake engine (or a re-wire of `base`) to display;
-  everything else runs standalone.
+- `index.html` is one file: words, drawings (`ART`) and behaviour. It loads no pictures and no outside files.
+- Admin sign-in is checked by `dreamforge-admin.ts` against `%USERPROFILE%\.dreamforge\admin.env`, on this PC only.
+- Dark mode is remembered in the browser.
 
 ## Original source
 
