@@ -82,7 +82,7 @@ dialog .x{float:right;font-size:18px;min-height:46px}
   #strike{margin:-1px 0 0;min-height:74px}
   .or>*{flex:1 1 100%}
   #forge{padding:90px 16px 26px}
-  #shade,body.made #shade{background:linear-gradient(0deg,rgba(11,9,8,.94) 0,rgba(11,9,8,.72) 42%,rgba(11,9,8,.2) 72%,transparent 84%)}
+  #shade,body.made #shade{background:linear-gradient(0deg,rgba(11,9,8,.96) 0,rgba(11,9,8,.88) 50%,rgba(11,9,8,.25) 66%,transparent 80%)}
   .turn button{flex:1}
   #made{padding:0;background:none;border:0;clip-path:none}
   .plate{padding-top:70px}.big{font-size:23px}
