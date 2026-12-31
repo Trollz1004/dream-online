@@ -1,11 +1,11 @@
 /** The DreamForge front page: one line, one blow, one place. Honest about what is AI, what is rules and what is not built. */
 import { DREAMFORGE_MODES, dreamforgeState } from '../engine/combat/skill-vfx.ts';
 import { type Place, cleanPlace, OLD_NIGHT } from './place.ts';
-import { placeFromLine } from './rules-maker.ts';
+import { placeFromLine, wordsKnown } from './rules-maker.ts';
 import { type Look, PlaceView } from './view.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const LINES = ['A quarry town under a ruined tower, with a night market', 'An abandoned temple in a forest, with one fire still burning', 'A harbour at the foot of a cliff, where a dragon used to land', 'A ring of old stones in the desert, and the camp beside it', 'A ferry village by a cold lake, with a gate nobody guards'];
+const LINES = ['A quarry town under a ruined tower, with a night market', 'A frozen castle in the mountains', 'A harbour with a lighthouse and too many boats', 'A desert bazaar beside an oasis', 'A forest temple nobody visits', 'A dragon’s forge under a volcano', 'A farm with a windmill and an orchard', 'A bandit camp in the marsh'];
 let view: PlaceView | null = null;
 let place: Place | null = null;
 let admin = false, busy = false;
@@ -14,7 +14,7 @@ const status = (t: string) => { $('status').textContent = t; };
 try {
   view = new PlaceView($('stage') as HTMLCanvasElement, $('tags'), status);
   view.drift = true;
-  const fit = () => { const wide = innerWidth > 900; view!.aside = wide ? { x: 0.17, y: 0.05 } : { x: 0, y: -0.2 }; view!.maxLabels = wide ? 9 : 4; view!.topBar = 90; };
+  const fit = () => { const wide = innerWidth > 900; view!.aside = wide ? { x: 0.17, y: 0.05 } : { x: 0, y: -0.2 }; view!.maxLabels = wide ? 9 : 5; view!.topBar = 90; };
   fit(); addEventListener('resize', fit);
   view.clearOf = () => ($('made').hidden ? null : $('made').getBoundingClientRect());
   void view.wait();
@@ -88,7 +88,10 @@ $('anvil').onsubmit = (e) => {
   const line = $<HTMLInputElement>('line').value.trim();
   if (busy) return;
   if (line.length < 3) { status('Type a few words first.'); $('line').focus(); return; }
-  if (admin) void withClaude(line); else void raise(placeFromLine(line), 'Built from your line by rules, not AI');
+  if (admin) void withClaude(line); else {
+    const knew = wordsKnown(line);
+    void raise(placeFromLine(line), knew.length ? `Built by rules, not AI, from: ${knew.slice(0, 6).join(', ')}` : 'I don’t know any of those words yet, so this is an ordinary village. Try snow, desert, castle, market or harbour');
+  }
 };
 $('dice').onclick = () => { const i = $<HTMLInputElement>('line'); i.value = LINES[(LINES.indexOf(i.value) + 1) % LINES.length]; i.focus(); };
 $('keel').onclick = async () => {

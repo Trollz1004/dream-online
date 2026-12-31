@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { cleanPlace, groundAt, hasPurple, sceneObjects, HALF } from '../src/dreamforge/place.ts';
-import { placeFromLine } from '../src/dreamforge/rules-maker.ts';
+import { cleanPlace, groundAt, hasPurple, restAt, sceneObjects, HALF, SEA } from '../src/dreamforge/place.ts';
+import { placeFromLine, wordsKnown } from '../src/dreamforge/rules-maker.ts';
 import { parseScene, serializeScene } from '../src/engine/contracts/scene-format.ts';
 import { DREAMFORGE_MODES } from '../src/engine/combat/skill-vfx.ts';
 
@@ -61,6 +61,32 @@ test('DreamForge: the page takes its names and honest labels from the same list 
   assert.match(page, /#TeamClaudeForLife/);
 });
 
+test('DreamForge: different lines give different countries, plans and buildings', () => {
+  const [castle, harbour, bazaar, farm] = ['A frozen castle', 'A harbour with boats', 'A desert bazaar', 'A farm with a windmill'].map(placeFromLine);
+  assert.deepEqual([castle, harbour, bazaar, farm].map((p) => p.land), ['snow', 'shore', 'desert', 'meadow']);
+  const count = (p: typeof castle, kind: string) => p.landmarks.filter((l) => l.kind === kind).length;
+  assert.ok(count(castle, 'tower') >= 3 && count(harbour, 'boat') >= 3 && count(bazaar, 'stall') >= 5 && count(farm, 'windmill') === 1);
+});
+
+test('DreamForge: the page knows which words it understood', () => {
+  assert.deepEqual(wordsKnown('a space station'), []);
+  assert.deepEqual(wordsKnown('A castle by the frozen lake'), ['castle', 'frozen', 'lake']);
+});
+
+test('DreamForge: on a shore, boats float and nothing else gets wet', () => {
+  for (const line of ['harbour', 'a fishing village with a castle and ruins', 'pirates on an island with a market']) {
+    const p = placeFromLine(line);
+    for (const l of p.landmarks) assert.ok(l.kind === 'boat' ? restAt(p, l) === SEA : groundAt(p, l.x, l.z) > SEA, `${line}: ${l.name}`);
+    for (const m of p.people) assert.ok(groundAt(p, m.x, m.z) > SEA, m.name);
+  }
+});
+
+test('DreamForge: a place saved before lands existed is still heath', () => {
+  const old = sample(); delete old.land;
+  assert.equal(cleanPlace(old).land, 'heath');
+  assert.equal(cleanPlace({ ...old, land: 'moon' }).land, 'heath');
+});
+
 test('DreamForge: any line a visitor types becomes a sound place, with no AI', () => {
   const lines = ['A fishing village under a cliff, with a lighthouse', 'x', '', '   ', '!!! ???', '<b>town</b>', 'purple castle', 'a '.repeat(200), 'Ünïcode pueblo 村'];
   for (const line of lines) {
@@ -72,5 +98,8 @@ test('DreamForge: any line a visitor types becomes a sound place, with no AI', (
     assert.equal(new Set(names).size, names.length, line);
   }
   assert.deepEqual(placeFromLine(lines[0]), placeFromLine(lines[0]));
+  // Every pair of known words must still fit on the map.
+  const words = ['snow', 'desert', 'harbour', 'forest', 'castle', 'temple', 'camp', 'market', 'farm', 'marsh', 'volcano', 'lake', 'tower', 'ruins', 'gate', 'boats', 'arena', 'city', 'rocks'];
+  for (const a of words) for (const b of words) for (const c of ['', 'windmill', 'haunted orchard']) assert.ok(placeFromLine(`${a} ${b} ${c}`).landmarks.length >= 3, `${a} ${b} ${c}`);
   assert.ok(placeFromLine(lines[0]).landmarks.some((l) => /light/i.test(l.name) || l.kind === 'tower'));
 });

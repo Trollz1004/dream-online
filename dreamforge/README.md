@@ -24,7 +24,9 @@ You type one line and strike. The place rises hot out of the ground, cools into 
 
 - `index.html`, `forge.css`, `src/dreamforge/forge.ts`: the page.
 - `src/dreamforge/view.ts`: the anvil, the heat, the ring and the 3D places. All of it is drawn in code.
-- `src/dreamforge/rules-maker.ts`: turns a visitor's line into a place by plain rules. No AI, no sign-in, no network, no cost. The page says so.
+- `src/dreamforge/rules-maker.ts`: turns a visitor's line into a place by plain rules. No AI, no sign-in, no network, no cost. It reads the country, the town plan and the things named. The page lists the words it understood, and says so when it knew none.
+- `src/dreamforge/lands.ts`: the eight countries (heath, meadow, forest, snow, desert, shore, marsh, ash): colours, weather, trees and what people build. A place saved before these existed is heath.
+- `src/dreamforge/shapes.ts`: our own buildings, boats, tents and neon city blocks, drawn from simple solids.
 - `examples/keel-hollow`: a finished example that Claude wrote. Anyone can forge it.
 - Calm motion stops the camera drift and shortens the show. It follows the computer's own reduced-motion setting until the visitor chooses.
 - No purple. The one accent is coral, `#ff8a65`.

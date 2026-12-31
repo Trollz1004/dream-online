@@ -44,7 +44,7 @@ nav button{font-size:19px;min-height:48px;padding:8px 18px}
 #how{color:var(--bone);text-shadow:0 1px 6px #000}
 .or{display:flex;flex-wrap:wrap;gap:12px}
 #status{min-height:32px;font-weight:600;color:var(--gold)}
-#made{display:grid;gap:16px;max-width:620px!important}
+#made{display:grid;gap:14px;max-width:600px!important;padding:22px 26px 24px;background:rgba(11,9,8,.86);border-top:3px solid var(--coral);clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%)}
 #made h2{text-shadow:0 3px 0 #000,0 0 40px rgba(0,0,0,.8)}
 .by{font-size:19px;color:var(--gold);font-weight:600}
 #mood{font-size:23px;text-shadow:0 1px 6px #000}
@@ -84,6 +84,7 @@ dialog .x{float:right;font-size:18px;min-height:46px}
   #forge{padding:90px 16px 26px}
   #shade,body.made #shade{background:linear-gradient(0deg,rgba(11,9,8,.94) 0,rgba(11,9,8,.72) 42%,rgba(11,9,8,.2) 72%,transparent 84%)}
   .turn button{flex:1}
+  #made{padding:0;background:none;border:0;clip-path:none}
   .plate{padding-top:70px}.big{font-size:23px}
   .tag{font-size:16px}
 }
