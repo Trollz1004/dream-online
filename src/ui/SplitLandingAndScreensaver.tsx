@@ -19,7 +19,9 @@ import {
   INITIAL_MEMORY_TIERS,
   redactSecretsWithXXXX,
   formatObsidianVaultBundle,
+  StudioConfigManager,
 } from '../engine/studioConfig.ts';
+import { showAgentNotes, visibleNotes } from './agentNotes.ts';
 import {
   Play,
   Shield,
@@ -71,8 +73,16 @@ export const SplitLandingAndScreensaver: React.FC<SplitLandingAndScreensaverProp
 }) => {
   const [selectedGraphyId, setSelectedGraphyId] = useState<string>('studio-config');
   const [rightTab, setRightTab] = useState<RightPaneTab>('obsidian-graph');
-  const [memoryEntries, setMemoryEntries] = useState<AgentMemoryEntry[]>(
+  const [allMemoryEntries, setMemoryEntries] = useState<AgentMemoryEntry[]>(
     () => engine?.studio.memoryEntries || INITIAL_MEMORY_ENTRIES
+  );
+  // The landing view can open before the engine exists; notes written then are kept here.
+  const [ownStudio] = useState(() => new StudioConfigManager());
+  const studio = engine?.studio ?? ownStudio;
+  const agentNotesShown = showAgentNotes();
+  const memoryEntries = useMemo(
+    () => visibleNotes(allMemoryEntries, agentNotesShown),
+    [allMemoryEntries, agentNotesShown]
   );
   const [selectedMemId, setSelectedMemId] = useState<string>('mem-gemini-soul-md');
 
@@ -80,7 +90,7 @@ export const SplitLandingAndScreensaver: React.FC<SplitLandingAndScreensaverProp
   const [riTitle, setRiTitle] = useState('Session-End RI: Stage 1 Combat & Graphy Sync');
   const [riAuthor, setRiAuthor] = useState('Google Gemini & Claude (Co-GM Council)');
   const [riContent, setRiContent] = useState(
-    'Verified WebGPU/WebGL2 highp shader precision on Alienware .40 and T5500 .15. Synced Graphy AST and Obsidian Vault for #UntilNoKidInNeed.'
+    'Verified WebGPU/WebGL2 highp shader precision on Alienware .40 and T5500 .15. Synced Graphy AST and Obsidian Vault.'
   );
   const [lastRedactionBanner, setLastRedactionBanner] = useState<{
     count: number;
@@ -118,7 +128,7 @@ export const SplitLandingAndScreensaver: React.FC<SplitLandingAndScreensaverProp
     [selectedGraphyId]
   );
 
-  const selectedMemoryEntry: AgentMemoryEntry = useMemo(
+  const selectedMemoryEntry: AgentMemoryEntry | undefined = useMemo(
     () => memoryEntries.find((m) => m.id === selectedMemId) || memoryEntries[0],
     [memoryEntries, selectedMemId]
   );
@@ -161,24 +171,22 @@ export const SplitLandingAndScreensaver: React.FC<SplitLandingAndScreensaverProp
   const handleCommitSessionEndRi = async () => {
     if (!riTitle.trim() && !riContent.trim()) return;
 
-    if (engine) {
-      const { entry, redactionResult } = engine.studio.recordSessionEndMemory({
-        title: riTitle,
-        content: riContent,
-        authorGm: riAuthor,
-        tags: ['session-end', 'ri', 'obsidian', 'UntilNoKidInNeed'],
-      });
-      setMemoryEntries([...engine.studio.memoryEntries]);
-      setSelectedMemId(entry.id);
-      setTotalRedactionsCount(engine.studio.totalSecretsRedacted);
-      setLastRedactionBanner({
-        count: redactionResult.redactionsCount,
-        patterns: redactionResult.matchedPatterns,
-      });
-      // Replace input box with sanitized text so no raw secret remains in state
-      setRiTitle(redactSecretsWithXXXX(riTitle).sanitized);
-      setRiContent(redactionResult.sanitized);
-    }
+    const { entry, redactionResult } = studio.recordSessionEndMemory({
+      title: riTitle,
+      content: riContent,
+      authorGm: riAuthor,
+      tags: ['session-end', 'ri', 'obsidian'],
+    });
+    setMemoryEntries([...studio.memoryEntries]);
+    setSelectedMemId(entry.id);
+    setTotalRedactionsCount(studio.totalSecretsRedacted);
+    setLastRedactionBanner({
+      count: redactionResult.redactionsCount,
+      patterns: redactionResult.matchedPatterns,
+    });
+    // Replace input box with sanitized text so no raw secret remains in state
+    setRiTitle(redactSecretsWithXXXX(riTitle).sanitized);
+    setRiContent(redactionResult.sanitized);
 
     try {
       await fetch('/api/memory/store', {
@@ -188,11 +196,11 @@ export const SplitLandingAndScreensaver: React.FC<SplitLandingAndScreensaverProp
           title: riTitle,
           content: riContent,
           authorGm: riAuthor,
-          tags: ['session-end', 'ri', 'obsidian', 'UntilNoKidInNeed'],
+          tags: ['session-end', 'ri', 'obsidian'],
         }),
       });
     } catch {
-      // Local Tier-1 Obsidian Vault already persisted in engine.studio
+      // The note is already kept in this session's studio
     }
   };
 
@@ -250,7 +258,7 @@ export const SplitLandingAndScreensaver: React.FC<SplitLandingAndScreensaverProp
               </span>
               <span className="text-slate-600">·</span>
               <span className="text-xs font-mono text-rose-400 font-semibold">
-                #ForTheKids #UntilNoKidInNeed
+                #TeamClaudeForLife
               </span>
             </div>
             <div className="flex items-center gap-2 text-xs text-slate-400 font-mono truncate mt-0.5">
@@ -657,7 +665,7 @@ export const SplitLandingAndScreensaver: React.FC<SplitLandingAndScreensaverProp
               <div className="flex items-center gap-2">
                 <Database className="w-4 h-4 text-amber-400" />
                 <h2 className="text-sm font-bold tracking-wide text-slate-100 uppercase">
-                  Obsidian Session-End (RI) Memory Graph & System Soul
+                  Obsidian Session-End (RI) Memory Graph
                 </h2>
               </div>
               <p className="text-xs text-slate-400 mt-0.5">
@@ -687,16 +695,18 @@ export const SplitLandingAndScreensaver: React.FC<SplitLandingAndScreensaverProp
               >
                 Write Session RI + XXXX Guard
               </button>
-              <button
-                onClick={() => setRightTab('system-soul')}
-                className={`px-2.5 py-1 text-xs font-medium rounded transition cursor-pointer ${
-                  rightTab === 'system-soul'
-                    ? 'bg-amber-500/20 text-amber-200 border border-amber-500/40'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                GEMINI_SOUL.MD
-              </button>
+              {agentNotesShown && (
+                <button
+                  onClick={() => setRightTab('system-soul')}
+                  className={`px-2.5 py-1 text-xs font-medium rounded transition cursor-pointer ${
+                    rightTab === 'system-soul'
+                      ? 'bg-amber-500/20 text-amber-200 border border-amber-500/40'
+                      : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  GEMINI_SOUL.MD
+                </button>
+              )}
             </div>
           </div>
 
@@ -801,6 +811,17 @@ export const SplitLandingAndScreensaver: React.FC<SplitLandingAndScreensaverProp
 
               {/* Selected Obsidian Note Content (Redacted with XXXX) */}
               <div className="flex-1 min-h-0 overflow-y-auto p-5 space-y-4">
+                {!selectedMemoryEntry && (
+                  <div className="p-4 rounded bg-slate-900/80 border border-slate-800 flex items-center justify-between gap-3 flex-wrap">
+                    <p className="text-sm text-slate-200">No notes yet. Notes you write here will show in this graph.</p>
+                    <button
+                      onClick={() => setRightTab('session-ri-writer')}
+                      className="px-3 py-1.5 rounded bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-xs font-mono text-emerald-300 cursor-pointer"
+                    >
+                      + Write a note
+                    </button>
+                  </div>
+                )}
                 {selectedMemoryEntry && (
                   <div className="p-4 rounded bg-slate-900/80 border border-slate-800 space-y-2.5">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -972,7 +993,7 @@ export const SplitLandingAndScreensaver: React.FC<SplitLandingAndScreensaverProp
           )}
 
           {/* TAB 3: IMMUTABLE SYSTEM SOUL (GEMINI_SOUL.MD) */}
-          {rightTab === 'system-soul' && (
+          {agentNotesShown && rightTab === 'system-soul' && (
             <div className="flex-1 min-h-0 overflow-y-auto p-5 space-y-3">
               <div className="flex items-center justify-between gap-2 p-3 rounded bg-cyan-500/10 border border-cyan-500/30">
                 <div className="text-xs font-mono text-cyan-200">

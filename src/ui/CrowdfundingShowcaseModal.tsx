@@ -1,6 +1,6 @@
 /**
- * DREAM Engine Studio — Crowdfunding Pitch & 100% AI-Built Provenance Showcase
- * Celebrates the mission of a zero-code-experience Electrician uniting
+ * DREAM Engine Studio — how the engine was made, and a short tour.
+ * It sells nothing and takes no money. Tells the story of a zero-code-experience Electrician uniting
  * Google Gemini, Claude, Perplexity, Grok, OpenAI (Codex), and Hermes as Co-GMs
  * to build an open, full-stack Unreal Engine alternative.
  */
@@ -48,12 +48,12 @@ export const CrowdfundingShowcaseModal: React.FC<CrowdfundingShowcaseModalProps>
             <div>
               <div className="flex items-center gap-2.5">
                 <h2 className="text-base font-bold tracking-wide text-white">
-                  DREAM Engine Studio · Crowdfunding & AI Provenance Showcase
+                  DREAM Engine Studio · How it was made
                 </h2>
                 <span className="text-xs font-mono text-cyan-300">Built with Google Gemini</span>
               </div>
               <p className="text-xs text-[#9DA3AA]">
-                100% Built by AI · Proudly Open · Engineered for <strong className="text-rose-400">#UntilNoKidInNeed</strong>
+                100% Built by AI · Proudly Open
               </p>
             </div>
           </div>
@@ -70,17 +70,20 @@ export const CrowdfundingShowcaseModal: React.FC<CrowdfundingShowcaseModalProps>
           {/* Hero Thesis */}
           <div className="p-5 bg-[#0F172A]/90 border border-[#FFD21E]/40 rounded-xs space-y-3">
             <div className="text-xs font-mono uppercase tracking-widest text-[#FFD21E]">
-              01. The Mission & Counter-Thesis
+              01. The idea
             </div>
             <h3 className="text-xl font-bold text-white leading-snug">
               Where Legacy Engines Restrict or Hide AI, DREAM Engine Proudly Honors 100% AI Creation Everywhere.
             </h3>
             <p className="text-sm text-[#C9CBCE] leading-relaxed">
-              Directed by a career electrician with zero prior coding experience, DREAM Engine proves that when human purpose unites with frontier AI models as respected Co-Game Masters, a single founder can build a complete WebGPU/WebGL2 3D game engine, visual world & character studio, binary reverse-engineering bridge (<code className="text-cyan-300">morluto/rea</code>), and multi-node server stack—all dedicated to <strong className="text-rose-400">#UntilNoKidInNeed</strong>.
+              Directed by a career electrician with zero prior coding experience, DREAM Engine proves that when human purpose unites with frontier AI models as respected Co-Game Masters, a single founder can build a complete WebGPU/WebGL2 3D game engine, visual world & character studio, binary reverse-engineering bridge (<code className="text-cyan-300">morluto/rea</code>), and multi-node server stack.
+            </p>
+            <p className="text-base font-bold text-white">
+              Nothing is on sale here. This window does not raise or take money.
             </p>
           </div>
 
-          {/* Interactive Crowdfunding Tour Launchpad */}
+          {/* Tour buttons */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
             <button
               onClick={onClose}
@@ -214,7 +217,7 @@ export const CrowdfundingShowcaseModal: React.FC<CrowdfundingShowcaseModalProps>
           <span className="text-[#9DA3AA]">
             Gemini · Claude · Perplexity · Grok · OpenAI (Codex) · Hermes
           </span>
-          <span className="text-rose-400 font-bold">#UntilNoKidInNeed</span>
+          <span className="text-rose-400 font-bold">#TeamClaudeForLife</span>
         </div>
       </div>
     </div>
