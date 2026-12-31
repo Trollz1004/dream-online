@@ -2,6 +2,7 @@
 import hashlib, json, os, re, sys
 
 CLIPS = ['Idle_Loop', 'Walk_Loop', 'Jog_Fwd_Loop', 'Sprint_Loop', 'Roll', 'Spell_Simple_Shoot', 'Punch_Cross', 'Hit_Chest', 'Death01', 'Dance_Loop', 'Idle_Talking_Loop']
+MORE_CLIPS = ['Sword_Idle', 'Sword_Attack']  # a hero who fights with a blade asks for these in "clips"
 COLOURS = dict(coat='1d2a3a', leather='14161c', plate='59626c', cloth='1b1f27', suit='23272d', wood='6b4a2c', trim='d0a257', thread='d0a257', skin='f0d6c8', brows='20120d')
 KEEP = dict(trim=.40, leather=.48, cloth=.6, coat=.55, seam=.5, eyes=.35, skin=.6, plate=.55, hair=.75)
 LOOK = {'skin', 'hair', 'hair_colours', 'eyes', 'colours'}
@@ -27,7 +28,7 @@ def settings(name, S):
     if S.get('file') != f'dream-{name}.glb': sys.exit(f'"file" must be dream-{name}.glb, not {S.get("file")}')
     adult_settings(S.get('body', {}))
     look = S.get('look', {})
-    for what, used, known in (('look', look, LOOK), ('colour', look.get('colours', {}), COLOURS), ('keep', S.get('keep', {}), KEEP), ('clip', S.get('clips', []), CLIPS)):
+    for what, used, known in (('look', look, LOOK), ('colour', look.get('colours', {}), COLOURS), ('keep', S.get('keep', {}), KEEP), ('clip', S.get('clips', []), CLIPS + MORE_CLIPS)):
         wrong = sorted(set(used) - set(known))
         if wrong: sys.exit(f'unknown {what}: {", ".join(wrong)}. Known: {", ".join(sorted(known))}')
     for key, colour in look.get('colours', {}).items():

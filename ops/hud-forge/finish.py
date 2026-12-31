@@ -3,7 +3,7 @@ import sys
 import numpy as np
 from PIL import Image, ImageFilter
 SRC, OUT = sys.argv[1:3]
-ICONS = {'fang': (24, 58, 120), 'viper': (8, 84, 84), 'whirl': (14, 92, 48), 'lunge': (130, 74, 14), 'flame': (140, 40, 8), 'oath': (120, 22, 16), 'roll': (84, 70, 58)}
+ICONS = {'fang': (24, 58, 120), 'viper': (8, 84, 84), 'whirl': (14, 92, 48), 'lunge': (130, 74, 14), 'flame': (140, 40, 8), 'oath': (120, 22, 16), 'roll': (84, 70, 58), 'guard': (20, 62, 84), 'rise': (134, 62, 12), 'ram': (96, 44, 18)}
 
 def smoke(n, seed):
     rng = np.random.default_rng(seed); a = np.zeros((n, n))

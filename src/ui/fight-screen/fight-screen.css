@@ -31,7 +31,28 @@
 .fs-key { position: absolute; z-index: 1; left: 50%; bottom: -13px; transform: translateX(-50%); min-width: 30px; padding: 1px 7px 2px; border: 1px solid #8d6a3c; border-radius: 4px; background: linear-gradient(#2b221b, #0f0b09); color: #fff; font-size: 16px; font-weight: 800; line-height: 20px; text-shadow: none; }
 .is-night .fs-key { border-color: #5c8290; background: linear-gradient(#1d2a31, #090d10); }
 .fs-tip { position: absolute; z-index: 2; left: 50%; bottom: 84px; transform: translateX(-50%); padding: 6px 16px; border: 1px solid var(--coral); background: rgb(11 9 8 / 0.95); font-size: 22px; white-space: nowrap; visibility: hidden; pointer-events: none; }
-.fs-skill:hover .fs-tip, .fs-skill:focus-visible .fs-tip { visibility: visible; }
+.fs-skill:hover .fs-tip, .fs-skill:focus-visible .fs-tip, .fs-skill.is-special .fs-tip { visibility: visible; }
+
+.fs-skill.is-special::after { box-shadow: inset 0 0 0 2px var(--gold), 0 0 16px var(--gold); }
+.fs-skill.is-tired { filter: grayscale(1) brightness(0.5); }
+.fs-wait { position: absolute; inset: 0; background: conic-gradient(rgb(6 4 3 / 0.82) var(--left), transparent 0); }
+
+/* where the sword is aimed. The picture's middle sits a little above the window's, over the bar */
+.fs-aim { position: absolute; left: 50%; top: 42.5%; width: 26px; height: 26px; margin: -13px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2px rgb(0 0 0 / 0.55), inset 0 0 0 1px rgb(0 0 0 / 0.55); }
+.fs-aim::after { content: ''; position: absolute; inset: 8px; border-radius: 50%; background: var(--coral); box-shadow: 0 0 0 1px #000; }
+.fs-aim-hint { position: absolute; left: 50%; transform: translateX(-50%); padding: 4px 22px 6px; border: 1px solid var(--gold); background: rgb(11 9 8 / 0.9); font-size: 21px; white-space: nowrap; }
+.fs-aim-hint b { color: var(--gold); }
+
+/* the list of moves */
+.fs-moves { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgb(5 4 3 / 0.6); pointer-events: auto; }
+.fs-moves > .fs-panel { display: flex; flex-direction: column; width: min(1120px, 100%); max-height: 100%; }
+.fs-moves-head { display: flex; justify-content: space-between; align-items: center; padding: 0 8px 10px; font-size: 28px; }
+.fs-moves-head button { padding: 4px 14px; border: 1px solid var(--coral); font-size: 19px; cursor: pointer; }
+.fs-moves-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 6px 26px; overflow: auto; padding: 0 8px; }
+.fs-moves-list > div { display: grid; grid-template-columns: 178px 1fr; gap: 14px; align-items: center; padding: 6px 0; border-top: 1px solid rgb(255 220 160 / 0.22); font-size: 17px; line-height: 21px; }
+.fs-moves-list b { font-size: 19px; }
+.fs-moves-list em { margin-left: 10px; padding: 0 8px; border: 1px solid var(--coral); font: 700 16px/22px system-ui, sans-serif; color: #fff; }
+.fs-moves-list kbd { font: 800 17px/22px system-ui, sans-serif; color: #fff; }
 
 /* top: the one you fight */
 .fs-boss { position: absolute; left: 50%; width: 640px; height: 170px; margin-left: -320px; transform-origin: 50% 0; pointer-events: none; }
@@ -40,6 +61,9 @@
 .fs-boss-trough i { position: absolute; inset: 0; transform-origin: 0 50%; }
 .fs-boss-ghost { background: #ffd9a8; transition: transform 0.9s 0.25s ease-out; }
 .fs-boss-life { background: linear-gradient(rgb(255 210 170 / 0.55), transparent 35%, rgb(0 0 0 / 0.5)), linear-gradient(90deg, #4d0503, #a90f08 45%, #ff5a26); transition: transform 0.18s; }
+.fs-boss-stance { position: absolute; top: 121px; left: 130px; width: 380px; height: 10px; border: 1px solid #000; background: #0a0504; }
+.fs-boss-stance i { position: absolute; inset: 0; transform-origin: 50% 50%; background: linear-gradient(#fff3d0, #ffb347); transition: transform 0.12s; }
+.fs-boss-stance.is-full i { background: #fff; box-shadow: 0 0 14px #ffd27a; }
 .fs-boss-count { position: absolute; top: 94px; left: 0; right: 0; text-align: center; font-size: 17px; font-weight: 800; line-height: 23px; color: #fff; -webkit-text-stroke: 4px rgb(10 4 2 / 0.8); paint-order: stroke fill; }
 .fs-warning { position: absolute; left: 50%; transform: translateX(-50%); padding: 3px 26px 5px; border: 2px solid var(--coral); background: rgb(20 7 3 / 0.94); box-shadow: 0 0 26px rgb(255 90 40 / 0.6); color: #fff; font-size: 27px; font-weight: 800; white-space: nowrap; }
 

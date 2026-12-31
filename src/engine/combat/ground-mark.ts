@@ -10,7 +10,8 @@ export class GroundMarkView {
   private readonly uniforms = { uFill: { value: 0 }, uBlast: { value: 1 }, uTime: { value: 0 } };
   private readonly parts: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>[];
 
-  constructor(radius: number) {
+  /** `isClose`: the camera stands close behind the hero, so the fire stays low and burns only behind the fighters. */
+  constructor(radius: number, isClose = false) {
     const material = (vertexShader: string, fragmentShader: string) =>
       new THREE.ShaderMaterial({
         uniforms: this.uniforms,
@@ -47,7 +48,7 @@ export class GroundMarkView {
       )
     );
     disc.rotation.x = -Math.PI / 2;
-    const height = 3.4;
+    const height = isClose ? 1.5 : 3.4;
     const fire = new THREE.Mesh(
       new THREE.CylinderGeometry(radius * 1.02, radius * 0.86, height, 56, 1, true),
       material(
@@ -64,6 +65,7 @@ export class GroundMarkView {
         }`
       )
     );
+    if (isClose) fire.material.side = THREE.BackSide;
     fire.position.y = height / 2;
     this.parts = [disc, fire];
     this.root.add(disc, fire);
