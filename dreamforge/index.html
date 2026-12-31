@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/>
 <meta name="theme-color" content="#0a0a0a"/>
 <link rel="icon" type="image/svg+xml" href="./brand/favicon.svg"/>
-<title>Dreamforge — AI World Builder & Game Generator</title>
-<meta name="description" content="Build a living AI world with Dreamforge"/>
+<title>DreamForge: a studio for making worlds</title>
+<meta name="description" content="Describe a place, see it in 3D by day and by night, save it, and change it. Characters, people, stories and cut scenes are being built."/>
 <style>
 
 
@@ -71,7 +71,7 @@ main#hero{position:relative;min-height:155vh}
 .active-card .overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 0%,rgba(0,0,0,.78) 100%)}
 .active-card .card-label{position:absolute;left:16px;bottom:14px;right:16px;color:#ffffff}
 .active-card .card-title{font-size:20px;font-weight:800;margin:0 0 2px}
-.active-card .card-sub{font-size:13px;color:#d4d4d8;margin:0}
+.active-card .card-sub{font-size:13px;color:#d4d4d8;margin:0;padding-right:104px}
 .active-card .try-chip{position:absolute;right:14px;bottom:14px;background:#ffffff;color:#0b0e13;border:none;padding:7px 14px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:4px}
 .active-card .try-chip:hover{background:#e4e4e7}
 .car-arrow{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#ffffff;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;color:#3f3f46;transition:all .15s;flex:0 0 38px}
@@ -129,18 +129,7 @@ textarea::placeholder{color:#a1a1aa}
 .style-cell.selected{border-color:var(--accent);box-shadow:0 0 0 3px rgba(14,165,225,.25)}
 .style-cell.selected::after{content:"✓";position:absolute;top:6px;right:6px;background:var(--accent);color:#ffffff;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
 
-/* signin */
-.google-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#ffffff;border:1px solid var(--line);padding:12px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer}
-.google-btn:hover{background:#fafafa}
-.divider{text-align:center;color:var(--grey);font-size:12px;margin:16px 0;position:relative}
-.divider::before,.divider::after{content:"";position:absolute;top:50%;width:42%;height:1px;background:var(--line)}
-.divider::before{left:0}.divider::after{right:0}
 
-/* plans */
-.plan-row{display:flex;justify-content:space-between;align-items:center;padding:14px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
-.plan-row .p-name{font-weight:700;font-size:15px}
-.plan-row .p-price{color:var(--accent);font-weight:800}
-.plan-row .p-sub{color:var(--grey);font-size:12px}
 
 /* result */
 .result-inner{padding:18px;background:#111418;border-radius:14px;text-align:center;color:#ffffff}
@@ -197,9 +186,6 @@ body.dark .tool-btn:hover{background:#242a36}
 body.dark .dropdown{background:#11151c;border-color:#2a2f3a}
 body.dark .dropdown .dd-item:hover{background:#1a1f29}
 body.dark .skill-row:hover{background:#1a1f29}
-body.dark .google-btn{background:#161b24;border-color:#2a2f3a;color:#e6e8ec}
-body.dark .google-btn:hover{background:#1a1f29}
-body.dark .plan-row{border-color:#2a2f3a}
 body.dark .car-arrow{background:#161b24;border-color:#2a2f3a;color:#cbd2dd}
 body.dark .existing-lore{background:rgba(17,21,28,.85);border-color:#2a2f3a}
 body.dark .banner{background:#3d3a00;color:#e6e8ec}
@@ -210,24 +196,48 @@ body.dark .theme-toggle{background:#1a1f29}
 body.dark .admin-btn{color:#cbd2dd}
 .admin-badge{background:var(--accent);color:#ffffff;font-size:9px;padding:1px 5px;border-radius:6px;margin-left:2px}
 
+.mode-card .state{font-weight:700;font-size:14px;margin-top:10px}
+.mode-card .state.on{color:var(--ink)}
+.mode-card .state.on::before{content:'● ';color:#58d68d}
+
+/* ---- phones ---- */
+@media (max-width:760px){
+  header{height:auto;flex-wrap:wrap;gap:8px;padding:10px 14px}
+  header.scrolled{height:auto}
+  .nav-right{margin-left:auto}
+  nav{order:3;width:100%;justify-content:space-between}
+  nav .tab{padding:10px 8px}
+  .banner{flex-wrap:wrap;justify-content:center}
+  .banner .copy{flex:1 1 100%;font-size:15px}
+  main#hero{min-height:0}
+  #hero-inner{position:static;height:auto;padding:24px 14px;transform:none!important;opacity:1!important}
+  .hero-headline h1{font-size:36px;line-height:1.35}
+  .hero-headline .tag{font-size:26px}
+  .carousel{gap:8px}
+  .flank-card{display:none}
+  .active-card{flex:1 1 auto;min-width:0;height:230px}
+  .existing-lore{position:static;transform:none;margin:36px 0 0}
+  .dock{margin-top:16px}
+  .feature-section{padding:50px 14px 30px;min-height:0}
+  .style-grid{grid-template-columns:repeat(2,1fr)}
+}
 </style>
 </head>
 <body>
 <div id="app">
 
-  <div class="banner" id="banner" style="background:#0f172a;color:#f8fafc;border-bottom:1px solid #334155;">
-    <span>⚔️</span>
-    <span class="copy"><strong>DREAMFORGE × DREAM ENGINE (:9180)</strong> — 100% Free For Every Kid · 7 World-Builder Modes · 43 Art Styles · Sculpted BDO/Rohan 3D Action-MMORPG (Built with Google Gemini)</span>
-    <button class="plans-btn" style="background:#10b981;color:#052e16;border-color:#10b981;font-weight:700;" onclick="location.href='/'">▶ Play Live 3D World</button>
-    <button class="x" style="color:#94a3b8;" onclick="dismissBanner()">×</button>
+  <div class="banner" id="banner" style="background:#0a0b0d;color:#f4f1ea;border-bottom:1px solid #3a3f45;">
+    <span class="copy"><strong>DreamForge is still being built.</strong> Places works today, for the owner. The rest says so when you open it.</span>
+    <button class="plans-btn" style="background:#ffd21e;color:#0a0b0d;border-color:#ffd21e;font-weight:700;" onclick="location.href='/'">See DREAM Online</button>
+    <button class="x" style="color:#c9cbce;" onclick="dismissBanner()" aria-label="Close">×</button>
   </div>
 
   <header>
     <div class="logo" onclick="location.href='/'"><span class="mark">⚒️</span> DREAMFORGE</div>
     <nav>
       <button class="tab active" data-tab="home" onclick="switchTab(this)">🏠 Home</button>
-      <button class="tab" data-tab="showcase" onclick="switchTab(this)">🎨 Showcase</button>
-      <button class="tab" data-tab="hub" onclick="switchTab(this)">🌐 World Hub</button>
+      <button class="tab" data-tab="showcase" onclick="switchTab(this)">🎨 Examples</button>
+      <button class="tab" data-tab="hub" onclick="switchTab(this)">🌐 Shared worlds</button>
     </nav>
     <div class="nav-right">
       <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Toggle dark mode" aria-label="Toggle dark mode">🌙</button>
@@ -238,26 +248,26 @@ body.dark .admin-btn{color:#cbd2dd}
 
   <main id="hero">
     <div id="hero-inner">
-    <div class="hero-headline"><h1>Start with <span class="tag" id="mode-tag"><span class="gem">✦</span> <span id="mode-tag-text">World Seed</span></span></h1></div>
-    <p class="subheadline" id="subheadline">One sentence in, one world out.</p>
+    <div class="hero-headline"><h1>Let’s make <span class="tag" id="mode-tag"><span class="gem">✦</span> <span id="mode-tag-text">Places</span></span></h1></div>
+    <p class="subheadline" id="subheadline">Describe it. Then walk your eyes around it.</p>
 
     <div class="carousel" id="carousel"></div>
 
-    <a class="existing-lore" onclick="importLore()">Existing lore? <span>↗</span></a>
+    <a class="existing-lore" onclick="importLore()">Have notes? <span>↗</span></a>
     <input type="file" id="lore-file" accept=".txt,.md,.json,.png,.jpg,.jpeg,.webp,.pdf" style="display:none">
 
     <div class="dock">
       <div class="input-tags">
-        <button class="new-world-btn" id="new-world-btn" onclick="toggleDropdown()">+ New world <span>▾</span></button>
-        <span class="chip" id="mode-chip"><span id="chip-text">World Seed</span> <button class="chip-x" onclick="clearMode()">×</button></span>
+        <button class="new-world-btn" id="new-world-btn" onclick="toggleDropdown()">+ Make <span>▾</span></button>
+        <span class="chip" id="mode-chip"><span id="chip-text">Places</span> <button class="chip-x" onclick="clearMode()">×</button></span>
         <span class="chip" id="style-chip" style="display:none"><span id="chip-style-text">Style</span> <button class="chip-x" onclick="clearStyle()">×</button></span>
       </div>
       <div class="input-box">
-        <textarea id="world-input" placeholder="input your world idea, or upload your world files" rows="2"></textarea>
+        <textarea id="world-input" placeholder="Describe what you want to make" rows="2"></textarea>
         <div class="input-footer">
           <div class="input-footer-left">
-            <button class="tool-btn" id="skills-btn" onclick="openOverlay('skills-modal')">✨ Skills</button>
-            <button class="tool-btn tool-icon" id="style-btn" onclick="openOverlay('style-modal')" title="Visual style">🎨</button>
+            <button class="tool-btn" id="skills-btn" onclick="openOverlay('skills-modal')">✨ Focus</button>
+            <button class="tool-btn tool-icon" id="style-btn" onclick="openOverlay('style-modal')" title="Look">🎨</button>
             <button class="tool-btn tool-icon" id="refresh-btn" onclick="randomIdea()" title="Surprise me">🎲</button>
           </div>
           <button class="send-btn" id="send-btn" onclick="generate()">↑</button>
@@ -269,19 +279,19 @@ body.dark .admin-btn{color:#cbd2dd}
 
   <!-- Feature section: the 7 modes -->
   <section class="feature-section reveal" id="modes-section">
-    <h2>Seven ways to build a world</h2>
-    <p class="lead">Pick a starting point — every one unfolds into something of your own.</p>
+    <h2>What a world is made of</h2>
+    <p class="lead">Places works today, for the owner. The others are on the workbench.</p>
     <div class="modes-grid" id="modes-grid"></div>
   </section>
 
   <!-- CTA section -->
   <section class="cta-section reveal">
-    <h2>Build your first world</h2>
-    <p class="lead">One line in, a whole world out. Start free.</p>
-    <button class="signin-btn" style="font-size:16px;padding:12px 24px" onclick="document.getElementById('hero').scrollIntoView({behavior:'smooth'})">⬆ Back to the studio</button>
+    <h2>Begin with one place</h2>
+    <p class="lead">Somewhere you would like to stand. Save it, open it again, and change it.</p>
+    <button class="signin-btn" style="font-size:16px;padding:12px 24px" onclick="document.getElementById('hero').scrollIntoView({behavior:'smooth'})">⬆ Back to the top</button>
   </section>
 
-  <footer>Dreamforge — AI World Builder &amp; Game Generator · Built with Gemini · &copy; 2026</footer>
+  <footer>DreamForge, a studio for making worlds · &copy; 2026</footer>
 </div>
 
 <!-- New world dropdown -->
@@ -291,8 +301,8 @@ body.dark .admin-btn{color:#cbd2dd}
 <div class="overlay" id="skills-modal">
   <div class="modal">
     <button class="modal-close" onclick="closeOverlay('skills-modal')">×</button>
-    <h3>Choose your Skills</h3>
-    <p class="m-sub">Attach capabilities that shape how your world is built.</p>
+    <h3>What matters most here?</h3>
+    <p class="m-sub">Tick what you care about. The builder does not read these yet.</p>
     <div class="skill-list" id="skill-list"></div>
     <div style="margin-top:16px;text-align:right">
       <button class="send-btn" style="width:auto;border-radius:10px;padding:10px 18px" onclick="closeOverlay('skills-modal')">Done</button>
@@ -304,8 +314,8 @@ body.dark .admin-btn{color:#cbd2dd}
 <div class="overlay" id="style-modal">
   <div class="modal" style="width:620px">
     <button class="modal-close" onclick="closeOverlay('style-modal')">×</button>
-    <h3>Visual Style</h3>
-    <p class="m-sub">Pick how your world looks.</p>
+    <h3>How should it look?</h3>
+    <p class="m-sub">Pick a look to aim for. The builder does not read this yet.</p>
     <div class="style-grid" id="style-grid"></div>
   </div>
 </div>
@@ -314,27 +324,9 @@ body.dark .admin-btn{color:#cbd2dd}
 <div class="overlay" id="signin-modal">
   <div class="modal" style="width:400px">
     <button class="modal-close" onclick="closeOverlay('signin-modal')">×</button>
-    <h3>Sign in to Dreamforge</h3>
-    <p class="m-sub">Continue to build and remix worlds.</p>
-    <button class="google-btn" onclick="googleSignIn()">Continue with Google</button>
-    <div class="divider">or</div>
-    <div style="display:flex;flex-direction:column;gap:10px">
-      <input placeholder="Email address" style="padding:12px;border:1px solid var(--line);border-radius:10px;font-size:14px">
-      <button class="signin-btn" style="justify-content:center" onclick="emailSignIn()">Continue with email</button>
-    </div>
-  </div>
-</div>
-
-<!-- Plans modal -->
-<div class="overlay" id="plans-modal">
-  <div class="modal" style="width:460px">
-    <button class="modal-close" onclick="closeOverlay('plans-modal')">×</button>
-    <h3>Choose your plan</h3>
-    <p class="m-sub">Every plan starts with a 3-day trial.</p>
-    <div class="plan-row"><div><div class="p-name">Free</div><div class="p-sub">3 worlds, basic styles</div></div><div class="p-price">$0</div></div>
-    <div class="plan-row" style="border-color:var(--accent);box-shadow:0 0 0 3px rgba(14,165,225,.12)"><div><div class="p-name">Plus</div><div class="p-sub">Unlimited worlds · all styles</div></div><div class="p-price">$5<span style="font-size:12px;color:var(--grey)">/mo</span></div></div>
-    <div class="plan-row"><div><div class="p-name">Pro</div><div class="p-sub">4K exports · priority queue</div></div><div class="p-price">$20<span style="font-size:12px;color:var(--grey)">/mo</span></div></div>
-    <div style="text-align:center;color:var(--grey);font-size:12px;margin-top:10px">50% off yearly · cancel anytime</div>
+    <h3>Accounts are not hooked up yet</h3>
+    <p class="m-sub" style="font-size:16px">There is nothing to sign up for today. Only the owner can sign in, with Admin.</p>
+    <button class="signin-btn" style="justify-content:center;width:100%" onclick="closeOverlay('signin-modal')">OK</button>
   </div>
 </div>
 
@@ -355,7 +347,7 @@ body.dark .admin-btn{color:#cbd2dd}
   <div class="modal" style="width:380px">
     <button class="modal-close" onclick="closeOverlay('admin-modal')">×</button>
     <h3>Admin login</h3>
-    <p class="m-sub">Dreamforge control panel.</p>
+    <p class="m-sub">For the owner of this DreamForge.</p>
     <div style="display:flex;flex-direction:column;gap:10px">
       <input id="admin-user" placeholder="Username" autocomplete="username" style="padding:12px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:var(--bg);color:var(--ink)">
       <input id="admin-pass" type="password" onkeydown="if(event.key==='Enter')adminLogin()" placeholder="Password" autocomplete="current-password" style="padding:12px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:var(--bg);color:var(--ink)">
@@ -369,7 +361,7 @@ body.dark .admin-btn{color:#cbd2dd}
 <div class="overlay" id="admin-panel">
   <div class="modal" style="width:420px">
     <button class="modal-close" onclick="closeOverlay('admin-panel')">×</button>
-    <h3>⚙️ Admin — Dreamforge</h3>
+    <h3>⚙️ Admin</h3>
     <p class="m-sub">Administrator controls.</p>
     <div class="skill-list">
       <a class="dd-item" href="./place.html"><strong>🗺️ Build a place with Claude</strong></a>
@@ -385,42 +377,44 @@ body.dark .admin-btn{color:#cbd2dd}
 
 <script>
 /* ===== Data ===== */
+/* The ids are older inner names that other code uses. Visitors only ever see the labels. */
 const MODES = [
-  { id: 'world-seed', label: 'World Seed', emoji: '🌱', sub: 'One sentence in, one world out.', cardline: 'Write one line of setting and get a whole world back', placeholder: 'A single heirloom changes hands across a divided pantheon…' },
-  { id: 'ip-jump', label: 'IP Jump', emoji: '🚪', sub: 'Step into a world you love.', cardline: 'Jump into a story you already know', placeholder: 'Drop into a familiar world and see what happens next.' },
-  { id: 'world-map', label: 'World Map', emoji: '🗺️', sub: 'Draw a line, the land appears.', cardline: 'Sketch borders and watch nations rise', placeholder: 'Name a realm. Its mountains, rivers and cities take shape.' },
-  { id: 'pov-video', label: 'POV Video', emoji: '🎬', sub: 'Shoot one shot, the rest tags along.', cardline: 'Shoot one shot, the rest tags along', placeholder: 'Everyone at magic school wakes up as a cat. What happens next?' },
-  { id: 'roleplay', label: 'Roleplay', emoji: '🎭', sub: 'One character. One conversation.', cardline: 'Step into a character and start talking', placeholder: 'Two strangers on a train start talking about a book. A quiet friendship begins.' },
-  { id: 'pixel-room', label: 'Pixel Room', emoji: '🧱', sub: 'Build a room, brick by brick.', cardline: 'Build a room you can walk through', placeholder: 'Build the coziest room you can imagine and make it a home.' },
-  { id: 'scroll-world', label: 'Scroll World', emoji: '📜', sub: 'One scene, endlessly scrolling.', cardline: 'One scene, scrolling on forever', placeholder: 'A hallway that goes on forever. What waits at the far end?' },
+  { id: 'world-seed', label: 'Places', emoji: '🏘️', ready: true, sub: 'Describe it. Then walk your eyes around it.', cardline: 'Towns, ruins and harbours, by day and by night', placeholder: 'A mill town on a river that only floods at night' },
+  { id: 'ip-jump', label: 'Characters', emoji: '🧍', sub: 'Who they are, before what they do.', cardline: 'A face, a past, and something they want', placeholder: 'A bridge keeper who has never once crossed the bridge' },
+  { id: 'roleplay', label: 'People', emoji: '💬', sub: 'The ones who live there when you are not looking.', cardline: 'Give them a job, a secret and a voice', placeholder: 'The baker knows who broke the bell, and hopes you will not ask' },
+  { id: 'scroll-world', label: 'Stories', emoji: '📖', sub: 'Scenes, joined by choices.', cardline: 'Write it, play it, find every ending', placeholder: 'A letter arrives for someone who left forty years ago' },
+  { id: 'pov-video', label: 'Cut Scenes', emoji: '🎬', sub: 'Give a moment its camera.', cardline: 'Shots, movement and captions on a timeline', placeholder: 'She opens the gate, and the whole harbour is empty' },
+  { id: 'world-map', label: 'Regions', emoji: '🗺️', sub: 'Join your places into one land.', cardline: 'Roads, rivers and borders between them', placeholder: 'Two valleys share one bridge, and neither trusts the other' },
+  { id: 'pixel-room', label: 'Rooms', emoji: '🚪', sub: 'Step inside and shut the door.', cardline: 'Kitchens, workshops and hiding places', placeholder: 'A clock mender’s back room, where one clock runs backwards' },
 ];
 
 /* Line drawings made for this page */
 const ART = {
-  'world-seed': '<path d="M8 50h48"/><path d="M32 50V28"/><path class="hot" d="M32 32c0-10 7-16 17-16 0 10-7 16-17 16z"/><path class="hot" d="M32 38c0-8-6-13-15-13 0 8 6 13 15 13z"/>',
-  'ip-jump': '<path d="M14 54V14h26v40"/><path d="M8 54h48"/><path d="M40 14l10 6v34"/><path class="hot" d="M20 34h14m-5-5l5 5-5 5"/>',
+  'world-seed': '<path d="M6 54h52"/><path d="M12 54V34l11-9 11 9v20"/><path d="M42 54V14h12v40"/><path d="M40 14h16"/><path class="hot" d="M19 54V43h8v11M48 22v6"/>',
+  'ip-jump': '<circle cx="32" cy="18" r="9"/><path d="M12 56c0-13 8-21 20-21s20 8 20 21"/><path class="hot" d="M26 45l6 6 6-6"/>',
   'world-map': '<path d="M8 16l16-6 16 6 16-6v38l-16 6-16-6-16 6z"/><path d="M24 10v38M40 16v38"/><path class="hot" d="M13 38l7-8 10 6 8-12 12 4" stroke-dasharray="3 4"/>',
   'pov-video': '<rect x="8" y="18" width="34" height="28" rx="4"/><path d="M42 28l14-8v24l-14-8z"/><path class="hot" d="M20 26l11 6-11 6z"/>',
   'roleplay': '<path d="M8 12h32v20H22l-8 8v-8H8z"/><path class="hot" d="M46 24h10v20h-6v8l-8-8H28v-6"/>',
   'pixel-room': '<path d="M32 8l24 13v24L32 58 8 45V21z"/><path d="M8 21l24 13 24-13M32 34v24"/><path class="hot" d="M40 45v-9l8-4v9z"/>',
-  'scroll-world': '<path d="M6 20h52M6 46h52"/><path d="M12 46V32h8v14M26 46V26h10v20M42 46V34h8v12"/><path class="hot" d="M22 55h20m-5-4l5 4-5 4"/>',
+  'scroll-world': '<rect x="6" y="25" width="14" height="14" rx="3"/><rect x="42" y="8" width="16" height="14" rx="3"/><path d="M20 32h8c6 0 4-17 14-17"/><path class="hot" d="M28 32c6 0 4 17 14 17"/><rect class="hot" x="42" y="42" width="16" height="14" rx="3"/>',
 };
 const art = (m) => `<div class="mode-art"><svg viewBox="0 0 64 64" role="img" aria-label="${m.label}">${ART[m.id]}</svg></div>`;
 
+/* name is the inner name; label is what people read */
 const ALL_SKILLS = [
-  { emoji:'🗺️', name:'Map & Geography', desc:'Terrain, nations, borders, routes.' },
-  { emoji:'👤', name:'Character Creation', desc:'Names, backstories, reasons to care.' },
-  { emoji:'💬', name:'Dialogue Engine', desc:'Distinct, natural voices per character.' },
-  { emoji:'⚔️', name:'Combat System', desc:'Balanced action with real stakes.' },
-  { emoji:'🪄', name:'Magic System', desc:'Rules that keep the fantastic believable.' },
-  { emoji:'🏛️', name:'Factions & Politics', desc:'Alliances, power, and betrayals.' },
-  { emoji:'📜', name:'Lore & History', desc:'The past that shapes the present.' },
-  { emoji:'🌦️', name:'Weather & Ecology', desc:'Living climates and ecosystems.' },
-  { emoji:'🎵', name:'Music & Ambience', desc:'Sound that sets the mood.' },
-  { emoji:'🎥', name:'Camera & Cinematics', desc:'Shots, angles, and pacing for video.' },
-  { emoji:'🪙', name:'Economy & Trade', desc:'Currencies, markets, resources.' },
-  { emoji:'💡', name:'Lighting & Atmosphere', desc:'Mood through light and shadow.' },
-  { emoji:'⚡', name:'Procedural Events', desc:'Emergent moments that surprise.' },
+  { emoji:'⛰️', name:'Map & Geography', label:'Land and roads', desc:'Hills, water, paths, and what lies between.' },
+  { emoji:'🧍', name:'Character Creation', label:'Who they are', desc:'A name, a past, and something they want.' },
+  { emoji:'💬', name:'Dialogue Engine', label:'How they talk', desc:'A voice you would know with your eyes shut.' },
+  { emoji:'🛡️', name:'Combat System', label:'Fights', desc:'What a fight costs, and who can win it.' },
+  { emoji:'🕯️', name:'Magic System', label:'Strange rules', desc:'What is possible here, and the price of it.' },
+  { emoji:'🤝', name:'Factions & Politics', label:'Sides and grudges', desc:'Who stands together, and who never will.' },
+  { emoji:'📜', name:'Lore & History', label:'What came before', desc:'Old events people still argue about.' },
+  { emoji:'🌦️', name:'Weather & Ecology', label:'Weather and wildlife', desc:'Seasons, storms, and what grows.' },
+  { emoji:'🔔', name:'Music & Ambience', label:'Sound', desc:'What you hear before you see it.' },
+  { emoji:'🎥', name:'Camera & Cinematics', label:'Camera', desc:'Where we look from, and when it moves.' },
+  { emoji:'🧺', name:'Economy & Trade', label:'Work and trade', desc:'What people make, sell, and run short of.' },
+  { emoji:'💡', name:'Lighting & Atmosphere', label:'Light', desc:'Time of day, lamps, and shadow.' },
+  { emoji:'🎲', name:'Procedural Events', label:'Surprises', desc:'Things that happen when nobody planned them.' },
 ];
 
 const MODE_SKILLS = {
@@ -433,22 +427,55 @@ const MODE_SKILLS = {
   'scroll-world': ['Weather & Ecology','Music & Ambience','Camera & Cinematics','Procedural Events'],
 };
 
-const STYLES = [
-  'aged-paper-painting','american-comics','animation-sketch','anime-cel-painted-key-art',
-  'bold-line-comic','broad-brush-painting','cel-shaded-3d-game','cel-shading',
-  'clean-black-and-white-manga','clean-line-anime','commercial-game-painterly','crayon-watercolor',
-  'east-asian-grace-3d-animation','east-asian-style-acg','flat-webtoon','grainy-print',
-  'graphic-color-block','high-contrast-manga-ink','high-contrast-neon','idol-semi-3d-painterly',
-  'ink-gesture-wash','journal-doodle','line-scribble','marker-style',
-  'minimal-geometric-graphic','monochrome-ink-wash','pixel-art','realistic-3d-render',
-  'retro-halftone-comic','rough-ink-print','semi-realistic-painterly','soft-edge-pastel-airbrush',
-  'soft-flat-color','soft-polished-webtoon','soft-tone-brushwork','stop-motion-animation',
-  'structure-flat-cel','stuffed-plush-rendering','stylized-semi-real-3d-game','tenebrist-painterly',
-  'three-color-cutout-graphic','toy-figure-rendering','watercolor-sketch',
-];
+/* inner name: what people read */
+const STYLE_LABELS = {
+  'aged-paper-painting': 'Old map paper',
+  'american-comics': 'Bold page panels',
+  'animation-sketch': 'Pencil test',
+  'anime-cel-painted-key-art': 'Painted hero poster',
+  'bold-line-comic': 'Thick outline',
+  'broad-brush-painting': 'Wide brush',
+  'cel-shaded-3d-game': 'Toy-shop 3D',
+  'cel-shading': 'Flat shadows',
+  'clean-black-and-white-manga': 'Black ink pages',
+  'clean-line-anime': 'Clean outline',
+  'commercial-game-painterly': 'Game box cover',
+  'crayon-watercolor': 'Crayon and wash',
+  'east-asian-grace-3d-animation': 'Silk and lantern 3D',
+  'east-asian-style-acg': 'Ink and jade',
+  'flat-webtoon': 'Phone comic',
+  'grainy-print': 'Rough print',
+  'graphic-color-block': 'Big colour blocks',
+  'high-contrast-manga-ink': 'Hard black ink',
+  'high-contrast-neon': 'Night signs',
+  'idol-semi-3d-painterly': 'Soft portrait',
+  'ink-gesture-wash': 'Quick ink wash',
+  'journal-doodle': 'Notebook doodle',
+  'line-scribble': 'One loose line',
+  'marker-style': 'Felt pen',
+  'minimal-geometric-graphic': 'Few plain shapes',
+  'monochrome-ink-wash': 'Grey ink',
+  'pixel-art': 'Chunky pixels',
+  'realistic-3d-render': 'Like a photo',
+  'retro-halftone-comic': 'Old newsprint dots',
+  'rough-ink-print': 'Woodcut',
+  'semi-realistic-painterly': 'Oil portrait',
+  'soft-edge-pastel-airbrush': 'Chalk and mist',
+  'soft-flat-color': 'Soft flat colour',
+  'soft-polished-webtoon': 'Glossy comic',
+  'soft-tone-brushwork': 'Gentle brush',
+  'stop-motion-animation': 'Clay and wire',
+  'structure-flat-cel': 'Drawn like a plan',
+  'stuffed-plush-rendering': 'Stitched toys',
+  'stylized-semi-real-3d-game': 'Storybook 3D',
+  'tenebrist-painterly': 'One candle',
+  'three-color-cutout-graphic': 'Cut paper, three colours',
+  'toy-figure-rendering': 'Shelf figure',
+  'watercolor-sketch': 'Watercolour and pencil',
+};
+const STYLES = Object.keys(STYLE_LABELS);
 
-let currentMode = 1; // roleplay is index 1? no — start on world-seed (index 0)
-currentMode = 0;
+let currentMode = 0;
 let selectedSkills = new Set();
 function resetSkillsForMode(){ selectedSkills = new Set((MODE_SKILLS[MODES[currentMode].id] || [])); }
 let selectedStyle = null;
@@ -480,7 +507,7 @@ function renderCarousel(){
 }
 function nudge(d){ goTo(wrap(currentMode + d)); }
 function goTo(i){ currentMode = i; resetSkillsForMode(); renderCarousel(); }
-function tryMode(){ toast('Selected: ' + MODES[currentMode].label + ' — type below to begin'); document.getElementById('world-input').focus(); }
+function tryMode(){ toast('Selected: ' + MODES[currentMode].label + '. Describe it below.'); document.getElementById('world-input').focus(); }
 
 /* sync headline + chip */
 function syncMode(){
@@ -488,10 +515,11 @@ function syncMode(){
   document.getElementById('mode-tag-text').textContent = m.label;
   document.getElementById('subheadline').textContent = m.sub;
   document.getElementById('chip-text').textContent = m.label;
+  document.getElementById('world-input').placeholder = m.placeholder;
 }
 function clearMode(){
   document.getElementById('mode-chip').style.display = 'none';
-  toast('Mode cleared');
+  toast('Cleared');
 }
 
 /* ===== Dropdown ===== */
@@ -501,7 +529,7 @@ function toggleDropdown(){
   // build fresh
   d.innerHTML = MODES.map((m,i)=>`
     <div class="dd-item" onclick="goTo(${i});hideDropdown()"><span class="dd-emoji">${m.emoji}</span> ${m.label}</div>
-  `).join('') + `<div class="dd-item" onclick="newBlankWorld()"><span class="dd-emoji">✨</span> Blank world</div>`;
+  `).join('') + `<div class="dd-item" onclick="newBlankWorld()"><span class="dd-emoji">✨</span> Empty page</div>`;
   const btn = document.getElementById('new-world-btn');
   const r = btn.getBoundingClientRect();
   d.style.left = r.left + 'px';
@@ -509,7 +537,7 @@ function toggleDropdown(){
   d.classList.add('show');
 }
 function hideDropdown(){ document.getElementById('new-world-dropdown').classList.remove('show'); }
-function newBlankWorld(){ clearMode(); hideDropdown(); document.getElementById('world-input').value=''; toast('Blank world started — describe it below'); document.getElementById('world-input').focus(); }
+function newBlankWorld(){ clearMode(); hideDropdown(); document.getElementById('world-input').value=''; toast('Empty page. Describe anything.'); document.getElementById('world-input').focus(); }
 
 /* ===== Skills ===== */
 function isAdmin(){ return adminOn; }
@@ -521,10 +549,10 @@ function renderSkills(){
   const list = visible.length ? visible : ALL_SKILLS;
   const limited = !isAdmin();
   document.getElementById('skill-list').innerHTML = list.map(s=>`
-    <label class="skill-row"><input type="checkbox" ${selectedSkills.has(s.name)?'checked':''} onchange="toggleSkill('${s.name}',this.checked)"> <span class="skill-emoji">${s.emoji}</span> <span><strong>${s.name}</strong><small style="display:block;color:var(--grey);font-size:11px;font-weight:400">${s.desc}</small></span></label>
+    <label class="skill-row"><input type="checkbox" ${selectedSkills.has(s.name)?'checked':''} onchange="toggleSkill('${s.name}',this.checked)"> <span class="skill-emoji">${s.emoji}</span> <span><strong>${s.label}</strong><small style="display:block;color:var(--grey);font-size:11px;font-weight:400">${s.desc}</small></span></label>
   `).join('') + (limited
-    ? `<div style="margin-top:10px;padding:9px 12px;border-radius:8px;background:var(--accent-soft);color:var(--grey);font-size:11px">🔒 ${defaults.length} skills for ${MODES[currentMode].label}. The full ${ALL_SKILLS.length} unlock on a paid plan.</div>`
-    : `<div style="margin-top:10px;padding:9px 12px;border-radius:8px;background:rgba(234,179,8,.12);color:var(--gold);font-size:11px;font-weight:600">✨ Admin — all ${ALL_SKILLS.length} skills unlocked, no limits.</div>`);
+    ? `<div style="margin-top:10px;padding:9px 12px;border-radius:8px;background:var(--accent-soft);color:var(--grey);font-size:14px">These ${defaults.length} suit ${MODES[currentMode].label}.</div>`
+    : `<div style="margin-top:10px;padding:9px 12px;border-radius:8px;background:var(--accent-soft);color:var(--grey);font-size:14px">Admin: all ${ALL_SKILLS.length} shown.</div>`);
 }
 function toggleSkill(name,on){ on ? selectedSkills.add(name) : selectedSkills.delete(name); }
 
@@ -532,7 +560,7 @@ function toggleSkill(name,on){ on ? selectedSkills.add(name) : selectedSkills.de
 function renderStyles(){
   document.getElementById('style-grid').innerHTML = STYLES.map(s => `
     <div class="style-cell ${selectedStyle===s?'selected':''}" onclick="pickStyle('${s}')">
-      <div class="s-name">${s.replace(/-/g,' ')}</div>
+      <div class="s-name">${STYLE_LABELS[s]}</div>
     </div>`).join('');
 }
 function pickStyle(s){
@@ -540,9 +568,9 @@ function pickStyle(s){
   renderStyles();
   const chip = document.getElementById('style-chip');
   chip.style.display = 'inline-flex';
-  document.getElementById('chip-style-text').textContent = '🎨 ' + s.replace(/-/g,' ');
+  document.getElementById('chip-style-text').textContent = '🎨 ' + STYLE_LABELS[s];
   closeOverlay('style-modal');
-  toast('Style: ' + s.replace(/-/g,' '));
+  toast('Look: ' + STYLE_LABELS[s]);
 }
 function clearStyle(){ selectedStyle=null; document.getElementById('style-chip').style.display='none'; }
 
@@ -559,21 +587,21 @@ function generate(){
   }
   /* Say plainly what this can and can't do yet. The idea stays in the box. */
   const seed = m.id === 'world-seed';
-  document.getElementById('result-title').textContent = seed ? 'Sign in to build this' : `${m.label} is not hooked up yet`;
-  document.getElementById('result-sub').textContent = seed ? 'World Seed builds a real place you can save and open again.' : 'World Seed is the one that builds for real today.';
+  document.getElementById('result-title').textContent = seed ? 'Sign in to build this' : `${m.label}: not hooked up yet`;
+  document.getElementById('result-sub').textContent = seed ? 'Places builds something real that you can save and open again.' : 'Places is the one that builds for real today.';
   document.getElementById('result-body').innerHTML = `${art(m)}
       <div id="result-text" style="font-size:16px;color:#f4f1ea"></div>
       <div style="display:flex;gap:8px;justify-content:center;margin-top:14px">
-        <button class="signin-btn" style="background:#ffd21e;color:#0a0b0d" onclick="closeOverlay('result-modal');${seed ? 'adminAction()' : 'goTo(0)'}">${seed ? 'Sign in as admin' : 'Go to World Seed'}</button>
+        <button class="signin-btn" style="background:#ffd21e;color:#0a0b0d" onclick="closeOverlay('result-modal');${seed ? 'adminAction()' : 'goTo(0)'}">${seed ? 'Sign in as admin' : 'Go to Places'}</button>
         <button class="signin-btn" style="background:#3f3f46" onclick="closeOverlay('result-modal')">Keep editing</button>
       </div>`;
   document.getElementById('result-text').textContent = text ? `Your idea is kept: “${text}”` : 'Type an idea in the box first.';
   openOverlay('result-modal');
 }
 function randomIdea(){
-  const ideas = ['A city where memories are traded as currency.','The last dragon has a day job at a coffee shop.','Two stars fall in love across a billion light years.','A library that contains every book never written.'];
+  const ideas = ['A market town built along one very long wall.','A harbour where every boat is painted by somebody’s grandmother.','A quarry village that keeps its lamps lit all day.','An orchard on a hill, with one house nobody will buy.','A ferry landing where the road simply stops.'];
   document.getElementById('world-input').value = ideas[Math.floor(Math.random()*ideas.length)];
-  toast('Idea dropped in — hit the arrow to build it');
+  toast('Here is one. Press the arrow to build it.');
 }
 
 /* ===== Side actions ===== */
@@ -581,15 +609,13 @@ function dismissBanner(){ document.getElementById('banner').classList.add('colla
 function switchTab(el){
   document.querySelectorAll('nav .tab').forEach(t=>t.classList.remove('active'));
   el.classList.add('active');
-  toast(el.dataset.tab === 'home' ? 'You are home' : 'Navigating to ' + el.dataset.tab + '…');
+  if(el.dataset.tab !== 'home') toast(el.textContent.trim().replace(/^\S+\s*/, '') + ': not hooked up yet');
 }
 function importLore(){ document.getElementById('lore-file').click(); }
 document.getElementById('lore-file').addEventListener('change', e=>{
   const f = e.target.files[0];
-  if(f){ toast('Loaded lore: ' + f.name + ' (' + (f.size/1024).toFixed(1) + ' KB)'); }
+  if(f){ toast('Reading files is not hooked up yet. Paste your notes in the box instead.'); }
 });
-function googleSignIn(){ toast('Redirecting to Google sign-in…'); }
-function emailSignIn(){ closeOverlay('signin-modal'); toast('Check your inbox for a magic link'); }
 
 /* ===== Overlays ===== */
 function openOverlay(id){
@@ -705,7 +731,7 @@ function renderModesGrid(){
   g.innerHTML = MODES.map((m,i)=>`
     <div class="mode-card reveal" onclick="goTo(${i});document.getElementById('hero').scrollIntoView({behavior:'smooth'})">
       ${art(m)}
-      <div class="mode-card-meta"><strong><span>${m.emoji}</span> ${m.label}</strong><p>${m.sub}</p></div>
+      <div class="mode-card-meta"><strong><span>${m.emoji}</span> ${m.label}</strong><p>${m.sub}</p><p class="state ${m.ready?'on':''}">${m.ready?'Works today':'Not hooked up yet'}</p></div>
     </div>`).join('');
 }
 
