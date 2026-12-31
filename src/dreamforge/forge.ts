@@ -1,7 +1,7 @@
 /** The DreamForge front page: one line, one blow, one place. Honest about what is AI, what is rules and what is not built. */
 import { DREAMFORGE_MODES, dreamforgeState } from '../engine/combat/skill-vfx.ts';
 import { type Place, cleanPlace, OLD_NIGHT } from './place.ts';
-import { placeFromLine, wordsKnown } from './rules-maker.ts';
+import { builtFrom, placeFromLine } from './rules-maker.ts';
 import { type Look, PlaceView } from './view.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -88,10 +88,7 @@ $('anvil').onsubmit = (e) => {
   const line = $<HTMLInputElement>('line').value.trim();
   if (busy) return;
   if (line.length < 3) { status('Type a few words first.'); $('line').focus(); return; }
-  if (admin) void withClaude(line); else {
-    const knew = wordsKnown(line);
-    void raise(placeFromLine(line), knew.length ? `Built by rules, not AI, from: ${knew.slice(0, 6).join(', ')}` : 'I don’t know any of those words yet, so this is an ordinary village. Try snow, desert, castle, river or harbour');
-  }
+  if (admin) void withClaude(line); else { const made = placeFromLine(line); void raise(made, builtFrom(line, made)); }
 };
 $('dice').onclick = () => { const i = $<HTMLInputElement>('line'); i.value = LINES[(LINES.indexOf(i.value) + 1) % LINES.length]; i.focus(); };
 $('keel').onclick = async () => {

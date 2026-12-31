@@ -24,8 +24,9 @@ You type one line and strike. The place rises hot out of the ground, cools into 
 
 - `index.html`, `forge.css`, `src/dreamforge/forge.ts`: the page.
 - `src/dreamforge/view.ts`: the anvil, the heat, the ring and the 3D places. All of it is drawn in code.
-- `src/dreamforge/rules-maker.ts`: turns a visitor's line into a place by plain rules. No AI, no sign-in, no network, no cost. It reads the country, the town plan and the things named. The page lists the words it understood, and says so when it knew none.
+- `src/dreamforge/rules-maker.ts`: turns a visitor's line into a place by plain rules. No AI, no sign-in, no network, no cost. It reads the country, the town plan and the things named. The page lists only the words that are really there in the finished place. When it knows none, it makes one of its showpieces and says so.
 - `src/dreamforge/lands.ts`: the eight countries (heath, meadow, forest, snow, desert, shore, marsh, ash): colours, weather, trees and what people build. A place saved before these existed is heath.
+- `src/dreamforge/figures.ts`: the people. The name decides face and build; the country decides clothes and tools.
 - A place can have one `river`. It crosses the whole map, and a bridge is built wherever the road meets it. It is ice in snow and lava in ash.
 - `src/dreamforge/shapes.ts`: our own buildings, boats, tents and neon city blocks, drawn from simple solids.
 - `examples/keel-hollow`: a finished example that Claude wrote. Anyone can forge it.

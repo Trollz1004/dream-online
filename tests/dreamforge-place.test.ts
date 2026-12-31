@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { cleanPlace, groundAt, hasPurple, nearRiver, restAt, sceneObjects, BANK, HALF, SEA } from '../src/dreamforge/place.ts';
-import { placeFromLine, wordsKnown } from '../src/dreamforge/rules-maker.ts';
+import { builtFrom, insteadOf, placeFromLine, wordsDrawn } from '../src/dreamforge/rules-maker.ts';
 import { parseScene, serializeScene } from '../src/engine/contracts/scene-format.ts';
 import { DREAMFORGE_MODES } from '../src/engine/combat/skill-vfx.ts';
 
@@ -68,9 +68,28 @@ test('DreamForge: different lines give different countries, plans and buildings'
   assert.ok(count(castle, 'tower') >= 3 && count(harbour, 'boat') >= 3 && count(bazaar, 'stall') >= 5 && count(farm, 'windmill') === 1);
 });
 
-test('DreamForge: the page knows which words it understood', () => {
-  assert.deepEqual(wordsKnown('a space station'), []);
-  assert.deepEqual(wordsKnown('A castle by the frozen lake'), ['castle', 'frozen', 'lake']);
+test('DreamForge: the page only claims words that are really in the place', () => {
+  const says = (line: string) => builtFrom(line, placeFromLine(line));
+  assert.match(says('A castle by a frozen river'), /from: castle, frozen, river$/);
+  assert.match(says('A harbour where a dragon used to land'), /^((?!dragon).)*$/, 'no dragon is drawn');
+  assert.match(says('a haunted pirate king'), /nearest guess/);
+  assert.match(says('a frozen desert'), /from: frozen$/, 'one country only');
+  // Whatever was claimed is there to be seen.
+  const kinds: Record<string, string> = { boats: 'boat', market: 'stall', temple: 'temple', windmill: 'windmill', lake: 'pond', ruins: 'ruin_wall', gate: 'arch', camp: 'tent', statue: 'statue', arena: 'arena', rocks: 'rocks' };
+  for (const land of ['snow', 'harbour', 'volcano', 'marsh', '']) for (const a of Object.keys(kinds)) for (const b of Object.keys(kinds)) {
+    const line = `${land} ${a} ${b}`, p = placeFromLine(line);
+    for (const w of wordsDrawn(line, p)) if (kinds[w]) assert.ok(p.landmarks.some((l) => l.kind === kinds[w]), `${line}: ${w}`);
+  }
+});
+
+test('DreamForge: a line with no known word gets a showpiece and is told so', () => {
+  for (const line of ['a space station', 'zorp', 'my grandmother’s kitchen', 'x'.repeat(300)]) {
+    const p = placeFromLine(line);
+    assert.ok(insteadOf(line) && p.land !== 'heath', line);
+    assert.match(builtFrom(line, p), /^I can’t draw those words yet, so here is /);
+    assert.ok(!hasPurple({ ...p, story: '' }));
+  }
+  assert.equal(insteadOf('a castle'), null);
 });
 
 test('DreamForge: on a shore, boats float and nothing else gets wet', () => {

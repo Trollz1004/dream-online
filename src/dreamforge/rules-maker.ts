@@ -1,7 +1,7 @@
 /**
  * Makes a place from one line of text with plain rules. No AI, no network, no cost.
  * It reads the words it knows: the country (snow, desert, coast...), the plan (camp, castle, market...) and the things in it.
- * wordsKnown() says which words it understood, so the page can be honest about the rest.
+ * builtFrom() claims only the words that are really there in the finished place.
  * The same line always gives the same place.
  */
 import { type Glow, type Kind, type Land, type Landmark, type Person, type Place, type Size, RADIUS, SCALE, cleanPlace } from './place.ts';
@@ -16,7 +16,7 @@ const pick = <T>(r: Rnd, a: readonly T[]) => a[Math.floor(r() * a.length)];
 
 /** Words that say what country it is. The first that matches wins. */
 const COUNTRY: [RegExp, Land][] = [
-  [/\b(volcan(o|oes|ic)|lava|ash(es|en)?|cinders?|burnt|burning|scorched|dragons?|infernal|magma)\b/i, 'ash'],
+  [/\b(volcan(o|oes|ic)|lava|ash(es|en)?|cinders?|burnt|burning|scorched|magma)\b/i, 'ash'],
   [/\b(snow\w*|ice|icy|frozen|frost\w*|winter|glaciers?|arctic|tundra|blizzard)\b/i, 'snow'],
   [/\b(deserts?|dunes?|sand\w*|oasis|canyons?|mesas?|sun-?baked|arid)\b/i, 'desert'],
   [/\b(marsh\w*|swamps?|bogs?|fens?|mire|bayou|reeds?)\b/i, 'marsh'],
@@ -24,6 +24,7 @@ const COUNTRY: [RegExp, Land][] = [
   [/\b(forests?|woods?|woodland|jungle|grove|pines?|timber|logging)\b/i, 'forest'],
   [/\b(farm\w*|meadows?|orchards?|garden\w*|fields?|spring|summer|green|pasture|vineyards?|windmills?|mills?)\b/i, 'meadow'],
   [/\b(moors?|heath|highlands?|autumn|hills?|quarry|mountains?|cliffs?)\b/i, 'heath'],
+  [/\b(dragons?|infernal)\b/i, 'ash'], // only when nothing else says where it is
 ];
 type Plan = 'road' | 'ring' | 'street' | 'scatter' | 'camp' | 'keep' | 'temple' | 'quay';
 const PLAN: [RegExp, Plan][] = [
@@ -56,7 +57,7 @@ const WORDS: { re: RegExp; kind: Kind; n: number; size?: Size; names: string[]; 
 const RIVER = /\b(rivers?|riverside|streams?|brooks?|creeks?|bridges?|fords?|canals?|rapids|ferry|crossing|lava flow)\b/i;
 const RIVERS = ['The Long Cold', 'Eelwater', 'The Hurry', 'Slow Annie', 'The Silver Mile'], BRIDGES = ['Nobody’s Toll', 'The Old Crossing', 'Wet Boots Bridge', 'The Humped One'];
 const HILL = /\b(hills?|hilltop|cliffs?|mountains?|ridge|high|highlands?|peak|above|top)\b/i;
-const EMPTY = /\b(abandoned|empty|nobody|deserted|haunted|lonely|silent|forgotten)\b/i;
+const EMPTY = /\b(abandoned|empty|nobody (lives|visits|comes|left)|deserted|haunted|lonely|silent|forgotten)\b/i;
 const GLOW: [RegExp, Glow][] = [[/\b(blood|war|battle|dragons?|lava|volcan\w+|boss|bandits?)\b/i, 'red'], [/\b(snow\w*|holy|moon|ghosts?|haunted|sacred)\b/i, 'white'], [/\b(ice|frozen|winter|night|storm)\b/i, 'blue'], [/\b(sea|lake|harbou?r|water|fish\w*|river|marsh|port|coast)\b/i, 'teal'], [/\b(forest|swamp|garden|poison|jungle|orchard|farm)\b/i, 'green']];
 const PEOPLE = ['Bram Ostler', 'Ilse Marrow', 'Teck Varley', 'Oda Finch', 'Corrin Hale', 'Mab Thistle', 'Joss Penhallow', 'Wyn Sedge', 'Perrin Ash', 'Nell Cobb', 'Dov Harrow', 'Sanna Reeve'];
 const JOBS: [string, string, string][] = [
@@ -80,21 +81,75 @@ const MOOD: Record<Land, string> = {
   desert: 'White heat on clay walls, and shade worth paying for.', shore: 'Salt wind, bright paint, and gulls arguing over nothing.', marsh: 'Houses on legs, and mist that never quite leaves.', ash: 'Black ground, red cracks, and a mountain that is still awake.',
 };
 
-/** The words in a line that this maker understands, in the order they were typed. */
-export function wordsKnown(line: string): string[] {
-  const text = line.slice(0, 400), hits = new Map<string, number>();
-  for (const re of [...COUNTRY.map((c) => c[0]), ...PLAN.map((p) => p[0]), ...WORDS.map((w) => w.re), RIVER, HILL, EMPTY, ...GLOW.map((g) => g[0])]) for (const m of text.matchAll(new RegExp(re.source, 'gi'))) hits.set(m[0].toLowerCase(), Math.min(hits.get(m[0].toLowerCase()) ?? 999, m.index));
+const has = (kind: Kind) => (p: Place) => p.landmarks.some((l) => l.kind === kind);
+const on = (...lands: Land[]) => (p: Place) => lands.includes(p.land ?? 'heath');
+/**
+ * Words the page may claim, each with a check on the finished place. Other words only steer the result
+ * (a dragon means a volcano, but no dragon is drawn), so they are never listed as built from.
+ */
+const DRAWN: [RegExp, (p: Place) => boolean][] = [
+  [/\b(volcan(?:o|oes|ic)|lava|ash|burnt|scorched)\b/gi, on('ash')],
+  [/\b(snowy?|ice|icy|frozen|frost\w*|winter|arctic|tundra)\b/gi, on('snow')],
+  [/\b(deserts?|dunes?|sand\w*)\b/gi, on('desert')],
+  [/\b(marsh\w*|swamps?|bogs?|fens?|reeds?)\b/gi, on('marsh')],
+  [/\b(sea|seaside|ocean|coast\w*|shores?|bay|beach\w*|harbou?rs?|ports?)\b/gi, on('shore')],
+  [/\b(lighthouses?)\b/gi, (p) => on('shore')(p) && has('tower')(p)],
+  [/\b(forests?|woods?|woodland|pines?)\b/gi, on('forest')],
+  [/\b(farm\w*|meadows?|fields?|pasture)\b/gi, on('meadow')],
+  [/\b(moors?|heath)\b/gi, on('heath')],
+  [/\b(mountains?)\b/gi, (p) => !on('shore', 'marsh', 'meadow')(p)],
+  [/\b(hills?|hilltop|highlands?)\b/gi, (p) => p.hills.length > 0],
+  [/\b(rivers?|riverside|streams?|brooks?|creeks?|bridges?)\b/gi, (p) => !!p.river],
+  [/\b(villages?|towns?|city|hamlet|street)\b/gi, (p) => p.landmarks.filter((l) => l.kind === 'cottage').length > 2],
+  [/\b(castles?|keeps?|forts?|fortress|citadels?|walled)\b/gi, (p) => has('tower')(p) && has('ruin_wall')(p) && has('arch')(p)],
+  [/\b(towers?|watchtowers?|spires?)\b/gi, has('tower')],
+  [/\b(temples?|shrines?|monastery)\b/gi, has('temple')],
+  [/\b(windmills?|mills?)\b/gi, has('windmill')],
+  [/\b(lakes?|ponds?|mere|oasis)\b/gi, has('pond')],
+  [/\b(boats?|ships?)\b/gi, has('boat')],
+  [/\b(markets?|bazaar|stalls?)\b/gi, has('stall')],
+  [/\b(arenas?)\b/gi, has('arena')],
+  [/\b(ruins?|ruined|abandoned)\b/gi, has('ruin_wall')],
+  [/\b(gates?|arch|archway)\b/gi, has('arch')],
+  [/\b(trees?|orchards?|grove)\b/gi, has('tree')],
+  [/\b(statues?|monument)\b/gi, has('statue')],
+  [/\b(camps?|tents?)\b/gi, has('tent')],
+  [/\b(camp-?fires?|fires?)\b/gi, has('fire')],
+  [/\b(rocky|rocks?|stones?|boulders?)\b/gi, has('rocks')],
+];
+/** The words in a line that are really there in the place, in the order they were typed. */
+export function wordsDrawn(line: string, place: Place): string[] {
+  const hits = new Map<string, number>();
+  for (const [re, there] of DRAWN) if (there(place)) for (const m of line.slice(0, 400).matchAll(re)) hits.set(m[0].toLowerCase(), Math.min(hits.get(m[0].toLowerCase()) ?? 999, m.index));
   return [...hits].sort((a, b) => a[1] - b[1]).map(([w]) => w);
 }
 
+/** What to make when not one word means anything here: the best-looking places, never a dull one. */
+const SHOWPIECES = ['a harbour with a lighthouse and boats', 'a frozen castle by a river', 'a desert market around an oasis', 'a forest temple by a stream', 'a farm with a windmill by a river'];
+const steers = (text: string) => [...COUNTRY, ...PLAN].some(([re]) => re.test(text)) || [...WORDS.map((w) => w.re), RIVER, HILL, EMPTY].some((re) => re.test(text));
+/** The showpiece this line gets because none of its words are known, or null. */
+export const insteadOf = (line: string) => { const text = line.trim().slice(0, 400); return steers(text) ? null : pick(seeded(text.toLowerCase()), SHOWPIECES); };
+
+/** One honest sentence for the page: what the place was built from. */
+export function builtFrom(line: string, place: Place): string {
+  const instead = insteadOf(line), drawn = wordsDrawn(line, place);
+  if (instead) return `I can’t draw those words yet, so here is ${instead} instead. Built by rules, not AI`;
+  return drawn.length ? `Built by rules, not AI, from: ${drawn.slice(0, 7).join(', ')}` : 'I can’t draw those words themselves yet, so this is my nearest guess. Built by rules, not AI';
+}
+
 export function placeFromLine(line: string): Place {
+  const instead = insteadOf(line);
   // A crowded line can ask for more than fits. Then the least important things are left out.
-  for (let fewer = 0; ; fewer++) try { return design(line, fewer); } catch (e) { if (fewer > 20) throw e; }
+  for (let fewer = 0; ; fewer++) try {
+    const place = design(instead ?? line, fewer);
+    if (instead) place.story = `None of the words “${line.trim().slice(0, 400)}” were known, so this is ${instead}.`;
+    return place;
+  } catch (e) { if (fewer > 20) throw e; }
 }
 
 function design(line: string, fewer: number): Place {
   const text = line.trim().slice(0, 400), r = seeded(text.toLowerCase());
-  const land: Land = COUNTRY.find(([re]) => re.test(text))?.[1] ?? pick(r, ['heath', 'meadow', 'heath'] as const);
+  const land: Land = COUNTRY.find(([re]) => re.test(text))?.[1] ?? pick(r, ['meadow', 'forest', 'shore', 'heath'] as const);
   const plan: Plan = PLAN.find(([re]) => re.test(text))?.[1] ?? pick(r, ['road', 'ring', 'street', 'scatter'] as const);
   const found = WORDS.filter((w) => w.re.test(text) && !(w.kind === 'pond' && land === 'shore'));
   const empty = EMPTY.test(text), high = HILL.test(text), side = r() < 0.5 ? -1 : 1;
