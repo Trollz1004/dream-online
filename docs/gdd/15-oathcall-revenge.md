@@ -24,7 +24,7 @@ The player-facing name is **Oathcall**. "Vengeance" in older docs means this sys
 **Getting a revenge**
 - Any player who kills you outside a safe area owes you one, not only a stronger one. Two cases count as a bully kill: the killer is 10 or more levels above you or 150 or more gear above you, or two or more players killed you together.
 - After a bully kill, your group hits 18 percent harder during the hunt. After an even one-on-one fight there is no bonus.
-- For Everyone Answers, "real part" means at least 10 percent of the damage in your last 30 seconds. The last hitter always counts.
+- For Everyone Answers, "real part" means at least 10 percent of the damage done to you in that whole fight, early or late. The last hitter always counts. A fight starts with the first hit from a player and is over once 30 seconds pass with no player hitting you.
 - A second kill by the same player while you hold an unused revenge does not add another. A new kill after you have used it does.
 - A revenge lasts 7 days.
 - You lose no experience, gold or items when a bully kills you.
@@ -40,7 +40,9 @@ The player-facing name is **Oathcall**. "Vengeance" in older docs means this sys
 - The killer dies to you or any friend in the hunt. A friend's killing blow counts.
 
 **Failure, so you keep the revenge**
-- Everyone in your group is down, the killer reaches a safe area, the killer disconnects, time runs out, or something outside your group kills them.
+- Everyone in your group is down, the killer reaches a safe area, time runs out, or something outside your group kills them.
+- An outside kill does not use up your revenge. Otherwise a killer's friend could cancel it with one hit. Rule 4 is read as: the killer dies to your group.
+- Disconnecting is no escape. The killer's character stays in the field and can be beaten until the hunt ends, and beating it counts.
 - You wait 3 minutes, then you can try again.
 - If the killer is in a safe area or offline when you press Go, nothing starts, nothing is used and there is no wait.
 
@@ -99,8 +101,9 @@ Fight numbers are placeholders. Aim: alone is hard but possible, and with three 
 - A sixth friend, a stranger, or a friend who has not said yes is refused.
 - A killer in a safe area cannot be reached, and that attempt costs nothing.
 - Each failure cause returns the revenge.
+- A killer who disconnects during a hunt can still be beaten, and that uses the revenge.
 - A friend's killing blow counts. A monster's or an outsider's does not.
-- A three-player gang gives three separate revenges. Using one leaves the other two. A player under 10 percent gives none unless they landed the last hit.
+- A three-player gang gives three separate revenges. Using one leaves the other two. A player under 10 percent gives none unless they landed the last hit. One who did 80 percent early, then nothing for the last 40 seconds of the same fight, still gives one.
 - A revenge kill gives the killer nothing back, and hunters who die in the hunt gain nothing.
 - A second hunt on the same killer is refused while one is running.
 - Every number in section 2 comes from the tuning settings.
