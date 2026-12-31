@@ -23,3 +23,6 @@ A small original world for the example project: a town made of ships the sea lef
 5. Orrin has no fixed spot in the town file. His hut is at Lamp Point.
 6. The character sheets say who lit the lamp. Keep that away from the player.
 7. The Surprise Me lists need a blocked names list before they are used.
+8. Cut scene `lamp-lit`, first shot: the camera path runs through two pieces of the old quay at Lamp Point. Move it a few metres to the side.
+9. The clip names in the cut scenes are plain words. On `UniversalBaseCharacter.glb` use: idle `Idle_Loop`, talk `Idle_Talking_Loop`, walk `Walk_Loop`, run `Jog_Fwd_Loop`, pick up `PickUp_Table`, kneel `Fixing_Kneeling`. There is no clip for point or look around: use `Interact` and `Idle_Loop`, or make them.
+10. The story scene `the-trough` has one choice on purpose. The story maker should not flag it.
