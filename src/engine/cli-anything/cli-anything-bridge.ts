@@ -10,6 +10,8 @@ import {
   DREAMFORGE_MODES,
   DREAMFORGE_SKILLS,
   DREAMFORGE_STYLES,
+  DREAMFORGE_STYLE_LABELS,
+  dreamforgeState,
   SKILL_VFX_THEMES,
   SkillVfxThemeId,
 } from '../combat/skill-vfx.ts';
@@ -327,7 +329,7 @@ SUBCOMMANDS:
 
   dreamforge generate --mode <world-seed|ip-jump|world-map|pov-video|roleplay|pixel-room|scroll-world>
                       [--style <43-style-id>] [--seed "<one-sentence idea>"] [--json]
-      Run Dreamforge World & Character Builder and output a playable world config
+      Write a test line for DreamForge. It builds nothing; places are built in DreamForge itself
       plus a <=59.0s YouTube Short hook for Hermes LeadGen (:8392).
 
   studio phase --set <day_dream_3d|nightmare_3d|circle_16bit> [--json]
@@ -418,7 +420,7 @@ export function executeCliAnythingCommand(
       `Engine: ${snapshot.engine}`,
       `Sculpted Classes (${snapshot.characterClasses.length}): ${snapshot.characterClasses.map((c) => `${c.id} (${c.awakeningWeapon})`).join(' | ')}`,
       `Skill VFX Themes (${snapshot.vfxThemes.length}): ${snapshot.vfxThemes.join(', ')}`,
-      `Dreamforge Builder: ${DREAMFORGE_MODES.length} Modes · ${DREAMFORGE_SKILLS.length} Skills · ${DREAMFORGE_STYLES.length} Styles`,
+      `DreamForge: ${DREAMFORGE_MODES.filter((m) => m.ready).length} of ${DREAMFORGE_MODES.length} parts work today`,
       `Runtime Verification: 4 Executable Invariant Tests + 2 Labeled Design Notes (0% Pay-to-Win)`,
     ];
 
@@ -510,9 +512,10 @@ export function executeCliAnythingCommand(
     const shortHook = `In a world born from one sentence: "${seed}" — watch the Awakening blades ignite in under 58 seconds!`;
     const textOut =
       `[DREAM-CLI DREAMFORGE GENERATE]\n` +
-      `Mode: ${modeSpec.emoji} ${modeSpec.label} (${modeSpec.engineMapping})\n` +
-      `Art Style: ${styleId} (1 of 43 Remake/Dreamforge presets)\n` +
-      `World Seed: "${seed}"\n` +
+      `Part: ${modeSpec.emoji} ${modeSpec.label} (${dreamforgeState(modeSpec)})\n` +
+      `Look: ${DREAMFORGE_STYLE_LABELS[styleId] ?? styleId}\n` +
+      `Idea: "${seed}"\n` +
+      `This writes a test line only. Build places in DreamForge itself.\n` +
       `YouTube Short (<=59.0s) Hook: "${shortHook}"`;
 
     return {

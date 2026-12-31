@@ -33,6 +33,8 @@ import {
   ActionMmoClassId,
   DREAMFORGE_MODES,
   DREAMFORGE_STYLES,
+  DREAMFORGE_STYLE_LABELS,
+  dreamforgeState,
   SKILL_VFX_THEMES,
   SkillVfxThemeId,
 } from '../engine/combat/skill-vfx.ts';
@@ -109,12 +111,12 @@ export const OpenUiGameDevStudioModal: React.FC<OpenUiGameDevStudioModalProps> =
   const [selectedVfxTheme, setSelectedVfxTheme] = useState<SkillVfxThemeId>(
     engine?.skillVfx.activeThemeId || 'ember-wyrm-crimson'
   );
-  const [selectedDreamforgeMode, setSelectedDreamforgeMode] = useState<string>('ip-jump');
+  const [selectedDreamforgeMode, setSelectedDreamforgeMode] = useState<string>('world-seed');
   const [selectedDreamforgeStyle, setSelectedDreamforgeStyle] = useState<string>(
     'stylized-semi-real-3d-game'
   );
   const [dreamforgeSeedPrompt, setDreamforgeSeedPrompt] = useState<string>(
-    'Obsidian Dragon-Knight Sanctuary where awakened crimson blades guard the free kids playground.'
+    'A mill town on a river that only floods at night.'
   );
 
   // 5. CLI-Anything Text-In / Text-Out AI Team & Red/Tag/Triple-Team Security state
@@ -521,7 +523,7 @@ export const OpenUiGameDevStudioModal: React.FC<OpenUiGameDevStudioModalProps> =
                 </span>
               </div>
               <p className="text-xs text-slate-300 font-mono mt-0.5">
-                Sculpted Action-MMO Heroes · 3D Slash/Shockwave/Pillar VFX · Dreamforge 43 Styles · Triple-Team Kids Shield
+                Sculpted Action-MMO Heroes · 3D Slash/Shockwave/Pillar VFX · DreamForge · Triple-Team Kids Shield
               </p>
             </div>
           </div>
@@ -534,7 +536,7 @@ export const OpenUiGameDevStudioModal: React.FC<OpenUiGameDevStudioModalProps> =
               className="flex items-center gap-1.5 px-3 py-2 rounded bg-amber-600/30 hover:bg-amber-600/50 border border-amber-400/50 text-amber-200 font-bold text-xs uppercase tracking-wider transition"
             >
               <ExternalLink className="w-3.5 h-3.5" />
-              <span>Dreamforge App</span>
+              <span>Open DreamForge</span>
             </a>
             <button
               onClick={() => {
@@ -708,21 +710,21 @@ export const OpenUiGameDevStudioModal: React.FC<OpenUiGameDevStudioModalProps> =
                   </div>
                 </div>
 
-                {/* Dreamforge 7 Modes & 43 Art Styles Integration */}
+                {/* DreamForge: parts, looks and a test line */}
                 <div className="p-4 rounded-md bg-[#161920] border border-amber-500/40 space-y-3">
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     <span className="text-sm font-bold text-amber-300 uppercase">
-                      Dreamforge World &amp; Character Art-Style Engine (7 Modes · 43 Styles)
+                      DreamForge
                     </span>
                     <span className="text-xs font-mono text-cyan-300">
-                      PR #55 Integrated (`dreamforge/`)
+                      Places works today. Build them in DreamForge itself.
                     </span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="text-xs font-mono text-slate-400 block mb-1">
-                        DREAMFORGE WORLD MODE (7 MODES)
+                        PART OF YOUR WORLD
                       </label>
                       <select
                         value={selectedDreamforgeMode}
@@ -731,7 +733,7 @@ export const OpenUiGameDevStudioModal: React.FC<OpenUiGameDevStudioModalProps> =
                       >
                         {DREAMFORGE_MODES.map((m) => (
                           <option key={m.id} value={m.id}>
-                            {m.emoji} {m.label} — {m.engineMapping}
+                            {m.emoji} {m.label}: {dreamforgeState(m)}
                           </option>
                         ))}
                       </select>
@@ -739,7 +741,7 @@ export const OpenUiGameDevStudioModal: React.FC<OpenUiGameDevStudioModalProps> =
 
                     <div>
                       <label className="text-xs font-mono text-slate-400 block mb-1">
-                        DREAMFORGE ART STYLE (43 PRESETS)
+                        LOOK (HERE IT ONLY CHANGES THE LIGHT ON YOUR HERO)
                       </label>
                       <select
                         value={selectedDreamforgeStyle}
@@ -750,7 +752,7 @@ export const OpenUiGameDevStudioModal: React.FC<OpenUiGameDevStudioModalProps> =
                       >
                         {DREAMFORGE_STYLES.map((st) => (
                           <option key={st} value={st}>
-                            🎨 {st}
+                            🎨 {DREAMFORGE_STYLE_LABELS[st]}
                           </option>
                         ))}
                       </select>
@@ -759,7 +761,7 @@ export const OpenUiGameDevStudioModal: React.FC<OpenUiGameDevStudioModalProps> =
 
                   <div>
                     <label className="text-xs font-mono text-slate-400 block mb-1">
-                      ONE-SENTENCE WORLD / CHARACTER SEED (&lt;=59.0s YouTube Short &amp; Scene Generator)
+                      ONE SENTENCE (WRITES A TEST LINE, IT DOES NOT BUILD ANYTHING)
                     </label>
                     <div className="flex gap-2">
                       <input
@@ -776,7 +778,7 @@ export const OpenUiGameDevStudioModal: React.FC<OpenUiGameDevStudioModalProps> =
                         }
                         className="px-4 py-2 rounded bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs uppercase cursor-pointer shrink-0"
                       >
-                        Forge Seed
+                        Write it
                       </button>
                     </div>
                   </div>
@@ -810,8 +812,8 @@ export const OpenUiGameDevStudioModal: React.FC<OpenUiGameDevStudioModalProps> =
                       {activeClassProfile.awakeningWeaponName}
                     </div>
                     <div className="text-cyan-300">
-                      <strong className="text-white">Dreamforge Art Style:</strong>{' '}
-                      {selectedDreamforgeStyle}
+                      <strong className="text-white">Look:</strong>{' '}
+                      {DREAMFORGE_STYLE_LABELS[selectedDreamforgeStyle] ?? selectedDreamforgeStyle}
                     </div>
                   </div>
 
