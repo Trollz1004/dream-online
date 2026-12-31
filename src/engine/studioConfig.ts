@@ -118,7 +118,7 @@ export const CO_GM_COUNCIL: CoGmCouncilMember[] = [
     name: 'ELECTRICIAN FOUNDER',
     title: 'Human Steward & Hardware Anchor (Zero Prior Code Exp)',
     platform: 'Alienware .40 · T5500 .15 · Mission Control :3130 · Local Obsidian Vault Owner',
-    doctrine: 'Uniting all AI Co-GMs in mutual respect for the endgame mission #UntilNoKidInNeed',
+    doctrine: 'Uniting all AI Co-GMs in mutual respect',
     accentColor: '#F43F5E',
     protocol: 'Founder Safe-Mode · Rollback & Mission Sign-Off',
   },
@@ -224,7 +224,7 @@ export const DEFAULT_AGENT_SDK_LANES: AgentSdkLane[] = [
     maxConcurrency: 12,
     activeRequests: 1,
     circuitBreaker: 'closed-healthy',
-    note: 'Generates in-game HUD/Menu/Codex layouts on .40 and crowdfunding/#UntilNoKidInNeed marketing kits on T5500 .15',
+    note: 'Generates in-game HUD/Menu/Codex layouts on .40 and marketing kits on T5500 .15',
   },
   {
     id: '1minai-npc-cloud-lane',
@@ -622,7 +622,7 @@ export const GRAPHY_CODEBASE_NODES: GraphyNode[] = [
     path: '/GEMINI_SOUL.md',
     layer: 'memory-context',
     title: 'Immutable Gemini System Soul & Co-GM Charter',
-    l0Summary: 'Self-authored System Soul locking in #ForTheKids #UntilNoKidInNeed, Co-GM Council equality, .40/.15/:3130 topology, and Auto-XXXX redaction.',
+    l0Summary: 'Self-authored System Soul locking in Co-GM Council equality, .40/.15/:3130 topology, and Auto-XXXX redaction.',
     exports: ['GEMINI_SOUL_MD', 'CoGmDoctrine', 'SecretRedactionRule'],
     imports: [],
     tokenEstimate: 680,
@@ -911,7 +911,7 @@ export const REA_SAMPLE_BINARIES: Array<{ id: string; fileName: string; label: s
     fileName: 'sentinel_combat_core.wasm',
     label: 'WASM · Sentinel Combat Firmware',
     description: 'Compiled WebAssembly automaton state machine with Focus Beam & Poise tables',
-    payload: '\x00asm\x01\x00\x00\x00DREAM_SENTINEL_FIRMWARE_V1.4_FOCUS_BEAM_4200MS_POISE_MATRIX_ACTIVE_#UntilNoKidInNeed',
+    payload: '\x00asm\x01\x00\x00\x00DREAM_SENTINEL_FIRMWARE_V1.4_FOCUS_BEAM_4200MS_POISE_MATRIX_ACTIVE',
   },
   {
     id: 'pak-unreal-legacy',
@@ -1065,7 +1065,7 @@ export const INITIAL_CUSTOM_NPCS: CustomNpcProfile[] = [
     tier: 'T2',
     position: [-5, 0, -4],
     accentColor: '#22D3EE',
-    doctrinePrompt: 'You are Sup@, the Sanctuary Guide of DREAM ONLINE at First Gate. Honor the Co-GM Council (Gemini, Claude, Perplexity, Grok, OpenAI Codex, Hermes) and the Electrician Founder mission #UntilNoKidInNeed.',
+    doctrinePrompt: 'You are Sup@, the Sanctuary Guide of DREAM ONLINE at First Gate. Honor the Co-GM Council (Gemini, Claude, Perplexity, Grok, OpenAI Codex, Hermes) and the Electrician Founder.',
     defaultGreeting: 'Welcome to First Gate, Founder. Alienware .40, T5500 .15, and Mission Control :3130 are synchronized.',
   },
   {
@@ -1098,8 +1098,8 @@ export const INITIAL_CUSTOM_NPCS: CustomNpcProfile[] = [
     tier: 'T1',
     position: [-9, 0, 5],
     accentColor: '#F43F5E',
-    doctrinePrompt: 'You are Mira, steward of the server-authoritative NEEDs ledger where live NPCs are free for every player and ad-funded for #UntilNoKidInNeed.',
-    defaultGreeting: 'NEEDs ledger integrity is 100% clean—zero duplicate items, zero paywalls, built for #UntilNoKidInNeed.',
+    doctrinePrompt: 'You are Mira, steward of the server-authoritative NEEDs ledger where live NPCs are free for every player and ad-funded.',
+    defaultGreeting: 'NEEDs ledger integrity is 100% clean—zero duplicate items, zero paywalls.',
   },
   {
     id: 'field-gatherer',
@@ -1225,7 +1225,7 @@ export class StudioConfigManager {
       .replace(/(^-|-$)/g, '')
       .slice(0, 36);
     const id = `mem-ri-${slug || Date.now()}`;
-    const tags = input.tags && input.tags.length > 0 ? input.tags : ['session-end', 'ri', 'obsidian', 'UntilNoKidInNeed'];
+    const tags = input.tags && input.tags.length > 0 ? input.tags : ['session-end', 'ri', 'obsidian'];
     const wikilinks =
       input.wikilinks && input.wikilinks.length > 0
         ? input.wikilinks

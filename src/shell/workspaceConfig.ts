@@ -55,7 +55,7 @@ export const GOOGLE_FLOW_VISION_ZONES: readonly GoogleFlowVisionZone[] = [
     worldPhase: 'nightmare_3d',
     signatureVisuals: [
       'Wet reflective flagstones with gothic cathedral spires and vertical cyan/magenta/gold neon signs',
-      'Dual-Soul Founder/Hero in glowing-sigil trenchcoat & cyan visor with #UntilNoKidInNeed child-spirit link',
+      'Dual-Soul Founder/Hero in glowing-sigil trenchcoat & cyan visor',
       'Floating GeminEYE water/plasma orb and Goblin Storage/Market Runner on a motorized treasure-chest trike',
     ],
     gameplayFeatures: ['GeminEYE Companion Orb', 'Storage Runner & Market Runner Treasure-Chest Trike Logistics'],

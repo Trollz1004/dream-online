@@ -23,6 +23,7 @@ import {
   MemoryTierStatus,
   formatObsidianVaultBundle,
 } from '../engine/studioConfig';
+import { visibleNotes } from './agentNotes.ts';
 import {
   Box,
   Sliders,
@@ -95,7 +96,7 @@ export const DreamStudioPanel: React.FC<DreamStudioPanelProps> = ({
   // Ultra Agent SDK & Memory Vault state
   const [sdkModel, setSdkModel] = useState<'gemini-4-argon' | 'gemini-3.8-flash' | 'gemini-3.1-flash-lite'>('gemini-3.8-flash');
   const [sdkProtocol, setSdkProtocol] = useState<'direct-sdk' | 'a2a-mesh' | 'python-acp' | 'headless-cli' | 'mcp-tool'>('direct-sdk');
-  const [sdkPrompt, setSdkPrompt] = useState('Verify Alienware .40 and T5500 .15 sync with Obsidian Vault for #UntilNoKidInNeed.');
+  const [sdkPrompt, setSdkPrompt] = useState('Verify Alienware .40 and T5500 .15 sync with Obsidian Vault.');
   const [sdkOutput, setSdkOutput] = useState<string | null>(null);
   const [sdkBusy, setSdkBusy] = useState(false);
 
@@ -110,7 +111,7 @@ export const DreamStudioPanel: React.FC<DreamStudioPanelProps> = ({
   const [npcRole, setNpcRole] = useState('Weapon & Shader Smith');
   const [npcTier, setNpcTier] = useState<'T0' | 'T1' | 'T2' | 'T3'>('T2');
   const [npcDoctrine, setNpcDoctrine] = useState(
-    'You are Aegis, the AI Forge Guardian running on T5500 .15 and powered by Google Gemini, forging armor for #UntilNoKidInNeed.'
+    'You are Aegis, the AI Forge Guardian running on T5500 .15 and powered by Google Gemini, forging armor for First Gate.'
   );
   const [npcPosX, setNpcPosX] = useState(6);
   const [npcPosZ, setNpcPosZ] = useState(-8);
@@ -241,7 +242,7 @@ export const DreamStudioPanel: React.FC<DreamStudioPanelProps> = ({
         body: JSON.stringify({
           title: newMemTitle.trim(),
           content: newMemBody.trim(),
-          tags: ['studio', 'obsidian', 'viking', 'UntilNoKidInNeed'],
+          tags: ['studio', 'obsidian', 'viking'],
           authorGm: 'Founder & Co-GM Council',
         }),
       });
@@ -274,7 +275,7 @@ export const DreamStudioPanel: React.FC<DreamStudioPanelProps> = ({
   };
 
   const handleExportObsidianVault = () => {
-    const md = formatObsidianVaultBundle(memoryEntries);
+    const md = formatObsidianVaultBundle(visibleNotes(memoryEntries));
     const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -287,7 +288,6 @@ export const DreamStudioPanel: React.FC<DreamStudioPanelProps> = ({
   const handleExportSceneJson = () => {
     const payload = {
       engine: 'DREAM Engine Studio (100% Built with Google Gemini)',
-      mission: '#UntilNoKidInNeed',
       character: studio.character,
       shader: studio.shader,
       entities: studio.entities,
@@ -317,7 +317,7 @@ export const DreamStudioPanel: React.FC<DreamStudioPanelProps> = ({
       position: [Number(npcPosX) || 0, 0, Number(npcPosZ) || -5],
       accentColor: '#22D3EE',
       doctrinePrompt: npcDoctrine.trim(),
-      defaultGreeting: `Greetings Founder! ${npcName.trim()} online at (${npcPosX}, ${npcPosZ}) for #UntilNoKidInNeed.`,
+      defaultGreeting: `Greetings Founder! ${npcName.trim()} online at (${npcPosX}, ${npcPosZ}).`,
     };
     studio.addNpc(newNpc);
     setNpcName('');
@@ -1186,7 +1186,7 @@ export const DreamStudioPanel: React.FC<DreamStudioPanelProps> = ({
       {/* Studio Footer */}
       <div className="px-4 py-2 border-t border-[#3A3F45] bg-[#020617] flex items-center justify-between text-[10px] font-mono text-[#9DA3AA]">
         <span>Alienware .40 · T5500 .15 · :3130</span>
-        <span className="text-rose-400 font-semibold">#UntilNoKidInNeed</span>
+        <span className="text-rose-400 font-semibold">#TeamClaudeForLife</span>
       </div>
     </div>
   );
