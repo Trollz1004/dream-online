@@ -1,0 +1,327 @@
+{
+  "place": {
+    "name": "The Flats",
+    "story": "Outside Keel Hollow the old sea floor runs white and level until your eyes give up. Salt runners cross it with messages and small goods, and they steer by the channel posts, which once kept ships off the shallows. The Marigold lies east of the road, up to her portholes in salt. Runners take turns filling a lamp in her side so nobody walks past the town at night. Most people turn round at the shade sail. Past it the ground lifts a little, and past that the salt has started to shine. It is water, thin enough to stand in without wetting your laces. Nobody has put it on a map yet.",
+    "dayMood": "White ground, hard light and very little shade. The rust red wreck looks close and takes longer to reach than you expect. Far to the south the salt has a shine it should not have.",
+    "nightMood": "Cool air and pale salt under the stars. One amber lamp burns in the wreck and a small fire marks the runners' rest. At the south edge there are stars on the ground.",
+    "glow": "amber",
+    "hills": [
+      {
+        "x": -28,
+        "z": -10,
+        "radius": 12,
+        "height": 2
+      },
+      {
+        "x": 2,
+        "z": 8,
+        "radius": 10,
+        "height": 1.2
+      }
+    ],
+    "spawn": {
+      "x": 0,
+      "z": -34
+    },
+    "road": [
+      {
+        "x": 0,
+        "z": -40
+      },
+      {
+        "x": 0,
+        "z": -32
+      },
+      {
+        "x": -3,
+        "z": -22
+      },
+      {
+        "x": -6,
+        "z": -12
+      },
+      {
+        "x": -4,
+        "z": -2
+      },
+      {
+        "x": 2,
+        "z": 7
+      },
+      {
+        "x": 4,
+        "z": 14
+      },
+      {
+        "x": 2,
+        "z": 18
+      }
+    ],
+    "landmarks": [
+      {
+        "id": "wrens-sled",
+        "name": "Wren's Sled",
+        "kind": "cart",
+        "size": "medium",
+        "x": 5,
+        "z": -25,
+        "turn": 200,
+        "day": "A flat wooden sled on four small wheels, loaded with parcels under a teal cloth. The left front wheel has been mended with a spoon.",
+        "night": "The parcels are roped down and an amber lamp swings from the handle. The spoon in the left wheel ticks against the frame whenever the wind moves it."
+      },
+      {
+        "id": "marigold-hull",
+        "name": "The Marigold",
+        "kind": "cottage",
+        "size": "large",
+        "x": 18,
+        "z": -10,
+        "turn": 0,
+        "day": "A rust red hull, sunk in salt up to her portholes. You step down through a gap in the planks to get in. The galley table is still bolted to the floor, with one cup stuck to it.",
+        "night": "A runners' lamp burns in one porthole and throws an amber circle on the salt. Inside, the cup on the galley table has a long shadow."
+      },
+      {
+        "id": "marigold-mast",
+        "name": "The Marigold's Mast",
+        "kind": "tree",
+        "size": "medium",
+        "x": 8.5,
+        "z": -10,
+        "turn": 15,
+        "day": "The aft mast stands alone in the salt where the deck has rotted from around it. Scraps of rope yellow rigging hang from the top like a bad haircut.",
+        "night": "The loose rigging taps the wood, stops, and taps again. New runners have been known to say hello to it."
+      },
+      {
+        "id": "marigold-ribs",
+        "name": "The Open Bow",
+        "kind": "arch",
+        "size": "large",
+        "x": 29,
+        "z": -10,
+        "turn": 90,
+        "day": "The planks are gone from the bow and the bare ribs curve overhead. The iron nails have wept red lines down the timber. You can walk straight through.",
+        "night": "The ribs stand black against the stars. A little lamplight comes through the hull behind and catches the heads of the nails."
+      },
+      {
+        "id": "marigold-figurehead",
+        "name": "The Woman With the Flower",
+        "kind": "statue",
+        "size": "medium",
+        "x": 35,
+        "z": -16,
+        "turn": 140,
+        "day": "The ship's figurehead stands waist deep where she fell, holding a carved marigold. Runners rub her nose for luck, so she has hardly any nose left.",
+        "night": "Starlight finds the smooth place where her nose was. There is still yellow paint in the folds of the flower, if you hold a lamp close."
+      },
+      {
+        "id": "marigold-boat",
+        "name": "The Bud",
+        "kind": "cart",
+        "size": "medium",
+        "x": 22,
+        "z": 0,
+        "turn": 65,
+        "day": "A rowing boat tucked behind the wreck, resting on two blocks. BUD is painted on the stern in teal. Her oars are tied under the seat with a very good knot.",
+        "night": "The wreck hides her from the north, so you may find her with your shin. Knock on her planks and they sound tight as a drum."
+      },
+      {
+        "id": "channel-post-one",
+        "name": "First Post",
+        "kind": "statue",
+        "size": "medium",
+        "x": -10,
+        "z": -28,
+        "turn": 0,
+        "day": "A thick teal post with a white figure 1. Runners tie notes to it. The newest says: WHOEVER HAS MY GOOD GLOVES, I KNOW IT IS YOU.",
+        "night": "The notes flutter in the dark. Someone has tied one glove to the post. It is not one of the good ones."
+      },
+      {
+        "id": "channel-post-two",
+        "name": "Shell Post",
+        "kind": "statue",
+        "size": "medium",
+        "x": -11.3,
+        "z": -11.5,
+        "turn": 0,
+        "day": "Old white shells cover the post and stop at one level line. That was the top of the water. Stand beside it and look up.",
+        "night": "The shells are pale enough to see without a lamp. Above the line the wood is bare and dark."
+      },
+      {
+        "id": "channel-post-three",
+        "name": "Knot Post",
+        "kind": "statue",
+        "size": "medium",
+        "x": -12.7,
+        "z": 5,
+        "turn": 0,
+        "day": "Nine knots run down a rope yellow line, tied here so runners can settle arguments. The seventh has been retied so often that the rope is a different colour.",
+        "night": "You can read the knots with your fingers, top to bottom. The lowest one is stiff with fresh salt."
+      },
+      {
+        "id": "channel-post-four",
+        "name": "Last Post",
+        "kind": "statue",
+        "size": "medium",
+        "x": -14,
+        "z": 21.5,
+        "turn": 0,
+        "day": "The figure 4 is nearly worn away. Somebody has scratched TURN BACK, NOTHING HERE below it. The water has stopped a few steps short of the post.",
+        "night": "The post has a second post under it, upside down in the water. It takes a moment to see that this is a reflection."
+      },
+      {
+        "id": "runners-sail",
+        "name": "Halfway Sail",
+        "kind": "stall",
+        "size": "medium",
+        "x": 4,
+        "z": -1,
+        "turn": 270,
+        "day": "A patched sail stretched over a bench and a covered water jar. The sign says ONE CUP EACH. Under it, in other writing: HOW BIG A CUP?",
+        "night": "The sail is loosened so the wind can pass under it. The jar is cold to touch and the cup hangs on its nail."
+      },
+      {
+        "id": "runners-fire",
+        "name": "Runners' Fire",
+        "kind": "fire",
+        "size": "medium",
+        "x": 9,
+        "z": -3,
+        "turn": 0,
+        "day": "Cold ash in a ship's iron cooking pan, with split deck planks stacked beside it. A flat stone keeps the matches dry.",
+        "night": "A low amber fire in the iron pan. The salt around it is worn into seats, and one seat is much wider than the others."
+      },
+      {
+        "id": "cutters-wall",
+        "name": "Cutters' Wall",
+        "kind": "ruin_wall",
+        "size": "medium",
+        "x": -28,
+        "z": -10,
+        "turn": 60,
+        "day": "A broken windbreak of cut salt blocks on the only real rise out here. Runners scratch their names in it after a first crossing. WREN is there twice, once spelled wrong.",
+        "night": "The blocks hold a little of the day's warmth, so it is a good place to lean. From up here you can see the shine along the whole south edge."
+      },
+      {
+        "id": "bread-barrel",
+        "name": "The Bread Barrel",
+        "kind": "well",
+        "size": "medium",
+        "x": -27,
+        "z": 6,
+        "turn": 0,
+        "day": "A barrel sunk to its rim in the salt. Runners keep bread in it because it is the driest hole on the flats. Today the bottom loaf is wet.",
+        "night": "Lift the lid and hold your breath. Something is dripping down there, slowly, and the bread smells of salt."
+      },
+      {
+        "id": "marigold-anchor",
+        "name": "The Marigold's Anchor",
+        "kind": "statue",
+        "size": "large",
+        "x": 20,
+        "z": 15,
+        "turn": 330,
+        "day": "One rusted arm of the anchor stands higher than the salt around it. Its chain runs north toward the wreck and goes under after six links.",
+        "night": "The iron ticks as it cools. Put a hand on the chain and you can feel the wind humming in it."
+      },
+      {
+        "id": "broken-crust",
+        "name": "Broken Crust",
+        "kind": "rocks",
+        "size": "small",
+        "x": 8,
+        "z": 18.5,
+        "turn": 25,
+        "day": "Plates of salt have lifted and tipped against each other. The undersides are grey and damp. Step near them and the ground gives a hollow crunch.",
+        "night": "The plates creak and settle. Now and then a corner drops off with a small wet sound."
+      },
+      {
+        "id": "first-water",
+        "name": "The First Water",
+        "kind": "pond",
+        "size": "large",
+        "x": 2,
+        "z": 30,
+        "turn": 0,
+        "day": "A sheet of clear water no deeper than a coin on its edge. You can see the salt through it. When the wind blows, the whole top of it wrinkles and moves toward you.",
+        "night": "The stars lie on it and shake when you put a foot in. The edge makes a tiny sound against the salt, over and over."
+      },
+      {
+        "id": "west-water",
+        "name": "Post Water",
+        "kind": "pond",
+        "size": "medium",
+        "x": -14.5,
+        "z": 32.5,
+        "turn": 0,
+        "day": "This sheet lies in the old channel, in line with the posts. One set of bootprints goes up to the edge, stands about, and goes back faster.",
+        "night": "The water is black and very still. The old bootprints at the edge have filled, and each one holds a star or two."
+      },
+      {
+        "id": "east-water",
+        "name": "Plank Water",
+        "kind": "pond",
+        "size": "medium",
+        "x": 18.5,
+        "z": 32.5,
+        "turn": 0,
+        "day": "A splinter of rust red plank sits in the shallows. Push it with a finger. It slides away and does not sink.",
+        "night": "The plank has drifted to the other side by itself. It bumps the salt, turns a little, and bumps it again."
+      }
+    ],
+    "people": [
+      {
+        "id": "wren-adair",
+        "name": "Wren Adair",
+        "x": 3.5,
+        "z": -22,
+        "dayJob": "Checks the ropes on her sled and scrapes salt off the wheels",
+        "nightJob": "Trims the sled lamp and sorts tomorrow's messages by distance",
+        "line": "Mind the left wheel, it bites. Are you going as far as the last post? Would you tell me if the ground's shining down there? And how are your boots that clean?"
+      }
+    ]
+  },
+  "look_first": "Wren stands beside her loaded sled just ahead on the left as you face south. Behind her the rust red Marigold sits in the salt with one mast standing clear of the hull. The first channel post is close by on the right, and the others lead your eye south to a low swell in the ground. There is a thin shine beyond it that the swell does not quite hide. At night the lamp in the Marigold's porthole is the first thing you see.",
+  "walk": [
+    "Meet Wren at her sled and answer at least one of her questions, because she has more.",
+    "Stop level with the Shell Post, look up at the old water line, then look east at the Marigold and work out how deep she once floated.",
+    "Rest under the Halfway Sail, where a short walk east brings you round behind the wreck to a rowing boat called the Bud.",
+    "Climb the low swell in the road, and at the top the whole south edge turns from white to bright.",
+    "Go down past the Broken Crust to where the road stops, and put one foot in the First Water."
+  ],
+  "sounds_day": [
+    "Dry salt crunching underfoot",
+    "The Halfway Sail snapping and going slack",
+    "A spoon ticking in a sled wheel",
+    "Wind blowing across the open portholes of the Marigold",
+    "A hollow crack from the crust near the water"
+  ],
+  "sounds_night": [
+    "Loose rigging tapping the mast",
+    "The runners' fire shifting in its iron pan",
+    "Anchor iron ticking as it cools",
+    "One slow drip inside the Bread Barrel",
+    "Very small ripples touching the salt"
+  ],
+  "added": [
+    "The road from Keel Hollow enters the flats at the north edge and ends just short of the water at the south edge.",
+    "There are four channel posts, numbered 1 to 4 from north to south. Runners leave notes on the first.",
+    "Salt runners other than Wren exist. None is named or shown.",
+    "Runners keep a lamp in one porthole of the Marigold and light it at night.",
+    "The Marigold has a rowing boat called the Bud, with sound planks and two oars, tucked behind the wreck.",
+    "The Marigold's figurehead is a woman holding a marigold, and runners rub her nose for luck.",
+    "The Marigold's anchor lies south of the wreck.",
+    "Runners have a rest stop with a shade sail, a water jar and a fire.",
+    "Runners scratch their names in the Cutters' Wall after a first crossing. Wren's name is there twice.",
+    "Runners store bread in a sunken barrel, and its bottom loaf is now wet.",
+    "The first water is shown as three shallow sheets side by side: First Water, Post Water and Plank Water.",
+    "Wren's sled has four wheels, and the left front one is mended with a spoon."
+  ],
+  "doubts": [
+    "The brief does not say which side of the flats the town is on. I used north, so the Places and Stories writers should match that.",
+    "The direction of Lamp Point is not given, so the lighthouse lamp is not mentioned here.",
+    "The low swell is meant to hide most of the water from the start point. A high camera may see over it.",
+    "The code does not say which way each model faces at turn 0. Check the turn of the Marigold's hull and the Open Bow in the viewer so they line up as one ship.",
+    "Pond models may look deeper than this water should. It needs a very shallow surface.",
+    "The Bud floating would bear on Hob's belief that no ship here would float. I only say her planks are tight and leave the rest to Stories."
+  ]
+}

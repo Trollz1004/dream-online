@@ -1,0 +1,1998 @@
+{
+  "kinds_of_world": [
+    {
+      "id": "rope-canyon",
+      "name": "The Rope Canyon",
+      "in_a_sentence": "A town hangs between two canyon walls, and everything in it is tied to something else.",
+      "place_words": {
+        "adjectives": [
+          "Creaking",
+          "Windy",
+          "Upper",
+          "Lower",
+          "Narrow",
+          "Sunlit",
+          "Crooked",
+          "Patched",
+          "Old",
+          "Swaying",
+          "Shaded"
+        ],
+        "nouns": [
+          "Bridge",
+          "Ledge",
+          "Stair",
+          "Landing",
+          "Pulley House",
+          "Rope Walk",
+          "Gallery",
+          "Platform",
+          "Lookout",
+          "Basket Lift",
+          "Swing Gate"
+        ]
+      },
+      "materials": [
+        "tarred rope",
+        "red sandstone",
+        "split bamboo",
+        "goat leather",
+        "iron hooks",
+        "woven reed",
+        "waxed canvas",
+        "dry clay",
+        "cedar planks",
+        "knotted net",
+        "copper pins"
+      ],
+      "trades": [
+        "rope maker",
+        "bridge warden",
+        "basket hauler",
+        "goat herder",
+        "knot teacher",
+        "kite messenger",
+        "cliff mason",
+        "rain catcher",
+        "swallow keeper",
+        "pulley greaser",
+        "net mender"
+      ],
+      "troubles": [
+        "the main bridge that has started to sag",
+        "the rope shed that burned down",
+        "the missing load of iron hooks",
+        "the quarrel between the east wall and the west wall",
+        "the lift that stops halfway",
+        "the crack running under the market ledge",
+        "the rain tank that will not hold water",
+        "the bad batch of rope",
+        "the goat path that has fallen away",
+        "the bridge toll that nobody will pay",
+        "the anchor stone that has begun to turn"
+      ],
+      "day_moods": [
+        "warm wind and slapping canvas",
+        "hard sun on one wall, cool shade on the other",
+        "swallows diving past the bridges",
+        "dust rising from the canyon floor",
+        "still air and sagging flags",
+        "baskets going up and down without a pause",
+        "a thin haze that hides the far wall",
+        "children shouting across the gap",
+        "a gusty morning with every hat tied on",
+        "sudden rain and a rush for the tanks"
+      ],
+      "night_moods": [
+        "lanterns swinging in a row",
+        "ropes ticking as they cool",
+        "one fiddle heard from both walls",
+        "a strip of stars overhead",
+        "cold air sinking past the ledges",
+        "cooking smoke caught under the bridges",
+        "bats turning around the lamps",
+        "moonlight on the upper wall only",
+        "a low wind humming in the cables",
+        "quiet voices and creaking planks"
+      ]
+    },
+    {
+      "id": "under-ice",
+      "name": "The Town Under the Ice",
+      "in_a_sentence": "People live in warm caves beneath a glacier, where daylight arrives blue and the hot vents decide where anyone can build.",
+      "place_words": {
+        "adjectives": [
+          "Blue",
+          "Dripping",
+          "Warm",
+          "Frosted",
+          "Low",
+          "Echoing",
+          "Deep",
+          "Glassy",
+          "Quiet",
+          "Steaming",
+          "Far"
+        ],
+        "nouns": [
+          "Cavern",
+          "Vent",
+          "Tunnel",
+          "Bathhouse",
+          "Ice Stair",
+          "Moss Farm",
+          "Hall",
+          "Pump Room",
+          "Sled Station",
+          "Archway",
+          "Pool"
+        ]
+      },
+      "materials": [
+        "clear ice",
+        "black basalt",
+        "whale-grey felt",
+        "carved bone",
+        "packed snow",
+        "copper pipe",
+        "thick wool",
+        "fish leather",
+        "driftwood",
+        "pressed moss",
+        "tin sheet"
+      ],
+      "trades": [
+        "ice cutter",
+        "vent keeper",
+        "moss farmer",
+        "sled driver",
+        "felt maker",
+        "pipe fitter",
+        "tunnel surveyor",
+        "lamp trimmer",
+        "bath attendant",
+        "fish smoker",
+        "crack listener"
+      ],
+      "troubles": [
+        "the vent that is slowly cooling",
+        "the crack in the great roof",
+        "the tunnel that flooded",
+        "the moss crop that turned grey",
+        "the pump that will not start",
+        "the missing survey map",
+        "the warm cave that two families both claim",
+        "the sled that never came back",
+        "the drip that gets faster every day",
+        "the pipe that bursts every week",
+        "the sealed tunnel that somebody has opened"
+      ],
+      "day_moods": [
+        "soft blue light through the roof",
+        "steam drifting along the tunnels",
+        "steady dripping from every arch",
+        "pale sun caught deep in the ice",
+        "saws working in the far tunnels",
+        "wet floors and warm walls",
+        "snow above, so the light is grey",
+        "a bright noon that makes the walls shine",
+        "sleds rattling through on market day",
+        "the slow groan of ice settling"
+      ],
+      "night_moods": [
+        "amber lamps doubled in the ice",
+        "warm fog around the vents",
+        "a silence broken by one drip",
+        "faint green sky-light through the roof",
+        "felt curtains drawn and voices behind them",
+        "cold creeping back into the tunnels",
+        "a long crack sounding far away",
+        "bathers laughing in the steam",
+        "moonlight as thin as milk",
+        "embers glowing in every stove"
+      ]
+    },
+    {
+      "id": "thumb-garden",
+      "name": "The Thumb-High Garden",
+      "in_a_sentence": "People no taller than a thumb have built a village in a garden nobody has weeded for years.",
+      "place_words": {
+        "adjectives": [
+          "Mossy",
+          "Tangled",
+          "Overgrown",
+          "Damp",
+          "Leafy",
+          "Hidden",
+          "Crooked",
+          "Sunny",
+          "Muddy",
+          "Little",
+          "Snail-Worn"
+        ],
+        "nouns": [
+          "Flowerpot",
+          "Root Cellar",
+          "Watering Can",
+          "Log",
+          "Brick Arch",
+          "Puddle Dock",
+          "Toadstool",
+          "Teacup",
+          "Garden Boot",
+          "Bramble Gate",
+          "Birdbath"
+        ]
+      },
+      "materials": [
+        "acorn shell",
+        "dried petals",
+        "spider thread",
+        "bent pins",
+        "eggshell",
+        "chipped china",
+        "birch bark",
+        "beeswax",
+        "grass straw",
+        "bottle glass",
+        "snail shell",
+        "matchwood"
+      ],
+      "trades": [
+        "beetle groom",
+        "seed miller",
+        "dew collector",
+        "petal dyer",
+        "thread winder",
+        "nut carver",
+        "snail driver",
+        "honey broker",
+        "pin smith",
+        "leaf roofer",
+        "bird watcher"
+      ],
+      "troubles": [
+        "the magpie that steals anything shiny",
+        "the puddle that is drying up",
+        "the mole tunnel under the square",
+        "the empty seed store",
+        "the snail that is eating the roofs",
+        "the wasp nest above the school",
+        "the bramble that has blocked the road",
+        "the missing honey jar",
+        "the leaking watering can",
+        "the beetle that will not be led",
+        "the argument over the last ripe berry"
+      ],
+      "day_moods": [
+        "sun coming green through the leaves",
+        "bees as loud as wagons",
+        "fat raindrops that knock people over",
+        "pollen on every hat",
+        "a hot day that smells of tomato plants",
+        "petals falling on the square",
+        "a breeze that bends the whole street",
+        "steam rising from damp soil",
+        "ants marching past in good order",
+        "dew still shining at breakfast"
+      ],
+      "night_moods": [
+        "glow-worms in glass jars",
+        "moths bumping at the lanterns",
+        "moonlight between the stems",
+        "a hedgehog snuffling somewhere close",
+        "crickets too loud for conversation",
+        "cool dew settling on the roofs",
+        "an owl calling, and every shutter closing",
+        "candle ends burning in the flowerpots",
+        "mist lying flat over the lawn",
+        "the slow scrape of a passing snail"
+      ]
+    },
+    {
+      "id": "long-train",
+      "name": "The Train That Does Not Stop",
+      "in_a_sentence": "A train two hundred carriages long has been moving for generations, and most passengers have never met the driver.",
+      "place_words": {
+        "adjectives": [
+          "Rattling",
+          "Forward",
+          "Rear",
+          "Dusty",
+          "Brass",
+          "Crowded",
+          "Forgotten",
+          "Swaying",
+          "Painted",
+          "Locked",
+          "Second"
+        ],
+        "nouns": [
+          "Dining Car",
+          "Mail Car",
+          "Garden Car",
+          "Engine Room",
+          "Sleeper",
+          "Baggage Car",
+          "Workshop Car",
+          "Roof Walk",
+          "School Car",
+          "Ticket Office",
+          "Coal Store"
+        ]
+      },
+      "materials": [
+        "riveted steel",
+        "worn velvet",
+        "polished brass",
+        "varnished oak",
+        "frosted glass",
+        "coal dust",
+        "striped cotton",
+        "cracked leather",
+        "enamel tile",
+        "oiled canvas",
+        "cast iron"
+      ],
+      "trades": [
+        "conductor",
+        "stoker",
+        "mail sorter",
+        "coupling mechanic",
+        "roof runner",
+        "tea seller",
+        "carriage gardener",
+        "signal reader",
+        "ticket printer",
+        "window cleaner",
+        "wheel listener"
+      ],
+      "troubles": [
+        "the coupling that is working loose",
+        "the carriage that nobody can unlock",
+        "the brake that sticks",
+        "the coal store that is nearly empty",
+        "the forged tickets",
+        "the signal that nobody can read",
+        "the strange knocking under the floor",
+        "the feud between front and rear",
+        "the missing mail sack",
+        "the garden car that lost its glass roof",
+        "the timetable that has started to come true"
+      ],
+      "day_moods": [
+        "fields sliding past the windows",
+        "sun and shadow flickering through the blinds",
+        "rain running sideways on the glass",
+        "lunch smells drifting from car to car",
+        "a long tunnel at noon",
+        "bright snow outside, hot pipes inside",
+        "a slow climb and a tired engine",
+        "washing strung along the corridor",
+        "a flat plain with nothing to look at",
+        "cups chattering on every table"
+      ],
+      "night_moods": [
+        "reading lamps in a dark corridor",
+        "sparks passing the windows",
+        "the steady knock of the wheels",
+        "distant town lights that never come closer",
+        "one card game still going, played for buttons and pride",
+        "moonlight jumping from seat to seat",
+        "a whistle from very far forward",
+        "blankets over knees and low talk",
+        "cold air at every joining door",
+        "a thunderstorm keeping pace"
+      ]
+    },
+    {
+      "id": "orbit-yard",
+      "name": "The Orbit Yard",
+      "in_a_sentence": "An old repair station circles a cloudy planet, patched so often that nobody is sure which part came first.",
+      "place_words": {
+        "adjectives": [
+          "Outer",
+          "Inner",
+          "Humming",
+          "Patched",
+          "Dim",
+          "Spare",
+          "Spinning",
+          "Cold",
+          "Noisy",
+          "Lower",
+          "Old"
+        ],
+        "nouns": [
+          "Airlock",
+          "Dock",
+          "Hub",
+          "Greenhouse",
+          "Cargo Bay",
+          "Canteen",
+          "Relay Room",
+          "Observation Deck",
+          "Tool Store",
+          "Corridor",
+          "Reactor Hall"
+        ]
+      },
+      "materials": [
+        "scratched steel",
+        "foil blanket",
+        "rubber seal",
+        "ceramic tile",
+        "recycled plastic",
+        "woven cable",
+        "safety glass",
+        "aluminium mesh",
+        "printed resin",
+        "yellow tape",
+        "foam padding"
+      ],
+      "trades": [
+        "hull welder",
+        "air tester",
+        "dock pilot",
+        "cargo clerk",
+        "robot mechanic",
+        "greenhouse tender",
+        "signal officer",
+        "suit tailor",
+        "canteen cook",
+        "orbit plotter",
+        "salvage diver"
+      ],
+      "troubles": [
+        "the slow leak in the outer ring",
+        "the cargo pod that answers when knocked on",
+        "the robot that refuses orders",
+        "the greenhouse that is losing heat",
+        "the supply ship that is nine days late",
+        "the orbit that is slipping",
+        "the signal in an unknown code",
+        "the missing box of air filters",
+        "the docking arm that moves by itself",
+        "the power cut that comes at the same hour",
+        "the sealed deck that is still using air"
+      ],
+      "day_moods": [
+        "white work lights and loud tools",
+        "planet-light sliding across the floor",
+        "a shift change in crowded corridors",
+        "fans humming at full speed",
+        "sun glare and lowered shutters",
+        "the smell of solder and soup",
+        "boots clanging on the deck above",
+        "quiet between two dockings",
+        "warning lamps turning yellow",
+        "condensation on the greenhouse glass"
+      ],
+      "night_moods": [
+        "half the lamps off to save power",
+        "the dark side of the planet below",
+        "storms flashing under the clouds",
+        "one radio left on low",
+        "stars turning past the window",
+        "cold metal and warm vents",
+        "a lone welder sparking outside",
+        "soft beeps from the relay room",
+        "empty corridors with blue floor lights",
+        "someone laughing in the canteen"
+      ]
+    },
+    {
+      "id": "reed-delta",
+      "name": "The Reed Delta",
+      "in_a_sentence": "Villages float on rafts of woven reed, and a family that falls out with its neighbours can simply untie and move.",
+      "place_words": {
+        "adjectives": [
+          "Floating",
+          "Misty",
+          "Green",
+          "Drifting",
+          "Heron",
+          "Marshy",
+          "Shallow",
+          "Reedy",
+          "Slow",
+          "Hidden",
+          "Far"
+        ],
+        "nouns": [
+          "Raft",
+          "Jetty",
+          "Channel",
+          "Fish Market",
+          "Ferry Post",
+          "Smokehouse",
+          "Island",
+          "Boat Shed",
+          "Lagoon",
+          "Duck House",
+          "Water Gate"
+        ]
+      },
+      "materials": [
+        "bundled reeds",
+        "river mud",
+        "willow poles",
+        "cork",
+        "fish skin",
+        "green pottery",
+        "eel leather",
+        "duck feathers",
+        "soft tar",
+        "rush matting",
+        "river pearl"
+      ],
+      "trades": [
+        "raft weaver",
+        "eel catcher",
+        "ferry pilot",
+        "duck keeper",
+        "reed cutter",
+        "channel marker",
+        "fish salter",
+        "boat painter",
+        "mud potter",
+        "heron tamer",
+        "frog counter"
+      ],
+      "troubles": [
+        "the channel that is silting up",
+        "the raft that has drifted away",
+        "the eel traps that come up empty",
+        "the ferry rope that somebody cut",
+        "the reed rot spreading downstream",
+        "the muddy water in the drinking pool",
+        "the borrowed boat that was never returned",
+        "the flood gate that is stuck open",
+        "the two villages tied to one post",
+        "the missing channel markers",
+        "the old crocodile that has moved into the boat shed"
+      ],
+      "day_moods": [
+        "sun flashing between the reeds",
+        "mist lifting off flat water",
+        "warm rain making rings",
+        "dragonflies over the channels",
+        "herons standing like bad statues",
+        "the smell of mud and mint",
+        "boats nose to tail at market",
+        "a still noon with no ripple",
+        "wind rolling through the reeds",
+        "ducks complaining about everything"
+      ],
+      "night_moods": [
+        "frogs in full voice",
+        "floating lanterns on the slow water",
+        "fireflies along the bank",
+        "fish jumping where nobody can see",
+        "moonlight broken by a paddle",
+        "smoke hanging low over the rafts",
+        "damp blankets and hot tea",
+        "a ferry bell far off",
+        "reeds whispering on both sides",
+        "stars above and stars below"
+      ]
+    },
+    {
+      "id": "clock-city",
+      "name": "The Clockwork City",
+      "in_a_sentence": "The streets turn on great gears every hour, so being on time matters and being lost is no excuse.",
+      "place_words": {
+        "adjectives": [
+          "Turning",
+          "Brass",
+          "Ticking",
+          "Sooty",
+          "Grand",
+          "Late",
+          "Polished",
+          "Clanking",
+          "Seventh",
+          "Upper",
+          "Stopped"
+        ],
+        "nouns": [
+          "Square",
+          "Clock Tower",
+          "Gear House",
+          "Arcade",
+          "Tram Stop",
+          "Spring Factory",
+          "Workshop",
+          "Bell Room",
+          "Footbridge",
+          "Winding Hall",
+          "Exchange"
+        ]
+      },
+      "materials": [
+        "yellow brass",
+        "blued steel",
+        "machine oil",
+        "green marble",
+        "leaded glass",
+        "fire brick",
+        "coiled spring",
+        "walnut veneer",
+        "graphite",
+        "enamel plate",
+        "punched card"
+      ],
+      "trades": [
+        "gear cutter",
+        "street winder",
+        "bell tuner",
+        "tram driver",
+        "spring maker",
+        "toy inventor",
+        "soot sweeper",
+        "time inspector",
+        "lock maker",
+        "punch-card clerk",
+        "oil seller"
+      ],
+      "troubles": [
+        "the street that turned the wrong way",
+        "the great clock that has lost an hour",
+        "the stolen master key",
+        "the gear with a missing tooth",
+        "the tram that runs with no driver",
+        "the bell that rings thirteen",
+        "the main spring that is wearing thin",
+        "the shortage of good oil",
+        "the machine that copies signatures",
+        "the lift that visits a floor nobody built",
+        "the strike at the winding hall"
+      ],
+      "day_moods": [
+        "steam and sharp sunlight",
+        "whistles calling the noon shift",
+        "the whole street turning at ten",
+        "soot drifting past clean windows",
+        "brass too bright to look at",
+        "rain hissing on hot pipes",
+        "crowds hurrying in both directions",
+        "a holiday with the gears at rest",
+        "trams ringing at every corner",
+        "grey smoke and warm bread"
+      ],
+      "night_moods": [
+        "gaslight on wet cobbles",
+        "one tower window still lit",
+        "gears turning slowly underfoot",
+        "fog rolling between the lamps",
+        "a late tram with one passenger",
+        "furnace glow on low clouds",
+        "bells marking an hour too many",
+        "sweepers singing on the roofs",
+        "shutters closing in perfect time",
+        "steam curling from the grates"
+      ]
+    },
+    {
+      "id": "great-herd",
+      "name": "The Villages on the Great Herd",
+      "in_a_sentence": "Whole villages ride on the backs of beasts as broad as hills, and the beasts choose the way.",
+      "place_words": {
+        "adjectives": [
+          "Leading",
+          "Trailing",
+          "Shaggy",
+          "Grassy",
+          "High",
+          "Rolling",
+          "Weathered",
+          "Broad",
+          "Gentle",
+          "Windy",
+          "Old"
+        ],
+        "nouns": [
+          "Saddle",
+          "Shoulder Camp",
+          "Tent Row",
+          "Horn Tower",
+          "Milk Barn",
+          "Drum Post",
+          "Ladder",
+          "Back Garden",
+          "Watch Seat",
+          "Smithy",
+          "Feed Store"
+        ]
+      },
+      "materials": [
+        "shed horn",
+        "woven hair",
+        "bright felt",
+        "tent poles",
+        "braided grass",
+        "saddle leather",
+        "hard cheese wax",
+        "beaten bronze",
+        "dyed wool",
+        "sun-dried brick",
+        "rawhide cord"
+      ],
+      "trades": [
+        "beast caller",
+        "saddle maker",
+        "horn carver",
+        "grass scout",
+        "tent stitcher",
+        "drummer",
+        "ladder keeper",
+        "milk hauler",
+        "hoof doctor",
+        "weather reader",
+        "wool dyer"
+      ],
+      "troubles": [
+        "the lead beast that has stopped walking",
+        "the calf that has fallen behind",
+        "the grassland that was burned",
+        "the saddle strap that is splitting",
+        "the herd that is turning the wrong way",
+        "the drum code that somebody changed",
+        "the limp that gets worse each day",
+        "the river that is too high to cross",
+        "the village that wants its own beast",
+        "the itch that shakes the houses",
+        "the stolen calling horn"
+      ],
+      "day_moods": [
+        "slow swaying and wide grass",
+        "cloud shadows crossing the plain",
+        "dust behind the herd",
+        "birds riding on the horns",
+        "a warm wind full of seeds",
+        "drums passing news between backs",
+        "a halt at the river",
+        "rain drumming on tent cloth",
+        "bright cold and steaming breath",
+        "children sliding down the shoulder"
+      ],
+      "night_moods": [
+        "campfires on moving hills",
+        "the deep breathing of the herd",
+        "a sky with nothing in the way",
+        "hoofbeats felt through the floor",
+        "drums answering in the dark",
+        "lightning far across the plain",
+        "felt doors tied against the wind",
+        "songs from the beast ahead",
+        "frost on the tent ropes",
+        "the herd standing close and still"
+      ]
+    },
+    {
+      "id": "fire-terraces",
+      "name": "The Fire Terraces",
+      "in_a_sentence": "Farmers and cooks live on the steps of a grumbling volcano because the soil is rich and the ovens are free.",
+      "place_words": {
+        "adjectives": [
+          "Smoking",
+          "Black",
+          "Hot",
+          "Upper",
+          "Lower",
+          "Cracked",
+          "Ashy",
+          "Steep",
+          "Rumbling",
+          "Golden",
+          "Old"
+        ],
+        "nouns": [
+          "Terrace",
+          "Bakehouse",
+          "Hot Spring",
+          "Crater Path",
+          "Kiln",
+          "Pepper Field",
+          "Lava Wall",
+          "Steam Vent",
+          "Granary",
+          "Lookout",
+          "Stone Bridge"
+        ]
+      },
+      "materials": [
+        "black lava stone",
+        "glazed clay",
+        "volcanic glass",
+        "baked brick",
+        "yellow sulphur",
+        "pumice",
+        "fig wood",
+        "ash plaster",
+        "hammered copper",
+        "straw rope",
+        "terracotta"
+      ],
+      "trades": [
+        "terrace farmer",
+        "oven keeper",
+        "kiln master",
+        "pepper grower",
+        "ash sweeper",
+        "glass knapper",
+        "spring guide",
+        "tremor watcher",
+        "soup seller",
+        "stone carrier",
+        "fig presser"
+      ],
+      "troubles": [
+        "the spring that has turned too hot",
+        "the new crack across the lower road",
+        "the oven that went cold",
+        "the ash that ruined the harvest",
+        "the blocked lava channel",
+        "the warning gong that has gone missing",
+        "the terrace wall that is leaning",
+        "the bitter crop of peppers",
+        "the smoke that has changed colour",
+        "the boundary stone that keeps moving",
+        "the guide who sold the wrong map"
+      ],
+      "day_moods": [
+        "heat shimmer above the fields",
+        "fine ash falling like flour",
+        "bread smells on every terrace",
+        "sun on black stone",
+        "steam blowing across the road",
+        "a small tremor and nobody looking up",
+        "clear air after rain",
+        "peppers drying on every wall",
+        "smoke leaning to the west",
+        "a hot wind that slams the shutters"
+      ],
+      "night_moods": [
+        "a red glow over the crater",
+        "warm stones to sit on",
+        "sparks rising and going out",
+        "kiln fires in a long row",
+        "steam lit from below",
+        "crickets between two rumbles",
+        "lamps winding up the hillside",
+        "soup shared on the steps",
+        "lava light on the clouds",
+        "a clear cold sky above hot ground"
+      ]
+    },
+    {
+      "id": "rain-city",
+      "name": "The City of Rain",
+      "in_a_sentence": "It has rained every day anyone can remember, and the city lives on rooftops, under awnings and by the light of shop signs.",
+      "place_words": {
+        "adjectives": [
+          "Neon",
+          "Wet",
+          "Late-Night",
+          "Back",
+          "Corner",
+          "Leaking",
+          "Crowded",
+          "Midnight",
+          "Rusty",
+          "Upstairs",
+          "Last"
+        ],
+        "nouns": [
+          "Alley",
+          "Noodle Bar",
+          "Rooftop",
+          "Laundry",
+          "Arcade",
+          "Bus Depot",
+          "Umbrella Shop",
+          "Radio Station",
+          "Canal Steps",
+          "Stairwell",
+          "Cinema"
+        ]
+      },
+      "materials": [
+        "wet concrete",
+        "neon tube",
+        "corrugated iron",
+        "clear plastic",
+        "peeling posters",
+        "green tile",
+        "chrome trim",
+        "waxed cotton",
+        "chipped paint",
+        "rubber matting",
+        "electric cable"
+      ],
+      "trades": [
+        "umbrella mender",
+        "night bus driver",
+        "noodle cook",
+        "private detective",
+        "sign painter",
+        "roof gardener",
+        "gutter engineer",
+        "radio host",
+        "bike courier",
+        "laundry owner",
+        "locksmith"
+      ],
+      "troubles": [
+        "the canal that is about to overflow",
+        "the blackout on the east side",
+        "the landlord who changed every lock",
+        "the radio voice that knows too much",
+        "the missing case file",
+        "the sign that spells out names",
+        "the pump station that has gone quiet",
+        "the letters delivered twenty years late",
+        "the roof that is ready to give way",
+        "the courier who never arrived",
+        "the day the rain forgot one street"
+      ],
+      "day_moods": [
+        "grey light and bright umbrellas",
+        "rain tapping on tin",
+        "steam from the noodle pots",
+        "buses throwing up water",
+        "ten minutes of weak sun",
+        "gutters running like streams",
+        "office windows lit at noon",
+        "fog down to the third floor",
+        "wet pigeons under every awning",
+        "a downpour that empties the street"
+      ],
+      "night_moods": [
+        "red and green signs in the puddles",
+        "a saxophone from an open window",
+        "headlights sliding over wet walls",
+        "the last bus with its lights on",
+        "rain so fine it only shows by the lamps",
+        "kitchen noise behind steamed glass",
+        "thunder above the rooftops",
+        "one phone ringing in an empty booth",
+        "wet footsteps two streets away",
+        "amber windows stacked to the clouds"
+      ]
+    }
+  ],
+  "person": {
+    "given_names": [
+      "Ari",
+      "Noa",
+      "Sasha",
+      "Robin",
+      "Kai",
+      "Mika",
+      "Remy",
+      "Toma",
+      "Ila",
+      "Jun",
+      "Dara",
+      "Nico",
+      "Sami",
+      "Rowan",
+      "Alexi",
+      "Casey",
+      "Emre",
+      "Tal",
+      "Kiran",
+      "Amari",
+      "Jules",
+      "Marin",
+      "Noor",
+      "Ren",
+      "Sol",
+      "Teo",
+      "Umi",
+      "Vesh",
+      "Andri",
+      "Bela",
+      "Corin",
+      "Dessa",
+      "Eddan",
+      "Fenn",
+      "Hale",
+      "Isko",
+      "Joss",
+      "Kesi",
+      "Lumo",
+      "Maro",
+      "Quill",
+      "Rafi",
+      "Suri",
+      "Tavi",
+      "Ulla",
+      "Vanya",
+      "Wim",
+      "Zeno",
+      "Adi",
+      "Brin",
+      "Charlie",
+      "Danai",
+      "Ellis",
+      "Farro",
+      "Gale",
+      "Hanno",
+      "Imre",
+      "Jory",
+      "Kit",
+      "Linde",
+      "Micah",
+      "Nima",
+      "Odell",
+      "Pim",
+      "Runa",
+      "Shay",
+      "Tirro",
+      "Val",
+      "Yanno",
+      "Zaki"
+    ],
+    "family_names": [
+      "Abara",
+      "Alder",
+      "Anselm",
+      "Arkady",
+      "Barro",
+      "Bellamy",
+      "Benda",
+      "Brandt",
+      "Calder",
+      "Castell",
+      "Corry",
+      "Dalgo",
+      "Demir",
+      "Dorn",
+      "Duarte",
+      "Eklund",
+      "Esker",
+      "Farrow",
+      "Feld",
+      "Ferrant",
+      "Galloway",
+      "Garrin",
+      "Hadley",
+      "Halvik",
+      "Haro",
+      "Hosk",
+      "Ibarra",
+      "Ikeda",
+      "Iverson",
+      "Jarra",
+      "Kask",
+      "Keller",
+      "Kimura",
+      "Kovan",
+      "Lachlan",
+      "Landry",
+      "Lindgren",
+      "Lowe",
+      "Madaki",
+      "Marsh",
+      "Mendel",
+      "Mirza",
+      "Molnar",
+      "Nadir",
+      "Novak",
+      "Nyberg",
+      "Okoro",
+      "Olm",
+      "Osei",
+      "Palmer",
+      "Petrov",
+      "Quade",
+      "Ramos",
+      "Rask",
+      "Reyes",
+      "Roake",
+      "Sabo",
+      "Santos",
+      "Sato",
+      "Sorrel",
+      "Tamm",
+      "Teller",
+      "Tovar",
+      "Udall",
+      "Varga",
+      "Vidal",
+      "Weller",
+      "Yilmaz",
+      "Zabel",
+      "Zane"
+    ],
+    "wants": [
+      "learn to cook one dish properly",
+      "find a lost sister",
+      "pay back an old debt",
+      "win back an old friend",
+      "open a small shop",
+      "build something that lasts",
+      "finish a map that others gave up on",
+      "say sorry to someone who moved away",
+      "hear an old song played right",
+      "teach a child to read",
+      "find out who sent an unsigned letter",
+      "mend a clock that stopped years ago",
+      "be trusted with an important key",
+      "spend one whole day alone",
+      "see somewhere completely new",
+      "keep the same job for a full year",
+      "prove that a family story is true",
+      "grow something from seed",
+      "get a straight answer from a parent",
+      "write a book and have one stranger read it",
+      "find the owner of a lost ring",
+      "give back something stolen long ago",
+      "sing in front of a crowd",
+      "beat an old rival fairly",
+      "learn a second trade",
+      "retire before anyone suggests it",
+      "throw a party that people talk about for years",
+      "make a chair that does not wobble",
+      "put a name to a face in an old picture",
+      "get two quarrelling cousins to share a table",
+      "be asked for advice",
+      "keep a promise made to a grandparent",
+      "find a good home for a difficult animal",
+      "invent something useful and be paid for it",
+      "pass a test after failing it twice",
+      "ask someone to dance",
+      "get a letter from someone far away",
+      "clear the name of a friend",
+      "taste a fruit described in an old book",
+      "own one thing that nobody has used before"
+    ],
+    "fears": [
+      "being forgotten",
+      "deep water",
+      "the sound of a door locking",
+      "letting a friend down",
+      "small closed rooms",
+      "being laughed at",
+      "high places",
+      "turning into a parent",
+      "being found out",
+      "large birds",
+      "saying the wrong thing at a funeral",
+      "running out of money",
+      "total silence",
+      "being thanked in public",
+      "losing a good memory",
+      "crowds that all face one way",
+      "making the same mistake twice",
+      "a knock late at night",
+      "growing old alone",
+      "being the one in charge",
+      "fire",
+      "never being the one in charge",
+      "an honest answer",
+      "empty houses",
+      "thunder",
+      "getting lost close to home",
+      "strangers who already know the name",
+      "opening official letters",
+      "breaking something borrowed",
+      "being right about bad news",
+      "spiders",
+      "leaving",
+      "being left behind",
+      "other people's tears",
+      "mirrors in dark rooms",
+      "having nothing to do",
+      "asking for help",
+      "dogs, even small ones",
+      "owing a favour",
+      "a good thing ending"
+    ],
+    "habits": [
+      "hums when counting",
+      "folds every scrap of paper into a square",
+      "arrives early and pretends not to have",
+      "taps twice on every door frame",
+      "saves the best bite and then gives it away",
+      "names tools after relatives",
+      "straightens other people's pictures",
+      "keeps string of every length",
+      "reads the last page first",
+      "talks to machines politely",
+      "carries a spoon at all times",
+      "writes lists and loses them",
+      "whistles only when worried",
+      "sits facing the door",
+      "polishes things that are already clean",
+      "collects buttons from strangers",
+      "walks the long way round",
+      "eats standing up",
+      "checks the lock three times",
+      "draws faces in the margins",
+      "smells food before every bite",
+      "gives directions by pointing with an elbow",
+      "laughs a moment too late",
+      "keeps a pencil behind each ear",
+      "borrows pens and returns better ones",
+      "counts steps out loud",
+      "feeds any animal that looks hungry",
+      "apologises to furniture",
+      "saves bad news until after lunch",
+      "wears odd socks on purpose",
+      "stirs tea long after it has gone cold",
+      "learns the name of every child in the street",
+      "leaves one job unfinished each day",
+      "practises arguments alone",
+      "picks up litter and studies it",
+      "never takes the last one",
+      "guesses the time and is nearly always right",
+      "tidies when angry",
+      "keeps every receipt",
+      "waves at people who may not be waving back"
+    ],
+    "secrets": [
+      "cannot read and has hidden it for years",
+      "once took the blame for a friend",
+      "writes the anonymous notes on the public board",
+      "has a twin nobody here has heard about",
+      "is much richer than those old clothes suggest",
+      "is nearly out of money",
+      "failed the exam and got the job anyway",
+      "broke the thing that everyone thinks was stolen",
+      "has been offered work far away and must answer soon",
+      "is using a borrowed name",
+      "heard a confession and does not know what to do with it",
+      "pays the rent of an old enemy",
+      "never sent the letter",
+      "has a map with one place scratched out",
+      "cannot stand the famous family recipe",
+      "is losing the hearing in one ear",
+      "won the contest by accident",
+      "knows where the missing ledger is",
+      "used to be well known somewhere else",
+      "let the wrong person go to jail for a week",
+      "keeps a packed bag under the bed",
+      "made up the story that everyone loves",
+      "has been feeding something behind the wall",
+      "is the real author of a popular song",
+      "saw who did it and said nothing",
+      "promised the same thing to two people",
+      "comes from the family that people here complain about",
+      "has never done the brave deed on the plaque",
+      "is learning to dance and is terrible at it",
+      "kept a wallet that was handed in",
+      "reads other people's postcards",
+      "still visits a house that was sold long ago",
+      "lost the only copy",
+      "is owed an apology and has stopped expecting it",
+      "knows a second way into the locked room",
+      "told one lie at a wedding and it grew",
+      "gave a child up to better care and thinks about it daily",
+      "is afraid of the work and good at it",
+      "has kept a stranger's coat for ten years",
+      "voted against a best friend"
+    ],
+    "ways_of_speaking": [
+      "answers a question with another question",
+      "uses very few words and stands by them",
+      "starts in the middle and works outwards",
+      "gives the price of everything mentioned",
+      "talks quickly and stops dead",
+      "compares people to weather",
+      "says the kind thing in a cross voice",
+      "agrees first and argues afterwards",
+      "repeats the last word heard, thinking about it",
+      "speaks in instructions, even at dinner",
+      "never says no, only 'we'll see'",
+      "tells the truth and then apologises for it",
+      "quotes an aunt who may not exist",
+      "leaves long gaps and lets others fill them",
+      "corrects small facts in the middle of big news",
+      "speaks softly so that people lean in",
+      "uses full names for everyone",
+      "makes jokes with a perfectly straight face",
+      "counts points on fingers and loses track",
+      "asks permission before giving an opinion",
+      "swears by household objects, such as 'by my kettle'",
+      "talks about feelings as if they were repairs",
+      "finishes other people's sentences wrongly",
+      "says goodbye several times before leaving"
+    ]
+  },
+  "npc_lines": {
+    "greeting": [
+      "You're new, or I'm getting forgetful. Which is it?",
+      "Come in, come in. Mind the bucket.",
+      "Oh good, a face I don't owe money to.",
+      "Hello. You look like someone with a question.",
+      "There you are. I had you down as taller.",
+      "Morning, or whatever it is by now.",
+      "Stand where I can see you. That's better.",
+      "If you're selling, no. If you're buying, sit down.",
+      "You came from {place}? You've still got the look.",
+      "Hello again. Did it work?",
+      "Any friend of {other} gets the good chair.",
+      "Well, you're not the {trade}. I was expecting the {trade}.",
+      "Say hello to the cat first. It keeps score.",
+      "You walk like somebody with news.",
+      "Good to see you. I say that to everyone, but still.",
+      "Careful, that's wet. So is that.",
+      "Is it me you want? It's usually my brother.",
+      "Hello. I've just made too much soup.",
+      "You've caught me in a good mood. Be quick.",
+      "Ah. Did {other} send you, or are you here by choice?",
+      "Shut the door behind you. No, properly.",
+      "You have kind eyes. Can you lift things?",
+      "Welcome. The bench is safer than the chair.",
+      "Hello, stranger. That's not rude, I just don't know your name.",
+      "Were you waiting long? You should have shouted.",
+      "I know you. Don't tell me. No, tell me.",
+      "If it's about {trouble}, get in line.",
+      "Hello! Sorry. I've been alone all day and it came out loud.",
+      "You found us, then. Most people ask twice.",
+      "Come and settle something. Is this straight?"
+    ],
+    "busy": [
+      "Not now. I'm holding this up.",
+      "Talk if you like, but I'm counting.",
+      "Give me until I've finished swearing at this kettle in my head.",
+      "If I stop, I'll have to start again from the beginning.",
+      "Can you hold this? No? Then can you come back?",
+      "One minute. A real one, not a polite one.",
+      "I promised this to {other} yesterday.",
+      "Everybody wants something today and nobody brings lunch.",
+      "I'm listening. My hands aren't.",
+      "Ask the {trade}. The {trade} loves questions.",
+      "You're standing on the piece I need.",
+      "I had a system. Then people came in.",
+      "Later. Unless something's on fire. Is something on fire?",
+      "I've got {trouble} to think about and only the one head.",
+      "Forty-one, forty-two. Hello. Oh, no.",
+      "This looks easy because I'm good at it. Shush.",
+      "I can be friendly or I can be finished.",
+      "Leave it on the table. Not that table.",
+      "I'm due at {place} and I haven't found my other shoe.",
+      "If you must talk, talk about something boring.",
+      "Nearly done. I've been nearly done since breakfast.",
+      "No, no, stay. Just stay over there.",
+      "My break is soon. It has been soon for hours.",
+      "Whatever it is, write it down and spell it right.",
+      "I'm not ignoring you. I'm ignoring everyone.",
+      "Please don't lean on that. It's thinking about falling.",
+      "Come back when this is dry.",
+      "I said yes to three people and I'm only one of them.",
+      "You could help, or you could watch. Watching costs extra.",
+      "Hush a moment. I'm listening for the click."
+    ],
+    "rumour": [
+      "{other} was seen at {place} with a ladder and no explanation.",
+      "They say {trouble} was no accident.",
+      "The {trade} has bought a second lock. Nobody buys a second lock for fun.",
+      "I heard {other} knew about {trouble} before the rest of us.",
+      "Someone has been leaving food at {place}. Good food, too.",
+      "{other} paid in old coins yesterday. Very old.",
+      "The {trade} is leaving. Or arriving. My cousin mumbles.",
+      "Don't repeat this, but I've already told six people about {place}.",
+      "There's a room at {place} that isn't on the plan.",
+      "Ask {other} about the scar. You'll get a new answer each time.",
+      "I heard singing from {place}, and nobody was there.",
+      "The {trade} and {other} aren't speaking. They're not speaking very loudly.",
+      "People blame bad luck for {trouble}. Bad luck doesn't leave footprints.",
+      "{other} got a letter and burned it. Then asked me for the ashes.",
+      "Somebody offered good money to keep quiet about {trouble}. Not to me, sadly.",
+      "I'm told the {trade} used to be famous. For what, I'm not told.",
+      "If you go to {place}, count the steps. Then count them going back.",
+      "{other} has started being nice to people. I'd look into that.",
+      "My neighbour thinks {trouble} will sort itself out. My neighbour also thinks that about his roof.",
+      "There's a box buried near {place}. I know because I helped, and I never saw inside.",
+      "The {trade} asked for a day off. First one in eleven years.",
+      "Two people claim they saw {other} last night, in two different places.",
+      "The old plan of {place} has gone missing from the wall. You can see the clean patch.",
+      "{other} has a key that doesn't fit anything here.",
+      "I heard there's a reward for dealing with {trouble}. I also heard it's a goose.",
+      "Someone is following the {trade}. I know, because I followed them both.",
+      "They're going to close {place}. They won't say who 'they' are.",
+      "{other} cried at the market. Over a turnip. It wasn't about the turnip.",
+      "Nobody asked the {trade} about {trouble}. The {trade} noticed that.",
+      "There's a light at {place} when there shouldn't be. It goes out if you look too long."
+    ],
+    "goodbye": [
+      "Go on, then. Before I think of a job for you.",
+      "Come back when you've got a better story.",
+      "Mind the step. Everyone forgets the step.",
+      "Take a biscuit. Take one for later.",
+      "If you see {other}, say I'm not angry. Then watch the face.",
+      "Safe walking. Look down as well as up.",
+      "Right. Back to it.",
+      "You were good company. Quiet, but good.",
+      "Tell the {trade} I want my bucket back.",
+      "Don't be a stranger. We've got enough of those.",
+      "Off you go. I'll pretend I got something done.",
+      "Goodbye. I'm no good at this part.",
+      "If you're going by {place}, go before dark.",
+      "Leave the door how you found it. Actually, close it.",
+      "I'll remember what you said. I'll remember who said it, too.",
+      "See you tomorrow, if we're both lucky and neither of us is busy.",
+      "Next time bring news, or cake.",
+      "Go carefully. I've only just learned your name.",
+      "That's all I know. Some of it's even true.",
+      "Don't let {trouble} spoil your supper.",
+      "Well, I've enjoyed complaining to you.",
+      "You forgot your hat. No? Then whose hat is this?",
+      "Bye now. Bye. Yes. Goodbye.",
+      "If anybody asks, you were never here. I just like saying that.",
+      "You'll do fine. I'd tell you if you wouldn't.",
+      "Give my best to {other}. Not my very best. The usual.",
+      "Go on. The good light won't wait for you.",
+      "Thank you for asking. People mostly don't.",
+      "If it goes wrong, come back. If it goes right, come back sooner.",
+      "I'd walk with you, but then I'd have to walk back."
+    ]
+  },
+  "story_shapes": [
+    {
+      "id": "wrong-blame",
+      "beats": [
+        {
+          "title": "A Name on the Wall",
+          "text": "Someone has painted a name on the wall at {place}. The name is {other}. Under it, in smaller letters, is a complaint about {trouble}. {person} knows {other}, and the spelling is the only part that looks right.",
+          "choices": [
+            "Wash the name off",
+            "Ask who painted it",
+            "Go straight to {other}"
+          ]
+        },
+        {
+          "title": "The Accused",
+          "text": "{other}, the {trade}, is at work as if nothing has happened, but has put the same tool down four times. 'I didn't cause it,' says {other}. 'I did see something. I should have said so on the first day.'",
+          "choices": [
+            "Ask what {other} saw",
+            "Ask why {other} stayed quiet"
+          ]
+        },
+        {
+          "title": "What Was Seen",
+          "text": "It comes out slowly. On the night before anyone knew about {trouble}, {other} saw a light at {place}. The person carrying it was crying. {other} thought it was private and looked away.",
+          "choices": [
+            "Search {place} for traces",
+            "Ask the neighbours about the light"
+          ]
+        },
+        {
+          "title": "The Glove",
+          "text": "The trail leads to a single glove, left behind at {place}. It belongs to the person who has been blaming {other} the loudest. {person} had planned to use today for something else. The plan was to {want}.",
+          "choices": [
+            "Return the glove in private",
+            "Hold the glove up where everyone can see it"
+          ]
+        },
+        {
+          "title": "A Mistake, Not a Plan",
+          "text": "The owner of the glove sits down hard. It was a mistake, made late and tired, and it led to {trouble}. Then people wanted a name, and it was easy to give them one. 'I thought it would blow over. It didn't blow over.'",
+          "choices": [
+            "Offer to stand beside them while they confess",
+            "Give them until nightfall to confess",
+            "Fetch {other} to hear it"
+          ]
+        },
+        {
+          "title": "Clean Wall",
+          "text": "By evening everyone knows the truth about {trouble}. The wall at {place} is scrubbed bare, and there is a paler patch where the name was. {other} looks at it for some time. 'So,' says {other}, 'what do we do with the person who did it?'",
+          "choices": [
+            "Let them help put things right",
+            "Let {other} decide",
+            "Ask them to leave for a while"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sealed-parcel",
+      "beats": [
+        {
+          "title": "Small, Square and Heavy",
+          "text": "{person} is handed a parcel with {place} written on the label. The sender has already gone. Whoever tied the string used far too many knots, and something inside shifts when the parcel is tipped.",
+          "choices": [
+            "Set off at once",
+            "Shake it first",
+            "Ask who saw the sender"
+          ]
+        },
+        {
+          "title": "Company",
+          "text": "{other}, the {trade}, falls into step beside {person} and is very interested in the view. After a while {other} is very interested in the parcel. 'Is that going to {place}? I'm going there too. I am now, anyway.'",
+          "choices": [
+            "Walk together",
+            "Ask {other} to explain",
+            "Try to lose {other}"
+          ]
+        },
+        {
+          "title": "The Offer",
+          "text": "At the first quiet corner {other} tries again. The offer is a good one: hand over the parcel, and get help to {want}. {other} does not smile while making it. That makes it harder to laugh off.",
+          "choices": [
+            "Refuse",
+            "Ask what is in the parcel",
+            "Pretend to think about it"
+          ]
+        },
+        {
+          "title": "One Knot Loose",
+          "text": "The string gives way by itself. Inside is a thick notebook, and every page is about {trouble}. The dates go back for years. Some of the pages are in the handwriting of {other}.",
+          "choices": [
+            "Read it aloud",
+            "Close it and wait for {other} to speak"
+          ]
+        },
+        {
+          "title": "The Other Handwriting",
+          "text": "'I tried to warn people,' says {other}. 'They laughed, so I stopped. Then I heard someone had kept my notes.' The parcel was never dangerous. It was only embarrassing, and {other} was more afraid of that.",
+          "choices": [
+            "Ask {other} to help deliver it",
+            "Offer to deliver it alone"
+          ]
+        },
+        {
+          "title": "Delivered",
+          "text": "A small crowd is waiting at {place}. The parcel is late, and the string is in a sorry state. Everyone wants to know what the notebook says about {trouble}, and who is going to read it to them.",
+          "choices": [
+            "Hand the notebook to {other}",
+            "Read it to the crowd",
+            "Give it to the person on the label and walk away"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the-return",
+      "beats": [
+        {
+          "title": "The Good Coat",
+          "text": "{other} has come back after ten years, in a very good coat. People at {place} stop talking, then all start again at once. {person} was the last one to say goodbye, and it was not a kind goodbye.",
+          "choices": [
+            "Say hello",
+            "Wait to be noticed",
+            "Leave by the back way"
+          ]
+        },
+        {
+          "title": "Same Chair",
+          "text": "They end up at one table, because there is only one free table. {other} is the {trade} now, or says so. The talk is about food, then about old neighbours, then about nothing. The coat has been mended inside, many times.",
+          "choices": [
+            "Ask about the coat",
+            "Ask why {other} came back",
+            "Mention the last goodbye"
+          ]
+        },
+        {
+          "title": "The Reason",
+          "text": "'I came about {trouble},' says {other}. 'I've seen the same thing happen in another place. They waited too long.' {other} says it quietly, and looks round to see who might be listening.",
+          "choices": [
+            "Believe it",
+            "Ask for proof",
+            "Ask why {other} didn't write"
+          ]
+        },
+        {
+          "title": "Old Quarrels",
+          "text": "The news is out by the next day. Half the people want {other} to take charge. The other half remember who left them short of hands ten years ago. Nobody asks about {person}, who was only hoping to {want}.",
+          "choices": [
+            "Speak up for {other}",
+            "Say that both halves have a point"
+          ]
+        },
+        {
+          "title": "The Letter That Came Back",
+          "text": "{person} finds {other} alone at {place}, holding an old letter marked 'not known here'. It is addressed to {person}. It was sent nine years ago. It begins with the word 'sorry' and gets better from there.",
+          "choices": [
+            "Read it now",
+            "Keep it for later",
+            "Give an apology in return"
+          ]
+        },
+        {
+          "title": "Stay or Go",
+          "text": "With {other} showing the way, people have made a proper start on dealing with {trouble}. The good coat hangs on a nail. {other} looks at the coat, then at {person}. 'I could still leave tonight,' says {other}. 'If that's easier.'",
+          "choices": [
+            "Ask {other} to stay",
+            "Help {other} pack",
+            "Hide the coat"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the-bargain",
+      "beats": [
+        {
+          "title": "A Fair Price",
+          "text": "{person} wants to {want}, and has wanted it for a long time. Today {other}, the {trade}, offers to make it possible. The price is one small silence. If anyone asks about last night at {place}, {person} saw nothing.",
+          "choices": [
+            "Accept",
+            "Ask what happened last night",
+            "Say you need time"
+          ]
+        },
+        {
+          "title": "Somebody Asks",
+          "text": "It takes less than an hour. A worried neighbour is going from person to person with one question about last night at {place}. The neighbour thinks the answer has something to do with {trouble}. {other} is watching from across the way.",
+          "choices": [
+            "Say you saw nothing",
+            "Say you would rather not answer",
+            "Tell the neighbour to ask {other}"
+          ]
+        },
+        {
+          "title": "The Half-Open Cupboard",
+          "text": "{person} goes to {place} to have a look. There is a cupboard that will not shut, because it is full of supplies. They are exactly what people have been short of since {trouble} began to worry them.",
+          "choices": [
+            "Count what is there",
+            "Take some and share it out",
+            "Leave everything alone and find {other}"
+          ]
+        },
+        {
+          "title": "What It Is For",
+          "text": "{other} doesn't deny it. 'When we share it out now, it lasts four days. When I keep it, it lasts the children a month.' There is a list of the children's names. It has been checked and checked again.",
+          "choices": [
+            "Say that people deserve to know",
+            "Say that the plan makes sense",
+            "Ask to see the numbers"
+          ]
+        },
+        {
+          "title": "The Knock",
+          "text": "Now there is a crowd outside {place}. Someone else has worked it out. They are frightened about {trouble}, and frightened people knock loudly. {other} has gone pale and is holding the list upside down.",
+          "choices": [
+            "Open the door",
+            "Speak to them through the door",
+            "Ask {other} to speak first"
+          ]
+        },
+        {
+          "title": "The Share",
+          "text": "The crowd has seen the cupboard and heard about the list. Nobody is shouting any more. They turn to {person}, who has nothing to gain now, and ask what would be fair. {other} waits with everybody else.",
+          "choices": [
+            "Share it equally today",
+            "Keep it for the children",
+            "Let everyone vote on the list"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "many-hands",
+      "beats": [
+        {
+          "title": "Not Enough People",
+          "text": "The meeting about {trouble} is at {place}, and only four people have come. One of them is there for the warm drinks. {person} looks at the empty seats and thinks about the wish to {want}. It will have to wait a little longer.",
+          "choices": [
+            "Start the meeting",
+            "Go out and find more people"
+          ]
+        },
+        {
+          "title": "The One Who Knows How",
+          "text": "Everyone agrees that {other}, the {trade}, would know what to do. Everyone also agrees that somebody else should ask. Last time, {other} did all the work and got a round of applause for it. Not even a sandwich.",
+          "choices": [
+            "Bring a sandwich",
+            "Apologise for last time",
+            "Ask {other} what a fair deal would be"
+          ]
+        },
+        {
+          "title": "Terms",
+          "text": "'I'll help,' says {other}. 'But I'm not doing it for you. I'm doing it with you. I want ten people, and I want them on time.' {other} hands over a list of jobs. The worst one has no name beside it.",
+          "choices": [
+            "Take the worst job",
+            "Draw lots for the worst job",
+            "Do the worst job as a group"
+          ]
+        },
+        {
+          "title": "The Bad Hour",
+          "text": "The work begins at {place}, and for an hour it goes well. Then something slips, and half of it has to be done again. Two people start blaming each other. A third sits down and takes off both boots.",
+          "choices": [
+            "Call a break",
+            "Separate the two who are arguing",
+            "Keep working and hope they follow"
+          ]
+        },
+        {
+          "title": "More Lights",
+          "text": "It is getting late. {person} looks up and sees lights coming towards {place}. The people who missed the meeting have brought tools, a pot of stew and several excuses. {other} counts them twice and says nothing for a moment.",
+          "choices": [
+            "Give everyone a job",
+            "Hear the excuses first",
+            "Let {other} give the orders"
+          ]
+        },
+        {
+          "title": "Good Enough",
+          "text": "The hard part is done. People will still talk about {trouble}, but now they will talk about it in the past. {other} tests the work and nods once. Somebody has saved the last bowl of stew, and there are two spoons.",
+          "choices": [
+            "Share it with {other}",
+            "Give it to the person with no boots",
+            "Make a short speech while it goes cold"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "borrowed-job",
+      "beats": [
+        {
+          "title": "Just for Today",
+          "text": "{other}, the {trade}, has lost all voice and can only point. There is work to be done at {place}, and it must be done today. {other} points at {person}. {person} looks behind, and nobody is there.",
+          "choices": [
+            "Agree with confidence",
+            "Agree without confidence",
+            "Point at someone else"
+          ]
+        },
+        {
+          "title": "The Instructions",
+          "text": "{other} has written everything down. The first page is clear. The second page has been used to wrap a fish. The last line says only 'and whatever you do, never', and then the paper ends.",
+          "choices": [
+            "Ask {other} to act out the missing part",
+            "Start with the first page",
+            "Try to read the fish page"
+          ]
+        },
+        {
+          "title": "First Customer",
+          "text": "The first customer comes in and says, 'You're not the {trade}.' The second one says the same. The third doesn't notice at all, and talks for a long time about {trouble}. It is mostly complaining, but one part of it is useful.",
+          "choices": [
+            "Ask about the useful part",
+            "Write all of it down",
+            "Try to look more like the {trade}"
+          ]
+        },
+        {
+          "title": "The Thing You Never Do",
+          "text": "{person} does it. There is a loud noise, and then a small one, which is worse. Everyone at {place} turns to look. Behind a panel that has just fallen off is something that explains {trouble}.",
+          "choices": [
+            "Look closer",
+            "Put the panel back and act natural",
+            "Send for {other}"
+          ]
+        },
+        {
+          "title": "Pointing",
+          "text": "{other} arrives, sees the panel, and points at it, then at {person}, then at the ceiling. It takes a while to understand. {other} isn't angry. {other} has been looking for the cause of {trouble} for months, and never once broke the rule.",
+          "choices": [
+            "Suggest a way to fix it",
+            "Ask {other} to draw a plan",
+            "Admit that it was an accident"
+          ]
+        },
+        {
+          "title": "End of the Shift",
+          "text": "The work is done, and people can see a way to deal with {trouble}. {other} manages one hoarse word, and it is 'tomorrow?' It sounds like an offer. {person} still wants to {want}, and tomorrow would be a good day for that too.",
+          "choices": [
+            "Take the job",
+            "Turn it down kindly",
+            "Ask for half days"
+          ]
+        }
+      ]
+    }
+  ],
+  "cut_scene_shapes": [
+    {
+      "id": "arrival",
+      "shots": [
+        {
+          "seconds": 5,
+          "camera": "Wide shot from 12 m up, moving slowly forward",
+          "does": "Shows the whole of {place}, with small figures going about their work",
+          "caption": "Nobody comes to {place} by accident."
+        },
+        {
+          "seconds": 4,
+          "camera": "Low shot, 0.4 m high, holding still",
+          "does": "The feet of {person} step into view and stop",
+          "caption": ""
+        },
+        {
+          "seconds": 4,
+          "camera": "Medium shot at eye level, slow push in",
+          "does": "{person} looks around and shifts a bag to the other shoulder",
+          "caption": "{person} had one bag and one plan. The plan was to {want}."
+        },
+        {
+          "seconds": 4,
+          "camera": "Over the shoulder of {person}",
+          "does": "{other} looks up from work and stares",
+          "caption": "The {trade} saw the bag first."
+        },
+        {
+          "seconds": 4,
+          "camera": "Close shot of {other}, holding still",
+          "does": "{other} almost smiles, then points to a seat",
+          "caption": "{other}: You'd better sit down. Has anyone told you about {trouble}?"
+        }
+      ]
+    },
+    {
+      "id": "bad-news",
+      "shots": [
+        {
+          "seconds": 4,
+          "camera": "Medium shot, holding still",
+          "does": "{person} is busy with an ordinary job and is enjoying it",
+          "caption": "It was a good day until about noon."
+        },
+        {
+          "seconds": 3,
+          "camera": "Fast sideways turn to the entrance",
+          "does": "{other} hurries in, out of breath",
+          "caption": "{other}: Stop. Stop what you're doing."
+        },
+        {
+          "seconds": 5,
+          "camera": "Two people in frame, slow push in",
+          "does": "{other} speaks and {person} slowly puts everything down",
+          "caption": "{other}: It's about {trouble}. It's worse than they said."
+        },
+        {
+          "seconds": 3,
+          "camera": "Close shot of the hands of {person}",
+          "does": "The hands go still",
+          "caption": ""
+        },
+        {
+          "seconds": 5,
+          "camera": "Wide shot from behind, 3 m up",
+          "does": "Both of them leave together, and the unfinished job stays in the foreground",
+          "caption": "{person}: Show me."
+        }
+      ]
+    },
+    {
+      "id": "the-argument",
+      "shots": [
+        {
+          "seconds": 4,
+          "camera": "Wide shot, holding still",
+          "does": "{person} and {other} stand 5 m apart at {place}",
+          "caption": "They had agreed not to shout."
+        },
+        {
+          "seconds": 4,
+          "camera": "Medium shot of {person}, slight shake",
+          "does": "{person} takes one step forward",
+          "caption": "{person}: You knew about {trouble}. You knew, and you let me make plans."
+        },
+        {
+          "seconds": 4,
+          "camera": "Medium shot of {other}, holding still",
+          "does": "{other} looks away, then back",
+          "caption": "{other}: You were happy. I wanted one more day of that."
+        },
+        {
+          "seconds": 3,
+          "camera": "Close shot of {person}",
+          "does": "{person} starts to answer and doesn't",
+          "caption": ""
+        },
+        {
+          "seconds": 5,
+          "camera": "Wide shot, pulling back slowly",
+          "does": "{person} walks out of frame and {other} stays",
+          "caption": "Nobody had shouted. It would have been easier."
+        }
+      ]
+    },
+    {
+      "id": "the-goodbye",
+      "shots": [
+        {
+          "seconds": 5,
+          "camera": "Wide shot from the side, sliding slowly to the right",
+          "does": "{person} and {other} walk side by side towards the edge of {place}",
+          "caption": "They walked slowly, and both blamed the bag."
+        },
+        {
+          "seconds": 4,
+          "camera": "Close shot of the bag",
+          "does": "{other} pushes a small wrapped packet into it",
+          "caption": "{other}: It's only lunch. Don't make a face."
+        },
+        {
+          "seconds": 4,
+          "camera": "Medium shot at eye level",
+          "does": "{person} makes a face, then hugs {other}",
+          "caption": "{person}: I'll write."
+        },
+        {
+          "seconds": 4,
+          "camera": "Over the shoulder of {other}",
+          "does": "{person} walks away and gets smaller",
+          "caption": "{other}: You won't. But go and {want}. Then come and tell me."
+        },
+        {
+          "seconds": 4,
+          "camera": "Close shot of {other}, holding still",
+          "does": "{other} waves for longer than needed",
+          "caption": ""
+        }
+      ]
+    },
+    {
+      "id": "after-the-trouble",
+      "shots": [
+        {
+          "seconds": 5,
+          "camera": "Wide shot from 8 m up, sinking slowly",
+          "does": "People clear up at {place} and stack things in neat piles",
+          "caption": "It took all day to deal with {trouble}. It took longer to find the broom."
+        },
+        {
+          "seconds": 4,
+          "camera": "Slow slide past several faces",
+          "does": "Tired people share food, and one of them laughs",
+          "caption": ""
+        },
+        {
+          "seconds": 4,
+          "camera": "Medium shot, holding still",
+          "does": "{other} sits down beside {person} with two cups",
+          "caption": "{other}: Ask the {trade} for help, they said. Nobody mentioned the lifting."
+        },
+        {
+          "seconds": 4,
+          "camera": "Close shot of {person}",
+          "does": "{person} takes a cup and looks at the crowd",
+          "caption": "{person}: Same again tomorrow?"
+        },
+        {
+          "seconds": 3,
+          "camera": "Close shot of {other}",
+          "does": "{other} gives {person} a very long look",
+          "caption": "{other}: No."
+        },
+        {
+          "seconds": 5,
+          "camera": "Wide shot, rising slowly",
+          "does": "The two sit together while the lights come on around them",
+          "caption": ""
+        }
+      ]
+    }
+  ],
+  "rules": [
+    "Pick one kind of world first and keep it for the whole project. Place words, materials, trades, troubles, day moods and night moods must all come from that same kind of world. Never mix two kinds.",
+    "The person lists, the lines, the story shapes and the cut scene shapes fit every kind of world and may be used with any of them.",
+    "{place} is 'the' plus one adjective plus one noun from the same world, as in 'the Windy Ledge'. The template never adds its own 'the'. Any adjective may go with any noun in its own world, but skip a pair that repeats a word.",
+    "{trade} is one entry from trades, in lower case and without an article. The template already supplies 'the'. Never add an s to it.",
+    "{trouble} is one entry from troubles, exactly as written. It already begins with 'the'. Never use it as the subject of a verb, because a few entries are plural.",
+    "{want} is one entry from wants, exactly as written. The template supplies 'to' or another verb before it. In a story or cut scene it always belongs to {person}.",
+    "{person} and {other} are given names only. They must be two different people. Show the family name on the character sheet.",
+    "In stories and cut scenes {trade} is always the trade of {other}. {person} must have a different trade, or none.",
+    "Fill all gaps once per story and keep them. {place}, {trouble} and both people stay the same in all six beats, in the choices and in any cut scene made for that story.",
+    "In lines spoken by an NPC, {other} is never the speaker or the listener, {trade} is never the speaker's own trade, and {place} is never the place where the speaker is standing. If the project has nobody or nowhere that fits, choose a line without that gap.",
+    "If a filled gap opens a sentence, make its first letter a capital. Change nothing else in the entry.",
+    "To describe a person, use these frames: '[name] wants to [want]', '[name] is afraid of [fear]', '[name] [habit]', '[name] [secret]' and '[name] [way of speaking]'. No entry needs he, she or they.",
+    "Give each person one want, one fear, one habit, one secret and one way of speaking. Do not use the same entry for two people in one project until the list has run out.",
+    "Do not give one person the secret 'cannot read and has hidden it for years' together with the wants about reading a child's book, writing a book, finishing a map or old books, the habits about reading, lists, receipts or margins, or the secret about postcards.",
+    "Do not pair the fear of being thanked in public with the want to sing in front of a crowd, or the fear of leaving with the want to see somewhere completely new, unless the buyer switches on 'inner conflict'. With it on, prefer such pairs.",
+    "No two people in a project share a given name, and no two given names start with the same letter while unused letters remain. Family names may repeat only for relatives.",
+    "Compare each full name with a short blocked list of well-known people and characters, and draw again if it matches.",
+    "Places maker: draw one world, four to six place names with no noun used twice, two or three materials, one day mood and one night mood. Use the materials on every building so that the place looks like one town.",
+    "Characters maker: draw a name, a trade from the current world and the five personal entries. If no world exists yet, draw the world first and save it to the project.",
+    "NPCs maker: draw a name, a trade and a way of speaking, then three greetings, three busy lines, three rumours and three goodbyes. Do not give the same line to two NPCs in one project.",
+    "Stories maker: draw one shape, then use people and places already in the project before making new ones. Beats run in order. Every choice leads to the next beat, and the choices in beat six are the endings.",
+    "Cut Scenes maker: draw one shape and take its gaps from the current story if there is one. Use 'bad-news' or 'arrival' near the start, 'the-argument' in the middle, and 'the-goodbye' or 'after-the-trouble' at the end. An empty caption means the shot has no words.",
+    "When a shot includes light or weather, take a day mood or a night mood from the current world, and keep to one of the two for the whole scene.",
+    "If the project already holds the buyer's own work, never replace it. Fill only the empty fields, and take the kind of world from the project.",
+    "Remember the last five results for each button and do not draw the same world, story shape or cut scene shape twice in a row. Save the random seed with each result so that Undo and 'show me that one again' work."
+  ],
+  "added": [],
+  "doubts": [
+    "The blocked list of well-known names mentioned in the rules is not included here and has to be supplied by the studio."
+  ]
+}

@@ -1,0 +1,759 @@
+{
+  "cut_scenes": [
+    {
+      "id": "lamp-lit",
+      "title": "The Lamp Comes On",
+      "seconds": 48,
+      "cast": [
+        "pell-soames",
+        "hob-larkin",
+        "wren-adair",
+        "ines-coll",
+        "tamsin-roe"
+      ],
+      "shots": [
+        {
+          "from": 0.0,
+          "to": 7.0,
+          "place": "lamp-point",
+          "time": "night",
+          "camera": {
+            "start": {
+              "x": 4,
+              "y": 1.6,
+              "z": 24
+            },
+            "end": {
+              "x": 3,
+              "y": 1.6,
+              "z": 18
+            },
+            "looks_at": "top of the lighthouse",
+            "lens": "wide",
+            "move": "Slow push towards the rock at walking height. The tower is a black shape against the stars."
+          },
+          "actions": [],
+          "caption": "Lamp Point. No light here for ninety years.",
+          "fade": "in"
+        },
+        {
+          "from": 7.0,
+          "to": 12.0,
+          "place": "lamp-point",
+          "time": "night",
+          "camera": {
+            "start": {
+              "x": 14,
+              "y": 1.6,
+              "z": 12
+            },
+            "end": {
+              "x": 14,
+              "y": 1.6,
+              "z": 11
+            },
+            "looks_at": "door of Orrin's hut",
+            "lens": "normal",
+            "move": "Almost still. The door stands open, a small lamp burns inside, and nobody is home."
+          },
+          "actions": [],
+          "caption": "",
+          "fade": "none"
+        },
+        {
+          "from": 12.0,
+          "to": 19.0,
+          "place": "lamp-point",
+          "time": "night",
+          "camera": {
+            "start": {
+              "x": 3,
+              "y": 17,
+              "z": -6
+            },
+            "end": {
+              "x": 3,
+              "y": 17,
+              "z": -6
+            },
+            "looks_at": "glass of the lighthouse lamp",
+            "lens": "close",
+            "move": "Locked off. For two seconds the glass is dark and salty. Then a dull rust-red glow, then amber, until the light fills the frame."
+          },
+          "actions": [],
+          "caption": "",
+          "fade": "none"
+        },
+        {
+          "from": 19.0,
+          "to": 26.0,
+          "place": "keel-hollow",
+          "time": "night",
+          "camera": {
+            "start": {
+              "x": 1.5,
+              "y": 1.6,
+              "z": 2.8
+            },
+            "end": {
+              "x": 2.3,
+              "y": 1.6,
+              "z": 2.8
+            },
+            "looks_at": "pell-soames",
+            "lens": "normal",
+            "move": "Side view of the lamp stall, easing in. Pell has his back to the north. At 23.0 amber light reaches Hob's face and stays there."
+          },
+          "actions": [
+            {
+              "who": "pell-soames",
+              "at": 19.0,
+              "does": "Stands at x 6, z 2, facing south, selling hard.",
+              "clip": "talk"
+            },
+            {
+              "who": "hob-larkin",
+              "at": 19.0,
+              "does": "Stands at x 6, z 3.5, facing Pell, listening politely.",
+              "clip": "idle"
+            },
+            {
+              "who": "hob-larkin",
+              "at": 24.0,
+              "does": "Points over Pell's shoulder.",
+              "clip": "point"
+            }
+          ],
+          "caption": "PELL: \"This one came out of a lighthouse.\"",
+          "fade": "none"
+        },
+        {
+          "from": 26.0,
+          "to": 31.0,
+          "place": "keel-hollow",
+          "time": "night",
+          "camera": {
+            "start": {
+              "x": 6,
+              "y": 1.6,
+              "z": -0.4
+            },
+            "end": {
+              "x": 6,
+              "y": 1.6,
+              "z": 0
+            },
+            "looks_at": "pell-soames",
+            "lens": "close",
+            "move": "Tiny push in on Pell's face, with Hob large and soft behind him."
+          },
+          "actions": [
+            {
+              "who": "pell-soames",
+              "at": 26.0,
+              "does": "Turns north into the light and looks for where it is coming from.",
+              "clip": "look around"
+            },
+            {
+              "who": "pell-soames",
+              "at": 28.5,
+              "does": "Stops moving altogether.",
+              "clip": "idle"
+            },
+            {
+              "who": "hob-larkin",
+              "at": 26.0,
+              "does": "Stands behind Pell with his face lifted.",
+              "clip": "idle"
+            }
+          ],
+          "caption": "PELL: \"Not that one.\"",
+          "fade": "none"
+        },
+        {
+          "from": 31.0,
+          "to": 37.0,
+          "place": "keel-hollow",
+          "time": "night",
+          "camera": {
+            "start": {
+              "x": 0,
+              "y": 7,
+              "z": -13
+            },
+            "end": {
+              "x": 0,
+              "y": 10,
+              "z": -15
+            },
+            "looks_at": "middle of the market deck",
+            "lens": "wide",
+            "move": "Rise slowly backwards, looking south over the market. Every face is turned to the light except one at the middle stall."
+          },
+          "actions": [
+            {
+              "who": "wren-adair",
+              "at": 31.0,
+              "does": "Walks between the stalls towards x -3, z 6.",
+              "clip": "walk"
+            },
+            {
+              "who": "wren-adair",
+              "at": 33.5,
+              "does": "Stops at x -3, z 6, facing north.",
+              "clip": "idle"
+            },
+            {
+              "who": "ines-coll",
+              "at": 31.0,
+              "does": "Stands by the well, facing north.",
+              "clip": "idle"
+            },
+            {
+              "who": "pell-soames",
+              "at": 31.0,
+              "does": "Stands at his stall, facing north.",
+              "clip": "idle"
+            },
+            {
+              "who": "hob-larkin",
+              "at": 31.0,
+              "does": "Stands beside Pell, facing north.",
+              "clip": "idle"
+            },
+            {
+              "who": "tamsin-roe",
+              "at": 31.0,
+              "does": "Stands at her stall at x 0, z 4, busy with her jars.",
+              "clip": "pick up"
+            }
+          ],
+          "caption": "",
+          "fade": "none"
+        },
+        {
+          "from": 37.0,
+          "to": 43.0,
+          "place": "keel-hollow",
+          "time": "night",
+          "camera": {
+            "start": {
+              "x": 0.6,
+              "y": 1.5,
+              "z": 1.4
+            },
+            "end": {
+              "x": 0.4,
+              "y": 1.5,
+              "z": 2
+            },
+            "looks_at": "tamsin-roe",
+            "lens": "close",
+            "move": "Creep in across the counter. The amber light is full on her and she keeps her eyes on the jars."
+          },
+          "actions": [
+            {
+              "who": "tamsin-roe",
+              "at": 37.0,
+              "does": "Lifts a jar and counts it.",
+              "clip": "pick up"
+            },
+            {
+              "who": "tamsin-roe",
+              "at": 40.0,
+              "does": "Goes still with her hands on the counter. She does not look up.",
+              "clip": "idle"
+            }
+          ],
+          "caption": "TAMSIN: \"Forty-one jars. Forty-one.\"",
+          "fade": "none"
+        },
+        {
+          "from": 43.0,
+          "to": 48.0,
+          "place": "keel-hollow",
+          "time": "night",
+          "camera": {
+            "start": {
+              "x": -3,
+              "y": 1.6,
+              "z": 3.4
+            },
+            "end": {
+              "x": -3,
+              "y": 1.6,
+              "z": 4.2
+            },
+            "looks_at": "wren-adair",
+            "lens": "close",
+            "move": "Push in gently, then hold for the last second and a half as the picture fades."
+          },
+          "actions": [
+            {
+              "who": "wren-adair",
+              "at": 43.0,
+              "does": "Looks at the people round her, then back at the light.",
+              "clip": "look around"
+            },
+            {
+              "who": "wren-adair",
+              "at": 46.0,
+              "does": "Stands facing the light.",
+              "clip": "idle"
+            }
+          ],
+          "caption": "WREN: \"So who's up there?\"",
+          "fade": "out"
+        }
+      ],
+      "sounds": [
+        {
+          "at": 0.0,
+          "name": "Night wind on the rock",
+          "what_to_record_or_find": "Light, dry wind across stone, with no waves in it. Let it run to 19.0."
+        },
+        {
+          "at": 7.5,
+          "name": "Hut door",
+          "what_to_record_or_find": "An old wooden door moving a little on a stiff hinge. One creak is enough."
+        },
+        {
+          "at": 14.0,
+          "name": "Lamp catching",
+          "what_to_record_or_find": "A gas ring or oil heater lit from close by: a soft thump, then a steady low breath of flame."
+        },
+        {
+          "at": 16.0,
+          "name": "Glass warming",
+          "what_to_record_or_find": "Small ticks from a glass lamp chimney as it heats up."
+        },
+        {
+          "at": 19.0,
+          "name": "Night market",
+          "what_to_record_or_find": "A small crowd talking outdoors, crockery, feet on boards, rope creaking overhead. No clear words."
+        },
+        {
+          "at": 26.0,
+          "name": "Market going quiet",
+          "what_to_record_or_find": "The same crowd, fading over five seconds until only rope and footsteps are left."
+        },
+        {
+          "at": 33.5,
+          "name": "Wren stops",
+          "what_to_record_or_find": "Two boot steps on planks, the second one shorter."
+        },
+        {
+          "at": 37.5,
+          "name": "Jar on wood",
+          "what_to_record_or_find": "A full glass jar knocking once against a wooden counter. Very close and clear."
+        }
+      ],
+      "music": "Nothing until the lamp catches at 14.0. Then one low held note on a bowed string, warm and a little unsure. Drop out under Pell so his two lines land dry. Bring the note back at 31.0 with a second one beside it, thin to almost nothing for Tamsin, and stop on Wren's question without settling."
+    },
+    {
+      "id": "first-water",
+      "title": "First Water",
+      "seconds": 58,
+      "cast": [
+        "wren-adair",
+        "orrin-vael"
+      ],
+      "shots": [
+        {
+          "from": 0.0,
+          "to": 8.0,
+          "place": "the-flats",
+          "time": "day",
+          "camera": {
+            "start": {
+              "x": 4,
+              "y": 5,
+              "z": 30
+            },
+            "end": {
+              "x": 10,
+              "y": 5,
+              "z": 28
+            },
+            "looks_at": "wren-adair",
+            "lens": "wide",
+            "move": "Drift east with her from far off. She is very small. The Marigold and her parked sled are behind her, and the old channel posts run ahead."
+          },
+          "actions": [
+            {
+              "who": "wren-adair",
+              "at": 0.0,
+              "does": "Walks east along the channel posts from x 6, z 5.",
+              "clip": "walk"
+            }
+          ],
+          "caption": "The flats, noon. Wren takes the long way round.",
+          "fade": "in"
+        },
+        {
+          "from": 8.0,
+          "to": 14.0,
+          "place": "the-flats",
+          "time": "day",
+          "camera": {
+            "start": {
+              "x": 22,
+              "y": 1.6,
+              "z": 5
+            },
+            "end": {
+              "x": 21.5,
+              "y": 1.6,
+              "z": 5
+            },
+            "looks_at": "wren-adair",
+            "lens": "close",
+            "move": "Hold on her face with a slight push in. From 10.0 a loose patch of bright light moves on her cheek and coat, thrown up from the ground."
+          },
+          "actions": [
+            {
+              "who": "wren-adair",
+              "at": 8.0,
+              "does": "Takes the last steps to x 19.2, z 5.",
+              "clip": "walk"
+            },
+            {
+              "who": "wren-adair",
+              "at": 10.0,
+              "does": "Stops and looks for where the light is coming from.",
+              "clip": "look around"
+            },
+            {
+              "who": "wren-adair",
+              "at": 12.5,
+              "does": "Finds it, just past the last post, and stands still.",
+              "clip": "idle"
+            }
+          ],
+          "caption": "",
+          "fade": "none"
+        },
+        {
+          "from": 14.0,
+          "to": 21.0,
+          "place": "the-flats",
+          "time": "day",
+          "camera": {
+            "start": {
+              "x": 25,
+              "y": 0.4,
+              "z": 5.5
+            },
+            "end": {
+              "x": 23.5,
+              "y": 0.4,
+              "z": 5.4
+            },
+            "looks_at": "wren-adair",
+            "lens": "normal",
+            "move": "Glide low over the water towards her. The sheet is thin and clear, and she is upside down in it."
+          },
+          "actions": [
+            {
+              "who": "wren-adair",
+              "at": 14.5,
+              "does": "Kneels at the edge.",
+              "clip": "kneel"
+            },
+            {
+              "who": "wren-adair",
+              "at": 18.5,
+              "does": "Puts her hand in and lifts it out wet.",
+              "clip": "pick up"
+            }
+          ],
+          "caption": "WREN: \"Who spilled this?\"",
+          "fade": "none"
+        },
+        {
+          "from": 21.0,
+          "to": 28.0,
+          "place": "the-flats",
+          "time": "day",
+          "camera": {
+            "start": {
+              "x": 21,
+              "y": 0.5,
+              "z": 6.2
+            },
+            "end": {
+              "x": 20.7,
+              "y": 0.4,
+              "z": 5.6
+            },
+            "looks_at": "foot of the last channel post",
+            "lens": "close",
+            "move": "Lean in slowly. The edge of the water creeps over dry salt, reaches the post at 24.0 and closes round it."
+          },
+          "actions": [
+            {
+              "who": "wren-adair",
+              "at": 21.0,
+              "does": "Kneels just out of frame. Only her reflection shows.",
+              "clip": "kneel"
+            }
+          ],
+          "caption": "WREN: \"It's still going.\"",
+          "fade": "none"
+        },
+        {
+          "from": 28.0,
+          "to": 33.0,
+          "place": "the-flats",
+          "time": "day",
+          "camera": {
+            "start": {
+              "x": 23,
+              "y": 0.6,
+              "z": 8
+            },
+            "end": {
+              "x": 23,
+              "y": 0.6,
+              "z": 8
+            },
+            "looks_at": "last channel post",
+            "lens": "wide",
+            "move": "Locked off, low, with water in front and the Marigold far behind. Stay after she has gone."
+          },
+          "actions": [
+            {
+              "who": "wren-adair",
+              "at": 28.5,
+              "does": "Runs west along the posts, back the way she came.",
+              "clip": "run"
+            }
+          ],
+          "caption": "",
+          "fade": "none"
+        },
+        {
+          "from": 33.0,
+          "to": 40.0,
+          "place": "the-flats",
+          "time": "day",
+          "camera": {
+            "start": {
+              "x": 24,
+              "y": 1.6,
+              "z": 8.5
+            },
+            "end": {
+              "x": 23,
+              "y": 1.6,
+              "z": 7.5
+            },
+            "looks_at": "orrin-vael",
+            "lens": "normal",
+            "move": "Same side of the water, later in the day, with long shadows. Ease towards Orrin as he stops short."
+          },
+          "actions": [
+            {
+              "who": "wren-adair",
+              "at": 33.0,
+              "does": "Walks ahead to the edge at x 19.2, z 5.",
+              "clip": "walk"
+            },
+            {
+              "who": "orrin-vael",
+              "at": 33.0,
+              "does": "Follows with the tide book under his arm and stops at x 18.5, z 3, well before the water.",
+              "clip": "walk"
+            },
+            {
+              "who": "orrin-vael",
+              "at": 36.0,
+              "does": "Looks at the water and comes no closer.",
+              "clip": "idle"
+            },
+            {
+              "who": "wren-adair",
+              "at": 36.0,
+              "does": "Waits for him.",
+              "clip": "idle"
+            }
+          ],
+          "caption": "ORRIN: \"Depth?\"",
+          "fade": "none"
+        },
+        {
+          "from": 40.0,
+          "to": 46.0,
+          "place": "the-flats",
+          "time": "day",
+          "camera": {
+            "start": {
+              "x": 17.6,
+              "y": 1.7,
+              "z": 2
+            },
+            "end": {
+              "x": 17.8,
+              "y": 1.6,
+              "z": 2.3
+            },
+            "looks_at": "wren-adair",
+            "lens": "normal",
+            "move": "Look past Orrin's shoulder and down at Wren, barely moving."
+          },
+          "actions": [
+            {
+              "who": "wren-adair",
+              "at": 40.0,
+              "does": "Kneels and lays one finger in the water.",
+              "clip": "kneel"
+            },
+            {
+              "who": "orrin-vael",
+              "at": 40.0,
+              "does": "Stands with his back to us, holding the book.",
+              "clip": "idle"
+            }
+          ],
+          "caption": "WREN: \"One finger. Lying down.\"",
+          "fade": "none"
+        },
+        {
+          "from": 46.0,
+          "to": 52.0,
+          "place": "the-flats",
+          "time": "day",
+          "camera": {
+            "start": {
+              "x": 18.5,
+              "y": 1.2,
+              "z": 4
+            },
+            "end": {
+              "x": 18.5,
+              "y": 0.9,
+              "z": 3.9
+            },
+            "looks_at": "open page of the tide book",
+            "lens": "close",
+            "move": "Look down at the book on the salt and sink towards the last line. Every line above it says \"none\". At 48.0 the new word is there in wet ink: \"some\"."
+          },
+          "actions": [
+            {
+              "who": "orrin-vael",
+              "at": 46.0,
+              "does": "Kneels over the book. His shadow lies across half the page.",
+              "clip": "kneel"
+            }
+          ],
+          "caption": "None. None. Some.",
+          "fade": "none"
+        },
+        {
+          "from": 52.0,
+          "to": 58.0,
+          "place": "the-flats",
+          "time": "day",
+          "camera": {
+            "start": {
+              "x": 29,
+              "y": 1.6,
+              "z": 10
+            },
+            "end": {
+              "x": 33,
+              "y": 6,
+              "z": 12
+            },
+            "looks_at": "last channel post",
+            "lens": "wide",
+            "move": "Pull back and up across the water until the two of them are small and the sky lies on the ground in front of them. Fade over the last two seconds."
+          },
+          "actions": [
+            {
+              "who": "wren-adair",
+              "at": 52.0,
+              "does": "Stands at the edge, looking out.",
+              "clip": "idle"
+            },
+            {
+              "who": "orrin-vael",
+              "at": 52.0,
+              "does": "Walks the last steps and stops beside her, with the toes of his boots in the water.",
+              "clip": "walk"
+            },
+            {
+              "who": "orrin-vael",
+              "at": 54.0,
+              "does": "Stands there.",
+              "clip": "idle"
+            }
+          ],
+          "caption": "",
+          "fade": "out"
+        }
+      ],
+      "sounds": [
+        {
+          "at": 0.0,
+          "name": "Open flats",
+          "what_to_record_or_find": "Thin, dry daytime wind over open ground. No birds and no insects. Run it under the whole scene."
+        },
+        {
+          "at": 0.5,
+          "name": "Boots on salt",
+          "what_to_record_or_find": "Slow steps on coarse salt spread over a board. Stop them at 10.0."
+        },
+        {
+          "at": 18.5,
+          "name": "Hand in water",
+          "what_to_record_or_find": "A hand dipped in a shallow tray and lifted out, with the drips. It should be the first wet sound in the scene."
+        },
+        {
+          "at": 21.0,
+          "name": "Water over dry salt",
+          "what_to_record_or_find": "A little water poured very slowly onto dry salt, recorded close enough to hear it fizz and tick."
+        },
+        {
+          "at": 28.5,
+          "name": "Wren runs",
+          "what_to_record_or_find": "Fast boots on coarse salt, fading away over four seconds."
+        },
+        {
+          "at": 33.0,
+          "name": "Two people walking",
+          "what_to_record_or_find": "One quick step and one slow, careful step on salt. Both stop by 36.0."
+        },
+        {
+          "at": 46.5,
+          "name": "Pen on paper",
+          "what_to_record_or_find": "A dip pen writing one short word on thick paper. End with the pen lifting at 48.0."
+        },
+        {
+          "at": 54.0,
+          "name": "Boots in water",
+          "what_to_record_or_find": "Two soft steps into a shallow tray of water, then small ripples settling."
+        }
+      ],
+      "music": "Leave the first fourteen seconds to wind and boots. When we see the water, bring in a few plucked notes, widely spaced, as if someone is trying an instrument they have not touched for years. Stop when Wren runs. Stay silent for the measuring and the pen. After the new word, let the plucked notes return with one low bowed note under them, hopeful and a little afraid, and let them ring out past the fade."
+    }
+  ],
+  "added": [
+    "The new word in the tide book is \"some\".",
+    "Tamsin is counting forty-one jars at her stall when the lamp comes on, and she is the only person in the market who does not look up.",
+    "Orrin's hut is lit, open and empty at the moment the lamp comes on. This is a clue, and the scene does not say who lit the lamp.",
+    "Pell is trying to sell Hob a lamp that he says came out of a lighthouse.",
+    "Wren finds the water at noon, beside the last of the old channel posts, with her sled parked near the Marigold. She fetches Orrin and they return later the same day.",
+    "The first sheet of water is one finger deep, measured with the finger lying flat.",
+    "Layout used for lamp-point: lighthouse near x 0, z -14 with its lamp about 17 m up, and the hut door near x 14, z 4.",
+    "Layout used for keel-hollow: Pell's stall at x 6, z 2, Tamsin's stall at x 0, z 4, and the lighthouse to the north of the town.",
+    "Layout used for the-flats: channel posts running west to east along z 4, the last post at x 20, water to the east of it, and the Marigold to the west."
+  ],
+  "doubts": [
+    "Camera and standing positions depend on the added layouts. If the Places writer has put things elsewhere, move the cameras by the same amount.",
+    "Heights in keel-hollow are measured from the market deck. If the deck is raised in the place file, add its height to every y in those shots.",
+    "The high market shot at 31.0 needs a clear view between the masts and shade sails.",
+    "The lamp brightening, the water creeping and the word appearing are changes to light and objects, not character clips. If the maker cannot animate them, cut between a before and an after state at the times given.",
+    "If the Stories writer has Wren learn about the water or the tide book in another way, the scene \"first-water\" should be matched to that."
+  ]
+}

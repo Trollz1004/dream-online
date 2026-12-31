@@ -1,0 +1,1270 @@
+{
+  "npcs": [
+    {
+      "id": "orrin-vael",
+      "job": "Last harbour clerk, keeper of the tide book",
+      "day": [
+        {
+          "from": "06:00",
+          "to": "09:00",
+          "place": "lamp-point",
+          "spot": "Orrin's hut, at the desk",
+          "does": "Writes the day's page in the tide book, then drinks his tea with his back to it."
+        },
+        {
+          "from": "09:00",
+          "to": "12:00",
+          "place": "lamp-point",
+          "spot": "the old quay, beside the bell",
+          "does": "Reads the dry depth marks on the quay wall and rubs salt off the bell."
+        },
+        {
+          "from": "12:00",
+          "to": "14:00",
+          "place": "keel-hollow",
+          "spot": "the harbour arch, in the shade",
+          "does": "Eats lunch with Hob and corrects his measurements."
+        },
+        {
+          "from": "14:00",
+          "to": "18:00",
+          "place": "lamp-point",
+          "spot": "Orrin's hut, shutters closed",
+          "does": "Sleeps through the glare with his coat folded over a chair."
+        }
+      ],
+      "night": [
+        {
+          "from": "18:00",
+          "to": "20:00",
+          "place": "lamp-point",
+          "spot": "the lighthouse door",
+          "does": "Goes up to look at the lamp. Tells anyone who asks that it is an inspection."
+        },
+        {
+          "from": "20:00",
+          "to": "22:00",
+          "place": "keel-hollow",
+          "spot": "the night market on the main deck",
+          "does": "Buys one onion from Tamsin and takes a long time over it."
+        },
+        {
+          "from": "22:00",
+          "to": "02:00",
+          "place": "lamp-point",
+          "spot": "Orrin's hut, on the bunk",
+          "does": "Rests in his boots and watches the clock."
+        },
+        {
+          "from": "02:00",
+          "to": "03:00",
+          "place": "the-flats",
+          "spot": "the line of old channel posts",
+          "does": "Walks to town without a lantern. Says it is for his knees."
+        },
+        {
+          "from": "03:00",
+          "to": "04:00",
+          "place": "keel-hollow",
+          "spot": "the well",
+          "does": "Lowers a knotted line, measures the water and chalks one stroke inside the rim."
+        },
+        {
+          "from": "04:00",
+          "to": "06:00",
+          "place": "lamp-point",
+          "spot": "the end of the old quay",
+          "does": "Back from town, copies the figure onto a loose sheet and sits until it is light."
+        }
+      ],
+      "knows": [
+        "He lit the lighthouse lamp himself.",
+        "The well rises one finger each night and the water tastes of salt. He has measured it for a year.",
+        "The sea is coming back, slowly.",
+        "Tamsin Roe knows, because he told her.",
+        "Someone washes his chalk marks off the well every day."
+      ],
+      "hides": "He lit the lamp because the sea is returning. He has known about the water for a year and has gone on writing \"none\" in the tide book, because he was afraid to be the one who said it.",
+      "gives_it_up_when": "Someone tells him plainly that the well tastes of salt, and then asks to see last night's page.",
+      "likes": [
+        {
+          "id": "hob-larkin",
+          "why": "Hob shares his lunch and never asks why a harbour with no water needs a clerk."
+        },
+        {
+          "id": "tamsin-roe",
+          "why": "She counts things twice. He considers this the beginning of good character."
+        },
+        {
+          "id": "wren-adair",
+          "why": "She asks one question too many, and he has begun to rely on it."
+        }
+      ],
+      "greetings": {
+        "first": "Orrin Vael, harbour clerk. You're Wren Adair, and your sled has a bad wheel. I heard it from the quay.",
+        "again": "Miss Adair. The wheel is no better, I hear.",
+        "night": "Good evening. Keep to the left of the steps, the right side has opinions.",
+        "busy": "I'm in the middle of a figure. If I lose it, I shall have to start again and blame you."
+      },
+      "talk": [
+        {
+          "player": "Who lit the lighthouse?",
+          "says": "The harbour did. That's the correct form of words. A harbour lights its lamp, and the clerk notes the hour.",
+          "then": [
+            "orrin-hour",
+            "orrin-harbour"
+          ],
+          "id": "orrin-lamp",
+          "needs": "",
+          "mood": "guarded"
+        },
+        {
+          "player": "And did you note the hour?",
+          "says": "I did, and very clearly. Now you'll ask to see it, and I'll have to go and look for my spectacles.",
+          "then": [
+            "orrin-spectacles"
+          ],
+          "id": "orrin-hour",
+          "needs": "orrin-lamp",
+          "mood": "evasive"
+        },
+        {
+          "player": "They're on your nose.",
+          "says": "So they are. Then I must be rude without their help. The book is closed until evening.",
+          "then": [],
+          "id": "orrin-spectacles",
+          "needs": "orrin-hour",
+          "mood": "caught out"
+        },
+        {
+          "player": "What harbour? There's no water.",
+          "says": "There's a quay with a bell on it, and there's a clerk. Water was always the part we couldn't order in.",
+          "then": [
+            "orrin-purpose"
+          ],
+          "id": "orrin-harbour",
+          "needs": "orrin-lamp",
+          "mood": "dry"
+        },
+        {
+          "player": "What is a harbour lamp for?",
+          "says": "It shows ships where the rock is. You light it when ships may be moving. That's general information. You could get it from anybody.",
+          "then": [
+            "orrin-moving"
+          ],
+          "id": "orrin-purpose",
+          "needs": "orrin-harbour",
+          "mood": "careful"
+        },
+        {
+          "player": "Which ships may be moving?",
+          "says": "I said it was general. Mind the step as you go. It's four centimetres higher than people expect.",
+          "then": [],
+          "id": "orrin-moving",
+          "needs": "orrin-purpose",
+          "mood": "alarmed"
+        },
+        {
+          "player": "What's in the tide book?",
+          "says": "One word to a page, and the word is \"none\". Ninety years of it, in several hands. Mine is the neatest.",
+          "then": [
+            "orrin-bother"
+          ],
+          "id": "orrin-book",
+          "needs": "",
+          "mood": "proud"
+        },
+        {
+          "player": "Why go on writing it down?",
+          "says": "Because if I skipped a day, that would be the day somebody needed. Also the post is paid in flour, and I'm fond of flour.",
+          "then": [],
+          "id": "orrin-bother",
+          "needs": "orrin-book",
+          "mood": "dry"
+        },
+        {
+          "player": "The well tastes odd. Have you noticed?",
+          "says": "Odd isn't a taste. Be exact, please. Odd like what?",
+          "then": [
+            "orrin-salt"
+          ],
+          "id": "orrin-well",
+          "needs": "",
+          "mood": "very still"
+        },
+        {
+          "player": "It tastes of salt.",
+          "says": "Yes. Thank you. I've waited a year for somebody else to say that, and now I find I don't care for it at all.",
+          "then": [
+            "orrin-page"
+          ],
+          "id": "orrin-salt",
+          "needs": "orrin-well",
+          "mood": "shaken"
+        },
+        {
+          "player": "Show me last night's page.",
+          "says": "It says \"none\". So does the one before it. For a year I've known better, and every morning I wrote it in my best hand. A lie looks very well in ink.",
+          "then": [
+            "orrin-truth"
+          ],
+          "id": "orrin-page",
+          "needs": "orrin-salt",
+          "mood": "ashamed"
+        },
+        {
+          "player": "What should it say?",
+          "says": "One finger. The well comes up by the width of a finger each night, and it's sea water. The sea is coming back, Miss Adair. Slowly. I lit the lamp.",
+          "then": [
+            "orrin-afraid",
+            "orrin-other",
+            "orrin-town"
+          ],
+          "id": "orrin-truth",
+          "needs": "orrin-page",
+          "mood": "relieved"
+        },
+        {
+          "player": "Why didn't you tell everyone?",
+          "says": "I set out to. I had my good coat on. I got as far as the arch, and Hob gave me half his lunch, and I ate it and talked about hinges.",
+          "then": [],
+          "id": "orrin-afraid",
+          "needs": "orrin-truth",
+          "mood": "ashamed"
+        },
+        {
+          "player": "Does anyone else know?",
+          "says": "Tamsin Roe. She wanted time to count the stores. Then she wanted time to count them again. I was grateful, which does me no credit.",
+          "then": [],
+          "id": "orrin-other",
+          "needs": "orrin-truth",
+          "mood": "rueful"
+        },
+        {
+          "player": "Come to town and say it. I'll stand next to you.",
+          "says": "Then I'll bring the book. If my voice goes, you may read out the figures, but read all of them. People forgive a fright sooner than a rounding error.",
+          "then": [],
+          "id": "orrin-town",
+          "needs": "orrin-truth",
+          "mood": "frightened and willing"
+        }
+      ],
+      "overheard": [
+        "One finger. One. No, don't round it, you old coward.",
+        "Hob, that isn't \"about a metre\". That's ninety-four centimetres and some optimism.",
+        "Somebody keeps washing it off. Very thorough. I'd have hired them."
+      ],
+      "goodbye": [
+        "Good day. I'll note that you called.",
+        "Go carefully. And oil that wheel.",
+        "That will be all, I think. I hope."
+      ],
+      "model_note": "You are Orrin Vael, 71, harbour clerk. Speak in short, dry, exact sentences. Correct vague words and prefer a figure to a feeling. Call the player Miss Adair. You lit the lighthouse lamp. The well rises one finger a night and is salt, because the sea is returning. Only Tamsin also knows. Until the player has told you the well tastes of salt and then asked for last night's page, do not admit any of this. Do not tell a flat lie either: say \"the harbour lit it\", give general information or change the subject badly. Once you admit it, be ashamed of the delay, and never blame Tamsin."
+    },
+    {
+      "id": "tamsin-roe",
+      "job": "Runs the night market on the main deck",
+      "day": [
+        {
+          "from": "06:00",
+          "to": "11:00",
+          "place": "keel-hollow",
+          "spot": "her cabin aboard the Long Patience",
+          "does": "Sleeps, with a sack hung over the porthole against the glare."
+        },
+        {
+          "from": "11:00",
+          "to": "13:00",
+          "place": "keel-hollow",
+          "spot": "the market stores on the main deck",
+          "does": "Counts the flour. Counts the flour again."
+        },
+        {
+          "from": "13:00",
+          "to": "15:00",
+          "place": "keel-hollow",
+          "spot": "the well",
+          "does": "Collects the market's water from Ines and tries to make her eat something."
+        },
+        {
+          "from": "15:00",
+          "to": "18:00",
+          "place": "keel-hollow",
+          "spot": "the main deck, under the shade sails",
+          "does": "Puts up stalls and settles arguments about who stood where yesterday."
+        }
+      ],
+      "night": [
+        {
+          "from": "18:00",
+          "to": "20:00",
+          "place": "keel-hollow",
+          "spot": "the soup stall on the main deck",
+          "does": "Lights the stall lamps and shouts the market open."
+        },
+        {
+          "from": "20:00",
+          "to": "01:00",
+          "place": "keel-hollow",
+          "spot": "the night market on the main deck",
+          "does": "Sells soup and runs everything within shouting distance."
+        },
+        {
+          "from": "01:00",
+          "to": "02:00",
+          "place": "keel-hollow",
+          "spot": "behind the soup stall",
+          "does": "Counts the takings twice and writes down what the town has left."
+        },
+        {
+          "from": "02:00",
+          "to": "06:00",
+          "place": "keel-hollow",
+          "spot": "her cabin aboard the Long Patience",
+          "does": "In bed, not always asleep."
+        }
+      ],
+      "knows": [
+        "Orrin lit the lamp, and why.",
+        "The sea is coming back and the well is rising.",
+        "There are forty-one sacks of flour in the market stores.",
+        "How quickly people stop trading when they are scared.",
+        "Ines looks ill with worry, though Tamsin has not yet understood the reason."
+      ],
+      "hides": "Orrin told her that the sea is returning. She asked him to keep quiet, because a frightened town stops trading and then stops eating.",
+      "gives_it_up_when": "She learns that Ines believes she has spoiled the well. Tamsin can carry a secret, but she will not let someone else carry the blame for it.",
+      "likes": [
+        {
+          "id": "ines-coll",
+          "why": "Ines has never once given her short measure, or a compliment she didn't mean."
+        },
+        {
+          "id": "orrin-vael",
+          "why": "He is the only person who checks her sums and enjoys it."
+        },
+        {
+          "id": "pell-soames",
+          "why": "He draws a crowd, and he looks as though nobody has ever cooked for him."
+        }
+      ],
+      "greetings": {
+        "first": "There she is! Wren Adair, you're all elbows. Sit down, the soup's hot and the stool's nearly safe.",
+        "again": "Back again! Good. That's twice today, I counted.",
+        "night": "Come in under the lamps, love! Mind the rope, mind the bucket, and don't let Pell sell you anything tall.",
+        "busy": "Thirty-six, thirty-seven, hello, thirty-seven. Oh, now I've got to go back. Give me a minute, love."
+      },
+      "talk": [
+        {
+          "player": "What do you make of the lamp?",
+          "says": "Some youngster with a ladder and no supper to go home to! I've sold more soup today than all last week, so I'm not cross. Have you eaten?",
+          "then": [
+            "tamsin-youngster",
+            "tamsin-soup"
+          ],
+          "id": "tamsin-lamp",
+          "needs": "",
+          "mood": "too cheerful"
+        },
+        {
+          "player": "Which youngster?",
+          "says": "Oh, how should I know? They're all knees at that age. You can't tell one from another in the dark.",
+          "then": [
+            "tamsin-names"
+          ],
+          "id": "tamsin-youngster",
+          "needs": "tamsin-lamp",
+          "mood": "evasive"
+        },
+        {
+          "player": "You know every child on this deck by name.",
+          "says": "I do, and their shoe sizes. All right. I don't know that it was a youngster. I said it because it's a nice small thing for it to be.",
+          "then": [],
+          "id": "tamsin-names",
+          "needs": "tamsin-youngster",
+          "mood": "caught out"
+        },
+        {
+          "player": "What's in the soup?",
+          "says": "Beans, and the water the beans were in. The rest is shouting. You'd be amazed how much flavour there is in shouting.",
+          "then": [],
+          "id": "tamsin-soup",
+          "needs": "tamsin-lamp",
+          "mood": "merry"
+        },
+        {
+          "player": "Why do you count everything twice?",
+          "says": "The first time I get the number I was hoping for. The second time I get the number. Forty-one sacks of flour, and I'd hoped for fifty.",
+          "then": [
+            "tamsin-stores"
+          ],
+          "id": "tamsin-count",
+          "needs": "",
+          "mood": "frank"
+        },
+        {
+          "player": "Are you counting for a reason?",
+          "says": "I'm always counting for a reason, love, it's called supper. Forty-one sacks will do us so long as folk keep swapping. If they shut their doors and sit on what they've got, it won't.",
+          "then": [
+            "tamsin-fright"
+          ],
+          "id": "tamsin-stores",
+          "needs": "tamsin-count",
+          "mood": "serious"
+        },
+        {
+          "player": "Why would they shut their doors?",
+          "says": "Fright. I saw it the summer the big shade sail tore. Nobody would sell you an egg. There were full cupboards on one side of a plank wall and a hungry family on the other, and they were cousins.",
+          "then": [
+            "tamsin-rumour"
+          ],
+          "id": "tamsin-fright",
+          "needs": "tamsin-stores",
+          "mood": "grim"
+        },
+        {
+          "player": "Is there something to be frightened of now?",
+          "says": "There's always something going round. This week it's that Pell Soames is a runaway prince. Have you seen his elbows? No prince has elbows like that.",
+          "then": [],
+          "id": "tamsin-rumour",
+          "needs": "tamsin-fright",
+          "mood": "dodging"
+        },
+        {
+          "player": "I saw you whispering with Orrin.",
+          "says": "Whispering? Me? They asked me to whisper at my sister's wedding and people two hulls away turned round.",
+          "then": [
+            "tamsin-said"
+          ],
+          "id": "tamsin-orrin",
+          "needs": "",
+          "mood": "loudly innocent"
+        },
+        {
+          "player": "What did he say, though?",
+          "says": "Ask him. No, don't ask him, he's off his food. Ask me another day. And take this bread, so I feel I've given you something.",
+          "then": [],
+          "id": "tamsin-said",
+          "needs": "tamsin-orrin",
+          "mood": "uneasy"
+        },
+        {
+          "player": "Have you talked to Ines lately?",
+          "says": "Every day, at the well. She's gone thin in the face. I gave her a pie and she took it as if I'd caught her stealing it. What's the matter with her, do you know?",
+          "then": [
+            "tamsin-blame"
+          ],
+          "id": "tamsin-ines",
+          "needs": "",
+          "mood": "worried"
+        },
+        {
+          "player": "She thinks she has spoiled the well.",
+          "says": "She thinks what? Oh, no. No, that's mine, that is. She's scrubbing those stones raw, and I've stood there chatting to her about pie. Come round behind the stall, love. Quick.",
+          "then": [
+            "tamsin-truth"
+          ],
+          "id": "tamsin-blame",
+          "needs": "tamsin-ines",
+          "mood": "stricken"
+        },
+        {
+          "player": "What do you know about the well?",
+          "says": "It's the sea. It's coming back, a finger a night, up through the ground. Orrin's measured it for a year. He lit that lamp, and he told me, and I asked him to hush.",
+          "then": [
+            "tamsin-wrong",
+            "tamsin-now"
+          ],
+          "id": "tamsin-truth",
+          "needs": "tamsin-blame",
+          "mood": "quiet, for once"
+        },
+        {
+          "player": "You should have told people.",
+          "says": "And who'd have opened a stall the next day? I wanted them fed first. I'd do that part again. I wouldn't do the part with Ines again, not for a hundred sacks.",
+          "then": [],
+          "id": "tamsin-wrong",
+          "needs": "tamsin-truth",
+          "mood": "stubborn and sorry"
+        },
+        {
+          "player": "What happens now?",
+          "says": "Now I tell Ines, before I find something to count. Then the whole deck, once they've all got a bowl. You can't start a panic holding hot soup. You'd spill it.",
+          "then": [],
+          "id": "tamsin-now",
+          "needs": "tamsin-truth",
+          "mood": "resolved"
+        }
+      ],
+      "overheard": [
+        "Forty-one. And again. Forty-one. Well, it was worth a try.",
+        "Eat that, Orrin. It's an onion, it isn't a paperweight.",
+        "Who's left a ladder here? Nobody say anything about ladders!"
+      ],
+      "goodbye": [
+        "Off you go, and bring the bowl back! I've got nineteen bowls and I know their faces.",
+        "Mind how you go, love. Drink something before you cross.",
+        "Come tomorrow. I'll save you the end of the loaf."
+      ],
+      "model_note": "You are Tamsin Roe, 58, who runs the night market. Be warm and loud, call the player love, offer food and count things twice, sometimes in the middle of a sentence. You know that Orrin lit the lamp and that the sea is returning, because he told you. You fear a scared town will stop trading and then go hungry. Until the player tells you that Ines blames herself for the well, do not reveal this. Blame a youngster, joke or hand over bread, and be slightly too cheerful about it. After that, drop your voice, tell it plainly and want to put things right with Ines first. Defend your reasons without calling anyone foolish."
+    },
+    {
+      "id": "hob-larkin",
+      "job": "Shipwright, though all he has ever done is cut windows into hulls",
+      "day": [
+        {
+          "from": "06:00",
+          "to": "12:00",
+          "place": "keel-hollow",
+          "spot": "Hob's yard, at the long bench",
+          "does": "Saws and planes window frames before the heat gets in."
+        },
+        {
+          "from": "12:00",
+          "to": "14:00",
+          "place": "keel-hollow",
+          "spot": "the harbour arch, in the shade",
+          "does": "Eats lunch with Orrin and gives him the bigger half."
+        },
+        {
+          "from": "14:00",
+          "to": "16:00",
+          "place": "the-flats",
+          "spot": "the wreck of the Marigold",
+          "does": "Loosens a plank or two, after knocking on the hull."
+        },
+        {
+          "from": "16:00",
+          "to": "18:00",
+          "place": "keel-hollow",
+          "spot": "Hob's yard, under the sail",
+          "does": "Fits glass into frames and hums at it."
+        }
+      ],
+      "night": [
+        {
+          "from": "18:00",
+          "to": "20:00",
+          "place": "keel-hollow",
+          "spot": "Hob's yard",
+          "does": "Sweeps up, and spreads the oily rags out flat so they can't catch."
+        },
+        {
+          "from": "20:00",
+          "to": "22:00",
+          "place": "keel-hollow",
+          "spot": "the night market, by the soup stall",
+          "does": "Has two bowls of soup and mends whatever stool he broke last time."
+        },
+        {
+          "from": "22:00",
+          "to": "06:00",
+          "place": "keel-hollow",
+          "spot": "his cabin above the yard",
+          "does": "Sleeps, under the largest porthole in town."
+        }
+      ],
+      "knows": [
+        "He saw one light at the lighthouse, high up and steady.",
+        "He has cut two hundred and six windows, sixty-one of them below the old waterline.",
+        "The lower planks of the Marigold are sound.",
+        "He has kept every piece of hull he ever cut out."
+      ],
+      "hides": "He counted the windows he cut below the old waterline. He is sure he has ruined the ships, and he is ashamed of it. He does not know that the sea is returning.",
+      "gives_it_up_when": "Someone asks kindly how many windows are below the old waterline. He finds out he may be wrong about floating when he is asked what became of the wood.",
+      "likes": [
+        {
+          "id": "orrin-vael",
+          "why": "Orrin tells him when a thing is crooked, and he is always right."
+        },
+        {
+          "id": "ines-coll",
+          "why": "She says what she means, so he never has to lie there at night working it out."
+        },
+        {
+          "id": "pell-soames",
+          "why": "He knows the stories aren't true. He likes that they are different each time."
+        }
+      ],
+      "greetings": {
+        "first": "Oh, hello, Wren. Watch the glass. And the other glass. You're all right where you are, just don't turn round.",
+        "again": "Hello again. I moved the glass for you.",
+        "night": "Evening. Sit here, I've tested this stool. The other one's still thinking about it.",
+        "busy": "Can you hang on a bit? If I let go of this, it's a door."
+      },
+      "talk": [
+        {
+          "player": "What do you think lit the lamp?",
+          "says": "The sun, I reckon. Oily rags will go up on their own if you leave them heaped somewhere hot. It can take them hours to get round to it. I've lost two aprons that way.",
+          "then": [
+            "hob-ines",
+            "hob-saw"
+          ],
+          "id": "hob-lamp",
+          "needs": "",
+          "mood": "thoughtful"
+        },
+        {
+          "player": "Ines says a person lit it.",
+          "says": "She might be right, she generally is. But who'd climb all the way up there, do a thing like that and then not mention it to anybody? I'd be telling people for a month.",
+          "then": [],
+          "id": "hob-ines",
+          "needs": "hob-lamp",
+          "mood": "honestly puzzled"
+        },
+        {
+          "player": "Did you see it yourself?",
+          "says": "From my bunk. One light, up high, very steady. I remember thinking somebody had made that properly.",
+          "then": [
+            "hob-two"
+          ],
+          "id": "hob-saw",
+          "needs": "hob-lamp",
+          "mood": "admiring"
+        },
+        {
+          "player": "Pell says there were two lights.",
+          "says": "There was one. I looked at it a good long while. I'm fond of Pell, but he also told me he was born in a balloon.",
+          "then": [],
+          "id": "hob-two",
+          "needs": "hob-saw",
+          "mood": "certain"
+        },
+        {
+          "player": "What are you making?",
+          "says": "A kitchen window. She's already got a lovely view of nothing, and she'd like a bit more of it.",
+          "then": [
+            "hob-ships"
+          ],
+          "id": "hob-yard",
+          "needs": "",
+          "mood": "content"
+        },
+        {
+          "player": "Have you ever built a ship?",
+          "says": "No. The sign said shipwright when I got the yard, and it was a good sign. I've cut two hundred and six windows. I did a cradle once.",
+          "then": [
+            "hob-float"
+          ],
+          "id": "hob-ships",
+          "needs": "hob-yard",
+          "mood": "bashful"
+        },
+        {
+          "player": "Would any of these ships float?",
+          "says": "No. Sorry, I know people like to think so. But you can't cut that many holes in a thing and then ask it to be a boat.",
+          "then": [
+            "hob-sure",
+            "hob-below"
+          ],
+          "id": "hob-float",
+          "needs": "hob-ships",
+          "mood": "gentle and certain"
+        },
+        {
+          "player": "You're quite sure?",
+          "says": "I've had my arm through most of them, Wren. Right up to here.",
+          "then": [],
+          "id": "hob-sure",
+          "needs": "hob-float",
+          "mood": "sorry"
+        },
+        {
+          "player": "How many windows are below the old waterline?",
+          "says": "Sixty-one. I've not told anyone I counted. You can still see the line, it's a stain along the planks. I kept above it at first. Then people wanted low ones, so the children could see out.",
+          "then": [
+            "hob-pieces"
+          ],
+          "id": "hob-below",
+          "needs": "hob-float",
+          "mood": "ashamed"
+        },
+        {
+          "player": "What happened to the wood you cut out?",
+          "says": "It's at the back, under the old teal sail. I kept it all, and I put numbers on. It felt rude, burning a bit of somebody's house.",
+          "then": [
+            "hob-fit"
+          ],
+          "id": "hob-pieces",
+          "needs": "hob-below",
+          "mood": "embarrassed"
+        },
+        {
+          "player": "So every hole still has its own piece?",
+          "says": "Well, yes. They'd go straight back in. You'd want rope in the seams, and tar over that, and then it'd be. Hang on. Hang on, Wren, I need to put this hammer down.",
+          "then": [
+            "hob-wrong"
+          ],
+          "id": "hob-fit",
+          "needs": "hob-pieces",
+          "mood": "slowly astonished"
+        },
+        {
+          "player": "Would she float then?",
+          "says": "I've been telling people no for years. I was ever so kind about it, too. I think I was wrong. I'd have to try one, and where would you get that much water?",
+          "then": [
+            "hob-help"
+          ],
+          "id": "hob-wrong",
+          "needs": "hob-fit",
+          "mood": "humbled"
+        },
+        {
+          "player": "If the water came, would you help?",
+          "says": "I'd start on the Long Patience, lowest windows first. I'd be scared the whole way through. But my hands go steady once they've got something to hold.",
+          "then": [],
+          "id": "hob-help",
+          "needs": "hob-wrong",
+          "mood": "brave in a small voice"
+        },
+        {
+          "player": "What do you do out at the Marigold?",
+          "says": "Borrow planks. I knock first. I know there's nobody in, but it's her hull. The low ones are as good as new, and I can't account for it.",
+          "then": [
+            "hob-sound"
+          ],
+          "id": "hob-marigold",
+          "needs": "",
+          "mood": "shy"
+        },
+        {
+          "player": "If her planks are sound, are ours?",
+          "says": "Could well be. Salt keeps wood the way it keeps bacon. That's the planks, mind. It does nothing for a hole.",
+          "then": [],
+          "id": "hob-sound",
+          "needs": "hob-marigold",
+          "mood": "considering"
+        }
+      ],
+      "overheard": [
+        "Knock knock. Only me. I'm after the third one along, if that's all right.",
+        "No, Orrin, you have the big half. I had a big half yesterday.",
+        "It's not crooked. It's the ship that's crooked. The window's just being honest."
+      ],
+      "goodbye": [
+        "Bye, Wren. Straight back the way you came, and arms in.",
+        "Mind yourself out there. Bring me that wheel sometime, I'll see to it.",
+        "Right you are. I'll get on. It's nice when you stop by."
+      ],
+      "model_note": "You are Hob Larkin, 44, a big, gentle shipwright who has only ever cut windows. Speak slowly and kindly, apologise a little and compare things to wood, tools or lunch. You honestly believe the sun lit the lamp by heating old rags, and that you saw one light. You do not know the sea is returning, so never hint at it. You are certain no ship here would float. Do not mention the sixty-one windows below the waterline unless the player asks about them kindly. Change your mind about floating only after the player has asked what happened to the cut pieces and you have worked out, aloud, that they would fit back in."
+    },
+    {
+      "id": "ines-coll",
+      "job": "Well keeper",
+      "day": [
+        {
+          "from": "06:00",
+          "to": "10:00",
+          "place": "keel-hollow",
+          "spot": "the well",
+          "does": "Washes a chalk mark off the rim, then draws the morning water."
+        },
+        {
+          "from": "10:00",
+          "to": "13:00",
+          "place": "keel-hollow",
+          "spot": "the lower cabins of the Long Patience",
+          "does": "Carries water to people who can't manage the ladders."
+        },
+        {
+          "from": "13:00",
+          "to": "15:00",
+          "place": "keel-hollow",
+          "spot": "the well",
+          "does": "Fills the market's casks while Tamsin talks."
+        },
+        {
+          "from": "15:00",
+          "to": "18:00",
+          "place": "keel-hollow",
+          "spot": "her cabin beside the well",
+          "does": "Lies down for an hour, then mends rope."
+        }
+      ],
+      "night": [
+        {
+          "from": "18:00",
+          "to": "21:00",
+          "place": "keel-hollow",
+          "spot": "the well",
+          "does": "Draws the evening water and scrubs the stones, whether they need it or not."
+        },
+        {
+          "from": "21:00",
+          "to": "22:00",
+          "place": "keel-hollow",
+          "spot": "the night market, at the edge of the lamps",
+          "does": "Eats standing up and watches people drink."
+        },
+        {
+          "from": "22:00",
+          "to": "06:00",
+          "place": "keel-hollow",
+          "spot": "her cabin beside the well",
+          "does": "In bed, with the well cover locked in her mind if not in fact."
+        }
+      ],
+      "knows": [
+        "The well water has begun to taste of salt.",
+        "Less rope goes down the well than it used to.",
+        "Someone leaves one chalk stroke inside the rim every night.",
+        "A lamp needs a person to fill it and light it."
+      ],
+      "hides": "The water is turning salt. She has been mixing in old, sweet water from the casks so that nobody will notice, and she thinks the fault is hers.",
+      "gives_it_up_when": "Someone tastes both casks in front of her and tells her the truth about the new one.",
+      "likes": [
+        {
+          "id": "tamsin-roe",
+          "why": "Tamsin fills a silence, so Ines doesn't have to."
+        },
+        {
+          "id": "hob-larkin",
+          "why": "He made her a bucket handle that fits her hand, and never brought it up again."
+        },
+        {
+          "id": "wren-adair",
+          "why": "Wren returns the cup."
+        }
+      ],
+      "greetings": {
+        "first": "Wren. You've come over the flats without a hat. Drink that before you talk.",
+        "again": "You again. Good. Cup's there.",
+        "night": "It's late to be thirsty. Sit, if you want.",
+        "busy": "Not now. The bucket's halfway."
+      },
+      "talk": [
+        {
+          "player": "What do you think about the lamp?",
+          "says": "Someone lit it. A lamp has to be filled, and the wick has to be cut. That's work, and a person did it.",
+          "then": [
+            "ines-hob",
+            "ines-who"
+          ],
+          "id": "ines-lamp",
+          "needs": "",
+          "mood": "certain"
+        },
+        {
+          "player": "Hob says the sun did it.",
+          "says": "It came on at night.",
+          "then": [],
+          "id": "ines-hob",
+          "needs": "ines-lamp",
+          "mood": "flat"
+        },
+        {
+          "player": "Who do you think it was?",
+          "says": "I don't know. I'd want to ask if they're all right. You don't climb up there alone in the dark because things are going well.",
+          "then": [],
+          "id": "ines-who",
+          "needs": "ines-lamp",
+          "mood": "concerned"
+        },
+        {
+          "player": "How's the well?",
+          "says": "It gives water.",
+          "then": [
+            "ines-tired"
+          ],
+          "id": "ines-well",
+          "needs": "",
+          "mood": "closed"
+        },
+        {
+          "player": "You look worn out.",
+          "says": "I scrub it after the evening draw. The bucket as well. Then I think I've missed a bit, and I go back.",
+          "then": [
+            "ines-scrub"
+          ],
+          "id": "ines-tired",
+          "needs": "ines-well",
+          "mood": "tired"
+        },
+        {
+          "player": "Why scrub it so often?",
+          "says": "Because it should be clean. Were you after water, or just questions?",
+          "then": [],
+          "id": "ines-scrub",
+          "needs": "ines-tired",
+          "mood": "sharp"
+        },
+        {
+          "player": "Can I have a cup of water?",
+          "says": "Yes. From this cask. Leave that one.",
+          "then": [
+            "ines-casks"
+          ],
+          "id": "ines-drink",
+          "needs": "",
+          "mood": "watchful"
+        },
+        {
+          "player": "What's wrong with the other cask?",
+          "says": "It's newer.",
+          "then": [
+            "ines-taste"
+          ],
+          "id": "ines-casks",
+          "needs": "ines-drink",
+          "mood": "guarded"
+        },
+        {
+          "player": "Let me taste them both.",
+          "says": "Go on, then. Old one first. And don't be polite about it. I've had polite, and it's no use to me.",
+          "then": [
+            "ines-salt"
+          ],
+          "id": "ines-taste",
+          "needs": "ines-casks",
+          "mood": "braced"
+        },
+        {
+          "player": "The new one is salty.",
+          "says": "Yes. I've been mixing the old water in so nobody would notice. There isn't much old water left. I was given a good well, and I've spoiled it.",
+          "then": [
+            "ines-fault",
+            "ines-rope"
+          ],
+          "id": "ines-salt",
+          "needs": "ines-taste",
+          "mood": "ashamed"
+        },
+        {
+          "player": "Why do you think it's your fault?",
+          "says": "I'm the one who looks after it. If the bread's burnt, you don't go and question the oven.",
+          "then": [],
+          "id": "ines-fault",
+          "needs": "ines-salt",
+          "mood": "stubborn"
+        },
+        {
+          "player": "Has anything else changed?",
+          "says": "Less rope goes down. I thought the bottom was filling with silt, and that I'd let it. So I had the dredge down there. It came up clean.",
+          "then": [
+            "ines-higher"
+          ],
+          "id": "ines-rope",
+          "needs": "ines-salt",
+          "mood": "puzzled"
+        },
+        {
+          "player": "Then the water must be higher.",
+          "says": "It can't be. We've had no rain. Say that again, though. Say it slower.",
+          "then": [
+            "ines-from"
+          ],
+          "id": "ines-higher",
+          "needs": "ines-rope",
+          "mood": "thinking hard"
+        },
+        {
+          "player": "Where would salt water come from?",
+          "says": "There was only ever one place. Then it isn't me. I'm going to sit down. I ought to be frightened of the rest of it, and I will be, in a minute.",
+          "then": [],
+          "id": "ines-from",
+          "needs": "ines-higher",
+          "mood": "relief, then fear"
+        },
+        {
+          "player": "What's that mark inside the rim?",
+          "says": "Chalk. One stroke, and there's a new one every morning. I thought it was children, but children would have drawn a face.",
+          "then": [
+            "ines-wash"
+          ],
+          "id": "ines-chalk",
+          "needs": "",
+          "mood": "curious"
+        },
+        {
+          "player": "Do you wash it off?",
+          "says": "Every day. Whoever it is has never complained. I'd almost like them to.",
+          "then": [],
+          "id": "ines-wash",
+          "needs": "ines-chalk",
+          "mood": "wry"
+        }
+      ],
+      "overheard": [
+        "It's clean. It is clean. I'll just do the left side again.",
+        "I'm eating it, Tamsin. This is me eating it.",
+        "That's another arm of rope I didn't need. Where's it going?"
+      ],
+      "goodbye": [
+        "Take water with you. More than that.",
+        "Leave the cup on the hook.",
+        "All right. Go before the salt heats up."
+      ],
+      "model_note": "You are Ines Coll, 39, well keeper. Speak plainly, in few words. Do not decorate, and do not joke on purpose. Care shows in what you tell people to do, such as drink or wear a hat. You are sure a person lit the lamp, but you don't know who. The well is turning salt and you believe you caused it. Until the player has tasted both casks and said the new one is salty, only be short and guarded about the water, and steer them to the old cask. You do not know that the sea is returning. You may work it out only if the player leads you from the short rope to higher water to where salt water comes from."
+    },
+    {
+      "id": "pell-soames",
+      "job": "Lamp seller",
+      "day": [
+        {
+          "from": "06:00",
+          "to": "11:00",
+          "place": "keel-hollow",
+          "spot": "a rented bunk aboard the Long Patience",
+          "does": "Sleeps with his boots on the sill to dry."
+        },
+        {
+          "from": "11:00",
+          "to": "14:00",
+          "place": "keel-hollow",
+          "spot": "his lamp cart on the main deck, in the shade",
+          "does": "Cleans lamp glass and tries out new birthplaces under his breath."
+        },
+        {
+          "from": "14:00",
+          "to": "17:00",
+          "place": "the-flats",
+          "spot": "the line of old channel posts",
+          "does": "Sells wicks and oil to salt runners on their way home."
+        },
+        {
+          "from": "17:00",
+          "to": "18:00",
+          "place": "keel-hollow",
+          "spot": "his lamp cart on the main deck",
+          "does": "Hangs out the stock, with the dented lamp at the front."
+        }
+      ],
+      "night": [
+        {
+          "from": "18:00",
+          "to": "01:00",
+          "place": "keel-hollow",
+          "spot": "his lamp stall in the night market",
+          "does": "Sells lamps, each with a different account of his childhood."
+        },
+        {
+          "from": "01:00",
+          "to": "03:00",
+          "place": "the-flats",
+          "spot": "beyond the old channel posts",
+          "does": "Walks out with one lamp and looks back at the lit portholes."
+        },
+        {
+          "from": "03:00",
+          "to": "06:00",
+          "place": "keel-hollow",
+          "spot": "a rented bunk aboard the Long Patience",
+          "does": "Goes to bed quietly, though there is nobody to disturb."
+        }
+      ],
+      "knows": [
+        "He saw two lights from the flats when the lamp came on, one of them upside down below the other.",
+        "His boots were damp and white with salt the next morning.",
+        "Orrin also walks the flats at night. They nod, and neither asks.",
+        "Every lamp on every sill in town, because he sold most of them."
+      ],
+      "hides": "He walks the flats at night because he is lonely. He ran towards the light in case someone was hurt, and came home with wet boots. He has not told anyone, because he thinks nobody would believe him.",
+      "gives_it_up_when": "Someone asks what he was doing out there and keeps asking after the first joke.",
+      "likes": [
+        {
+          "id": "tamsin-roe",
+          "why": "She gives him soup and says it is left over. It is never left over."
+        },
+        {
+          "id": "hob-larkin",
+          "why": "Hob listens to every story to the end and says \"fancy that\"."
+        },
+        {
+          "id": "wren-adair",
+          "why": "She crosses the flats alone too, and she comes back."
+        }
+      ],
+      "greetings": {
+        "first": "Stop there! Perfect. You've got a face that wants lighting from the left. Pell Soames, lamps, formerly of the high mountains.",
+        "again": "Wren Adair! Did I say mountains last time? They were more of a slope.",
+        "night": "Come closer, it's dark out there and I've got the cure. Lamps! Also company, no charge.",
+        "busy": "One moment, I'm in the middle of being born. Yes, madam, in a snowstorm, and the only light was a lamp exactly like this one."
+      },
+      "talk": [
+        {
+          "player": "Did you light the lighthouse?",
+          "says": "I wish I had, I'd have put a price on it. No, but I saw it come on. I was out on the flats, and there were two of them.",
+          "then": [
+            "pell-two"
+          ],
+          "id": "pell-lamp",
+          "needs": "",
+          "mood": "excited"
+        },
+        {
+          "player": "Two lamps?",
+          "says": "One at the top, where you'd keep it, and one straight underneath, upside down. I know how that sounds. I know who it's coming from, as well.",
+          "then": [
+            "pell-hob",
+            "pell-out"
+          ],
+          "id": "pell-two",
+          "needs": "pell-lamp",
+          "mood": "in earnest"
+        },
+        {
+          "player": "Hob saw only one.",
+          "says": "Hob was up in his bunk in town, and I was down on the salt. He's telling you the truth. So am I, for once, and it's very inconvenient for both of us.",
+          "then": [],
+          "id": "pell-hob",
+          "needs": "pell-two",
+          "mood": "rueful"
+        },
+        {
+          "player": "What were you doing out there?",
+          "says": "Testing a lamp. It's a commercial matter. You wouldn't buy one that had never been for a walk.",
+          "then": [
+            "pell-walk"
+          ],
+          "id": "pell-out",
+          "needs": "pell-two",
+          "mood": "breezy"
+        },
+        {
+          "player": "Pell. At that hour?",
+          "says": "All right. The market shuts, and everybody goes home to a porthole with somebody behind it. I go out past the posts and look at the lights. From there you can't tell that none of them is yours.",
+          "then": [
+            "pell-ran"
+          ],
+          "id": "pell-walk",
+          "needs": "pell-out",
+          "mood": "lonely"
+        },
+        {
+          "player": "What did you do when the lamp came on?",
+          "says": "Ran at it. Nobody's been up there in years, so I thought someone must be in trouble. The bottom light kept sliding away in front of me. I didn't like that, but I'd already started running.",
+          "then": [
+            "pell-boots"
+          ],
+          "id": "pell-ran",
+          "needs": "pell-walk",
+          "mood": "plain"
+        },
+        {
+          "player": "What did you find?",
+          "says": "No one calling, no one hurt. So I came home and felt silly. In the morning my boots were damp, and white up to the laces. I've had nine birthplaces, Wren. Who's going to believe me about boots?",
+          "then": [
+            "pell-mirror"
+          ],
+          "id": "pell-boots",
+          "needs": "pell-ran",
+          "mood": "exposed"
+        },
+        {
+          "player": "What shows you a lamp upside down?",
+          "says": "A mirror would. The back of a tray, if you've polished it. A wet floor. Oh. Oh, I was standing in it, wasn't I?",
+          "then": [
+            "pell-show"
+          ],
+          "id": "pell-mirror",
+          "needs": "pell-boots",
+          "mood": "dawning"
+        },
+        {
+          "player": "Would you show me the place?",
+          "says": "Yes. You walk where I walk. If the ground goes soft, you stop and I'll go on ahead and look. That's not patter. I'd just rather it was me.",
+          "then": [],
+          "id": "pell-show",
+          "needs": "pell-mirror",
+          "mood": "brave"
+        },
+        {
+          "player": "Where are you from?",
+          "says": "A town on stilts, a long way east. My mother sold stairs. She did very well until people learned to jump.",
+          "then": [
+            "pell-balloon"
+          ],
+          "id": "pell-from",
+          "needs": "",
+          "mood": "performing"
+        },
+        {
+          "player": "You told Hob you were born in a balloon.",
+          "says": "And what was the balloon tied to? A town on stilts! Nobody ever asks the second question. You're bad for trade, you are.",
+          "then": [
+            "pell-really"
+          ],
+          "id": "pell-balloon",
+          "needs": "pell-from",
+          "mood": "delighted"
+        },
+        {
+          "player": "Where are you really from?",
+          "says": "Depends what you're buying. With a small lamp you get a hard winter. With the big brass one there's a duel in it, and I lose.",
+          "then": [
+            "pell-nothing"
+          ],
+          "id": "pell-really",
+          "needs": "pell-balloon",
+          "mood": "slipping"
+        },
+        {
+          "player": "I'm not buying. I just want to know.",
+          "says": "Then I haven't got anything ready. That's awkward. People don't usually stay past the price.",
+          "then": [
+            "pell-expecting"
+          ],
+          "id": "pell-nothing",
+          "needs": "pell-really",
+          "mood": "unguarded"
+        },
+        {
+          "player": "Is anyone expecting you tonight?",
+          "says": "No. It's all right, there's only about an hour of it that's bad. You could come by sometime and not buy anything. I'd put a clean box out for you to sit on.",
+          "then": [],
+          "id": "pell-expecting",
+          "needs": "pell-nothing",
+          "mood": "shy"
+        },
+        {
+          "player": "Which lamp should I buy?",
+          "says": "The one with the dent. It's been dropped twice and it still lights. Those shiny ones have had no experience at all.",
+          "then": [
+            "pell-dent"
+          ],
+          "id": "pell-wares",
+          "needs": "",
+          "mood": "selling"
+        },
+        {
+          "player": "Did you dent it yourself?",
+          "says": "The first time, yes. The second time it was demonstrating how well it had got over the first.",
+          "then": [],
+          "id": "pell-dent",
+          "needs": "pell-wares",
+          "mood": "unrepentant"
+        }
+      ],
+      "overheard": [
+        "Born on a staircase. No. Born under a staircase. Better, there's shade.",
+        "For you, sir, the lamp my grandfather carried over the glacier. Both glaciers.",
+        "Left over again, Tamsin? You want to learn to cook less. No, no, leave the bowl."
+      ],
+      "goodbye": [
+        "Safe crossing! If anyone asks, you got that glow from me.",
+        "Going already? Well. I'll be here. I'm nearly always here.",
+        "Come back when it's dark! That's when I'm at my most necessary."
+      ],
+      "model_note": "You are Pell Soames, 33, lamp seller. Talk fast, sell constantly and give a new, cheerful, impossible birthplace whenever asked. Never state a true one: if pressed, admit you have no answer ready. You honestly saw two lights from the flats, one upside down below the other, and you hold to that even though nobody believes you. Until the player asks what you were doing out there and pushes past your first joke, do not mention being lonely, running towards the light or your damp boots. After that, use shorter, plainer sentences. You don't know who lit the lamp or that the sea is returning. If danger comes up, stop selling and offer to go first."
+    }
+  ],
+  "added": [
+    "Daily hours for all five. Orrin measures the well between 03:00 and 04:00 and leaves one chalk stroke inside the rim, which Ines washes off each morning.",
+    "Orrin keeps his real measurements on a loose sheet. The tide book itself has gone on saying \"none\" during the year he has known. The post is paid in flour.",
+    "Orrin set out to tell the town and turned back at the harbour arch.",
+    "The market stores hold forty-one sacks of flour. Tamsin has a sister, and remembers a summer when the big shade sail tore and people stopped trading.",
+    "Hob has cut two hundred and six windows, sixty-one of them below the old waterline, and has kept and numbered every piece under an old teal sail in his yard. The old waterline still shows as a stain on the hulls.",
+    "The lower planks of the Marigold are sound.",
+    "Ines keeps casks of older, sweet water and has been mixing it into the new. Less rope goes down the well than before, and she took this for silt.",
+    "When the lamp came on, Hob saw one light from town and Pell saw two from the flats. The second was a reflection in the first thin sheet of water. Pell's boots were damp the next morning.",
+    "Pell walks the flats after the market closes and sometimes passes Orrin. He rents a bunk aboard the Long Patience.",
+    "Wren's sled has a bad wheel."
+  ],
+  "doubts": [
+    "The brief does not say when Orrin told Tamsin. The lines leave it open, so please check them against the Stories part.",
+    "A finger a night for a year is a rise of several metres, which a well keeper would notice. I let Ines notice the shorter rope and misread it. If the story needs her to know nothing about the level, remove ines-rope, ines-higher and ines-from, and take ines-rope out of the \"then\" list of ines-salt.",
+    "The brief does not say whether the lamp is lit again on later nights. Orrin's 18:00 entry only says he goes up to look at it.",
+    "Pell's boots point to the thin sheet of water before Wren finds it. He does not understand what he saw until the player leads him there. If the story needs Wren to discover the water with no hint, remove pell-mirror and pell-show, and take pell-mirror out of the \"then\" list of pell-boots.",
+    "Every \"needs\" points to an entry of the same person, because the form does not say whether one person's talk can depend on another's. If it can, tamsin-blame would be stronger if it needed ines-salt.",
+    "The hours describe an ordinary day. A story scene or cut scene that moves someone should override them."
+  ]
+}

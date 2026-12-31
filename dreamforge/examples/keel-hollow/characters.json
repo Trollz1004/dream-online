@@ -1,0 +1,486 @@
+{
+  "characters": [
+    {
+      "id": "wren-adair",
+      "name": "Wren Adair",
+      "role": "Salt runner",
+      "age": 27,
+      "height_m": 1.62,
+      "build": "Small and wiry, with strong calves and narrow shoulders. Her weight sits forward, over her toes.",
+      "face": "Narrow and sun-browned, with a pointed chin and wide-set hazel eyes. Pale squint lines at the corners. One eyebrow sits higher than the other, as if a question is on its way.",
+      "hair": "Dark brown, chopped at the jaw with sail shears. The ends stick out on the left.",
+      "clothes": [
+        {
+          "part": "hooded shade cape",
+          "made_of": "waxed sailcloth",
+          "colour": "rope yellow",
+          "hex": "#d8b54a",
+          "worn_how": "Hood up with a stiff pointed peak. The cape stops at the elbows in front and runs to a long point behind the knees."
+        },
+        {
+          "part": "shirt",
+          "made_of": "thin patched wool",
+          "colour": "salt white",
+          "hex": "#e9e4d6",
+          "worn_how": "Sleeves rolled above the elbow, tail tucked in."
+        },
+        {
+          "part": "trousers",
+          "made_of": "sailcloth",
+          "colour": "faded sand",
+          "hex": "#b9a47c",
+          "worn_how": "Cut full at the thigh and bound tight with cord from knee to ankle."
+        },
+        {
+          "part": "sled harness",
+          "made_of": "rope with a brass ring",
+          "colour": "pale hemp",
+          "hex": "#c9b88f",
+          "worn_how": "One loop across the chest and one round the waist. The brass ring sits at the small of the back, under the cape."
+        },
+        {
+          "part": "boots",
+          "made_of": "salt-stained leather",
+          "colour": "dry brown",
+          "hex": "#7a5a3c",
+          "worn_how": "Ankle height, with wide flat soles for walking on crust."
+        }
+      ],
+      "held_item": "The looped tow rope of her sled, held in the right hand. The sled is a separate object.",
+      "stands_like": "Left foot a half step ahead, knees soft, body tipped ten degrees forward, head turned to the right and the tow rope hanging in a loop from her right hand.",
+      "idle_habit": "Ties a knot in the end of the tow rope, looks at it, shakes it out and ties a different one.",
+      "walks_like": "Quick short steps with the heels barely landing. She looks sideways more than ahead and never trips.",
+      "backstory": "Wren was raised in the stern cabins of the Long Patience by an aunt who mended sails and hated chatter. Wren talked anyway. At twelve she was sent across the flats to Lamp Point with a packet of needles, to give the aunt a quiet afternoon, and she came back with a reply and two onions. People began to give her things to carry. She built the sled at nineteen from a cabin door and four pulley wheels. The left wheel squeaks. She could fix it, but customers hear it coming and have their parcels ready. She knows the flats by the old channel posts and by the way the crust sounds underfoot. She has never been lost out there, though she has twice been late, which customers mind more. Last night the lighthouse lamp came on. Nobody has given her anything to carry to Lamp Point, and she has been looking for an excuse since.",
+      "wants": "To find out who lit the lamp, and to hear it from the person who did.",
+      "fears": "That people only like her because she brings them things, and would shut the door if she came with empty hands.",
+      "would_never": "Open a parcel or read a message she was paid to carry. She will ask what is in it until you tell her.",
+      "voice": {
+        "pace": "Fast, with questions that start before the last answer is finished.",
+        "words_they_like": [
+          "why",
+          "hang on",
+          "who told you",
+          "quick one",
+          "nearly"
+        ],
+        "words_they_avoid": [
+          "never mind",
+          "none of my business",
+          "I suppose so"
+        ],
+        "three_lines": [
+          "Parcel for you. It rattles. Should it rattle?",
+          "Hang on, you said nobody goes up there. So who sweeps the step?",
+          "Quick one, then I'm gone. All right, two quick ones."
+        ]
+      },
+      "sheet_caption": "She will carry anything over the flats except a question she hasn't asked yet."
+    },
+    {
+      "id": "orrin-vael",
+      "name": "Orrin Vael",
+      "role": "Last harbour clerk",
+      "age": 71,
+      "height_m": 1.84,
+      "build": "Tall and very thin, with long forearms and a slight stoop that begins at the neck. The back below it is straight.",
+      "face": "Long and dry, with deep folds beside the mouth and a high forehead. Pale grey eyes behind small round brass spectacles. Clean shaven, with one nick on the jaw.",
+      "hair": "White and fine, combed flat from a side parting and trimmed square above the collar.",
+      "clothes": [
+        {
+          "part": "harbour coat",
+          "made_of": "heavy sailcloth",
+          "colour": "salt white",
+          "hex": "#ebe7dc",
+          "worn_how": "Buttoned from throat to waist, then falling straight to the ankles like a post. The cuffs are inked grey."
+        },
+        {
+          "part": "clerk's cap",
+          "made_of": "stiffened wool with a brass badge",
+          "colour": "slate grey",
+          "hex": "#6c7476",
+          "worn_how": "Tall and flat-topped with a short peak, set perfectly level."
+        },
+        {
+          "part": "waistcoat",
+          "made_of": "patched wool",
+          "colour": "ash grey",
+          "hex": "#9a9a90",
+          "worn_how": "Only the top edge shows at the collar. Every button is done up."
+        },
+        {
+          "part": "trousers",
+          "made_of": "wool",
+          "colour": "charcoal",
+          "hex": "#45484a",
+          "worn_how": "Pressed, with a crease visible below the coat hem."
+        },
+        {
+          "part": "shoes",
+          "made_of": "salt-stained leather",
+          "colour": "black gone grey",
+          "hex": "#54504a",
+          "worn_how": "Narrow, laced and polished over the salt marks."
+        }
+      ],
+      "held_item": "The tide book, a thick ledger with brass corners, held flat against the ribs under his left arm.",
+      "stands_like": "Heels together, left elbow clamped over the book, right arm straight at his side, head bent forward from the neck as if reading a small notice.",
+      "idle_habit": "Takes out a pocket watch, checks it, then checks the sky to see if it agrees.",
+      "walks_like": "Even, measured steps with the upper body still and the coat barely moving. He slows before every doorway.",
+      "backstory": "Orrin took over the tide book at twenty-six from a clerk named Bess Harrow, who showed him where to write 'none' and how to keep the ink from drying. He has written it every evening since. People assumed he would find it sad. He found it restful, because it was always true. A year ago he lowered a marked line into the well to check an old figure and got a different one. He went back the next night, after Ines had gone home, and it had changed again. One finger, every night, and a taste of salt. He went on writing 'none' in the book. Those are the only false pages in it, and he knows exactly how many there are. He lit the lamp because ships may be moving and a harbour shows a light. He told Tamsin. Then he went home to his hut and could not make himself tell anybody else.",
+      "wants": "To write one true line in the tide book and have the town read it.",
+      "fears": "The faces of people he has known all his life, in the moment after he tells them.",
+      "would_never": "Tear a page out of the tide book, even one that shames him.",
+      "voice": {
+        "pace": "Slow and complete. He corrects himself in the middle of a sentence and then finishes it.",
+        "words_they_like": [
+          "precisely",
+          "entry",
+          "to the finger",
+          "I have it written down",
+          "strictly speaking"
+        ],
+        "words_they_avoid": [
+          "roughly",
+          "afraid",
+          "trust me"
+        ],
+        "three_lines": [
+          "You are four minutes early. I shall have to be civil for longer than I planned.",
+          "Strictly speaking, that is a different question, and I would rather answer it than the first one.",
+          "I have kept this book for forty-five years. It is not heavy. Today it is somewhat heavy."
+        ]
+      },
+      "sheet_caption": "He has written the same word every evening for forty-five years, and lately he has been ashamed of it."
+    },
+    {
+      "id": "tamsin-roe",
+      "name": "Tamsin Roe",
+      "role": "Runs the night market",
+      "age": 58,
+      "height_m": 1.66,
+      "build": "Broad and solid, with round shoulders, a full waist and thick capable forearms. She takes up her space gladly.",
+      "face": "Wide and ruddy, with full cheeks and a gap between the front teeth. Bright brown eyes that move along a row as if counting it, then move back.",
+      "hair": "Iron grey and thick, piled in a large round knot on top of her head with a brass spoon through it.",
+      "clothes": [
+        {
+          "part": "market skirt",
+          "made_of": "layered patched wool",
+          "colour": "rust red",
+          "hex": "#a4452c",
+          "worn_how": "Very wide, flaring from the waist to the ankles in a bell shape, with big square patches near the hem."
+        },
+        {
+          "part": "blouse",
+          "made_of": "soft sailcloth",
+          "colour": "warm cream",
+          "hex": "#e3d3b0",
+          "worn_how": "Full sleeves pushed up and gathered above the elbow, collar closed with a brass button."
+        },
+        {
+          "part": "bodice",
+          "made_of": "wool with rope lacing",
+          "colour": "dark rust",
+          "hex": "#74301f",
+          "worn_how": "Laced up the front over the blouse, firm and practical."
+        },
+        {
+          "part": "coin apron",
+          "made_of": "salt-stained leather",
+          "colour": "tan",
+          "hex": "#a87848",
+          "worn_how": "Short, tied at the front, with two bulging pockets that stand out at the hips."
+        },
+        {
+          "part": "clogs",
+          "made_of": "deck wood and leather",
+          "colour": "brown",
+          "hex": "#6b4a30",
+          "worn_how": "Thick-soled and loud on the planks."
+        }
+      ],
+      "held_item": "A brass handbell with a rope-wrapped handle, for opening the market.",
+      "stands_like": "Feet planted wide under the skirt, left fist on her hip with the elbow out, right hand holding the bell at shoulder height, chin up.",
+      "idle_habit": "Counts the coins in one apron pocket by touch, moves them to the other pocket and counts them again.",
+      "walks_like": "A steady roll from side to side with the skirt swinging a beat behind. People step aside and she thanks them by name.",
+      "backstory": "Tamsin's first stall was a hatch cover on two barrels. She sold buttons, and she learned that people who come for a button will stay for soup if somebody is laughing. She has run the whole night market for twenty-two years now. She sets the pitches and settles the quarrels, and when a trader is short she finds a coin that must have been dropped. One winter a rumour went round that the well was failing. It was not, but the stalls stayed shut for eleven nights, and she carried soup to cabins where the cupboards were bare. She has counted those nights many times. So when Orrin told her about the water, she thought of the cupboards before she thought of the sea. She has said nothing since, and tells herself she is waiting for a plan. She has been louder than usual, and her oldest customers have noticed.",
+      "wants": "To keep every stall open and every cupboard full until she can work out what comes next.",
+      "fears": "A quiet market deck, with the lamps lit and nobody buying.",
+      "would_never": "Let someone leave the market hungry, including someone she is furious with.",
+      "voice": {
+        "pace": "Big and rolling, made to reach the back of a crowd. When she is hiding something she gets louder.",
+        "words_they_like": [
+          "my love",
+          "count it again",
+          "sit down",
+          "fresh tonight",
+          "eat something"
+        ],
+        "words_they_avoid": [
+          "shortage",
+          "closed",
+          "I'm worried"
+        ],
+        "three_lines": [
+          "Fourteen stalls, my love. Fourteen. I counted from the other end as well, in case they were hiding one.",
+          "Sit down. You can be angry with soup in you, it works just the same.",
+          "What light? Oh, that light! Have you seen the price of these onions?"
+        ]
+      },
+      "sheet_caption": "She counts everything twice, and there is one thing she hopes will come out different."
+    },
+    {
+      "id": "hob-larkin",
+      "name": "Hob Larkin",
+      "role": "Shipwright who cuts windows",
+      "age": 44,
+      "height_m": 1.96,
+      "build": "Huge and square, with heavy shoulders, a deep chest and a solid belly. His hands are large even for him.",
+      "face": "Broad and mild, with a flattened nose and small kind blue eyes. A short thick beard with sawdust in it. He blushes at the ears first.",
+      "hair": "Sandy and cropped close, thinning at the crown. The beard is a shade redder.",
+      "clothes": [
+        {
+          "part": "work apron",
+          "made_of": "salt-stained leather",
+          "colour": "tar brown",
+          "hex": "#4d3626",
+          "worn_how": "A wide slab from chest to shin, square at the corners, with crossed straps on the back."
+        },
+        {
+          "part": "work shirt",
+          "made_of": "patched wool",
+          "colour": "oat",
+          "hex": "#c7b28c",
+          "worn_how": "Sleeves cut off at the elbow, seams strained across the shoulders, collar open one button."
+        },
+        {
+          "part": "trousers",
+          "made_of": "double sailcloth",
+          "colour": "dark umber",
+          "hex": "#5e4a38",
+          "worn_how": "Straight and heavy, with square knee pads stitched on."
+        },
+        {
+          "part": "tool belt",
+          "made_of": "rope and brass",
+          "colour": "dull brass",
+          "hex": "#a98a45",
+          "worn_how": "Slung low over the apron, with a folding rule on the left and chalk in a pouch on the right."
+        },
+        {
+          "part": "boots",
+          "made_of": "thick leather",
+          "colour": "near black",
+          "hex": "#352a22",
+          "worn_how": "Blunt-toed and unlaced at the top."
+        }
+      ],
+      "held_item": "A long two-handed ship saw, resting on his right shoulder with the teeth facing up.",
+      "stands_like": "Feet wide apart and flat, right hand steadying the saw on his shoulder, left hand hanging open, head dipped as though the ceiling were low.",
+      "idle_habit": "Lays his palm on the nearest plank and pats it, the way you would pat a horse.",
+      "walks_like": "Slow and careful with heavy heels. He turns his whole body at corners so the saw won't catch anyone.",
+      "backstory": "Hob has cut two hundred and twelve windows, and he can walk through town and tell you who wanted each one. The first was for his mother, who had cooked by lamplight all her life and cried when the morning came in on her table. He thought that was the finest thing a saw could do and he still does. His grandfather left him a chest of caulking irons, made for sealing hulls. Hob uses one as a doorstop. People call him a shipwright and he lets them, though it makes him shy. He will explain kindly that no ship here would float. The planks have dried and he has put holes in most of them himself. He is wrong about the floating, and part of him would like to be. He has never mentioned that he oils the irons every spring.",
+      "wants": "To give people light in their kitchens, and to deserve the word shipwright.",
+      "fears": "That a day will come when the town needs a ship, and every hole in it will be one he cut.",
+      "would_never": "Tell someone their home is safe when he hasn't checked it with his own hands.",
+      "voice": {
+        "pace": "Slow, with long gaps while he looks at the wood. He softens bad news by starting with good news.",
+        "words_they_like": [
+          "sound",
+          "good timber",
+          "a bit of light",
+          "easy now",
+          "let's have a look"
+        ],
+        "words_they_avoid": [
+          "seaworthy",
+          "expert",
+          "smash"
+        ],
+        "three_lines": [
+          "She's good timber, this. She'd sink like a stove, but she's good timber.",
+          "I can put you a window there. You'd get the morning on your table. You'd also get next door's washing.",
+          "Easy now. That plank's older than the both of us and it's had a long day."
+        ]
+      },
+      "sheet_caption": "He has cut two hundred and twelve windows into ships and never built one."
+    },
+    {
+      "id": "ines-coll",
+      "name": "Ines Coll",
+      "role": "Well keeper",
+      "age": 39,
+      "height_m": 1.74,
+      "build": "Lean and upright, with square level shoulders and ropy arms from hauling. Narrow at the hip.",
+      "face": "Strong and plain, with brown skin, high cheekbones and a straight mouth. Dark eyes, tired underneath. She looks at whoever is speaking until they finish.",
+      "hair": "Black, in one tight braid wound flat round her head to keep it out of the water.",
+      "clothes": [
+        {
+          "part": "tunic",
+          "made_of": "waxed sailcloth",
+          "colour": "weathered teal",
+          "hex": "#3f7f7c",
+          "worn_how": "Sleeveless and straight-sided, falling to the knee, with a slit at each side for climbing."
+        },
+        {
+          "part": "undershirt",
+          "made_of": "fine wool",
+          "colour": "pale grey-green",
+          "hex": "#b4c2b6",
+          "worn_how": "Close-fitting to the wrists, collar high, cuffs damp and darker."
+        },
+        {
+          "part": "shoulder yoke",
+          "made_of": "carved deck wood with rope and two brass-bound buckets",
+          "colour": "bleached wood",
+          "hex": "#b8a68a",
+          "worn_how": "Level across both shoulders, reaching 0.5 m past each side, with a bucket hanging from each end to knee height."
+        },
+        {
+          "part": "trousers",
+          "made_of": "sailcloth",
+          "colour": "deep sea green",
+          "hex": "#2f5552",
+          "worn_how": "Slim, tucked into the boots."
+        },
+        {
+          "part": "well boots",
+          "made_of": "greased leather",
+          "colour": "dark brown",
+          "hex": "#4a3b30",
+          "worn_how": "Knee-high and plain, with a rope tie below the knee."
+        }
+      ],
+      "held_item": "A long-handled brass tasting cup, held upright in the right hand.",
+      "stands_like": "Feet hip-width apart, spine straight under the level yoke, left hand steadying the left bucket rope, right hand holding the cup in front of her breastbone.",
+      "idle_habit": "Sips from the cup, holds the water in her mouth a moment, frowns and looks at her hands.",
+      "walks_like": "Smooth and level from the hips so the buckets don't spill. Even without the yoke she walks as if she had it on.",
+      "backstory": "Ines learned the well from her father, who said water was the one thing in town nobody could pretend about. He gave her the key when she was thirty, and she has not had a day away from it since. She changes the rope before it frays and tastes the first bucket each morning. Some weeks ago the first bucket tasted wrong. She scrubbed everything twice. She boiled the buckets and threw out a good rope, which hurt her. The taste came back, a little stronger. She has gone through every job she did this year, looking for the one she did badly, and has found four small ones that could not possibly matter. She thinks about them at night. She means to tell the town. First she wants to be able to say what she did, because an apology ought to have something in it.",
+      "wants": "To know what is wrong with the water, even if the answer is her.",
+      "fears": "That someone will fall ill from a cup she handed them.",
+      "would_never": "Say the water is fine when she has tasted that it isn't.",
+      "voice": {
+        "pace": "Short and level. She stops when the fact is finished and does not fill the quiet.",
+        "words_they_like": [
+          "clean",
+          "taste it",
+          "no",
+          "that's my job",
+          "since when"
+        ],
+        "words_they_avoid": [
+          "probably",
+          "fine",
+          "don't fuss"
+        ],
+        "three_lines": [
+          "Taste it. Don't be polite.",
+          "The rope's new. The bucket's clean. So it's me, or it's the well.",
+          "You've brought a dirty jug. I'll wash it. Next time you'll wash it."
+        ]
+      },
+      "sheet_caption": "The water has changed, and she has been looking for her own mistake in it."
+    },
+    {
+      "id": "pell-soames",
+      "name": "Pell Soames",
+      "role": "Lamp seller with many stories",
+      "age": 33,
+      "height_m": 1.78,
+      "build": "Slim and loose-jointed, with long legs and expressive hands. He looks well fed from a distance and less so up close.",
+      "face": "Lively and lopsided, with a long nose, a quick grin and green eyes. Light freckles. When nobody is buying, the grin goes and he looks younger.",
+      "hair": "Copper brown and curly, to the collar, with a small singed patch above the right ear.",
+      "clothes": [
+        {
+          "part": "seller's coat",
+          "made_of": "waxed sailcloth lined with wool",
+          "colour": "lamp amber",
+          "hex": "#d9832b",
+          "worn_how": "Nipped at the waist with two long swallow tails that kick out behind the knees. Worn open."
+        },
+        {
+          "part": "brimmed hat",
+          "made_of": "stiff leather",
+          "colour": "smoked brown",
+          "hex": "#5a4030",
+          "worn_how": "Very wide brim, tilted down on the left and up on the right."
+        },
+        {
+          "part": "shirt",
+          "made_of": "sailcloth",
+          "colour": "parchment",
+          "hex": "#e6d6ae",
+          "worn_how": "Buttoned to the neck and tucked in, with one button that doesn't match."
+        },
+        {
+          "part": "neckcloth",
+          "made_of": "wool",
+          "colour": "faded green",
+          "hex": "#6f8a6a",
+          "worn_how": "Knotted at the side of the neck with one end loose."
+        },
+        {
+          "part": "trousers",
+          "made_of": "patched wool",
+          "colour": "brown",
+          "hex": "#7b5b3a",
+          "worn_how": "Narrow, a little short at the ankle."
+        },
+        {
+          "part": "shoes",
+          "made_of": "salt-stained leather with brass buckles",
+          "colour": "chestnut",
+          "hex": "#87502f",
+          "worn_how": "Pointed toes, the left buckle replaced with cord."
+        }
+      ],
+      "held_item": "A 2.3 m pole with a crossbar at the top, from which four small brass lamps hang at different heights.",
+      "stands_like": "Weight on the right leg with the left ankle crossed in front, right hand gripping the upright pole at shoulder height, left arm swept out with the palm up.",
+      "idle_habit": "Polishes a lamp with his sleeve, catches his reflection in the brass and tries out a different smile.",
+      "walks_like": "Long easy strides with a bounce, and the lamps swinging in time. When he thinks he is alone the bounce stops.",
+      "backstory": "Pell has told buyers he was born in a crow's nest, and that he walked in from a town made of bells. The truth is shorter. He grew up on a small hull far out on the flats with his father, who mended lamps and seldom spoke. When his father died Pell loaded the lamps on a pole and walked to Keel Hollow. He was nineteen. On his first night a woman asked where he was from, and he could not face saying it, so he made something up. She laughed and bought a lamp. He has been making things up for fourteen years, and now nobody asks him twice. He once went out in a salt storm with one lamp to find a lost trader, and brought him home. He tells that story too, but he says somebody else did it.",
+      "wants": "For someone to ask where he is from and wait for the real answer.",
+      "fears": "That the real answer is dull, and people will drift off before he reaches the end of it.",
+      "would_never": "Sell a lamp that might go out on someone crossing the flats at night.",
+      "voice": {
+        "pace": "Quick and musical, with a pause just before the price. When he is honest the sentences go short.",
+        "words_they_like": [
+          "picture it",
+          "as it happens",
+          "my old captain",
+          "for you",
+          "on my honour"
+        ],
+        "words_they_avoid": [
+          "home",
+          "alone",
+          "my father"
+        ],
+        "three_lines": [
+          "This lamp belonged to an admiral. Picture him. Bigger. Now take off the hat, he sold me that as well.",
+          "Did I say north? I was facing the other way when I was born.",
+          "Take the lamp. No, no story with this one. It's dark out and you should have a lamp."
+        ]
+      },
+      "sheet_caption": "Ask him where he is from and you'll get a good answer. Ask him twice."
+    }
+  ],
+  "added": [
+    "Wren was raised in the stern cabins of the Long Patience by an aunt who mended sails. She began carrying at twelve and built her sled at nineteen from a cabin door and four pulley wheels. The left wheel squeaks.",
+    "Orrin has kept the tide book for forty-five years, since he was twenty-six. The clerk before him was Bess Harrow.",
+    "Orrin measures the well at night after Ines has gone home, so she does not know about it.",
+    "Orrin has kept writing 'none' during the year he has measured the rising well.",
+    "Tamsin has run the night market for twenty-two years and began by selling buttons. The market has fourteen stalls and she opens it with a brass handbell.",
+    "One past winter a false rumour that the well was failing shut the stalls for eleven nights.",
+    "Hob has cut two hundred and twelve windows, the first for his mother. He owns his grandfather's chest of caulking irons and oils them every spring.",
+    "Ines learned the well from her father and took over at thirty. She first noticed the taste some weeks ago, and has not yet told the town.",
+    "Pell grew up on a small hull far out on the flats with his father, a lamp mender who has since died. He came to Keel Hollow at nineteen, fourteen years ago.",
+    "Pell once rescued a lost trader in a salt storm and tells the story as if somebody else did it.",
+    "The held items, clothing details, physical features and habits are new."
+  ],
+  "doubts": [
+    "One finger a night for a full year adds up to roughly six or seven metres of rise. The well needs to be deep enough for that, or the rise should have begun more recently than the measuring.",
+    "The palette names five colours and there are six people with no shared main colour. Hob's main colour is tar brown, taken from the salt-stained leather in the brief. Greys, browns and a few muted greens are used as supporting colours.",
+    "Ines's yoke with buckets and Pell's lamp pole are needed for their outlines. If the maker cannot attach large items to a figure, build them as separate props and keep them in the default pose.",
+    "The backstories of Orrin and Tamsin give away who lit the lamp. If buyers can read character sheets before playing the story, consider a spoiler note."
+  ]
+}
