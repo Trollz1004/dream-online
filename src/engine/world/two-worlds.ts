@@ -123,7 +123,7 @@ const TOWER_FRAGMENT = /* glsl */ `
       // one tower in four wears a sign: a tall bar of amber, sea green or red
       if (vSeed.z > 0.72) {
         float at = (vSeed.x - 0.5) * wide * 0.6;
-        float bar = smoothstep(0.42, 0.30, abs(along - at)) * step(0.22, vUnit.y) * step(vUnit.y, 0.80);
+        float bar = (1.0 - smoothstep(0.30, 0.42, abs(along - at))) * step(0.22, vUnit.y) * step(vUnit.y, 0.80);
         vec3 sign = vSeed.y < 0.4 ? vec3(1.0, 0.50, 0.10) : vSeed.y < 0.8 ? vec3(0.10, 0.88, 0.80) : vec3(1.0, 0.13, 0.07);
         col = mix(col, sign * 1.7, bar);
       }

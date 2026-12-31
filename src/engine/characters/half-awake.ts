@@ -61,7 +61,7 @@ float dreamStars(vec3 d, float cells, float rare) {
   vec3 c = vec3(dreamHash(i + 11.0), dreamHash(i + 23.0), dreamHash(i + 37.0)) * 0.6 + 0.2;
   float r = length(fract(q) - c);
   float twinkle = 0.65 + 0.35 * sin(uTime * (1.0 + h * 3.0) + h * 40.0);
-  return step(rare, h) * smoothstep(0.24, 0.0, r) * twinkle;
+  return step(rare, h) * (1.0 - smoothstep(0.0, 0.24, r)) * twinkle;
 }
 // the sky hangs far away, so it slides behind the coat like a view through a window
 vec3 dreamSky() {
