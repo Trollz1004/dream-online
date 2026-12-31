@@ -4,7 +4,7 @@
  * builtFrom() claims only the words that are really there in the finished place.
  * The same line always gives the same place.
  */
-import { type Glow, type Kind, type Land, type Landmark, type Person, type Place, type Size, RADIUS, SCALE, cleanPlace } from './place.ts';
+import { type Glow, type Kind, type Land, type Landmark, type Person, type Place, type Size, BANK, RADIUS, SCALE, cleanPlace, hasBridge, nearRiver } from './place.ts';
 
 type Rnd = () => number;
 function seeded(text: string): Rnd {
@@ -104,7 +104,8 @@ const DRAWN: [RegExp, (p: Place) => boolean][] = [
   [/\b(moors?|heath)\b/gi, on('heath')],
   [/\b(mountains?)\b/gi, (p) => !on('shore', 'marsh', 'meadow')(p)],
   [/\b(hills?|hilltop|highlands?)\b/gi, (p) => p.hills.length > 0],
-  [/\b(rivers?|riverside|streams?|brooks?|creeks?|bridges?)\b/gi, (p) => !!p.river],
+  [/\b(rivers?|riverside|streams?|brooks?|creeks?)\b/gi, (p) => !!p.river],
+  [/\b(bridges?)\b/gi, hasBridge],
   [/\b(villages?|towns?|city|hamlet|street)\b/gi, (p) => p.landmarks.filter((l) => l.kind === 'cottage').length > 2],
   [/\b(castles?|keeps?|forts?|fortress|citadels?|walled)\b/gi, (p) => has('tower')(p) && has('ruin_wall')(p) && has('arch')(p)],
   [/\b(towers?|watchtowers?|spires?)\b/gi, has('tower')],
@@ -149,6 +150,8 @@ export function placeFromLine(line: string, instead = insteadOf(line)): Place {
     // What was typed is in the seed, so the same showpiece still comes out different for a different line.
     const place = design(instead ?? line, fewer, instead ? `${instead}|${typed}` : typed);
     if (instead) place.story = `None of the words “${typed}” were known, so this is ${instead}.`;
+    // Words asked for water: a layout where the road does not get across is not good enough.
+    if (place.river && !hasBridge(place)) throw new Error('The road does not reach the far bank');
     return place;
   } catch (e) { if (fewer > 20) throw e; }
 }
@@ -169,6 +172,10 @@ function design(line: string, fewer: number, seed: string): Place {
   const hero = order.map((k) => found.find((w) => w.kind === k)).find(Boolean) ?? word(fallback[plan]);
   const at: Record<Plan, [number, number]> = { road: [side * (6 + r() * 8), -22], ring: [0, -2], street: [0, -27], scatter: [side * 15, -20], camp: [0, 0], keep: [0, -10], temple: [0, -18], quay: [side * 17, -9] };
   let [hx, hz] = at[plan]; if (land === 'shore') hz = Math.max(hz, -15); if (plan === 'camp' && hero.kind !== 'fire') [hx, hz] = [side * 8, -26];
+  // A river runs from one side to the other, between the way in and the centrepiece, so the road always has to cross it.
+  const wet = RIVER.test(text), size = RADIUS[hero.kind] * (hero.kind === 'fire' ? 1 : SCALE.large), cross = land !== 'shore' && (plan === 'road' || plan === 'street' || plan === 'scatter') ? 3 : 11, sway = (r() - 0.5) * 12;
+  const river = wet ? { name: pick(r, RIVERS), bridge: pick(r, BRIDGES), path: [{ x: -40, z: cross - 6 + sway }, { x: -20, z: cross + 4 + sway * 0.5 }, { x: 0, z: cross }, { x: 20, z: cross - 3 - sway * 0.5 }, { x: 40, z: cross + 4 - sway }] } : undefined;
+  if (wet) hz = Math.min(hz, nearRiver(river, hx, cross).z - BANK - 4 - size);
   const hills: Place['hills'] = [];
   if ((high || plan === 'keep') && hero.kind !== 'pond' && hero.kind !== 'arena') hills.push({ x: hx, z: hz, radius: plan === 'keep' ? 29 : 22, height: plan === 'keep' ? 4 : 6 + r() * 4 });
   add(hero.kind, hero.kind === 'fire' ? 'medium' : 'large', hx, hz, pick(r, hero.names), hero.day, hero.night, 0);
@@ -184,7 +191,7 @@ function design(line: string, fewer: number, seed: string): Place {
   if (plan === 'keep') { for (const [x, z] of [[-26, 16], [27, 14], [-14, 23], [30, -4], [-29, -4]]) homes.push([x, z, facing(x, z, 0, 14)]); }
   if (plan === 'temple') for (const s of [-1, 1]) homes.push([s * 27, 8, s < 0 ? 90 : 270], [s * 24, 23, s < 0 ? 110 : 250]);
   if (plan === 'quay') for (let i = 0; i < 6; i++) { const x = -27 + i * 11, z = (land === 'shore' ? -9 : -4) - x * 0.36 + (i % 2) * 3; if (Math.hypot(x - hx, z - hz) > 12) homes.push([x, z, 200 + r() * 20 - (land === 'shore' ? 180 : 0)]); }
-  const wet = RIVER.test(text), firstHouse = Math.floor(r() * HOUSES.length);
+  const firstHouse = Math.floor(r() * HOUSES.length);
   // With a river, nothing tall may stand between the way in and the bridge.
   homes.filter(([x, z]) => !wet || x < 5 || z < 6).slice(0, empty ? 3 : 12).forEach(([x, z, turn], i) => {
     const name = HOUSES[(firstHouse + i) % HOUSES.length];
@@ -213,12 +220,8 @@ function design(line: string, fewer: number, seed: string): Place {
   small.forEach(([k, n, d, t]) => { if (landmarks.length < 27 && !landmarks.some((l) => l.kind === k)) add(k, 'medium', (r() < 0.5 ? -1 : 1) * (5 + r() * 16), (r() - 0.3) * 40, n, d, t); });
   if (fewer) landmarks.splice(Math.max(4, landmarks.length - fewer));
 
-  // A river runs from one side to the other, across the road, so there is always a bridge to cross.
-  const cross = plan === 'road' || plan === 'street' || plan === 'scatter' ? 3 : 11, sway = (r() - 0.5) * 12;
-  const river = wet ? { name: pick(r, RIVERS), bridge: pick(r, BRIDGES), path: [{ x: -40, z: cross - 6 + sway }, { x: -20, z: cross + 4 + sway * 0.5 }, { x: 0, z: cross }, { x: 20, z: cross - 3 - sway * 0.5 }, { x: 40, z: cross + 4 - sway }] } : undefined;
-
   // The road goes in from the south, and nothing may stand on it.
-  const bend = plan === 'road' || plan === 'scatter' ? -side * (3 + r() * 5) : 0, stop = hz + RADIUS[hero.kind] * SCALE.large + 2;
+  const bend = plan === 'road' || plan === 'scatter' ? -side * (3 + r() * 5) : 0, stop = hz + size + 2;
   const road = [{ x: 0, z: 39 }, { x: 0, z: 27 }, { x: bend, z: 27 - (27 - stop) * 0.4 }, { x: bend * 0.4 + hx * 0.3, z: 27 - (27 - stop) * 0.75 }, { x: hx, z: stop }];
 
   // More trees or rocks than names: a repeat gets a word in front, so no two labels match.

@@ -46,7 +46,7 @@ export function person(k: Kit, r: () => number, order: number, land: Land, look:
   if (hat !== 'hood' && !(style === 3 && hat === 'none')) { const c = put(body, new THREE.SphereGeometry(0.255, 14, 10, 0, 6.283, 0, 1.75), hair, 0, 1.98, -0.035); c.rotation.x = -0.3; }
   if (hat !== 'hood' && style === 1) put(body, new THREE.CapsuleGeometry(0.17, 0.3, 3, 10), hair, 0, 1.74, -0.17, 1.1, 1, 0.6);
   if (hat === 'none' && style === 2) put(body, ball(0.15), hair, 0, 2.2, -0.14);
-  if (r() < 0.34) put(body, new THREE.ConeGeometry(0.16, 0.36, 10), hair, 0, 1.72, 0.17, 1.05, -1, 0.6);
+  if (r() < 0.34) put(body, new THREE.ConeGeometry(0.16, 0.36, 10), hair, 0, 1.72, 0.17, 1.05, 1, 0.6).rotation.x = Math.PI; // turned over, not flipped: a flip shows its inside once parts are joined
 
   if (hat === 'straw') { const m = k.flat(dim(0xe4c069)); put(body, cyl(0.5, 0.52, 0.035, 20), m, 0, 2.12, 0); put(body, cyl(0.17, 0.24, 0.2, 14), m, 0, 2.22, 0); put(body, cyl(0.235, 0.245, 0.05, 14), second, 0, 2.15, 0); }
   if (hat === 'brim') { put(body, cyl(0.42, 0.42, 0.035, 18), boot, 0, 2.12, 0); put(body, cyl(0.17, 0.23, 0.25, 12), boot, 0, 2.24, 0); }

@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { type Glow, type Land, type Landmark, type Place, BANK, RADIUS, SCALE, SEA, groundAt, nearRiver, restAt, riverLine, seaward } from './place.ts';
+import { type Glow, type Land, type Landmark, type Place, BANK, RADIUS, SCALE, SEA, groundAt, nearRiver, restAt, riverLine, seaward, standing } from './place.ts';
 import { person } from './figures.ts';
 import { LAND, type LandLook } from './lands.ts';
 import { type Kit, boat, bridge, cityHouse, fuse, house, temple, tent, tower, windmill } from './shapes.ts';
@@ -339,17 +339,6 @@ export class PlaceView implements Kit {
     return g;
   }
 
-  /** Where someone really stands: beside a building or a pond, never inside it. */
-  private standing(place: Place, p: { x: number; z: number }) {
-    let { x, z } = p;
-    for (let pass = 0; pass < 6; pass++) for (const l of place.landmarks) {
-      if (l.kind === 'arena') continue;
-      const need = RADIUS[l.kind] * SCALE[l.size] + 0.6, dx = x - l.x, dz = z - l.z, d = Math.hypot(dx, dz);
-      if (d < need) { x = l.x + (d > 0.01 ? dx / d : 0) * need; z = l.z + (d > 0.01 ? dz / d : 1) * need; }
-      const n = nearRiver(place.river, x, z); if (n.d < BANK) { const k = (BANK + 0.3) / Math.max(n.d, 0.01); x = n.x + (x - n.x) * k; z = n.z + (z - n.z) * k; }
-    }
-    return { x, z };
-  }
 
   private leafy() { return this.once('leafy', () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, flatShading: true })); }
   /** A tree of our own in one piece, coloured by corner. */
@@ -396,7 +385,7 @@ export class PlaceView implements Kit {
     this.raise(place, 0, first); this.raise(place, 1, second);
     if (first !== 'day' && second !== 'day') this.raiseLabels(place);
     if (place.river) { const line = riverLine(place.river), p = line[Math.floor(line.length * 0.72)]; this.label(place.river.name, 'spot', new THREE.Vector3(p.x, 1.2, p.z), 2); }
-    for (const p of place.people) { const { x, z } = this.standing(place, p); this.label(p.name, 'person', new THREE.Vector3(x, groundAt(place, x, z) + 3.3, z), 1); }
+    for (const p of place.people) { const { x, z } = standing(place, p); this.label(p.name, 'person', new THREE.Vector3(x, groundAt(place, x, z) + 3.3, z), 1); }
     this.label('You arrive here', 'start', new THREE.Vector3(place.spawn.x, groundAt(place, place.spawn.x, place.spawn.z) + 1.5, place.spawn.z), 4);
     this.renderer.shadowMap.needsUpdate = true;
   }
@@ -617,7 +606,7 @@ export class PlaceView implements Kit {
       if (look === 'day' && NAMED.includes(l.kind)) this.label(l.name, 'spot', new THREE.Vector3(l.x, Math.min(top + 1.2, 18), l.z), l === place.landmarks[0] || ['tower', 'arena', 'temple'].includes(l.kind) ? 0 : l.kind === 'cottage' ? 3 : 2);
     }
     for (const [n, p] of place.people.entries()) {
-      const { x, z } = this.standing(place, p), g = person(this, seeded(p.name), n + place.name.length, landName, look, glow);
+      const { x, z } = standing(place, p), g = person(this, seeded(p.name), n + place.name.length, landName, look, glow);
       fuse(g, { castShadow: true });
       g.position.set(x, at(x, z), z); g.rotation.y = 0.32 + (seeded(p.name)() - 0.5) * 1.3; // turned towards whoever is looking
       g.traverse((c) => { if ((c as THREE.Mesh).isMesh) { c.castShadow = true; c.receiveShadow = true; } });
@@ -650,7 +639,7 @@ export class PlaceView implements Kit {
   /** The person nearest the way in. The show opens on them. */
   private host(place: Place) {
     const p = [...place.people].sort((a, b) => b.z - a.z)[0]; if (!p) return null;
-    const { x, z } = this.standing(place, p); return new THREE.Vector3(x, groundAt(place, x, z) + 2.1, z);
+    const { x, z } = standing(place, p); return new THREE.Vector3(x, groundAt(place, x, z) + 2.1, z);
   }
 
   /** The cold anvil, waiting. */
