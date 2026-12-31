@@ -23,13 +23,24 @@ const RUN_SPEED = 5.8;
 /** The boots reach this far below the skeleton's floor, so the body is lifted to stand on the ground. */
 const SOLE = 0.028;
 
-export type HeroMove = 'idle' | 'walk' | 'run' | 'attack';
+export type HeroMove = 'idle' | 'walk' | 'run' | 'attack' | 'strike' | 'hurt' | 'roll' | 'fall';
 const CLIP: Record<HeroMove, string> = {
   idle: 'Idle_Loop',
   walk: 'Walk_Loop',
   run: 'Jog_Fwd_Loop',
   attack: 'Spell_Simple_Shoot',
+  strike: 'Sword_Attack',
+  hurt: 'Hit_Chest',
+  roll: 'Roll',
+  fall: 'Death01',
 };
+
+/** A move the fight itself plays, at the exact moment in the clip it wants. It wins over everything else. */
+export interface TimedMove {
+  move: HeroMove;
+  /** Seconds into the clip. Past the end it holds the last pose. */
+  time: number;
+}
 
 export interface DreamHeroOptions {
   /** Colour of the thread at night. */
@@ -40,7 +51,7 @@ export interface DreamHeroOptions {
   wrath?: boolean;
 }
 
-/** Myth@s stands with his axe upright. His "attack" slot is the flinch: he does not strike back yet. */
+/** Myth@s stands with his axe upright. His "attack" slot is the flinch; his own blow is "strike". */
 export const MYTHOS_OPTIONS: DreamHeroOptions = {
   glow: 0xff1408,
   wrath: true,
@@ -153,8 +164,8 @@ export class DreamHero {
   }
 
   /** `speed` is metres per second across the ground. `strike` is the number of the strike under way, or null. */
-  update(dt: number, speed: number, strike: number | null): void {
-    const next = chooseMove(speed, strike !== null);
+  update(dt: number, speed: number, strike: number | null, timed: TimedMove | null = null): void {
+    const next = timed && this.actions.has(timed.move) ? timed.move : chooseMove(speed, strike !== null);
     const again = strike !== null && strike !== this.strike && this.move === 'attack';
     this.strike = strike;
     if (again) this.actions.get('attack')?.reset().play();
@@ -166,6 +177,11 @@ export class DreamHero {
         if (from) to.crossFadeFrom(from, 0.18, false);
         this.move = next;
       }
+    }
+    const playing = this.actions.get(this.move);
+    if (playing) {
+      playing.timeScale = timed ? 0 : 1;
+      if (timed) playing.time = Math.min(timed.time, playing.getClip().duration);
     }
     if (this.night !== this.nightTarget) {
       this.night = THREE.MathUtils.clamp(this.night + Math.sign(this.nightTarget - this.night) * dt * 1.4, 0, 1);
