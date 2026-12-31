@@ -1369,7 +1369,7 @@
     ],
     "rumour": [
       "{other} was seen at {place} with a ladder and no explanation.",
-      "They say {trouble} was no accident.",
+      "They say there was no accident about {trouble}.",
       "The {trade} has bought a second lock. Nobody buys a second lock for fun.",
       "I heard {other} knew about {trouble} before the rest of us.",
       "Someone has been leaving food at {place}. Good food, too.",
@@ -1386,7 +1386,7 @@
       "I'm told the {trade} used to be famous. For what, I'm not told.",
       "If you go to {place}, count the steps. Then count them going back.",
       "{other} has started being nice to people. I'd look into that.",
-      "My neighbour thinks {trouble} will sort itself out. My neighbour also thinks that about his roof.",
+      "My neighbour isn't worried about {trouble}. My neighbour isn't worried about his roof either.",
       "There's a box buried near {place}. I know because I helped, and I never saw inside.",
       "The {trade} asked for a day off. First one in eleven years.",
       "Two people claim they saw {other} last night, in two different places.",

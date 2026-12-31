@@ -278,7 +278,7 @@
       "stands_like": "Feet wide apart and flat, right hand steadying the saw on his shoulder, left hand hanging open, head dipped as though the ceiling were low.",
       "idle_habit": "Lays his palm on the nearest plank and pats it, the way you would pat a horse.",
       "walks_like": "Slow and careful with heavy heels. He turns his whole body at corners so the saw won't catch anyone.",
-      "backstory": "Hob has cut two hundred and twelve windows, and he can walk through town and tell you who wanted each one. The first was for his mother, who had cooked by lamplight all her life and cried when the morning came in on her table. He thought that was the finest thing a saw could do and he still does. His grandfather left him a chest of caulking irons, made for sealing hulls. Hob uses one as a doorstop. People call him a shipwright and he lets them, though it makes him shy. He will explain kindly that no ship here would float. The planks have dried and he has put holes in most of them himself. He is wrong about the floating, and part of him would like to be. He has never mentioned that he oils the irons every spring.",
+      "backstory": "Hob has cut two hundred and six windows, and he can walk through town and tell you who wanted each one. The first was for his mother, who had cooked by lamplight all her life and cried when the morning came in on her table. He thought that was the finest thing a saw could do and he still does. His grandfather left him a chest of caulking irons, made for sealing hulls. Hob uses one as a doorstop. People call him a shipwright and he lets them, though it makes him shy. He will explain kindly that no ship here would float. The planks have dried and he has put holes in most of them himself. He is wrong about the floating, and part of him would like to be. He has never mentioned that he oils the irons every spring.",
       "wants": "To give people light in their kitchens, and to deserve the word shipwright.",
       "fears": "That a day will come when the town needs a ship, and every hole in it will be one he cut.",
       "would_never": "Tell someone their home is safe when he hasn't checked it with his own hands.",
@@ -302,7 +302,7 @@
           "Easy now. That plank's older than the both of us and it's had a long day."
         ]
       },
-      "sheet_caption": "He has cut two hundred and twelve windows into ships and never built one."
+      "sheet_caption": "He has cut two hundred and six windows into ships and never built one."
     },
     {
       "id": "ines-coll",
@@ -467,11 +467,11 @@
   "added": [
     "Wren was raised in the stern cabins of the Long Patience by an aunt who mended sails. She began carrying at twelve and built her sled at nineteen from a cabin door and four pulley wheels. The left wheel squeaks.",
     "Orrin has kept the tide book for forty-five years, since he was twenty-six. The clerk before him was Bess Harrow.",
-    "Orrin measures the well at night after Ines has gone home, so she does not know about it.",
+    "Orrin measures the well at night. Ines has seen him lower the string for a year, and he has never told her why.",
     "Orrin has kept writing 'none' during the year he has measured the rising well.",
     "Tamsin has run the night market for twenty-two years and began by selling buttons. The market has fourteen stalls and she opens it with a brass handbell.",
     "One past winter a false rumour that the well was failing shut the stalls for eleven nights.",
-    "Hob has cut two hundred and twelve windows, the first for his mother. He owns his grandfather's chest of caulking irons and oils them every spring.",
+    "Hob has cut two hundred and six windows, the first for his mother. He owns his grandfather's chest of caulking irons and oils them every spring.",
     "Ines learned the well from her father and took over at thirty. She first noticed the taste some weeks ago, and has not yet told the town.",
     "Pell grew up on a small hull far out on the flats with his father, a lamp mender who has since died. He came to Keel Hollow at nineteen, fourteen years ago.",
     "Pell once rescued a lost trader in a salt storm and tells the story as if somebody else did it.",

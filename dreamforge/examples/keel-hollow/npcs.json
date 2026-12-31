@@ -613,7 +613,7 @@
         },
         {
           "player": "Did you see it yourself?",
-          "says": "From my bunk. One light, up high, very steady. I remember thinking somebody had made that properly.",
+          "says": "From beside Pell's stall, and again from my bunk. One light, up high, very steady. I remember thinking somebody had made that properly.",
           "then": [
             "hob-two"
           ],
@@ -806,7 +806,7 @@
       "knows": [
         "The well water has begun to taste of salt.",
         "Less rope goes down the well than it used to.",
-        "Someone leaves one chalk stroke inside the rim every night.",
+        "Orrin lowers a string down the well every night and leaves one chalk stroke inside the rim. He has never told her why.",
         "A lamp needs a person to fill it and light it."
       ],
       "hides": "The water is turning salt. She has been mixing in old, sweet water from the casks so that nobody will notice, and she thinks the fault is hers.",
@@ -966,7 +966,7 @@
         },
         {
           "player": "What's that mark inside the rim?",
-          "says": "Chalk. One stroke, and there's a new one every morning. I thought it was children, but children would have drawn a face.",
+          "says": "Chalk. One stroke, and there's a new one every morning. That's Orrin. He lets a string down my well at night, and he won't say what for.",
           "then": [
             "ines-wash"
           ],
@@ -976,7 +976,7 @@
         },
         {
           "player": "Do you wash it off?",
-          "says": "Every day. Whoever it is has never complained. I'd almost like them to.",
+          "says": "Every day. He has never complained. I'd almost like him to.",
           "then": [],
           "id": "ines-wash",
           "needs": "ines-chalk",
@@ -993,7 +993,7 @@
         "Leave the cup on the hook.",
         "All right. Go before the salt heats up."
       ],
-      "model_note": "You are Ines Coll, 39, well keeper. Speak plainly, in few words. Do not decorate, and do not joke on purpose. Care shows in what you tell people to do, such as drink or wear a hat. You are sure a person lit the lamp, but you don't know who. The well is turning salt and you believe you caused it. Until the player has tasted both casks and said the new one is salty, only be short and guarded about the water, and steer them to the old cask. You do not know that the sea is returning. You may work it out only if the player leads you from the short rope to higher water to where salt water comes from."
+      "model_note": "You are Ines Coll, 39, well keeper. Speak plainly, in few words. Do not decorate, and do not joke on purpose. Care shows in what you tell people to do, such as drink or wear a hat. You are sure a person lit the lamp, but you don't know who. The well is turning salt and you believe you caused it. You have seen Orrin lower a string down the well at night for a year, and he has not told you why. Until the player has tasted both casks and said the new one is salty, only be short and guarded about the water, and steer them to the old cask. You do not know that the sea is returning. You may work it out only if the player leads you from the short rope to higher water to where salt water comes from."
     },
     {
       "id": "pell-soames",
@@ -1052,7 +1052,7 @@
         }
       ],
       "knows": [
-        "He saw two lights from the flats when the lamp came on, one of them upside down below the other.",
+        "He was at his stall when the lamp came on. He ran out on the flats, and from there he saw two lights, one of them upside down below the other.",
         "His boots were damp and white with salt the next morning.",
         "Orrin also walks the flats at night. They nod, and neither asks.",
         "Every lamp on every sill in town, because he sold most of them."
@@ -1082,7 +1082,7 @@
       "talk": [
         {
           "player": "Did you light the lighthouse?",
-          "says": "I wish I had, I'd have put a price on it. No, but I saw it come on. I was out on the flats, and there were two of them.",
+          "says": "I wish I had, I'd have put a price on it. No, I was selling one to Hob when it came on. Then I went out on the flats, and from there I could see two of them.",
           "then": [
             "pell-two"
           ],
@@ -1103,7 +1103,7 @@
         },
         {
           "player": "Hob saw only one.",
-          "says": "Hob was up in his bunk in town, and I was down on the salt. He's telling you the truth. So am I, for once, and it's very inconvenient for both of us.",
+          "says": "Hob stayed in town, and I was down on the salt. He's telling you the truth. So am I, for once, and it's very inconvenient for both of us.",
           "then": [],
           "id": "pell-hob",
           "needs": "pell-two",
@@ -1121,7 +1121,7 @@
         },
         {
           "player": "Pell. At that hour?",
-          "says": "All right. The market shuts, and everybody goes home to a porthole with somebody behind it. I go out past the posts and look at the lights. From there you can't tell that none of them is yours.",
+          "says": "All right. I go most nights. The market shuts, and everybody goes home to a porthole with somebody behind it. I go out past the posts and look at the lights. From there you can't tell that none of them is yours.",
           "then": [
             "pell-ran"
           ],
@@ -1131,7 +1131,7 @@
         },
         {
           "player": "What did you do when the lamp came on?",
-          "says": "Ran at it. Nobody's been up there in years, so I thought someone must be in trouble. The bottom light kept sliding away in front of me. I didn't like that, but I'd already started running.",
+          "says": "Stood there like a post. Then I ran at it. Nobody's been up there in years, so I thought someone must be in trouble. The bottom light kept sliding away in front of me. I didn't like that, but I'd already started running.",
           "then": [
             "pell-boots"
           ],
@@ -1255,7 +1255,7 @@
     "Hob has cut two hundred and six windows, sixty-one of them below the old waterline, and has kept and numbered every piece under an old teal sail in his yard. The old waterline still shows as a stain on the hulls.",
     "The lower planks of the Marigold are sound.",
     "Ines keeps casks of older, sweet water and has been mixing it into the new. Less rope goes down the well than before, and she took this for silt.",
-    "When the lamp came on, Hob saw one light from town and Pell saw two from the flats. The second was a reflection in the first thin sheet of water. Pell's boots were damp the next morning.",
+    "When the lamp came on, Hob and Pell were at Pell's stall. Hob stayed in town and saw one light. Pell ran out on the flats and saw two. The second was a reflection in the first thin sheet of water. Pell's boots were damp the next morning.",
     "Pell walks the flats after the market closes and sometimes passes Orrin. He rents a bunk aboard the Long Patience.",
     "Wren's sled has a bad wheel."
   ],
