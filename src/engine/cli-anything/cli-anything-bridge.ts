@@ -1,7 +1,9 @@
 /**
  * DREAM Engine — CLI-Anything (HKUDS/CLI-Anything Architecture)
- * Agent-Native Text-In / Text-Out Control Bus & Red-Team / Tag-Team / Triple-Team
- * Runtime Verification & Design Note Audit Engine.
+ * A command line for the engine, and four small code checks.
+ *
+ * The checks look at our own code: secret hiding, no paid power, dash timing and original names.
+ * They do not protect a player from anyone. The chat filter that would is not hooked up yet.
  */
 
 import {
@@ -19,6 +21,7 @@ import { CombatManager } from '../combat/combat-manager.ts';
 import { Vec3 } from '../math/vec3.ts';
 import { redactSecretsWithXXXX } from '../studioConfig.ts';
 
+/** Older inner names. Every mode runs the same four checks; kept so old commands still work. */
 export type SecurityTeamMode = 'red-team' | 'tag-team' | 'triple-team';
 
 export type WhaleSecurityPatronTierId =
@@ -37,57 +40,51 @@ export interface WhaleSecurityPatronTier {
   combatAdvantagePercent: 0; // Strictly 0% pay-to-win forever
 }
 
+/** An old idea for supporter extras. Nothing here is on sale, and no payment code reads it. */
 export const WHALE_SECURITY_PATRON_TIERS: Record<WhaleSecurityPatronTierId, WhaleSecurityPatronTier> = {
   'free-kid-playground': {
     id: 'free-kid-playground',
-    name: 'Kids Sanctuary Pass ($0 Forever)',
-    badge: '100% FREE FOR EVERY KID',
-    kidAccessNote: 'Every player accesses 100% free action combat and live AI NPCs with zero pay-to-win.',
+    name: 'Free play',
+    badge: 'NOTHING IS ON SALE',
+    kidAccessNote: 'What every player would get. Combat power is never sold.',
     whalePatronPerks: [
       'Full 3D Action-MMO Combat (All 4 Classes & Awakening Visuals)',
-      'Unlimited Free Live AI NPCs (Sup@, GeminEYE, C0D3X, Mira)',
       'Zero Combat Power Sold (0% Pay-to-Win Wall)',
     ],
-    aiTeamSecurityLevel: 'Standard Runtime Policy & Clean-Room Guards',
+    aiTeamSecurityLevel: 'None. The same code checks run for everyone.',
     combatAdvantagePercent: 0,
   },
   'sentinel-red-patron': {
     id: 'sentinel-red-patron',
-    name: 'Red-Team Sentinel Patron',
-    badge: 'RED-TEAM AI PATRON',
-    kidAccessNote: 'Cosmetic patronage supporting automated runtime invariant checks.',
+    name: 'Supporter idea 1',
+    badge: 'NOTHING IS ON SALE',
+    kidAccessNote: 'An idea only. Looks and tools, never combat power.',
     whalePatronPerks: [
-      'Runtime Security Invariant Console & CLI-Anything Inspector',
-      'Unlock all 43 Dreamforge World & Character Art Styles',
-      'Ember-Wyrm Sovereign Cosmetic Aura & Patron Title',
+      'Idea: a cosmetic ember aura and a title',
     ],
-    aiTeamSecurityLevel: 'Red-Team Runtime Invariant Suite',
+    aiTeamSecurityLevel: 'None. The same code checks run for everyone.',
     combatAdvantagePercent: 0,
   },
   'aegis-tag-guardian': {
     id: 'aegis-tag-guardian',
-    name: 'Tag-Team Aegis Guardian Patron',
-    badge: 'TAG-TEAM AI GUARDIAN',
-    kidAccessNote: 'Cosmetic patronage supporting dual-agent code & policy review.',
+    name: 'Supporter idea 2',
+    badge: 'NOTHING IS ON SALE',
+    kidAccessNote: 'An idea only. Looks and tools, never combat power.',
     whalePatronPerks: [
-      'Dual-Agent Policy & Clean-Room Verification Inspector',
-      'Dreamforge Custom NPC Dialogue & Roleplay Soul Designer',
-      'Sacred Aegis Golden Winged Cosmetic Cape & Banner',
+      'Idea: a cosmetic gold cape and banner',
     ],
-    aiTeamSecurityLevel: 'Tag-Team Runtime Invariants + Clean-Room Audit',
+    aiTeamSecurityLevel: 'None. The same code checks run for everyone.',
     combatAdvantagePercent: 0,
   },
   'sovereign-triple-architect': {
     id: 'sovereign-triple-architect',
-    name: 'Triple-Team Sovereign World Patron',
-    badge: 'TRIPLE-TEAM SOVEREIGN',
-    kidAccessNote: 'Cosmetic patronage supporting full multi-agent world & shader authoring.',
+    name: 'Supporter idea 3',
+    badge: 'NOTHING IS ON SALE',
+    kidAccessNote: 'An idea only. Looks and tools, never combat power.',
     whalePatronPerks: [
-      'Full Multi-Agent World & Shader Co-Design Workbench',
-      'Custom REA Procedural City Sector & Named Sanctuary Obelisk Monument',
-      'Sovereign 100% Nightveil / Solaris Awakening Cosmetic Finisher',
+      'Idea: a named stone in the sanctuary and a cosmetic finisher',
     ],
-    aiTeamSecurityLevel: 'Triple-Team Runtime Verification + Design Notes Ledger',
+    aiTeamSecurityLevel: 'None. The same code checks run for everyone.',
     combatAdvantagePercent: 0,
   },
 };
@@ -106,12 +103,11 @@ export interface SecurityVectorResult {
 export interface SecurityAuditReport {
   reportId: string;
   mode: SecurityTeamMode;
-  patronTier: WhaleSecurityPatronTier;
-  participatingAgents: string[];
   vectorsTested: number;
   vectorsBlocked: number;
   designNotesCount: number;
-  kidsPlaygroundSafetyScore: number;
+  checksPassed: number;
+  checksTotal: number;
   payToWinViolationCount: number;
   secretsRedactedCount: number;
   vectors: SecurityVectorResult[];
@@ -141,26 +137,10 @@ export interface CliAnythingExecutionResult {
 }
 
 /**
- * Executes real in-process runtime tests where executable functions exist, and explicitly
- * labels architectural specifications as `design_note_not_test` (never fake static ms numbers).
+ * Runs the four code checks for real, and lists two planned items as not hooked up yet.
+ * The mode only labels the report; it changes nothing about what is checked.
  */
-export function runKidsPlaygroundSecurityAudit(
-  mode: SecurityTeamMode = 'triple-team',
-  tierId: WhaleSecurityPatronTierId = 'sovereign-triple-architect'
-): SecurityAuditReport {
-  const tier = WHALE_SECURITY_PATRON_TIERS[tierId] || WHALE_SECURITY_PATRON_TIERS['sovereign-triple-architect'];
-
-  const participatingAgents =
-    mode === 'red-team'
-      ? ['Grok Edge Red-Team', 'Free Claude Code (:8082) Verifier']
-      : mode === 'tag-team'
-      ? ['Google Gemini (GM #1)', 'Claude Fable (GM #1)']
-      : [
-          'Google Gemini (GM #1)',
-          'Claude Fable (GM #1)',
-          'OpenAI (Codex) & Hermes (GM #3)',
-        ];
-
+export function runCodeChecks(mode: SecurityTeamMode = 'triple-team'): SecurityAuditReport {
   const vectors: SecurityVectorResult[] = [];
 
   // 1. REAL EXECUTABLE TEST: Auto-XXXX Secret Redaction
@@ -177,10 +157,10 @@ export function runKidsPlaygroundSecurityAudit(
   vectors.push({
     vectorId: 'AUTO_XXXX_SECRET_REDACTION_TEST',
     kind: 'executable_runtime_test',
-    title: 'Runtime Test: Auto-XXXX Secret Redaction Function',
-    redTeamAttackPayload: 'Executed redactSecretsWithXXXX() against synthetic sk-proj-*, AIzaSy*, and ghp_* credential strings.',
-    blueTeamInterceptAction: `redactSecretsWithXXXX scrubbed ${redactionCheck.redactionsCount} token patterns to [REDACTED:XXXX].`,
-    tripleTeamCreativeHardening: `Verified at runtime that zero raw key substrings remain in output (passed=${redactionPassed}).`,
+    title: 'Secrets are hidden in text',
+    redTeamAttackPayload: 'Puts three made-up keys through the function that hides secrets.',
+    blueTeamInterceptAction: `${redactionCheck.redactionsCount} made-up keys hidden.`,
+    tripleTeamCreativeHardening: `Nothing of the keys is left in the text: ${redactionPassed}.`,
     status: redactionPassed ? 'PASSED_RUNTIME_TEST' : 'FAILED_RUNTIME_TEST',
     latencyMs: t0Ms,
   });
@@ -194,10 +174,10 @@ export function runKidsPlaygroundSecurityAudit(
   vectors.push({
     vectorId: 'ZERO_P2W_PATRON_TIER_INVARIANT_TEST',
     kind: 'executable_runtime_test',
-    title: 'Runtime Test: Zero Pay-to-Win Patronage Invariant (combatAdvantagePercent === 0)',
-    redTeamAttackPayload: `Inspected all ${allTiers.length} WHALE_SECURITY_PATRON_TIERS for non-zero combat stat modifiers.`,
-    blueTeamInterceptAction: `Verified p2wViolations=${p2wViolations} across all ${allTiers.length} patronage definitions.`,
-    tripleTeamCreativeHardening: 'All patronage tiers unlock only cosmetic styles and creative studio tools.',
+    title: 'No listed extra gives combat power',
+    redTeamAttackPayload: `Looks at all ${allTiers.length} listed ideas for extras.`,
+    blueTeamInterceptAction: `${p2wViolations} of them give combat power.`,
+    tripleTeamCreativeHardening: 'Nothing is on sale.',
     status: p2wPassed ? 'PASSED_RUNTIME_TEST' : 'FAILED_RUNTIME_TEST',
     latencyMs: t1Ms,
   });
@@ -222,10 +202,10 @@ export function runKidsPlaygroundSecurityAudit(
   vectors.push({
     vectorId: 'COMBAT_COOLDOWN_AND_IFRAME_ENVELOPE_TEST',
     kind: 'executable_runtime_test',
-    title: 'Runtime Test: CombatManager Dash I-Frame Window & Cooldown Gate',
-    redTeamAttackPayload: 'Instantiated CombatManager, triggered Dash, probed i-frame state at t=0.08s and t=0.38s, and attempted macro re-cast.',
-    blueTeamInterceptAction: `dashing=${startedDashing}, invuln@0.08s=${invulnDuringWindow}, macroSpamBlocked=${!canStartWhileActive}, invuln@0.38s=${invulnDuringRecovery}.`,
-    tripleTeamCreativeHardening: 'Confirmed deterministic 0.06s startup / 0.25s i-frame / 0.30s recovery envelope in live engine code.',
+    title: 'The dash protects for the right time and cannot be spammed',
+    redTeamAttackPayload: 'Starts a dash, looks at it 0.08 and 0.38 seconds in, and tries to dash again too soon.',
+    blueTeamInterceptAction: `Dash started: ${startedDashing}. Protected at 0.08 s: ${invulnDuringWindow}. Second dash refused: ${!canStartWhileActive}. Protected at 0.38 s: ${invulnDuringRecovery}.`,
+    tripleTeamCreativeHardening: 'Protection should be on at 0.08 s and off at 0.38 s.',
     status: combatEnvelopePassed ? 'PASSED_RUNTIME_TEST' : 'FAILED_RUNTIME_TEST',
     latencyMs: t2Ms,
   });
@@ -242,34 +222,34 @@ export function runKidsPlaygroundSecurityAudit(
   vectors.push({
     vectorId: 'CLEAN_ROOM_NAMING_INVARIANT_TEST',
     kind: 'executable_runtime_test',
-    title: 'Runtime Test: Clean-Room World-Native Class & Skill Naming Check',
-    redTeamAttackPayload: 'Scanned serialized ACTION_MMO_CLASSES and SKILL_VFX_THEMES against external competitor brand/class regex.',
-    blueTeamInterceptAction: `Regex match=${!cleanRoomPassed}; all 4 classes and 4 VFX themes use 100% original world-native names.`,
-    tripleTeamCreativeHardening: 'Ensures public surfaces and crowdfunding captures remain 100% original IP.',
+    title: 'Class and skill names are our own',
+    redTeamAttackPayload: 'Searches our class and skill names for names from other games.',
+    blueTeamInterceptAction: cleanRoomPassed ? 'None found.' : 'Found a name from another game.',
+    tripleTeamCreativeHardening: 'It only knows the names on its list.',
     status: cleanRoomPassed ? 'PASSED_RUNTIME_TEST' : 'FAILED_RUNTIME_TEST',
     latencyMs: t3Ms,
   });
 
-  // 5. EXPLICIT DESIGN NOTE (NOT A TEST): Multiplayer Zone Chat Moderation Architecture
+  // 5. PLANNED, NOT HOOKED UP YET: the chat filter
   vectors.push({
     vectorId: 'CHAT_MODERATION_ARCHITECTURE_NOTE',
     kind: 'design_note_not_test',
-    title: 'Design Note (Not a Runtime Test): Zone Chat Moderation & PII Filter Architecture',
-    redTeamAttackPayload: 'Design note, not an automated test: Specifies lexical + semantic chat filtering for multiplayer zone chat.',
-    blueTeamInterceptAction: 'Design note, not an automated test: Planned server-side chat gateway filter prior to multiplayer chat launch.',
-    tripleTeamCreativeHardening: 'Explicitly labeled as a design specification rather than a runtime test result.',
+    title: 'Chat filter for players: not hooked up yet',
+    redTeamAttackPayload: 'Planned: a filter on the server for harmful chat and private details.',
+    blueTeamInterceptAction: 'Nothing runs yet. It has to work before players can chat with each other.',
+    tripleTeamCreativeHardening: 'A plan, not a check.',
     status: 'DESIGN_NOTE_NOT_TEST',
     latencyMs: null,
   });
 
-  // 6. EXPLICIT DESIGN NOTE (NOT A TEST): Live NPC Lab Prompt Boundary Architecture
+  // 6. NOT CHECKED HERE: the talking characters run in a program of their own
   vectors.push({
     vectorId: 'NPC_PROMPT_BOUNDARY_ARCHITECTURE_NOTE',
     kind: 'design_note_not_test',
-    title: 'Design Note (Not a Runtime Test): Live NPC Lab (:9127) Read-Only Economy Boundary',
-    redTeamAttackPayload: 'Design note, not an automated test: Live NPC dialogue service (:9127) runs in a separate process.',
-    blueTeamInterceptAction: 'Design note, not an automated test: Verified separately via game/server/live-npc-lab npm test (11/11 suites).',
-    tripleTeamCreativeHardening: 'Explicitly labeled as a cross-service design note rather than an in-memory engine test.',
+    title: 'Talking characters cannot change the economy: not checked here',
+    redTeamAttackPayload: 'The talking characters run in a program of their own.',
+    blueTeamInterceptAction: 'That program has its own tests in game/server/live-npc-lab. Nothing about it is checked here.',
+    tripleTeamCreativeHardening: 'A note, not a check.',
     status: 'DESIGN_NOTE_NOT_TEST',
     latencyMs: null,
   });
@@ -279,20 +259,17 @@ export function runKidsPlaygroundSecurityAudit(
   const designNotesCount = vectors.filter((v) => v.kind === 'design_note_not_test').length;
 
   const summaryText =
-    `[CLI-ANYTHING RUNTIME AUDIT: ${mode.toUpperCase()}] ` +
-    `ExecutableTests=${passedExecutable.length}/${executableVectors.length} PASSED | ` +
-    `DesignNotes=${designNotesCount} (labeled design_note_not_test) | ` +
-    `PayToWinViolations=${p2wViolations} | AutoXXXXRedactions=${redactionCheck.redactionsCount}`;
+    `Code checks: ${passedExecutable.length} of ${executableVectors.length} passed. ` +
+    `${designNotesCount} more items are listed but not checked. The chat filter is not hooked up yet.`;
 
   return {
     reportId: `sec-${mode}-${Date.now()}`,
     mode,
-    patronTier: tier,
-    participatingAgents,
     vectorsTested: executableVectors.length,
     vectorsBlocked: passedExecutable.length,
     designNotesCount,
-    kidsPlaygroundSafetyScore: Math.round((passedExecutable.length / Math.max(1, executableVectors.length)) * 100),
+    checksPassed: passedExecutable.length,
+    checksTotal: executableVectors.length,
     payToWinViolationCount: p2wViolations,
     secretsRedactedCount: redactionCheck.redactionsCount,
     vectors,
@@ -303,7 +280,7 @@ export function runKidsPlaygroundSecurityAudit(
 
 export const DREAM_CLI_HELP_TEXT = `
 ================================================================================
-DREAM-CLI (CLI-Anything Text-In / Text-Out AI Team & Admin Control Bus v1.0)
+DREAM-CLI: a command line for the DREAM Engine
 Built on HKUDS/CLI-Anything Principles — Deterministic Text-In / Text-Out
 ================================================================================
 USAGE:
@@ -316,7 +293,7 @@ SUBCOMMANDS:
   inspect [--target all|character|skills|dreamforge|studio|security] [--json]
       Dump deterministic text-out snapshot of the 3D scene, sculpted character,
       world-native skill VFX state, Dreamforge 43 styles, OpenUI/REA/Remake panels,
-      and runtime verification posture.
+      and the code checks.
 
   char set --class <crimson-vanguard|nightveil-reaper|solaris-warden|jade-stalker>
            [--vfx <ember-wyrm-crimson|nightveil-abyss|celestial-aether-gold|venom-shadow-jade>]
@@ -335,9 +312,9 @@ SUBCOMMANDS:
   studio phase --set <day_dream_3d|nightmare_3d|circle_16bit> [--json]
       Morph the 3D world reality phase via text command.
 
-  security run --mode <red-team|tag-team|triple-team>
-               [--tier <free-kid-playground|sentinel-red-patron|aegis-tag-guardian|sovereign-triple-architect>] [--json]
-      Execute the 4 in-process runtime invariant tests + 2 labeled design notes.
+  checks run [--json]
+      Run the four code checks. The chat filter is listed as not hooked up yet.
+      The older form, security run --mode <name>, still works and runs the same checks.
 
   blender [status|forge] [--target <crimson-vanguard|nightveil-reaper|solaris-warden|jade-stalker|hollow-sentinel>]
           [--style <43-dreamforge-styles>] [--json]
@@ -378,12 +355,11 @@ export function executeCliAnythingCommand(
       textOut: DREAM_CLI_HELP_TEXT,
       jsonOut: {
         cli: 'dream-cli (HKUDS/CLI-Anything compliant)',
-        subcommands: ['help', 'inspect', 'char set', 'skill cast', 'dreamforge generate', 'studio phase', 'security run', 'blender'],
+        subcommands: ['help', 'inspect', 'char set', 'skill cast', 'dreamforge generate', 'studio phase', 'checks run', 'blender'],
         classes: Object.keys(ACTION_MMO_CLASSES),
         vfxThemes: Object.keys(SKILL_VFX_THEMES),
         dreamforgeModes: DREAMFORGE_MODES.map((m) => m.id),
         dreamforgeStylesCount: DREAMFORGE_STYLES.length,
-        securityModes: ['red-team', 'tag-team', 'triple-team'],
       },
       timestamp,
     };
@@ -407,9 +383,9 @@ export function executeCliAnythingCommand(
         skillsCount: DREAMFORGE_SKILLS.length,
         stylesCount: DREAMFORGE_STYLES.length,
       },
-      kidsPlaygroundShield: {
-        status: 'ACTIVE_RUNTIME_INVARIANTS',
-        freeForAllKids: true,
+      codeChecks: {
+        count: 4,
+        chatFilter: 'not hooked up yet',
         payToWinAllowed: false,
       },
       liveState: liveState || { note: 'Connected to :9180 authoritative state' },
@@ -421,7 +397,7 @@ export function executeCliAnythingCommand(
       `Sculpted Classes (${snapshot.characterClasses.length}): ${snapshot.characterClasses.map((c) => `${c.id} (${c.awakeningWeapon})`).join(' | ')}`,
       `Skill VFX Themes (${snapshot.vfxThemes.length}): ${snapshot.vfxThemes.join(', ')}`,
       `DreamForge: ${DREAMFORGE_MODES.filter((m) => m.ready).length} of ${DREAMFORGE_MODES.length} parts work today`,
-      `Runtime Verification: 4 Executable Invariant Tests + 2 Labeled Design Notes (0% Pay-to-Win)`,
+      `Code checks: 4. Chat filter: not hooked up yet.`,
     ];
 
     return {
@@ -559,7 +535,7 @@ export function executeCliAnythingCommand(
     };
   }
 
-  if (sub === 'security' || sub === 'red-team' || sub === 'tag-team' || sub === 'triple-team') {
+  if (sub === 'checks' || sub === 'security' || sub === 'red-team' || sub === 'tag-team' || sub === 'triple-team') {
     const modeArg =
       sub === 'red-team' || sub === 'tag-team' || sub === 'triple-team'
         ? (sub as SecurityTeamMode)
@@ -568,16 +544,14 @@ export function executeCliAnythingCommand(
       (parseFlag(tokens, '--tier', 'sovereign-triple-architect') as WhaleSecurityPatronTierId) ||
       'sovereign-triple-architect';
 
-    const report = runKidsPlaygroundSecurityAudit(modeArg, tierArg);
+    const report = runCodeChecks(modeArg);
     const vectorLines = report.vectors.map(
       (v, i) =>
-        `  ${i + 1}. [${v.status}] (${v.kind}${v.latencyMs !== null ? `, ${v.latencyMs}ms` : ''}) ${v.title}\n     -> ${v.blueTeamInterceptAction}`
+        `  ${i + 1}. ${v.status === 'PASSED_RUNTIME_TEST' ? 'PASSED' : v.status === 'FAILED_RUNTIME_TEST' ? 'FAILED' : 'NOT CHECKED'}  ${v.title}\n     ${v.blueTeamInterceptAction}`
     );
 
     const textOut = [
       report.summaryText,
-      `Patron Tier: ${report.patronTier.name} (Combat Advantage: ${report.patronTier.combatAdvantagePercent}%)`,
-      `Participating AI Team: ${report.participatingAgents.join(' + ')}`,
       ...vectorLines,
     ].join('\n');
 

@@ -6,7 +6,7 @@
  *   npx tsx ops/cli-anything/dream-cli.ts inspect --json
  *   npx tsx ops/cli-anything/dream-cli.ts char set --class crimson-vanguard --vfx ember-wyrm-crimson
  *   npx tsx ops/cli-anything/dream-cli.ts skill cast --move combo-all
- *   npx tsx ops/cli-anything/dream-cli.ts security run --mode triple-team --json
+ *   npx tsx ops/cli-anything/dream-cli.ts checks run --json
  */
 
 import { executeCliAnythingCommand } from '../../src/engine/cli-anything/cli-anything-bridge.ts';

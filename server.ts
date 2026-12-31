@@ -42,7 +42,7 @@ import {
   DREAM_CLI_HELP_TEXT,
   WHALE_SECURITY_PATRON_TIERS,
   executeCliAnythingCommand,
-  runKidsPlaygroundSecurityAudit,
+  runCodeChecks,
   SecurityTeamMode,
 } from './src/engine/cli-anything/cli-anything-bridge.ts';
 import {
@@ -859,8 +859,8 @@ app.get('/api/remake/swap-board', (_req, res) => {
 });
 
 // ============================================================================
-// 6. CLI-Anything (Text-In / Text-Out AI Team Control), Red/Tag/Triple-Team
-//    Kids Playground Security & Dreamforge World-Builder API
+// 6. Command line, code checks and DreamForge API. The path and mode names are older inner names,
+//    kept so other tools keep working. Every mode runs the same four code checks.
 // ============================================================================
 
 app.get('/api/cli-anything/help', (_req, res) => {
@@ -893,11 +893,11 @@ app.post('/api/cli-anything/red-team', (req, res) => {
     rawMode === 'red-team' || rawMode === 'tag-team' || rawMode === 'triple-team'
       ? rawMode
       : 'triple-team';
-  const report = runKidsPlaygroundSecurityAudit(mode);
+  const report = runCodeChecks(mode);
   appendAudit(
-    'RED-TEAM',
-    `[${mode.toUpperCase()}] Kids Playground Security Audit: ${report.vectorsBlocked}/${report.vectorsTested} BLOCKED (Safety ${report.kidsPlaygroundSafetyScore}%)`,
-    report.vectorsBlocked === report.vectorsTested
+    'CODE-CHECKS',
+    `Code checks: ${report.checksPassed} of ${report.checksTotal} passed`,
+    report.checksPassed === report.checksTotal
   );
   res.json({
     status: 'ok',
