@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { AXE, axeTime, BossDuel, DUEL } from '../engine/combat/boss-duel.ts';
 import { GroundMarkView } from '../engine/combat/ground-mark.ts';
+import { TwoWorlds } from '../engine/world/two-worlds.ts';
 import type { TimedMove } from '../engine/characters/dream-hero.ts';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DREAM_ARCHER_URL, DREAM_DRAGONCLAW_URL, DREAM_HEALER_URL, DREAM_KNIGHT_URL, DREAM_MAGE_URL, DREAM_MONK_URL, DREAM_MYTHOS_URL, MYTHOS_OPTIONS, loadDreamHero, type DreamHero } from '../engine/characters/dream-hero.ts';
@@ -107,7 +108,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     yawDeg: number;
     pitchDeg: number;
     dist: number;
-  }>({ yawDeg: 0, pitchDeg: 24, dist: 7.6 });
+  }>({ yawDeg: 0, pitchDeg: 14, dist: 7.6 });
   const [activeMoveLabel, setActiveMoveLabel] = useState<string>('READY');
   const [mirethMemories, setMirethMemories] = useState<string[]>([
     'Mireth will remember: Vanguard entered the Sunken Bastion',
@@ -134,7 +135,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -143,7 +144,6 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x15171a, 0.016);
 
     const camera = new THREE.PerspectiveCamera(46, width / height, 0.15, 220);
 
@@ -179,9 +179,9 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     const earthNor = loadPbrTex('/assets/third_party/textures/ground/aerial_grass_rock_nor_gl_1k.jpg', 14, 14, false);
     const earthRough = loadPbrTex('/assets/third_party/textures/ground/aerial_grass_rock_rough_1k.jpg', 14, 14, false);
 
-    const cragDiff = loadPbrTex('/assets/third_party/textures/rock/rock_face_03_diff_1k.jpg', 6, 6, true);
-    const cragNor = loadPbrTex('/assets/third_party/textures/rock/rock_face_03_nor_gl_1k.jpg', 6, 6, false);
-    const cragArm = loadPbrTex('/assets/third_party/textures/rock/rock_face_03_arm_1k.jpg', 6, 6, false);
+    const cragDiff = loadPbrTex('/assets/third_party/textures/rock/rock_face_03_diff_1k.jpg', 1.5, 1.5, true);
+    const cragNor = loadPbrTex('/assets/third_party/textures/rock/rock_face_03_nor_gl_1k.jpg', 1.5, 1.5, false);
+    const cragArm = loadPbrTex('/assets/third_party/textures/rock/rock_face_03_arm_1k.jpg', 1.5, 1.5, false);
 
     const dirtDiff = loadPbrTex('/assets/third_party/textures/dirt/dirt_diff_1k.jpg', 6, 6, true);
     const dirtNor = loadPbrTex('/assets/third_party/textures/dirt/dirt_nor_gl_1k.jpg', 6, 6, false);
@@ -189,97 +189,6 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
 
     const armorMetalDiff = loadPbrTex('/assets/third_party/textures/armor/metal_plate_02_diff_1k.jpg', 3, 3, true);
     const armorMetalNor = loadPbrTex('/assets/third_party/textures/armor/metal_plate_02_nor_gl_1k.jpg', 3, 3, false);
-
-    // ---------------------------------------------------------------------------
-    // 2. SKY, HDRI-STYLE IBL ENVIRONMENT, SHADOW KEY LIGHT & RIM LIGHT
-    // ---------------------------------------------------------------------------
-    const pmremGenerator = new THREE.PMREMGenerator(renderer);
-    const envScene = new THREE.Scene();
-    const envMat = new THREE.ShaderMaterial({
-      side: THREE.BackSide,
-      vertexShader: `
-        varying vec3 vPos;
-        void main() {
-          vPos = position;
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-        }
-      `,
-      fragmentShader: `
-        varying vec3 vPos;
-        void main() {
-          vec3 d = normalize(vPos);
-          float h = d.y;
-          vec3 zenith = vec3(0.12, 0.20, 0.29);
-          vec3 horizon = vec3(0.82, 0.48, 0.24);
-          vec3 ground = vec3(0.16, 0.12, 0.10);
-          vec3 col = h >= 0.0
-            ? mix(horizon, zenith, pow(h, 0.52))
-            : mix(horizon, ground, clamp(-h * 3.0, 0.0, 1.0));
-          gl_FragColor = vec4(col * 1.45, 1.0);
-        }
-      `,
-    });
-    envScene.add(new THREE.Mesh(new THREE.SphereGeometry(40, 32, 16), envMat));
-    scene.environment = pmremGenerator.fromScene(envScene, 0.04).texture;
-
-    const skyDome = new THREE.Mesh(
-      new THREE.SphereGeometry(180, 48, 24),
-      new THREE.ShaderMaterial({
-        side: THREE.BackSide,
-        depthWrite: false,
-        uniforms: {
-          uSunDir: { value: new THREE.Vector3(0.38, 0.26, -0.88).normalize() },
-        },
-        vertexShader: `
-          varying vec3 vDir;
-          void main() {
-            vDir = normalize(position);
-            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-          }
-        `,
-        fragmentShader: `
-          varying vec3 vDir;
-          uniform vec3 uSunDir;
-          void main() {
-            float y = vDir.y;
-            vec3 zenith = vec3(0.07, 0.12, 0.19);
-            vec3 midSky = vec3(0.20, 0.23, 0.26);
-            vec3 horizon = vec3(0.72, 0.39, 0.20);
-            vec3 ground = vec3(0.08, 0.075, 0.06);
-            vec3 col = y > 0.0
-              ? mix(horizon, mix(midSky, zenith, clamp(y * 1.4, 0.0, 1.0)), pow(y, 0.45))
-              : mix(horizon, ground, clamp(-y * 3.5, 0.0, 1.0));
-            float sun = max(dot(normalize(vDir), uSunDir), 0.0);
-            col += vec3(0.95, 0.62, 0.32) * pow(sun, 24.0) * 0.42;
-            col += vec3(1.0, 0.84, 0.58) * pow(sun, 320.0) * 0.95;
-            gl_FragColor = vec4(col, 1.0);
-          }
-        `,
-      })
-    );
-    scene.add(skyDome);
-
-    const hemiLight = new THREE.HemisphereLight(0xffd6ad, 0x2a2724, 1.25);
-    scene.add(hemiLight);
-
-    const keyLight = new THREE.DirectionalLight(0xffe2b8, 2.9);
-    keyLight.position.set(16, 26, 14);
-    keyLight.castShadow = true;
-    keyLight.shadow.mapSize.width = 2048;
-    keyLight.shadow.mapSize.height = 2048;
-    keyLight.shadow.camera.near = 1;
-    keyLight.shadow.camera.far = 85;
-    const shadowBounds = 22;
-    keyLight.shadow.camera.left = -shadowBounds;
-    keyLight.shadow.camera.right = shadowBounds;
-    keyLight.shadow.camera.top = shadowBounds;
-    keyLight.shadow.camera.bottom = -shadowBounds;
-    keyLight.shadow.bias = -0.0005;
-    scene.add(keyLight);
-
-    const rimLight = new THREE.DirectionalLight(0x7fc4d6, 1.65);
-    rimLight.position.set(-18, 14, -18);
-    scene.add(rimLight);
 
     // ---------------------------------------------------------------------------
     // 3. ONE FILM-SET ARENA: "THE SUNKEN BASTION OF ASHFALL"
@@ -296,7 +205,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       const wave =
         Math.sin(vx * 0.18) * Math.cos(vz * 0.16) * 0.18 +
         Math.sin(vx * 0.45 + vz * 0.38) * 0.06;
-      const rimLift = r > 13.5 ? Math.min(6.5, Math.pow((r - 13.5) * 0.18, 1.45)) : 0;
+      const rimLift = r > 13.5 ? Math.min(1.1, (r - 13.5) * 0.06) : 0;
       gPos.setY(i, rimLift + (r > 10.5 ? wave : wave * 0.15));
     }
     outerGroundGeo.computeVertexNormals();
@@ -332,12 +241,11 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
 
     // Weathered Stone Flagstone Slabs & Rubble Clusters Across the Courtyard (Zero flat circles!)
     const slabMat = new THREE.MeshStandardMaterial({
-      map: cragDiff,
-      normalMap: cragNor,
-      aoMap: cragArm,
-      roughness: 0.82,
-      metalness: 0.08,
-      color: new THREE.Color(0x887d73),
+      map: loadPbrTex('/assets/third_party/textures/facade/concrete_wall_003_diff_1k.jpg', 0.5, 0.4, true),
+      normalMap: loadPbrTex('/assets/third_party/textures/facade/concrete_wall_003_nor_gl_1k.jpg', 0.5, 0.4, false),
+      roughness: 0.8,
+      metalness: 0.02,
+      color: new THREE.Color(0x8f8577),
     });
     const weatheredSlabs = [
       [-3.4, -0.5, 2.2, 1.6, 0.4],
@@ -349,7 +257,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     for (const [sx, sz, sw, sd, rot] of weatheredSlabs) {
       const slab = new THREE.Mesh(new THREE.BoxGeometry(sw, 0.09, sd), slabMat);
       slab.rotation.y = rot;
-      slab.position.set(sx, 0.25, sz);
+      slab.position.set(sx, 0.228, sz);
       slab.castShadow = true;
       slab.receiveShadow = true;
       scene.add(slab);
@@ -409,16 +317,18 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       transparent: true,
     });
     const torchPositions = [
-      [-7.4, 3.4, -7.8],
-      [7.4, 3.4, -7.8],
-      [-8.8, 3.4, -1.8],
-      [8.8, 3.4, -1.8],
+      [-7.4, 3.85, -7.8],
+      [7.4, 3.85, -7.8],
+      [-8.8, 3.85, -1.8],
+      [8.8, 3.85, -1.8],
     ];
     const torchSprites: THREE.Sprite[] = [];
+    const torchLights: THREE.PointLight[] = [];
     for (const [tx, ty, tz] of torchPositions) {
       const tLight = new THREE.PointLight(0xff8429, 3.4, 14, 1.5);
       tLight.position.set(tx, ty + 0.25, tz);
       scene.add(tLight);
+      torchLights.push(tLight);
 
       const sprite = new THREE.Sprite(torchSpriteMat);
       sprite.position.set(tx, ty, tz);
@@ -426,6 +336,13 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       scene.add(sprite);
       torchSprites.push(sprite);
     }
+
+    // The sky, the sun or floodlight, the mist and the city: one place, dreamed twice. N turns the world.
+    let heroNight = params.get('day') !== '1';
+    const worlds = new TwoWorlds(
+      { scene, renderer, floors: [bastionFloorMat, slabMat], land: outerGroundMat, torches: torchLights },
+      heroNight
+    );
 
     // ---------------------------------------------------------------------------
     // 4. LOAD MODULAR RUINS ARCHITECTURE & TREES
@@ -602,7 +519,6 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     let dreamHero: DreamHero | null = null;
     let heroSceneClosed = false;
     let heroFailed = false;
-    let heroNight = params.get('day') !== '1';
     let heroLevel = Number(params.get('level')) || 1;
     const heroLastPos = new THREE.Vector3();
     // each new hero takes the place of the old code-built one
@@ -1163,7 +1079,8 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     // 8. MOUSE ORBIT + SCROLL WHEEL ZOOM + SMOOTH FOLLOW + RAYCAST WALL COLLISION
     // ---------------------------------------------------------------------------
     let camYaw = initialYawParam !== null ? initialYawParam : 0.0;
-    let camPitch = initialPitchParam !== null ? initialPitchParam : 0.42;
+    let camPitch = initialPitchParam !== null ? initialPitchParam : 0.24;
+    let stepBack = 0;
     let camDist = initialDistParam !== null ? initialDistParam : 7.6;
     const smoothFocus = new THREE.Vector3(0, 1.65, 1.5);
     const raycaster = new THREE.Raycaster();
@@ -1271,6 +1188,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       }
       if (e.code === 'KeyN' && !e.repeat) {
         heroNight = !heroNight;
+        worlds.setNight(heroNight);
         dreamHero?.setNight(heroNight);
         for (const c of companions) c.setNight(heroNight);
       }
@@ -1499,6 +1417,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       }
       eAttr.needsUpdate = true;
 
+      worlds.update(dt);
       torchSprites.forEach((sp, idx) => {
         const flicker = 1.2 + Math.sin(simTime * 11 + idx * 2.3) * 0.14;
         sp.scale.set(flicker, flicker * 1.32, 1);
@@ -1508,15 +1427,18 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       const desiredFocus = new THREE.Vector3(
         heroRoot.position.x * 0.65,
         // look a little higher where the boss bar hangs lower, so it never covers his face
-        heroRoot.position.y + (window.innerWidth < 1280 && !isCaptureMode ? 2.15 : 1.55),
+        heroRoot.position.y + (window.innerWidth < 1280 && !isCaptureMode ? 2.3 : 1.75),
         heroRoot.position.z * 0.55 - 0.8
       );
       if (isSoloMode) desiredFocus.copy(heroRoot.position).setY(heroRoot.position.y + 1.0);
+      // While the ring is on the ground the camera eases back, so all of it shows above the skill bar.
+      stepBack += ((markView.root.visible && !isSoloMode ? 1 : 0) - stepBack) * Math.min(1, dt * 5);
+      desiredFocus.y -= stepBack * 0.55;
       smoothFocus.lerp(desiredFocus, Math.min(1, dt * 8.0));
 
       let effectiveYaw = camYaw;
       let effectivePitch = camPitch;
-      let effectiveDist = camDist;
+      let effectiveDist = camDist + stepBack * 2.6;
 
       if ((isCaptureMode || pinnedTimeParam !== null) && initialYawParam === null) {
         effectiveYaw = 0.0;
@@ -1587,6 +1509,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
           m.dispose();
         }
       });
+      worlds.dispose();
       composer.dispose();
       renderer.dispose();
     };
@@ -1724,7 +1647,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
           <div className="absolute inset-x-0 top-[44%] text-3xl md:text-4xl text-amber-100">Loading the heroes…</div>
         )}
         {showDodgeHint && !duelOutcome && (
-          <div className="absolute inset-x-0 bottom-28 flex justify-center">
+          <div className="absolute inset-x-0 top-[196px] xl:top-[146px] flex justify-center">{/* under the boss bar, never over the ring */}
             <span className="rounded-xl bg-black/85 border-2 border-amber-400 px-6 py-2 text-2xl md:text-3xl text-white">
               Get out of the ring! Run, or SPACE to roll
             </span>
