@@ -458,3 +458,9 @@ Ground, rock, facade and street textures: Poly Haven (polyhaven.com), CC0."
 - Trap for the next hero: the MakeHuman pack lists call some hair CC0 while the hair's own file says AGPL3
   (`culturalibre_hair_01`, `culturalibre_hair_02`, all `elvs_*braid*`). Those are not used. Read the
   `.mhclo` file, not only the pack list.
+
+## Fight screen (`public/assets/ui`)
+
+- Lettering: Cinzel, The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel), SIL Open Font License 1.1.
+  `cinzel.woff2` is a subset of it; the licence text ships beside it as `cinzel-OFL.txt`.
+- Frames, bars, gems and skill icons are our own, built and rendered by code in `ops/hud-forge`.

@@ -17,6 +17,7 @@ import {
 } from '../engine/characters/hero-and-boss-builder.ts';
 import { loadGlbFromUrl } from '../engine/assets/glb-loader.ts';
 import { SkeletonAnimationMixer } from '../engine/animation/skeleton-mixer.ts';
+import { FightScreen } from './fight-screen/FightScreen.tsx';
 import { PbrTextureData } from '../engine/scene/mesh.ts';
 import {
   UnifiedAntigravityWorkspaceShell,
@@ -34,12 +35,12 @@ interface RealHitNumber {
 
 /** What the hero can do. The buttons, the keys and the mouse all read this one list. Damage is [PLACEHOLDER]. */
 const SKILLS = [
-  { key: 'LMB', name: 'Shadow Fang', dmg: 220, heavy: false, color: 'from-sky-600 to-blue-800' },
-  { key: 'RMB', name: 'Twin Viper', dmg: 380, heavy: true, color: 'from-cyan-500 to-sky-800' },
-  { key: 'Q', name: 'Whirlwind', dmg: 310, heavy: false, color: 'from-emerald-600 to-teal-800' },
-  { key: 'E', name: 'Dream Lunge', dmg: 310, heavy: false, color: 'from-amber-500 to-amber-700' },
-  { key: 'R', name: 'Mythos Flame', dmg: 540, heavy: true, color: 'from-orange-500 to-red-900' },
-  { key: 'F', name: 'Oathcall', dmg: 440, heavy: true, color: 'from-rose-600 to-red-900' },
+  { key: 'LMB', name: 'Shadow Fang', dmg: 220, heavy: false, icon: 'fang' },
+  { key: 'RMB', name: 'Twin Viper', dmg: 380, heavy: true, icon: 'viper' },
+  { key: 'Q', name: 'Whirlwind', dmg: 310, heavy: false, icon: 'whirl' },
+  { key: 'E', name: 'Dream Lunge', dmg: 310, heavy: false, icon: 'lunge' },
+  { key: 'R', name: 'Mythos Flame', dmg: 540, heavy: true, icon: 'flame' },
+  { key: 'F', name: 'Oathcall', dmg: 440, heavy: true, icon: 'oath' },
 ] as const;
 type Skill = (typeof SKILLS)[number];
 const skillOn = (key: Skill['key']): Skill => SKILLS.find((s) => s.key === key)!;
@@ -97,18 +98,13 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
   const initialDistParam = params.get('dist') ? parseFloat(params.get('dist')!) : null;
 
   const [bossHp, setBossHp] = useState<number>(DUEL.bossHp);
-  const maxBossHp = DUEL.bossHp;
+  const [isNightWorld, setIsNightWorld] = useState<boolean>(params.get('day') !== '1');
   const [heroHp, setHeroHp] = useState<number>(DUEL.heroHp);
   const [duelOutcome, setDuelOutcome] = useState<BossDuel['outcome']>(null);
   const [isArenaLoading, setIsArenaLoading] = useState<boolean>(true);
   const [showDodgeHint, setShowDodgeHint] = useState<boolean>(false);
   const [heroResolve, setHeroResolve] = useState<number>(85);
   const [hitNumbers, setHitNumbers] = useState<RealHitNumber[]>([]);
-  const [cameraHudReadout, setCameraHudReadout] = useState<{
-    yawDeg: number;
-    pitchDeg: number;
-    dist: number;
-  }>({ yawDeg: 0, pitchDeg: 14, dist: 7.6 });
   const [activeMoveLabel, setActiveMoveLabel] = useState<string>('READY');
   const [mirethMemories, setMirethMemories] = useState<string[]>([
     'Mireth will remember: Vanguard entered the Sunken Bastion',
@@ -146,6 +142,11 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     const scene = new THREE.Scene();
 
     const camera = new THREE.PerspectiveCamera(46, width / height, 0.15, 220);
+    /** The skill bar sits on the lower part of the picture, so the whole view moves up a little. */
+    const liftView = (w: number, h: number) => {
+      if (!isSoloMode && !isCaptureMode) camera.setViewOffset(w, h, 0, h * 0.075, w, h);
+    };
+    liftView(width, height);
 
     const composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
@@ -1052,7 +1053,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
           label: moveName,
           isCrit: isHeavy,
           screenX: sx + ox,
-          screenY: sy + oy,
+          screenY: Math.max(36, sy + oy), // below the boss bar and the warning
         },
       ]);
     };
@@ -1119,11 +1120,6 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
 
       camYaw -= dx * 0.0075;
       camPitch = Math.max(0.14, Math.min(1.25, camPitch + dy * 0.0065));
-      setCameraHudReadout({
-        yawDeg: Math.round(((camYaw * 180) / Math.PI) % 360),
-        pitchDeg: Math.round((camPitch * 180) / Math.PI),
-        dist: Number(camDist.toFixed(1)),
-      });
     };
 
     const onPointerUp = (e: PointerEvent) => {
@@ -1147,11 +1143,6 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
       camDist = Math.max(3.2, Math.min(16.5, camDist + e.deltaY * 0.005));
-      setCameraHudReadout({
-        yawDeg: Math.round(((camYaw * 180) / Math.PI) % 360),
-        pitchDeg: Math.round((camPitch * 180) / Math.PI),
-        dist: Number(camDist.toFixed(1)),
-      });
     };
 
     const onContextMenu = (e: MouseEvent) => e.preventDefault();
@@ -1189,6 +1180,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       if (e.code === 'KeyN' && !e.repeat) {
         heroNight = !heroNight;
         worlds.setNight(heroNight);
+        setIsNightWorld(heroNight);
         dreamHero?.setNight(heroNight);
         for (const c of companions) c.setNight(heroNight);
       }
@@ -1433,12 +1425,12 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       if (isSoloMode) desiredFocus.copy(heroRoot.position).setY(heroRoot.position.y + 1.0);
       // While the ring is on the ground the camera eases back, so all of it shows above the skill bar.
       stepBack += ((markView.root.visible && !isSoloMode ? 1 : 0) - stepBack) * Math.min(1, dt * 5);
-      desiredFocus.y -= stepBack * 0.55;
+      desiredFocus.y -= stepBack * 0.1;
       smoothFocus.lerp(desiredFocus, Math.min(1, dt * 8.0));
 
       let effectiveYaw = camYaw;
       let effectivePitch = camPitch;
-      let effectiveDist = camDist + stepBack * 2.6;
+      let effectiveDist = camDist + stepBack * 3.8;
 
       if ((isCaptureMode || pinnedTimeParam !== null) && initialYawParam === null) {
         effectiveYaw = 0.0;
@@ -1478,6 +1470,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       const w = container.clientWidth || window.innerWidth;
       const h = container.clientHeight || window.innerHeight;
       camera.aspect = w / h;
+      liftView(w, h);
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
       composer.setSize(w, h);
@@ -1515,8 +1508,6 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     };
   }, []);
 
-  const bossHpPct = Math.max(0, Math.min(100, (bossHp / maxBossHp) * 100));
-
   return (
     <div className="relative w-full h-screen overflow-hidden bg-black select-none font-sans">
       <div ref={mountRef} className="absolute inset-0 w-full h-full" />
@@ -1529,7 +1520,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
             style={{ left: `${h.screenX}%`, top: `${h.screenY}%` }}
             className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center"
           >
-            <span className="text-[10px] font-black tracking-[0.18em] uppercase text-amber-200 drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">
+            <span className="text-sm font-black tracking-[0.1em] uppercase text-amber-200 drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">
               {h.label}
             </span>
             <span
@@ -1545,64 +1536,6 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
         ))}
       </div>
 
-      {/* NON-CAPTURE INTERACTIVE HEADER & OBSIDIAN MEMORY-GRAPH WITNESS (Hidden in ?capture=1 per Requirement 8) */}
-      {!isCaptureMode && !isSoloMode && (
-        <div className="absolute top-3 left-4 right-4 z-30 flex items-start justify-between pointer-events-none">
-          <div className="flex flex-col gap-1.5 pointer-events-auto">
-            <div className="flex items-center gap-2 bg-neutral-950/88 backdrop-blur-md border border-amber-500/35 rounded-xl px-3.5 py-2 shadow-xl">
-              <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-              <div>
-                <div className="text-xs font-black tracking-wider uppercase text-amber-100">
-                  DREAM ONLINE · SUNKEN BASTION OF ASHFALL
-                </div>
-                <div className="text-[10px] text-neutral-400 font-medium">
-                  Drag Mouse: Orbit Camera ({cameraHudReadout.yawDeg}°, {cameraHudReadout.pitchDeg}°) · Scroll: Zoom ({cameraHudReadout.dist}m) · WASD: Move · Click: Slash
-                </div>
-              </div>
-            </div>
-
-            {/* Live Obsidian Memory-Graph & Mireth Witness Feed: only where there is room beside the boss bar */}
-            <div className="hidden xl:block bg-neutral-950/85 backdrop-blur-md border border-amber-500/35 rounded-xl px-3 py-1.5 shadow-lg max-w-[350px]">
-              <div className="flex items-center justify-between gap-2 mb-1">
-                <span className="text-[9px] font-black uppercase tracking-widest text-amber-300">
-                  OBSIDIAN MEMORY-GRAPH · MIRETH WITNESS
-                </span>
-              </div>
-              <div className="space-y-0.5">
-                {mirethMemories.map((mem, idx) => (
-                  <div key={idx} className="text-[10px] text-neutral-300 truncate">
-                    • {mem}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 pointer-events-auto">
-            <button
-              onClick={() => setSkinnedCopyCount((prev) => (prev === 30 ? 1 : 30))}
-              className="px-3 py-1.5 rounded-xl bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-400/60 text-emerald-100 text-xs font-bold cursor-pointer shadow-lg"
-            >
-              🦴 Skinned GLB: {skinnedCopyCount}x ({measuredFps} FPS)
-            </button>
-            <button
-              onClick={() => setIsUnifiedWorkspaceOpen(true)}
-              className="px-3 py-1.5 rounded-xl bg-sky-950/90 hover:bg-sky-900 border border-sky-400/60 text-sky-100 text-xs font-bold cursor-pointer shadow-lg"
-            >
-              ⊞ Unified 3-Pane Dashboard &amp; 5h Model Switcher
-            </button>
-            {onOpenStudioDrawer && (
-              <button
-                onClick={onOpenStudioDrawer}
-                className="px-3 py-1.5 rounded-xl bg-neutral-950/85 border border-white/15 text-neutral-300 hover:text-white text-xs font-bold cursor-pointer"
-              >
-                Studio Tools ▾
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-
       {isUnifiedWorkspaceOpen && (
         <div className="fixed inset-0 z-50">
           <UnifiedAntigravityWorkspaceShell
@@ -1613,109 +1546,31 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
         </div>
       )}
 
-      {/* TOP-CENTER BOSS HEALTH BAR */}
-      <div
-        className={`${isSoloMode ? 'hidden' : 'absolute'} ${
-          isCaptureMode ? 'top-5' : 'top-28 xl:top-16' /* below the title where the window is narrow */
-        } left-1/2 -translate-x-1/2 z-20 w-[500px] max-w-[90vw] pointer-events-none`}
-      >
-        <div className="bg-gradient-to-b from-neutral-950/92 to-stone-950/88 border border-amber-600/65 rounded-xl px-4 py-2 shadow-[0_12px_32px_rgba(0,0,0,0.88)]">
-          <div className="flex items-center justify-between mb-1">
-            <span className="text-xs md:text-sm font-black tracking-[0.14em] text-amber-200 uppercase">
-              ⚔ MYTH@S · THE CRIMSON SOVEREIGN
-            </span>
-            <span className="text-xs font-bold text-amber-400 font-mono">
-              {bossHp} / {maxBossHp} HP
-            </span>
-          </div>
-          <div className="w-full h-3 bg-neutral-950 rounded-full overflow-hidden border border-amber-900/75 p-0.5">
-            <div
-              style={{ width: `${bossHpPct}%` }}
-              className="h-full rounded-full bg-gradient-to-r from-red-800 via-red-600 to-amber-500 transition-all duration-200"
-            />
-          </div>
-          <div className="mt-1 flex items-center justify-between text-[10px] font-semibold tracking-wider uppercase text-neutral-400">
-            <span>SUNKEN BASTION SANCTUARY</span>
-            <span className="text-amber-300">{activeMoveLabel}</span>
-          </div>
-        </div>
-      </div>
-
-      {/* THE FIGHT SPEAKS: loading, one warning low on the screen where it hides nobody, and who fell */}
-      <div role="status" className="absolute inset-0 z-20 pointer-events-none text-center font-black">
-        {isArenaLoading && !isCaptureMode && (
-          <div className="absolute inset-x-0 top-[44%] text-3xl md:text-4xl text-amber-100">Loading the heroes…</div>
-        )}
-        {showDodgeHint && !duelOutcome && (
-          <div className="absolute inset-x-0 top-[196px] xl:top-[146px] flex justify-center">{/* under the boss bar, never over the ring */}
-            <span className="rounded-xl bg-black/85 border-2 border-amber-400 px-6 py-2 text-2xl md:text-3xl text-white">
-              Get out of the ring! Run, or SPACE to roll
-            </span>
-          </div>
-        )}
-        {duelOutcome && (
-          <div
-            className={`absolute inset-x-0 bg-black/75 border-y-2 border-amber-500 py-2 ${
-              duelOutcome === 'won' ? 'bottom-32' : 'top-[22%]' /* never over the one who fell */
-            }`}
-          >
-            <div className="text-4xl md:text-6xl text-amber-100">{duelOutcome === 'won' ? 'MYTH@S FALLS' : 'YOU FELL'}</div>
-            <div className="mt-1 text-xl md:text-3xl text-white">
-              {duelOutcome === 'won' ? 'You won.' : 'Get up and try again.'}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* BOTTOM DIEGETIC DREAMWARDEN ACTION BAR */}
-      <div className={`absolute bottom-4 left-1/2 -translate-x-1/2 z-20 items-end gap-3 ${isSoloMode ? 'hidden' : 'flex'}`}>
-        <div className="relative w-20 h-20 rounded-full bg-neutral-950 border-2 border-amber-600/75 shadow-[0_0_24px_rgba(220,38,38,0.55)] overflow-hidden flex items-center justify-center">
-          <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-red-950 via-red-600 to-rose-400 transition-all duration-300"
-            style={{ height: `${(heroHp / DUEL.heroHp) * 100}%` }}
-          />
-          <div className="relative z-10 text-center">
-            <div className="text-xs font-black text-white drop-shadow">{heroHp}</div>
-            <div className="text-[8px] font-black uppercase tracking-widest text-rose-200">VITALITY</div>
-          </div>
-        </div>
-
-        <div className="bg-neutral-950/92 border border-amber-600/65 rounded-2xl px-3.5 py-2 shadow-2xl flex items-center gap-2">
-          {SKILLS.map((s) => (
-            <button
-              key={s.key}
-              data-skill
-              onClick={() => triggerAttackRef.current?.(s)}
-              className={`w-16 h-14 rounded-xl bg-gradient-to-br ${s.color} border border-amber-300/60 flex flex-col items-center justify-between p-1.5 hover:scale-105 active:scale-95 transition-transform cursor-pointer`}
-            >
-              <span className="self-start px-1 rounded bg-black/75 text-[8px] font-black text-amber-200">
-                {s.key}
-              </span>
-              <span className="text-[10px] font-black text-white leading-tight text-center drop-shadow">
-                {s.name}
-              </span>
-            </button>
-          ))}
-          <button
-            data-skill
-            onClick={() => triggerRollRef.current?.()}
-            className="w-16 h-14 rounded-xl bg-gradient-to-br from-stone-500 to-stone-800 border border-amber-300/60 flex flex-col items-center justify-between p-1.5 hover:scale-105 active:scale-95 transition-transform cursor-pointer"
-          >
-            <span className="self-start px-1 rounded bg-black/75 text-[8px] font-black text-amber-200">SPACE</span>
-            <span className="text-[10px] font-black text-white leading-tight text-center drop-shadow">Roll</span>
-          </button>
-        </div>
-
-        <div className="relative w-20 h-20 rounded-full bg-neutral-950 border-2 border-amber-600/75 shadow-[0_0_24px_rgba(245,158,11,0.55)] overflow-hidden flex items-center justify-center">
-          <div
-            style={{ height: `${heroResolve}%` }}
-            className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-amber-950 via-orange-500 to-yellow-300 transition-all duration-300"
-          />
-          <div className="relative z-10 text-center">
-            <div className="text-xs font-black text-white drop-shadow">{heroResolve}%</div>
-            <div className="text-[8px] font-black uppercase tracking-widest text-amber-100">RESOLVE</div>
-          </div>
-        </div>
-      </div>
+      {!isSoloMode && (
+        <FightScreen
+          isNight={isNightWorld}
+          heroHp={heroHp}
+          heroMaxHp={DUEL.heroHp}
+          resolve={heroResolve}
+          bossName="MYTH@S · THE CRIMSON SOVEREIGN"
+          bossHp={bossHp}
+          bossMaxHp={DUEL.bossHp}
+          skills={[
+            ...SKILLS.map((s) => ({ ...s, isUsed: activeMoveLabel === s.name.toUpperCase(), use: () => triggerAttackRef.current?.(s) })),
+            { key: 'SPACE', name: 'Roll', icon: 'roll', isUsed: activeMoveLabel === 'ROLL', use: () => triggerRollRef.current?.() },
+          ]}
+          isLoading={isArenaLoading && !isCaptureMode}
+          showWarning={showDodgeHint}
+          outcome={duelOutcome}
+          memories={mirethMemories}
+          isBare={isCaptureMode}
+          menu={[
+            { label: 'Studio dashboard', use: () => setIsUnifiedWorkspaceOpen(true) },
+            ...(onOpenStudioDrawer ? [{ label: 'Studio tools', use: onOpenStudioDrawer }] : []),
+            { label: `Crowd test: ${skinnedCopyCount === 30 ? 'on' : 'off'} (${measuredFps} frames a second)`, use: () => setSkinnedCopyCount((prev) => (prev === 30 ? 1 : 30)) },
+          ]}
+        />
+      )}
     </div>
   );
 };

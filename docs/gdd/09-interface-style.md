@@ -46,3 +46,14 @@ From the founder's own recorded gameplay as a healer-line character in an older 
 ## GeminEYE is the interface (founder, 2026-09-28)
 
 GeminEYE, the eye that already follows the player as the looting pet, becomes the game's interface: the HUD, the search, the maps. The player chooses how they see through it at character creation and any time after: a first-person view through the eye, an eye patch, a lens, or a contact, each a look and never a stat, with voice options for how it speaks. Through it the player can search for anything, in the world and on the web through a search partner named in the adapter config rather than here, and read the map. It also watches chat on the player's behalf and hands what it sees to the conduct pipeline in `docs/gdd/11-chat-conduct.md`. Every panel it opens keeps the rules above: dark, see-through, plain words, white on dark.
+
+## The fight screen is the exception (Josh, 2026-12-31)
+He asked for the fight screen to be dark-fantasy and rich, "add some design some flare some claude", and called the old one bland.
+So the rules above still hold for settings and menus, and the fight screen has its own:
+- Forged iron, stone and trim: gold in the day world, cold steel at night. They change together when the dream turns.
+- Vitality is liquid fire held in a sun. Resolve is a window into the other world held in a crescent moon: stars by day, a sunrise by night.
+- Claude's coral is the one accent: the waking eye, the gems, a used skill, the warning. Never purple.
+- Every moving part shows something: the level of an orb, a used skill, a hit on the boss, low vitality.
+- Words sit on dark metal or carry a dark outline. "Calm motion" in the menu stops the movement; it starts on when the computer asks for less motion.
+- The mood is our own work. No other game's art, logo, lettering or layout is copied.
+The art is made by code in `ops/hud-forge`.

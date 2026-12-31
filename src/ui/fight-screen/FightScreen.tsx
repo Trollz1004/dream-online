@@ -1,0 +1,199 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { OrbGlass } from './orb-glass.ts';
+import './fight-screen.css';
+
+const ART = '/assets/ui';
+const CALM_KEY = 'dream-calm-motion';
+
+export interface FightSkill {
+  key: string;
+  name: string;
+  icon: string;
+  isUsed: boolean;
+  use: () => void;
+}
+
+export interface FightScreenProps {
+  isNight: boolean;
+  heroHp: number;
+  heroMaxHp: number;
+  /** From 0 to 100. */
+  resolve: number;
+  bossName: string;
+  bossHp: number;
+  bossMaxHp: number;
+  skills: FightSkill[];
+  isLoading: boolean;
+  showWarning: boolean;
+  outcome: 'won' | 'lost' | null;
+  memories: string[];
+  /** Entries of the menu in the corner. */
+  menu: { label: string; use: () => void }[];
+  /** Film shots show the fight without the panels in the corners. */
+  isBare: boolean;
+}
+
+/** The art is drawn for a window about 1200 by 760. It grows and shrinks with the window from there. */
+const readScale = () => Math.max(0.6, Math.min(1.5, window.innerWidth / 1240, window.innerHeight / 740));
+
+const readCalm = (): boolean => {
+  try {
+    const kept = localStorage.getItem(CALM_KEY);
+    if (kept) return kept === 'on';
+  } catch {
+    // storage can be switched off; the system's own setting decides then
+  }
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+};
+
+/** Both worlds' metal, one fading into the other when the dream turns. */
+const Art: React.FC<{ piece: string; isNight: boolean }> = ({ piece, isNight }) => (
+  <>
+    {(['day', 'night'] as const).map((world) => (
+      <img key={world} alt="" draggable={false} src={`${ART}/${piece}-${world}.webp`} className={`fs-art ${(world === 'night') === isNight ? '' : 'is-off'}`} />
+    ))}
+  </>
+);
+
+export const FightScreen: React.FC<FightScreenProps> = (props) => {
+  const { isNight, heroHp, heroMaxHp, resolve, bossHp, bossMaxHp, outcome } = props;
+  const [scale, setScale] = useState(readScale);
+  const [isCalm, setIsCalm] = useState(readCalm);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [hasGlass, setHasGlass] = useState(false);
+  const leftRef = useRef<HTMLCanvasElement>(null);
+  const rightRef = useRef<HTMLCanvasElement>(null);
+  const glassRef = useRef<OrbGlass | null>(null);
+  const vitality = Math.max(0, Math.min(1, heroHp / heroMaxHp));
+  const bossLeft = Math.max(0, Math.min(1, bossHp / bossMaxHp));
+  const stateRef = useRef({ vitality, resolve: resolve / 100, isNight });
+  stateRef.current = { vitality, resolve: resolve / 100, isNight };
+
+  useEffect(() => {
+    const fit = () => setScale(readScale());
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, []);
+
+  useEffect(() => {
+    const glass = new OrbGlass(leftRef.current!, rightRef.current!, stateRef.current);
+    glassRef.current = glass;
+    setHasGlass(glass.isReady);
+    let frame = 0;
+    let last = performance.now();
+    const turn = (now: number) => {
+      frame = requestAnimationFrame(turn);
+      glass.target = stateRef.current;
+      glass.step(Math.max(0, now - last) / 1000);
+      last = now;
+    };
+    if (glass.isReady) frame = requestAnimationFrame(turn);
+    return () => {
+      cancelAnimationFrame(frame);
+      glass.dispose();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!glassRef.current) return;
+    glassRef.current.isCalm = isCalm;
+    glassRef.current.refresh();
+  }, [isCalm]);
+
+  const toggleCalm = () => {
+    setIsCalm(!isCalm);
+    try {
+      localStorage.setItem(CALM_KEY, isCalm ? 'off' : 'on');
+    } catch {
+      // it still holds until the page closes
+    }
+  };
+
+  const bossTop = props.isBare || window.innerWidth >= 1200 ? 0 : 58;
+  const orbs = [
+    { ref: leftRef, at: 58, fill: vitality, tint: 'linear-gradient(#ff5a26, #7a0a05)', words: String(heroHp), label: 'Vitality' },
+    { ref: rightRef, at: 888, fill: resolve / 100, tint: isNight ? 'linear-gradient(#ffb347, #7a3208)' : 'linear-gradient(#3d9dbd, #06263a)', words: `${resolve}%`, label: 'Resolve' },
+  ];
+
+  return (
+    <div className={`fs absolute inset-0 z-20 pointer-events-none ${isNight ? 'is-night' : ''} ${isCalm ? 'is-calm' : ''}`}>
+      {!props.isBare && (
+        <>
+          <div className="absolute top-2 left-3 flex flex-col items-start gap-2">
+            <div className="fs-panel">
+              <div className="fs-title text-[18px] leading-5">Sunken Bastion of Ashfall</div>
+              <div className="hidden xl:block mt-1 text-[14px] leading-4 font-semibold">WASD move · Space roll · N turns the world</div>
+            </div>
+            {/* What Mireth will remember: only where there is room beside the boss */}
+            <div className="fs-panel hidden 2xl:block max-w-[380px]">
+              <div className="fs-title text-[16px] leading-5">Mireth's witness</div>
+              {props.memories.map((memory, i) => (
+                <div key={i} className="truncate text-[15px] leading-5">{memory}</div>
+              ))}
+            </div>
+          </div>
+          <div className="absolute top-2 right-3 z-10 flex flex-col items-end gap-1 pointer-events-auto">
+            <button className="fs-panel fs-title fs-menu-button" aria-expanded={isMenuOpen} onClick={() => setIsMenuOpen(!isMenuOpen)}>
+              Menu
+            </button>
+            {isMenuOpen && (
+              <div className="fs-panel fs-menu w-[300px]">
+                <button aria-pressed={isCalm} onClick={toggleCalm}>Calm motion: {isCalm ? 'on' : 'off'}</button>
+                {props.menu.map(({ label, use }) => (
+                  <button key={label} onClick={() => { setIsMenuOpen(false); use(); }}>{label}</button>
+                ))}
+              </div>
+            )}
+          </div>
+        </>
+      )}
+
+      <div className="fs-boss" style={{ top: bossTop - 14, transform: `scale(${scale * 0.95})` }}>
+        <Art piece="boss" isNight={isNight} />
+        <div className="fs-title fs-boss-name">{props.bossName}</div>
+        <div className="fs-boss-trough">
+          <i className="fs-boss-ghost" style={{ transform: `scaleX(${bossLeft})` }} />
+          <i className="fs-boss-life" style={{ transform: `scaleX(${bossLeft})` }} />
+        </div>
+        <div className="fs-boss-count">{bossHp} / {bossMaxHp}</div>
+      </div>
+
+      <div role="status" className="absolute inset-0 text-center">
+        {props.isLoading && <div className="fs-title fs-verdict top-[42%] text-4xl md:text-5xl">Loading the heroes…</div>}
+        {props.showWarning && !outcome && (
+          <div className="fs-warning" style={{ top: bossTop + 108 * scale }}>Get out of the ring! Run, or SPACE to roll</div>
+        )}
+        {outcome && (
+          <div className={`fs-verdict ${outcome === 'won' ? 'bottom-[250px]' : 'top-[24%]' /* never over the one who fell */}`}>
+            <div className="fs-title text-5xl md:text-7xl">{outcome === 'won' ? 'Myth@s falls' : 'You fell'}</div>
+            <div className="mt-1 text-2xl md:text-3xl font-bold">{outcome === 'won' ? 'You won.' : 'Get up and try again.'}</div>
+          </div>
+        )}
+      </div>
+
+      <div className="fs-bar" style={{ transform: `scale(${scale})` }}>
+        {vitality < 0.35 && vitality > 0 && <div className="fs-low" style={{ left: 33 }} />}
+        {orbs.map(({ ref, at, fill, tint, label }) => (
+          <div key={label} className="fs-orb" style={{ left: at }}>
+            {!hasGlass && <div className="fs-orb-fill" style={{ height: `${fill * 100}%`, background: tint }} />}
+            <canvas ref={ref} />
+          </div>
+        ))}
+        <Art piece="bar" isNight={isNight} />
+        {orbs.map(({ at, words, label }) => (
+          <div key={label} className="fs-orb-words" style={{ left: at }}>
+            <b>{words}</b>
+            <span>{label}</span>
+          </div>
+        ))}
+        {props.skills.map(({ key, name, icon, isUsed, use }, i) => (
+          <button key={key} data-skill aria-label={name} onClick={use} className={`fs-skill ${isUsed ? 'is-used' : ''}`}
+            style={{ left: 540 + (i - 3) * 86 - 36, backgroundImage: `url(${ART}/skill-${icon}.webp)` }}>
+            <span className="fs-key">{key}</span>
+            <span className="fs-title fs-tip">{name}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+};
