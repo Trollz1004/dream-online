@@ -2,7 +2,8 @@ import * as THREE from 'three';
 
 /**
  * Where the blow will land: a thick burning ring that fills from the middle. When it is full, he strikes.
- * The shape alone tells the story, so it never depends on telling two colours apart.
+ * The shape alone tells the story, so it never depends on telling two colours apart, and the bright edge runs
+ * between two dark lines, so it reads on pale sand by day as well as on wet stone by night.
  */
 export class GroundMarkView {
   readonly root = new THREE.Group();
@@ -33,11 +34,13 @@ export class GroundMarkView {
         void main() {
           float r = length(vP);
           float n = noise(vP * 6.0 + vec2(0.0, uTime * 1.4));
-          float ring = smoothstep(0.86, 0.90, r) * (1.0 - smoothstep(0.98, 1.0, r));
+          float soft = fwidth(r);
+          float edge = smoothstep(0.80 - soft, 0.80 + soft, r) * (1.0 - smoothstep(1.0 - 2.0 * soft, 1.0, r));
+          float ring = smoothstep(0.855 - soft, 0.855 + soft, r) * (1.0 - smoothstep(0.945 - soft, 0.945 + soft, r));
           float inside = 1.0 - smoothstep(uFill * 0.9 - 0.03, uFill * 0.9 + 0.01, r + (n - 0.5) * 0.06);
           vec3 ember = mix(vec3(0.62, 0.05, 0.0), vec3(1.0, 0.36, 0.03), n);
-          vec3 color = mix(ember, vec3(1.0, 0.62, 0.16), ring);
-          float marked = max(ring * 0.95, max(inside * 0.62, 0.2 * (1.0 - step(1.0, r))));
+          vec3 color = mix(mix(ember, vec3(0.012, 0.008, 0.006), edge), vec3(1.0, 0.66, 0.18), ring);
+          float marked = max(edge * 0.97, max(inside * 0.62, 0.2 * (1.0 - step(1.0, r))));
           float scorched = (1.0 - smoothstep(0.55, 1.0, r + (n - 0.5) * 0.3)) * (1.0 - uBlast);
           gl_FragColor = uBlast < 1.0 ? vec4(ember * (1.0 - uBlast), scorched) : vec4(color, marked);
         }`

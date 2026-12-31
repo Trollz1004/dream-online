@@ -27,7 +27,7 @@ import {
   DREAM_CLI_HELP_TEXT,
   WHALE_SECURITY_PATRON_TIERS,
   executeCliAnythingCommand,
-  runKidsPlaygroundSecurityAudit,
+  runCodeChecks,
 } from '../src/engine/cli-anything/cli-anything-bridge.ts';
 
 test('Sculpted Action-MMORPG Characters & Terrain: replaces flat 24-vertex boxes with analytical-normal contoured armor, twin swept horns, articulated colossus, and crag rocks', () => {
@@ -153,9 +153,11 @@ test('CLI-Anything Text-In / Text-Out AI Team Control & Real Executable Runtime 
   assert.equal(dfRes.mutation?.type, 'dreamforge-generate');
 
   for (const mode of ['red-team', 'tag-team', 'triple-team'] as const) {
-    const report = runKidsPlaygroundSecurityAudit(mode);
+    const report = runCodeChecks(mode);
     assert.equal(report.vectorsTested, 4);
     assert.equal(report.vectorsBlocked, 4);
+    assert.equal(report.checksPassed, 4);
+    assert.equal(report.checksTotal, 4);
     assert.equal(report.designNotesCount, 2);
     assert.equal(report.payToWinViolationCount, 0);
 
@@ -179,4 +181,19 @@ test('CLI-Anything Text-In / Text-Out AI Team Control & Real Executable Runtime 
 
   const dfHtml = path.resolve(process.cwd(), 'dreamforge', 'index.html');
   assert.equal(fs.existsSync(dfHtml), true);
+});
+
+test('Code checks say what they are: a plain count, no child safety claim, no fundraising', () => {
+  for (const command of ['dream-cli checks run', 'dream-cli security run --mode triple-team', 'dream-cli red-team']) {
+    const out = executeCliAnythingCommand(command);
+    assert.equal(out.ok, true);
+    assert.match(out.textOut, /Code checks: 4 of 4 passed/);
+    assert.match(out.textOut, /chat filter is not hooked up yet/);
+  }
+  const read = (p: string) => fs.readFileSync(path.resolve(process.cwd(), p), 'utf8');
+  const words = [
+    DREAM_CLI_HELP_TEXT, JSON.stringify(runCodeChecks()), JSON.stringify(Object.values(WHALE_SECURITY_PATRON_TIERS).map((t) => [t.name, t.badge, t.kidAccessNote, t.whalePatronPerks, t.aiTeamSecurityLevel])),
+    executeCliAnythingCommand('dream-cli inspect --json').textOut, read('src/ui/OpenUiGameDevStudioModal.tsx'), read('.agents/skills/cli-anything/SKILL.md'), read('apps/hermes-leadgen/skills.json'),
+  ].join('\n');
+  assert.doesNotMatch(words, /kids? (playground|shield|sanctuary|audit)|free (for|to) (every |all )?kids?|funds? free|safety ?score|patronage/i);
 });
