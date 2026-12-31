@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { loadDreamHero, type DreamHero } from '../engine/characters/dream-hero.ts';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
@@ -62,6 +63,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
 
   const params = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '');
   const isCaptureMode = params.get('capture') === '1';
+  const isSoloMode = params.get('solo') === '1';
   const isCrowd30Mode = params.get('crowd') === '30';
   const initialWorkspaceMode = params.get('workspace') === '1';
   const initialWorkspaceView = (params.get('view') as WorkspaceCenterView) || 'repos-models';
@@ -534,7 +536,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     //    AND TOWERING BOSS ("Myth@s, the Crimson Sovereign") — Look Pass 1
     // ---------------------------------------------------------------------------
     const heroRoot = new THREE.Group();
-    heroRoot.position.set(0.328, 0.26, -1.25);
+    heroRoot.position.set(0, 0.26, 1.35);
     scene.add(heroRoot);
 
     const bossRoot = new THREE.Group();
@@ -572,6 +574,36 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       mageRig,
       darkKnightRig,
     ];
+    // The player: a grown-up hero on the shared skeleton. ?day=1 starts in gold thread, N switches.
+    // ?level=1..50 sets how awake she looks; V steps through 1, 20, 35 and 45.
+    // ?solo=1 clears the arena and the panels, to look at her alone.
+    let dreamHero: DreamHero | null = null;
+    let heroSceneClosed = false;
+    let heroLevel = Number(params.get('level')) || 1;
+    const heroLastPos = new THREE.Vector3();
+    loadDreamHero()
+      .then((hero) => {
+        if (heroSceneClosed) return;
+        dreamHero = hero;
+        hero.setNight(params.get('day') !== '1', true);
+        hero.setLevel(heroLevel, true);
+        scene.add(hero.dust);
+        hero.root.scale.setScalar(1.12); // the arena and its other fighters are built a little over life size
+        heroRoot.add(hero.root);
+        // a soft light that travels with the player, so the face reads in a dark arena
+        const heroLight = new THREE.PointLight(0xffe8d6, 5, 3.4, 1.8);
+        heroLight.position.set(0.9, 2.5, 1.9);
+        const heroRim = new THREE.PointLight(0xffc48a, 9, 4, 1.6); // and one behind, to lift the legs and coat off the dark floor
+        heroRim.position.set(-1.1, 1.5, -1.5);
+        heroRoot.add(heroLight, heroRim);
+        heroLastPos.copy(heroRoot.position);
+        archerRig.root.visible = false; // the old code-built archer steps aside
+        if (isSoloMode) for (const o of [bossRoot, knightRig.root, mageRig.root, darkKnightRig.root]) o.visible = false;
+      })
+      .catch((err) => {
+        console.warn('[DREAM] Hero model did not load, keeping the code-built archer:', err);
+      });
+
     const heroWeaponTipObj: THREE.Object3D = knightRig.parts.weaponTip;
 
     // ---------------------------------------------------------------------------
@@ -1028,6 +1060,11 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     const keys: Record<string, boolean> = {};
     const onKeyDown = (e: KeyboardEvent) => {
       keys[e.code] = true;
+      if (e.code === 'KeyN' && !e.repeat) dreamHero?.setNight(!dreamHero.isNight);
+      if (e.code === 'KeyV' && !e.repeat) {
+        heroLevel = heroLevel < 20 ? 20 : heroLevel < 35 ? 35 : heroLevel < 45 ? 45 : 1;
+        dreamHero?.setLevel(heroLevel);
+      }
       if (e.code === 'KeyE') startHeroAttack('DREAM LUNGE', 310, false);
       if (e.code === 'KeyR') startHeroAttack('SOVEREIGN RECKONING', 540, true);
     };
@@ -1099,6 +1136,18 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       const swingProgress = activeStrike ? activeStrike.elapsed / activeStrike.duration : 0;
       const swingAngleRad = activeStrike ? Math.sin(swingProgress * Math.PI) * 1.15 : 0;
 
+      if (dreamHero) {
+        const stepX = heroRoot.position.x - heroLastPos.x;
+        const stepZ = heroRoot.position.z - heroLastPos.z;
+        const heroSpeed = dt > 0 ? Math.hypot(stepX, stepZ) / dt : 0;
+        if (heroSpeed > 0.15) {
+          const turn = Math.atan2(stepX, stepZ) - heroRoot.rotation.y;
+          heroRoot.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(1, dt * 12);
+        }
+        heroLastPos.copy(heroRoot.position);
+        dreamHero.update(dt, heroSpeed, activeStrike !== null);
+      }
+
       // Drive procedural breathing, cape billowing, spell rings, bow draw & halberd poise on all 4 Heroes + Myth@s
       for (const rig of partyHeroRigs) {
         updateCharacterRigAnimation(rig, simTime, dt, swingAngleRad);
@@ -1109,7 +1158,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       const activeCopies = skinnedCopyCountRef.current;
       for (let idx = 0; idx < skinnedHumanoidInstances.length; idx++) {
         const inst = skinnedHumanoidInstances[idx];
-        const isVisible = idx < activeCopies;
+        const isVisible = idx < activeCopies && !(activeCopies === 1 && dreamHero);
         inst.mesh.visible = isVisible;
         if (!isVisible) continue;
 
@@ -1235,6 +1284,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
         heroRoot.position.y + 1.55,
         heroRoot.position.z * 0.55 - 0.8
       );
+      if (isSoloMode) desiredFocus.copy(heroRoot.position).setY(heroRoot.position.y + 1.0);
       smoothFocus.lerp(desiredFocus, Math.min(1, dt * 8.0));
 
       let effectiveYaw = camYaw;
@@ -1292,6 +1342,8 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
+      heroSceneClosed = true;
+      dreamHero?.dispose();
       renderer.dispose();
     };
   }, []);
@@ -1327,7 +1379,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       </div>
 
       {/* NON-CAPTURE INTERACTIVE HEADER & OBSIDIAN MEMORY-GRAPH WITNESS (Hidden in ?capture=1 per Requirement 8) */}
-      {!isCaptureMode && (
+      {!isCaptureMode && !isSoloMode && (
         <div className="absolute top-3 left-4 right-4 z-30 flex items-start justify-between pointer-events-none">
           <div className="flex flex-col gap-1.5 pointer-events-auto">
             <div className="flex items-center gap-2 bg-neutral-950/88 backdrop-blur-md border border-amber-500/35 rounded-xl px-3.5 py-2 shadow-xl">
@@ -1410,7 +1462,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
 
       {/* TOP-CENTER BOSS HEALTH BAR */}
       <div
-        className={`absolute ${
+        className={`${isSoloMode ? 'hidden' : 'absolute'} ${
           isCaptureMode ? 'top-5' : 'top-16'
         } left-1/2 -translate-x-1/2 z-20 w-[500px] max-w-[90vw] pointer-events-none`}
       >
@@ -1437,7 +1489,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       </div>
 
       {/* BOTTOM DIEGETIC DREAMWARDEN ACTION BAR */}
-      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-end gap-3">
+      <div className={`absolute bottom-4 left-1/2 -translate-x-1/2 z-20 items-end gap-3 ${isSoloMode ? 'hidden' : 'flex'}`}>
         <div className="relative w-20 h-20 rounded-full bg-neutral-950 border-2 border-amber-600/75 shadow-[0_0_24px_rgba(220,38,38,0.55)] overflow-hidden flex items-center justify-center">
           <div className="absolute bottom-0 inset-x-0 h-[92%] bg-gradient-to-t from-red-950 via-red-600 to-rose-400" />
           <div className="relative z-10 text-center">

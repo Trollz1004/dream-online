@@ -426,3 +426,24 @@ Ground, rock, facade and street textures: Poly Haven (polyhaven.com), CC0."
   track with wheel ruts" from the judge's read of `003b-day-wide.png`.
 - Size: 2.57 MB total (diff 0.70 MB, nor_gl 1.15 MB, arm 0.62 MB).
 
+
+## MakeHuman community packs and Poly Haven, inside `dream-archer.glb` (2026-12-31)
+
+- File: `public/assets/models/dream-archer.glb`, one file with its textures embedded. The coat, collar,
+  belts, shoulder plate, bow, quiver and all scrollwork are our own, built by code in Blender.
+- Body, eyes, eyebrow and eyelashes: MakeHuman system assets (`high-poly`, `bluegreen_eye`, `eyebrow008`,
+  `eyelashes02`), Data Collection AB, Joel Palmius and Jonas Hauquier. Released as CC0 in September 2020,
+  as written in the asset files.
+- Community parts, each CC0 in the pack list (files.makehumancommunity.org). For every part marked "both",
+  the part's own file says CC0 as well:
+  - Hair `toigo_inverted_bob`, MargaretToigo (both): http://www.makehumancommunity.org/node/1673
+  - Boots `culturalibre_heroine_boots_1`, culturalibre (both): http://www.makehumancommunity.org/node/2155
+  - Gloves `toigo_gloves_long`, MargaretToigo (both): http://www.makehumancommunity.org/node/1850
+  - Under-suit `matcreator_mc-bodysuit-2021`, MatCreator (both): http://www.makehumancommunity.org/node/2879
+  - Skin `onlytheghosts_young_eurasian_female`, OnlyTheGhosts (pack list only; its own file names no
+    licence): http://www.makehumancommunity.org/node/1578. Only the head and neck area is in the game file.
+- Surface textures: Poly Haven `brown_leather` and `metal_plate_02`, CC0 (https://polyhaven.com/license).
+- Skeleton and animation clips: Quaternius, CC0, as described above.
+- Trap for the next hero: the MakeHuman pack lists call some hair CC0 while the hair's own file says AGPL3
+  (`culturalibre_hair_01`, `culturalibre_hair_02`, all `elvs_*braid*`). Those are not used. Read the
+  `.mhclo` file, not only the pack list.
