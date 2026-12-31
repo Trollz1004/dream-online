@@ -28,7 +28,7 @@ Checked 2026-12-29. Josh or Claude picks the next one. Don't start one from this
 2. **The games account.** Josh makes a separate Windows account for game work. The `studio-games` folder goes there. Nothing below can start before this.
 3. **Your own copy of dream-online**, set up as shown under "How to work", with `npm run lint` and `npm test` run once and the real results reported.
 4. **Mission OS on this PC.** It is planned to move here from the T5500. The move has not started and needs its own ticket.
-5. **Games and 3D.** Paused until the live products bring in money. No ticket is open.
+5. **Games and 3D.** Not paused any more. Work on them when Josh or a ticket asks. No ticket is open for this PC.
 
 ## What each PC is for
 
@@ -36,7 +36,7 @@ Checked 2026-12-29. Josh or Claude picks the next one. Don't start one from this
 - **Studio PC (you are here)**: the heavy work. Games, 3D, test servers and big local AI models. It has an RTX 4070 Ti with 12 GB, and 64 GB of RAM.
 - **T5500**: runs the live websites. It gets no new work. Leave it alone.
 
-Large game building is paused until the live products bring in money. Do game work only when a ticket asks for it, and only as much as it asks for.
+Do game work when Josh or a ticket asks for it, and only as much as it asks for.
 
 ## What you may do
 

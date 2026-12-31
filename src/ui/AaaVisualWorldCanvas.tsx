@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { DREAM_ARCHER_URL, DREAM_KNIGHT_URL, DREAM_MAGE_URL, DREAM_MYTHOS_URL, MYTHOS_OPTIONS, loadDreamHero, type DreamHero } from '../engine/characters/dream-hero.ts';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
@@ -55,6 +56,9 @@ function createSoftParticleTexture(
   return tex;
 }
 
+/** Myth@s towers: close to three metres to the crown. */
+const BOSS_SCALE = 1.58;
+
 export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
   onOpenStudioDrawer,
 }) => {
@@ -62,6 +66,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
 
   const params = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '');
   const isCaptureMode = params.get('capture') === '1';
+  const isSoloMode = params.get('solo') === '1';
   const isCrowd30Mode = params.get('crowd') === '30';
   const initialWorkspaceMode = params.get('workspace') === '1';
   const initialWorkspaceView = (params.get('view') as WorkspaceCenterView) || 'repos-models';
@@ -119,7 +124,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x18141c, 0.016);
+    scene.fog = new THREE.FogExp2(0x15171a, 0.016);
 
     const camera = new THREE.PerspectiveCamera(46, width / height, 0.15, 220);
 
@@ -185,7 +190,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
         void main() {
           vec3 d = normalize(vPos);
           float h = d.y;
-          vec3 zenith = vec3(0.14, 0.18, 0.30);
+          vec3 zenith = vec3(0.12, 0.20, 0.29);
           vec3 horizon = vec3(0.82, 0.48, 0.24);
           vec3 ground = vec3(0.16, 0.12, 0.10);
           vec3 col = h >= 0.0
@@ -218,10 +223,10 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
           uniform vec3 uSunDir;
           void main() {
             float y = vDir.y;
-            vec3 zenith = vec3(0.08, 0.11, 0.19);
-            vec3 midSky = vec3(0.24, 0.20, 0.28);
+            vec3 zenith = vec3(0.07, 0.12, 0.19);
+            vec3 midSky = vec3(0.20, 0.23, 0.26);
             vec3 horizon = vec3(0.72, 0.39, 0.20);
-            vec3 ground = vec3(0.09, 0.07, 0.08);
+            vec3 ground = vec3(0.08, 0.075, 0.06);
             vec3 col = y > 0.0
               ? mix(horizon, mix(midSky, zenith, clamp(y * 1.4, 0.0, 1.0)), pow(y, 0.45))
               : mix(horizon, ground, clamp(-y * 3.5, 0.0, 1.0));
@@ -235,7 +240,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     );
     scene.add(skyDome);
 
-    const hemiLight = new THREE.HemisphereLight(0xffd6ad, 0x2e262e, 1.25);
+    const hemiLight = new THREE.HemisphereLight(0xffd6ad, 0x2a2724, 1.25);
     scene.add(hemiLight);
 
     const keyLight = new THREE.DirectionalLight(0xffe2b8, 2.9);
@@ -253,7 +258,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     keyLight.shadow.bias = -0.0005;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x60a5fa, 1.65);
+    const rimLight = new THREE.DirectionalLight(0x7fc4d6, 1.65);
     rimLight.position.set(-18, 14, -18);
     scene.add(rimLight);
 
@@ -534,7 +539,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     //    AND TOWERING BOSS ("Myth@s, the Crimson Sovereign") — Look Pass 1
     // ---------------------------------------------------------------------------
     const heroRoot = new THREE.Group();
-    heroRoot.position.set(0.328, 0.26, -1.25);
+    heroRoot.position.set(0, 0.26, 1.35);
     scene.add(heroRoot);
 
     const bossRoot = new THREE.Group();
@@ -558,7 +563,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
 
     const mageRig = buildHeroCharacterRig('mage');
     mageRig.root.position.set(1.55, 0.26, -0.58);
-    mageRig.root.rotation.y = -0.52; // 3/4 inward angle showing purple robes, glowing runes, orb staff & blue spell rings
+    mageRig.root.rotation.y = -0.52; // 3/4 inward angle showing dusk-blue robes, glowing runes, orb staff & blue spell rings
     scene.add(mageRig.root);
 
     const darkKnightRig = buildHeroCharacterRig('dark-knight');
@@ -572,7 +577,91 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       mageRig,
       darkKnightRig,
     ];
-    const heroWeaponTipObj: THREE.Object3D = knightRig.parts.weaponTip;
+    // The player: a grown-up hero on the shared skeleton. ?day=1 starts in gold thread, N switches.
+    // ?level=1..50 sets how awake she looks; V steps through 1, 20, 35 and 45.
+    // ?hero=knight or ?hero=mage plays another hero. ?solo=1 clears the arena and the panels, to look at her alone.
+    let dreamHero: DreamHero | null = null;
+    let heroSceneClosed = false;
+    let heroFailed = false;
+    let heroNight = params.get('day') !== '1';
+    let heroLevel = Number(params.get('level')) || 1;
+    const heroLastPos = new THREE.Vector3();
+    // each new hero takes the place of the old code-built one
+    const party = [
+      { name: 'archer', url: DREAM_ARCHER_URL, old: archerRig },
+      { name: 'knight', url: DREAM_KNIGHT_URL, old: knightRig },
+      { name: 'mage', url: DREAM_MAGE_URL, old: mageRig },
+    ];
+    const played = party.find((p) => p.name === params.get('hero')) ?? party[0];
+    // ?solo=1&hero=mythos shows the boss alone, standing where the player would.
+    const bossAlone = isSoloMode && params.get('hero') === 'mythos';
+    if (bossAlone) bossRoot.position.copy(heroRoot.position);
+    loadDreamHero(played.url)
+      .then((hero) => {
+        if (heroSceneClosed) return;
+        dreamHero = hero;
+        hero.setNight(heroNight, true);
+        hero.setLevel(heroLevel, true);
+        scene.add(hero.dust);
+        hero.root.scale.setScalar(1.12); // the arena and its other fighters are built a little over life size
+        heroRoot.add(hero.root);
+        hero.root.visible = hero.dust.visible = !bossAlone;
+        // a soft light that travels with the player, so the face reads in a dark arena
+        const heroLight = new THREE.PointLight(0xffe8d6, 5, 3.4, 1.8);
+        heroLight.position.set(0.9, 2.5, 1.9);
+        const heroRim = new THREE.PointLight(0xffc48a, 9, 4, 1.6); // and one behind, to lift the legs and coat off the dark floor
+        heroRim.position.set(-1.1, 1.5, -1.5);
+        heroRoot.add(heroLight, heroRim);
+        heroLastPos.copy(heroRoot.position);
+        played.old.root.visible = false;
+        if (isSoloMode) for (const o of [bossRig.root, knightRig.root, archerRig.root, mageRig.root, darkKnightRig.root]) o.visible = false;
+      })
+      .catch((err) => {
+        heroFailed = true;
+        console.warn('[DREAM] Hero model did not load, keeping the code-built archer:', err);
+      });
+
+    // The other grown-up heroes stand with the party where the code-built ones stood.
+    const companions: DreamHero[] = [];
+    for (const { url, old } of isSoloMode ? [] : party.filter((p) => p !== played)) {
+      loadDreamHero(url)
+        .then((hero) => {
+          if (heroSceneClosed) return;
+          companions.push(hero);
+          hero.setNight(heroNight, true);
+          hero.setLevel(heroLevel, true);
+          hero.root.scale.setScalar(1.12);
+          hero.root.position.copy(old.root.position);
+          hero.root.rotation.copy(old.root.rotation);
+          scene.add(hero.root, hero.dust);
+          old.root.visible = false;
+        })
+        .catch((err) => {
+          console.warn('[DREAM] Companion model did not load, keeping the code-built one:', err);
+        });
+    }
+
+    // Myth@s, the Crimson Sovereign, in the same grown-up build. Until he loads, the code-built one stands in.
+    let mythos: DreamHero | null = null;
+    let bossFlinch: { id: number; left: number } | null = null;
+    if (!isSoloMode || bossAlone) {
+      loadDreamHero(DREAM_MYTHOS_URL, MYTHOS_OPTIONS)
+        .then((boss) => {
+          if (heroSceneClosed) return;
+          mythos = boss;
+          boss.setNight(true, true);
+          boss.setLevel(35, true); // his cape burns, but it is never eaten away
+          boss.root.scale.setScalar(BOSS_SCALE);
+          bossRoot.add(boss.root);
+          scene.add(boss.dust);
+          bossRig.root.visible = false;
+          darkKnightRig.root.visible = false; // an old stand-in in the same red and black; beside the real one he looks like a toy
+        })
+        .catch((err) => {
+          console.warn('[DREAM] Boss model did not load, keeping the code-built one:', err);
+        });
+    }
+
 
     // ---------------------------------------------------------------------------
     // 5B. IN-HOUSE GLB SKINNED HUMANOID TEST MODEL (test-rigged-humanoid-walk-not-game-art.glb)
@@ -841,7 +930,9 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     // ---------------------------------------------------------------------------
     // 7. REAL HIT DETECTION & DAMAGE POPUPS (Numbers Come From Real Hits Only!)
     // ---------------------------------------------------------------------------
+    let strikeCount = 0;
     let activeStrike: {
+      id: number;
       moveName: string;
       baseDmg: number;
       isHeavy: boolean;
@@ -915,6 +1006,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     const startHeroAttack = (moveName: string, baseDmg: number, isHeavy: boolean) => {
       setActiveMoveLabel(moveName);
       activeStrike = {
+        id: ++strikeCount,
         moveName,
         baseDmg,
         isHeavy,
@@ -1028,6 +1120,16 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     const keys: Record<string, boolean> = {};
     const onKeyDown = (e: KeyboardEvent) => {
       keys[e.code] = true;
+      if (e.code === 'KeyN' && !e.repeat) {
+        heroNight = !heroNight;
+        dreamHero?.setNight(heroNight);
+        for (const c of companions) c.setNight(heroNight);
+      }
+      if (e.code === 'KeyV' && !e.repeat) {
+        heroLevel = heroLevel < 20 ? 20 : heroLevel < 35 ? 35 : heroLevel < 45 ? 45 : 1;
+        dreamHero?.setLevel(heroLevel);
+        for (const c of companions) c.setLevel(heroLevel);
+      }
       if (e.code === 'KeyE') startHeroAttack('DREAM LUNGE', 310, false);
       if (e.code === 'KeyR') startHeroAttack('SOVEREIGN RECKONING', 540, true);
     };
@@ -1099,17 +1201,32 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       const swingProgress = activeStrike ? activeStrike.elapsed / activeStrike.duration : 0;
       const swingAngleRad = activeStrike ? Math.sin(swingProgress * Math.PI) * 1.15 : 0;
 
+      for (const c of companions) c.update(dt, 0, null);
+      if (dreamHero) {
+        const stepX = heroRoot.position.x - heroLastPos.x;
+        const stepZ = heroRoot.position.z - heroLastPos.z;
+        const heroSpeed = dt > 0 ? Math.hypot(stepX, stepZ) / dt : 0;
+        if (heroSpeed > 0.15) {
+          const turn = Math.atan2(stepX, stepZ) - heroRoot.rotation.y;
+          heroRoot.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(1, dt * 12);
+        }
+        heroLastPos.copy(heroRoot.position);
+        dreamHero.update(dt, heroSpeed, activeStrike?.id ?? null);
+      }
+
       // Drive procedural breathing, cape billowing, spell rings, bow draw & halberd poise on all 4 Heroes + Myth@s
       for (const rig of partyHeroRigs) {
         updateCharacterRigAnimation(rig, simTime, dt, swingAngleRad);
       }
-      updateCharacterRigAnimation(bossRig, simTime, dt, swingAngleRad * 0.4);
+      if (bossFlinch && (bossFlinch.left -= dt) <= 0) bossFlinch = null;
+      if (mythos) mythos.update(dt, 0, bossFlinch?.id ?? null);
+      else updateCharacterRigAnimation(bossRig, simTime, dt, swingAngleRad * 0.4);
 
       // Drive In-House GLB Skinned Humanoid (Walk + Idle clip blend & 4-bone Linear Blend Skinning)
       const activeCopies = skinnedCopyCountRef.current;
       for (let idx = 0; idx < skinnedHumanoidInstances.length; idx++) {
         const inst = skinnedHumanoidInstances[idx];
-        const isVisible = idx < activeCopies;
+        const isVisible = idx < activeCopies && !(activeCopies === 1 && !heroFailed);
         inst.mesh.visible = isVisible;
         if (!isVisible) continue;
 
@@ -1141,12 +1258,13 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
         const progress = activeStrike.elapsed / activeStrike.duration;
         if (!activeStrike.hasConnected && progress >= 0.35 && progress <= 0.78) {
           const tipWorld = new THREE.Vector3();
-          heroWeaponTipObj.getWorldPosition(tipWorld);
+          (dreamHero?.hand ?? knightRig.parts.weaponTip).getWorldPosition(tipWorld);
           const distBoss = tipWorld.distanceTo(
             bossRoot.position.clone().add(new THREE.Vector3(0, 1.6, 0))
           );
           if (distBoss <= 5.6) {
             activeStrike.hasConnected = true;
+            bossFlinch = { id: activeStrike.id, left: 0.45 };
             const hitPos = bossRoot.position
               .clone()
               .add(new THREE.Vector3(0, 1.75, 0));
@@ -1166,7 +1284,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
 
       // Update Tapered Weapon Slash Ribbon Trail
       const tipPos = new THREE.Vector3();
-      heroWeaponTipObj.getWorldPosition(tipPos);
+      knightRig.parts.weaponTip.getWorldPosition(tipPos);
       const basePos = knightRig.root.position.clone().add(new THREE.Vector3(0, 1.25, 0));
       const ribbonBase = basePos.clone().lerp(tipPos, 0.45);
 
@@ -1175,7 +1293,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
 
       const tPosAttr = trailGeo.attributes.position as THREE.BufferAttribute;
       const tColAttr = trailGeo.attributes.color as THREE.BufferAttribute;
-      const trailAlphaScale = activeStrike ? 0.78 : 0.0;
+      const trailAlphaScale = activeStrike && !dreamHero ? 0.78 : 0.0; // the ribbon belongs to the old knight's sword
       for (let i = 0; i < trailSegments; i++) {
         const sample = trailHistory[Math.min(i, trailHistory.length - 1)] || {
           tip: basePos,
@@ -1235,6 +1353,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
         heroRoot.position.y + 1.55,
         heroRoot.position.z * 0.55 - 0.8
       );
+      if (isSoloMode) desiredFocus.copy(heroRoot.position).setY(heroRoot.position.y + 1.0);
       smoothFocus.lerp(desiredFocus, Math.min(1, dt * 8.0));
 
       let effectiveYaw = camYaw;
@@ -1292,6 +1411,10 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
+      heroSceneClosed = true;
+      dreamHero?.dispose();
+      mythos?.dispose();
+      for (const c of companions) c.dispose();
       renderer.dispose();
     };
   }, []);
@@ -1327,7 +1450,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       </div>
 
       {/* NON-CAPTURE INTERACTIVE HEADER & OBSIDIAN MEMORY-GRAPH WITNESS (Hidden in ?capture=1 per Requirement 8) */}
-      {!isCaptureMode && (
+      {!isCaptureMode && !isSoloMode && (
         <div className="absolute top-3 left-4 right-4 z-30 flex items-start justify-between pointer-events-none">
           <div className="flex flex-col gap-1.5 pointer-events-auto">
             <div className="flex items-center gap-2 bg-neutral-950/88 backdrop-blur-md border border-amber-500/35 rounded-xl px-3.5 py-2 shadow-xl">
@@ -1343,9 +1466,9 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
             </div>
 
             {/* Live Obsidian Memory-Graph & Mireth Witness Feed + Party Aura Rules */}
-            <div className="bg-neutral-950/85 backdrop-blur-md border border-purple-500/35 rounded-xl px-3 py-1.5 shadow-lg max-w-[390px]">
+            <div className="bg-neutral-950/85 backdrop-blur-md border border-amber-500/35 rounded-xl px-3 py-1.5 shadow-lg max-w-[390px]">
               <div className="flex items-center justify-between gap-2 mb-1">
-                <span className="text-[9px] font-black uppercase tracking-widest text-purple-300">
+                <span className="text-[9px] font-black uppercase tracking-widest text-amber-300">
                   OBSIDIAN MEMORY-GRAPH · MIRETH WITNESS
                 </span>
                 <button
@@ -1358,7 +1481,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
                         : 'EMPOWER (+30% DMG)'
                     )
                   }
-                  className="px-1.5 py-0.5 rounded bg-purple-950/90 border border-purple-400/40 text-[9px] font-bold text-amber-200 cursor-pointer"
+                  className="px-1.5 py-0.5 rounded bg-amber-950/90 border border-amber-400/40 text-[9px] font-bold text-amber-200 cursor-pointer"
                 >
                   Party Call: {activePartyBuff}
                 </button>
@@ -1410,7 +1533,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
 
       {/* TOP-CENTER BOSS HEALTH BAR */}
       <div
-        className={`absolute ${
+        className={`${isSoloMode ? 'hidden' : 'absolute'} ${
           isCaptureMode ? 'top-5' : 'top-16'
         } left-1/2 -translate-x-1/2 z-20 w-[500px] max-w-[90vw] pointer-events-none`}
       >
@@ -1437,7 +1560,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       </div>
 
       {/* BOTTOM DIEGETIC DREAMWARDEN ACTION BAR */}
-      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-end gap-3">
+      <div className={`absolute bottom-4 left-1/2 -translate-x-1/2 z-20 items-end gap-3 ${isSoloMode ? 'hidden' : 'flex'}`}>
         <div className="relative w-20 h-20 rounded-full bg-neutral-950 border-2 border-amber-600/75 shadow-[0_0_24px_rgba(220,38,38,0.55)] overflow-hidden flex items-center justify-center">
           <div className="absolute bottom-0 inset-x-0 h-[92%] bg-gradient-to-t from-red-950 via-red-600 to-rose-400" />
           <div className="relative z-10 text-center">
@@ -1449,10 +1572,10 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
         <div className="bg-neutral-950/92 border border-amber-600/65 rounded-2xl px-3.5 py-2 shadow-2xl flex items-center gap-2">
           {[
             { key: 'LMB', name: 'Shadow Fang', dmg: 245, heavy: false, color: 'from-sky-600 to-blue-800' },
-            { key: 'RMB', name: 'Twin Viper', dmg: 395, heavy: true, color: 'from-cyan-500 to-indigo-800' },
+            { key: 'RMB', name: 'Twin Viper', dmg: 395, heavy: true, color: 'from-cyan-500 to-sky-800' },
             { key: 'Q', name: 'Whirlwind', dmg: 310, heavy: false, color: 'from-emerald-600 to-teal-800' },
             { key: 'E', name: 'Dream Lunge', dmg: 340, heavy: false, color: 'from-amber-500 to-amber-700' },
-            { key: 'R', name: 'Mythos Flame', dmg: 610, heavy: true, color: 'from-blue-500 to-purple-900' },
+            { key: 'R', name: 'Mythos Flame', dmg: 610, heavy: true, color: 'from-orange-500 to-red-900' },
             { key: 'F', name: 'Oathcall', dmg: 440, heavy: true, color: 'from-rose-600 to-red-900' },
           ].map((s) => (
             <button

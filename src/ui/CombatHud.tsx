@@ -686,11 +686,11 @@ export const CombatHud: React.FC<CombatHudProps> = ({
             type="button"
             onClick={() => onCastSkill?.('burst')}
             title="Click or press R to unleash 100% Awakening Cataclysm"
-            className="relative w-14 h-12 px-2 bg-neutral-900/95 hover:bg-purple-950/80 border border-purple-500/60 rounded-sm flex flex-col items-center justify-center shadow-lg overflow-hidden cursor-pointer transition"
+            className="relative w-14 h-12 px-2 bg-neutral-900/95 hover:bg-amber-950/80 border border-amber-500/60 rounded-sm flex flex-col items-center justify-center shadow-lg overflow-hidden cursor-pointer transition"
           >
-            <Zap className="w-3.5 h-3.5 text-purple-400 mb-0.5" />
-            <span className="text-[10px] font-bold text-purple-200">R</span>
-            <span className="text-[8px] font-mono text-purple-300">ULTIMATE</span>
+            <Zap className="w-3.5 h-3.5 text-amber-400 mb-0.5" />
+            <span className="text-[10px] font-bold text-amber-200">R</span>
+            <span className="text-[8px] font-mono text-amber-300">ULTIMATE</span>
             {renderCooldownOverlay(burstCooldown, 8.0)}
           </button>
 
@@ -710,7 +710,7 @@ export const CombatHud: React.FC<CombatHudProps> = ({
             type="button"
             onClick={() => onCastSkill?.('combo-all')}
             title="Execute Full 5-Hit Awakening Combo & Defeat Boss"
-            className="relative h-12 px-3 bg-gradient-to-r from-rose-600 via-purple-600 to-amber-500 hover:brightness-110 border border-amber-300/80 rounded-sm flex flex-col items-center justify-center shadow-xl cursor-pointer transition"
+            className="relative h-12 px-3 bg-gradient-to-r from-red-700 via-orange-600 to-amber-500 hover:brightness-110 border border-amber-300/80 rounded-sm flex flex-col items-center justify-center shadow-xl cursor-pointer transition"
           >
             <span className="text-[10px] font-black text-white tracking-wider">⚡ AWAKEN</span>
             <span className="text-[8px] font-mono text-amber-100 font-bold">5-HIT COMBO</span>

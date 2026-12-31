@@ -4,7 +4,7 @@
  * "geminEyE's EYE patch / smart glasses HUD that stays up as a personal feature,
  * unique music style synth, location & voice-driven assistant simulation,
  * live Web Audio spectrum analyzer, tactical memory feed, and Gemini's signature
- * electric cyan, deep celestial indigo, and amber gold palette."
+ * electric cyan, deep celestial blue, and amber gold palette."
  */
 
 import React, { useEffect, useState, useRef } from 'react';
@@ -182,7 +182,7 @@ export const GeminEyeHud: React.FC<GeminEyeHudProps> = ({
         <div className="bg-slate-950/85 backdrop-blur-md border border-cyan-500/50 shadow-[0_0_20px_rgba(6,182,212,0.25)] p-3 rounded-sm text-xs pointer-events-auto flex items-center space-x-3">
           <div className="relative flex items-center justify-center">
             <div className="w-8 h-8 rounded-full border border-cyan-400/80 animate-ping absolute opacity-40" />
-            <div className="w-8 h-8 rounded-full border border-indigo-400 bg-cyan-950/60 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-full border border-sky-400 bg-cyan-950/60 flex items-center justify-center">
               <Eye className="w-4 h-4 text-cyan-300" />
             </div>
           </div>
@@ -231,7 +231,7 @@ export const GeminEyeHud: React.FC<GeminEyeHudProps> = ({
           {/* Outer Segmented Reticle */}
           <div className="w-36 h-36 rounded-full border border-cyan-500/30 border-dashed animate-spin-slow opacity-60" />
           {/* Inner Reticle */}
-          <div className="w-20 h-20 rounded-full border border-indigo-500/40 flex items-center justify-center">
+          <div className="w-20 h-20 rounded-full border border-sky-500/40 flex items-center justify-center">
             <div className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse shadow-[0_0_8px_#22d3ee]" />
           </div>
           {/* Cyber Ticks */}
@@ -340,7 +340,7 @@ export const GeminEyeHud: React.FC<GeminEyeHudProps> = ({
             {audioBars.map((height, i) => (
               <div
                 key={i}
-                className="w-full bg-gradient-to-t from-indigo-500 to-cyan-400 rounded-t-sm transition-all duration-75"
+                className="w-full bg-gradient-to-t from-sky-500 to-cyan-400 rounded-t-sm transition-all duration-75"
                 style={{ height: `${height}%` }}
               />
             ))}

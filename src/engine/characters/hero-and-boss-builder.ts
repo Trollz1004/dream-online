@@ -6,7 +6,7 @@
  *  1. Knight: Silver plate armor, feathered winged helm, Lion Kite Shield, royal blue cape, broadsword.
  *  2. Elf Archer: Sculpted face with pointed elf ears & blonde braid, green hooded cloak, stitched
  *     leather jerkin & baldric, quiver of feathered arrows, ornate recurve longbow with glowing cyan string/arrow.
- *  3. Mage: Sculpted face with dark hair & arcane circlet, layered dark-purple robes with flared sleeves,
+ *  3. Mage: Sculpted face with dark hair & arcane circlet, layered dusk-blue robes with flared sleeves,
  *     glowing rune-inscribed front tabard & hem, twisted arcane orb staff, concentric glowing blue spell rings.
  *  4. Dark Knight: Spiked crimson-and-black plate armor, horned visor helm, tattered crimson cape,
  *     and glowing red war-halberd.
@@ -122,7 +122,7 @@ function createProceduralSurfaceTexture(
         data[idx + 2] = v;
         data[idx + 3] = 255;
       } else {
-        // Arcane rune stole pattern: dark violet cloth with bright cyan/violet vertical rune glyphs
+        // Arcane rune stole pattern: dark dusk-blue cloth with bright cyan/gold vertical rune glyphs
         const cx = Math.abs(x - size / 2);
         const border = cx > size * 0.34 && cx < size * 0.42;
         const glyphBand = cx < size * 0.22 && y % 14 >= 3 && y % 14 <= 11;
@@ -1242,15 +1242,15 @@ function buildElfArcherHero(): BuiltCharacterRig {
 }
 
 // ============================================================================
-// 3. MAGE BUILDER (Dark Purple Robes, Glowing Runes, Orb Staff & Concentric Blue Spell Rings)
+// 3. MAGE BUILDER (Dusk Blue Robes, Glowing Runes, Orb Staff & Concentric Blue Spell Rings)
 // ============================================================================
 function buildMageHero(): BuiltCharacterRig {
   const { root, joints } = createArticulatedJointHierarchy(1.0);
   const clothTex = createProceduralSurfaceTexture('cloth');
   const runeTex = createProceduralSurfaceTexture('runes');
 
-  const purpleRobeMat = new THREE.MeshStandardMaterial({
-    color: 0x26163d,
+  const duskRobeMat = new THREE.MeshStandardMaterial({
+    color: 0x14222e,
     bumpMap: clothTex,
     bumpScale: 0.016,
     roughness: 0.84,
@@ -1258,7 +1258,7 @@ function buildMageHero(): BuiltCharacterRig {
     side: THREE.DoubleSide,
   });
   const innerVioletRobeMat = new THREE.MeshStandardMaterial({
-    color: 0x3b1f5e,
+    color: 0x1f3a4d,
     bumpMap: clothTex,
     bumpScale: 0.014,
     roughness: 0.8,
@@ -1287,9 +1287,9 @@ function buildMageHero(): BuiltCharacterRig {
     roughness: 0.15,
     metalness: 0.2,
   });
-  const violetGlowMat = new THREE.MeshStandardMaterial({
-    color: 0x6b21a8,
-    emissive: 0x9333ea,
+  const goldGlowMat = new THREE.MeshStandardMaterial({
+    color: 0x8a5a1c,
+    emissive: 0xe0a03a,
     emissiveIntensity: 1.05,
     roughness: 0.18,
     metalness: 0.25,
@@ -1300,7 +1300,7 @@ function buildMageHero(): BuiltCharacterRig {
     metalness: 0.18,
   });
 
-  // ---- Torso & Skirt: Dark Purple Bodice, Flared Collar, Pleated Bell Robe Skirt & Glowing Rune Stole ----
+  // ---- Torso & Skirt: Dusk Blue Bodice, Flared Collar, Pleated Bell Robe Skirt & Glowing Rune Stole ----
   const robeGroup = new THREE.Group();
   joints.torso.add(robeGroup);
 
@@ -1313,7 +1313,7 @@ function buildMageHero(): BuiltCharacterRig {
   ];
   const bodiceGeo = new THREE.LatheGeometry(bodiceProfile, 18);
   bodiceGeo.scale(1.04, 1.0, 0.76);
-  robeGroup.add(new THREE.Mesh(bodiceGeo, purpleRobeMat));
+  robeGroup.add(new THREE.Mesh(bodiceGeo, duskRobeMat));
 
   // Silver Lapel Trim & High Flared Arcane Collar + Silver-and-Amethyst Waist Clasp
   for (const side of [-1, 1]) {
@@ -1325,7 +1325,7 @@ function buildMageHero(): BuiltCharacterRig {
 
   const highCollar = new THREE.Mesh(
     new THREE.CylinderGeometry(0.19, 0.13, 0.15, 16, 1, true, Math.PI * 0.3, Math.PI * 1.4),
-    purpleRobeMat
+    duskRobeMat
   );
   highCollar.position.set(0, 0.52, -0.02);
   robeGroup.add(highCollar);
@@ -1336,7 +1336,7 @@ function buildMageHero(): BuiltCharacterRig {
   waistBelt.position.set(0, 0.04, 0);
   robeGroup.add(waistBelt);
 
-  const beltJewel = new THREE.Mesh(new THREE.OctahedronGeometry(0.045, 0), violetGlowMat);
+  const beltJewel = new THREE.Mesh(new THREE.OctahedronGeometry(0.045, 0), goldGlowMat);
   beltJewel.position.set(0, 0.04, 0.145);
   robeGroup.add(beltJewel);
 
@@ -1359,13 +1359,13 @@ function buildMageHero(): BuiltCharacterRig {
 
   const overSkirt = new THREE.Mesh(
     new THREE.CylinderGeometry(0.165, 0.48, 0.86, 20, 4, true, Math.PI * 0.22, Math.PI * 1.56),
-    purpleRobeMat
+    duskRobeMat
   );
   overSkirt.position.set(0, -0.39, 0);
   robeGroup.add(overSkirt);
 
   // Glowing Bottom Robe Hem Ring + Front Glowing Rune Tabard/Stole
-  const hemGlowRing = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.014, 8, 28), violetGlowMat);
+  const hemGlowRing = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.014, 8, 28), goldGlowMat);
   hemGlowRing.rotation.x = Math.PI * 0.5;
   hemGlowRing.scale.set(1.06, 0.92, 1.0);
   hemGlowRing.position.set(0, -0.83, 0);
@@ -1425,13 +1425,13 @@ function buildMageHero(): BuiltCharacterRig {
     mantle.rotation.z = side * -0.42;
     shoulder.add(mantle);
 
-    const shoulderGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.032, 0), violetGlowMat);
+    const shoulderGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.032, 0), goldGlowMat);
     shoulderGem.position.set(side * 0.09, 0.04, 0);
     shoulder.add(shoulderGem);
 
     const upperSleeve = new THREE.Mesh(
       new THREE.CylinderGeometry(0.058, 0.068, 0.25, 12),
-      purpleRobeMat
+      duskRobeMat
     );
     upperSleeve.position.set(0, -0.13, 0);
     shoulder.add(upperSleeve);
@@ -1439,12 +1439,12 @@ function buildMageHero(): BuiltCharacterRig {
     // Wide Flared Bell Sleeve hanging from forearm
     const bellSleeve = new THREE.Mesh(
       new THREE.CylinderGeometry(0.062, 0.155, 0.28, 16, 1, false),
-      purpleRobeMat
+      duskRobeMat
     );
     bellSleeve.position.set(0, -0.14, 0);
     elbow.add(bellSleeve);
 
-    const sleeveRim = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.01, 8, 18), violetGlowMat);
+    const sleeveRim = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.01, 8, 18), goldGlowMat);
     sleeveRim.rotation.x = Math.PI * 0.5;
     sleeveRim.position.set(0, -0.27, 0);
     elbow.add(sleeveRim);
@@ -1454,7 +1454,7 @@ function buildMageHero(): BuiltCharacterRig {
 
   const mageCloak = new THREE.Mesh(
     createSculptedCapeGeometry(0.42, 0.86, 1.15, 6, false),
-    purpleRobeMat
+    duskRobeMat
   );
   joints.capePivot.add(mageCloak);
 
@@ -1507,7 +1507,7 @@ function buildMageHero(): BuiltCharacterRig {
   const outerSpellRing = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.009, 8, 32), arcaneGlowMat);
   spellRingsGroup.add(outerSpellRing);
 
-  const midSpellRing = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.008, 8, 28), violetGlowMat);
+  const midSpellRing = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.008, 8, 28), goldGlowMat);
   midSpellRing.rotation.z = Math.PI * 0.18;
   spellRingsGroup.add(midSpellRing);
 
@@ -1559,7 +1559,7 @@ function buildMageHero(): BuiltCharacterRig {
     materials: {
       primaryMetal: silverTrimMat,
       secondaryMetal: silverTrimMat,
-      capeCloth: purpleRobeMat,
+      capeCloth: duskRobeMat,
       emissiveAccent: arcaneGlowMat,
     },
     weaponLight: mageLight,

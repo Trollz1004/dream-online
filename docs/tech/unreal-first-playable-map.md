@@ -15,7 +15,7 @@ First playable target:
 
 - One small zone: First Gate.
 - One player character.
-- Five starter combat paths.
+- Six classes: Knight, Healer, Dragonclaw, Monk, Mage, Archer.
 - One guide NPC.
 - One guard NPC.
 - One gatherer NPC.

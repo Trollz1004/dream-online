@@ -531,7 +531,7 @@ export const OpenUiGameDevStudioModal: React.FC<OpenUiGameDevStudioModalProps> =
               href="/dreamforge/index.html"
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-1.5 px-3 py-2 rounded bg-purple-600/30 hover:bg-purple-600/50 border border-purple-400/50 text-purple-200 font-bold text-xs uppercase tracking-wider transition"
+              className="flex items-center gap-1.5 px-3 py-2 rounded bg-amber-600/30 hover:bg-amber-600/50 border border-amber-400/50 text-amber-200 font-bold text-xs uppercase tracking-wider transition"
             >
               <ExternalLink className="w-3.5 h-3.5" />
               <span>Dreamforge App</span>
@@ -709,9 +709,9 @@ export const OpenUiGameDevStudioModal: React.FC<OpenUiGameDevStudioModalProps> =
                 </div>
 
                 {/* Dreamforge 7 Modes & 43 Art Styles Integration */}
-                <div className="p-4 rounded-md bg-[#161920] border border-purple-500/40 space-y-3">
+                <div className="p-4 rounded-md bg-[#161920] border border-amber-500/40 space-y-3">
                   <div className="flex items-center justify-between flex-wrap gap-2">
-                    <span className="text-sm font-bold text-purple-300 uppercase">
+                    <span className="text-sm font-bold text-amber-300 uppercase">
                       Dreamforge World &amp; Character Art-Style Engine (7 Modes · 43 Styles)
                     </span>
                     <span className="text-xs font-mono text-cyan-300">
@@ -774,7 +774,7 @@ export const OpenUiGameDevStudioModal: React.FC<OpenUiGameDevStudioModalProps> =
                             `dream-cli dreamforge generate --mode ${selectedDreamforgeMode} --style ${selectedDreamforgeStyle} --seed "${dreamforgeSeedPrompt}"`
                           )
                         }
-                        className="px-4 py-2 rounded bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs uppercase cursor-pointer shrink-0"
+                        className="px-4 py-2 rounded bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs uppercase cursor-pointer shrink-0"
                       >
                         Forge Seed
                       </button>
@@ -854,7 +854,7 @@ export const OpenUiGameDevStudioModal: React.FC<OpenUiGameDevStudioModalProps> =
                       onClose();
                       onEnter3dViewport();
                     }}
-                    className="w-full py-4 px-5 rounded bg-gradient-to-r from-rose-600 via-purple-600 to-amber-500 hover:brightness-110 text-white font-black text-sm uppercase tracking-wider shadow-[0_0_24px_rgba(244,63,94,0.5)] transition cursor-pointer flex items-center justify-center gap-2"
+                    className="w-full py-4 px-5 rounded bg-gradient-to-r from-red-700 via-orange-600 to-amber-500 hover:brightness-110 text-white font-black text-sm uppercase tracking-wider shadow-[0_0_24px_rgba(244,63,94,0.5)] transition cursor-pointer flex items-center justify-center gap-2"
                   >
                     <Flame className="w-5 h-5" />
                     <span>Unleash Full Awakening Combo in 3D Viewport!</span>

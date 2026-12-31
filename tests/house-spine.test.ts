@@ -399,7 +399,7 @@ const HOUSE_BLOCK_END = '<!-- HOUSE:END -->';
 const REQUIRED_HOUSE_BLOCK_TEXT = [
   '`docs/house/INDEX.md`: where everything is. Start here.',
   'Newest rulings: the claude.ai project "Ai-Dream-Team".',
-  'Funding comes first and game work is paused (ruled 2026-11-13).',
+  'Money first, proven first (ruled 2026-12-25): nothing new is built until a cheap test shows someone will pay. Game work is not paused (the 2026-11-13 pause is retired): do it when Josh or a ticket asks.',
   'The wheel: tickets in the .fable-kitchen inbox on the Alienware; runner `ops/router/inbox-runner.ts` in dream-online; lane rules in orders/RULES.md in the kitchen.',
   'Merging (ruled 2026-11-16): nothing merges with a failing required check; platform and marketing changes need the checks plus one trusted review; game and engine work keeps two offerings and two judges; whoever merges looks at the files and leaves a one-line verdict.',
   'Public text passes the go gate: the product does what the text says, stop-slop plus a humanizer pass, only what is true, every outside fact links the exact page.',

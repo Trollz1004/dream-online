@@ -149,7 +149,9 @@ All values are [PLACEHOLDER] until playtested.
 
 ## Classes and group rules (founder, 2026-09-24)
 
-Five starting classes. The founder's own class image (made with Gemini from his text) sets the mood for four of them; every class must also look right in the Night Dreams city, following the one-outfit-both-worlds rule in `08-day-dreams-night-dreams-world.md`.
+**Newer ruling (founder, 2026-11-12):** there are six classes, listed with their awakening branches in `canon-lore-inhouse.md`, section 4: Knight, Healer, Dragonclaw, Monk, Mage and Archer. Where the older list and splits below differ, that ruling wins. The "dark knight" below is now Dragonclaw.
+
+Five starting classes (2026-09-24, kept as the record). The founder's own class image (made with Gemini from his text) sets the mood for four of them; every class must also look right in the Night Dreams city, following the one-outfit-both-worlds rule in `08-day-dreams-night-dreams-world.md`.
 
 1. **Knight**: plate, sword and crest shield. Front line.
 2. **Elf archer**: leather, hooded cloak, longbow. Light and quick.

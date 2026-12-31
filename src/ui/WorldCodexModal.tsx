@@ -243,7 +243,7 @@ export const WorldCodexModal: React.FC<WorldCodexModalProps> = ({
                         <span
                           className={`text-[9px] font-mono px-1.5 py-0.5 rounded border ${
                             item.rarity === 'Celestial'
-                              ? 'bg-purple-500/10 text-purple-400 border-purple-500/30'
+                              ? 'bg-amber-500/10 text-amber-400 border-amber-500/30'
                               : item.rarity === 'Rare'
                               ? 'bg-amber-500/10 text-amber-400 border-amber-500/30'
                               : item.rarity === 'Uncommon'
