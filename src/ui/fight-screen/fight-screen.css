@@ -51,6 +51,7 @@
 .fs-moves-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 6px 26px; overflow: auto; padding: 0 8px; }
 .fs-moves-list > div { display: grid; grid-template-columns: 178px 1fr; gap: 14px; align-items: center; padding: 6px 0; border-top: 1px solid rgb(255 220 160 / 0.22); font-size: 17px; line-height: 21px; }
 .fs-moves-list b { font-size: 19px; }
+.fs-moves-list em { margin-left: 10px; padding: 0 8px; border: 1px solid var(--coral); font: 700 16px/22px system-ui, sans-serif; color: #fff; }
 .fs-moves-list kbd { font: 800 17px/22px system-ui, sans-serif; color: #fff; }
 
 /* top: the one you fight */

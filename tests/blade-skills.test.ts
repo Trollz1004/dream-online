@@ -168,6 +168,18 @@ test('with no stamina left the skill does not start', () => {
   assert.equal(fight.skill, null);
 });
 
+test('another skill used while the guard key is down does not make the guard forget', () => {
+  const fight = new BladeFight();
+  fight.press('', false, 'Q');
+  for (let t = 0; t < 0.6; t += 0.02) fight.step(0.02);
+  assert.equal(fight.press('', false, 'F'), true);
+  for (let t = 0; t < 1; t += 0.02) fight.step(0.02);
+  assert.equal(fight.defence, 'block');
+  fight.release();
+  for (let t = 0; t < 0.6; t += 0.02) fight.step(0.02);
+  assert.equal(fight.skill, null);
+});
+
 /** The real rules at 60 steps a second: he stands in reach, swings his chain, and may guard while the ring fills. */
 function playWhole(guards: boolean): { outcome: BossDuel['outcome']; seconds: number; reels: number } {
   const duel = new BossDuel();

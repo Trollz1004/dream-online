@@ -20,6 +20,10 @@ test('every picture the fight screen asks for is in the repo, as a real webp', (
   assert.match(read('public/assets/ui/cinzel-OFL.txt'), /SIL OPEN FONT LICENSE/i);
 });
 
+test('an orb keeps its canvas when its word changes, because the glass is painted on that very canvas', () => {
+  assert.match(screen, /key=\{at\} className="fs-orb"/);
+});
+
 test('no purple in the colours of the fight screen', () => {
   for (const [, hex] of (screen + css).matchAll(/#([0-9a-f]{6})\b/gi)) {
     const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));

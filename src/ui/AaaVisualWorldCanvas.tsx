@@ -68,6 +68,7 @@ const BLADE_MOVES = [...new Set(BLADE_SKILLS.filter((s) => s.sets.length).map((s
   const all = BLADE_SKILLS.filter((s) => s.name === name && s.sets.length);
   return {
     name,
+    defends: all[0].id === 'guard' ? 'Blocks' : all[0].safe ? 'Untouchable' : all[0].armour ? 'Unstoppable' : null,
     tells: all[0].tells.replace(/ (left|right|back)(?=[ .])/, all.length > 1 ? ' that way' : ' $1'),
     // the same move in several directions is told once: A or D + Shift + Q
     keys: [all.map((s) => s.sets[0].split('+')[0]).join(' or '), ...all[0].sets[0].split('+').slice(1)].map((k) => KEY_WORDS[k] ?? k).join(' + '),
@@ -1007,10 +1008,16 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     let fallen = 0; // seconds since one of them fell
     let hasDodged = false;
     const rollDir = new THREE.Vector2(0, -1);
+    let rollWanted = 0; // seconds an early Space is still remembered
 
     const startRoll = () => {
       if (!isFightOn || !duel.canAct || awaited > 0) return;
-      if (blade && (!blade.canRoll || !blade.spend(DUEL.roll.stamina))) return;
+      if (blade && !blade.canRoll) {
+        rollWanted = 0.22; // pressed while the blow lands: he rolls the moment he can
+        return;
+      }
+      rollWanted = 0;
+      if (blade && !blade.spend(DUEL.roll.stamina)) return;
       blade?.stop();
       duel.roll();
       activeStrike = null;
@@ -1082,6 +1089,10 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       if (!blade) return;
       if (!blade.skill || blade.skill.id === 'guard' || blade.time < blade.skill.startup) aimYaw = camYaw + Math.PI;
       const { forward, right } = blade.step(dt, duel.canAct && heroHurt === null);
+      if (rollWanted > 0) {
+        rollWanted -= dt;
+        if (blade.canRoll) startRoll();
+      }
       moveHero(forward * Math.sin(aimYaw) - right * Math.cos(aimYaw), forward * Math.cos(aimYaw) + right * Math.sin(aimYaw));
       const { ahead, aside } = bossFromAim();
       if (isFightOn && duel.outcome === null && blade.lands(ahead, aside, BOSS_WIDTH)) {
@@ -1350,8 +1361,6 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
           void Promise.resolve(canvasEl.requestPointerLock() as unknown).catch(onAimRefused);
           return;
         }
-        if (e.button === 0) pressBlade('LMB');
-        if (e.button === 2) pressBlade('RMB');
         if (isAiming) return;
       }
       isDraggingCamera = true;
@@ -1365,6 +1374,13 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       } catch {
         // Ignore synthetic event pointer capture errors
       }
+    };
+
+    // Blows come from mousedown: pointerdown is sent only for the first button, so a second one held with it would be lost.
+    const onMouseDown = (e: MouseEvent) => {
+      if (!blade || isSoloMode || (!isAiming && !isRefused)) return;
+      if (e.button === 0) pressBlade('LMB');
+      if (e.button === 2) pressBlade('RMB');
     };
 
     const onPointerMove = (e: PointerEvent) => {
@@ -1410,6 +1426,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     const onContextMenu = (e: MouseEvent) => e.preventDefault();
 
     canvasEl.addEventListener('pointerdown', onPointerDown);
+    canvasEl.addEventListener('mousedown', onMouseDown);
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', onPointerUp);
     canvasEl.addEventListener('wheel', onWheel, { passive: false });

@@ -35,7 +35,7 @@ export interface FightScreenProps {
   /** Whether the mouse aims. Null for a hero who does not aim. */
   aim: 'free' | 'aiming' | 'refused' | null;
   /** The list of moves, for a hero who fights with key combinations. */
-  moves: { name: string; tells: string; keys: string }[] | null;
+  moves: { name: string; tells: string; keys: string; defends: string | null }[] | null;
   isMovesOpen: boolean;
   onMoves: (isOpen: boolean) => void;
   isLoading: boolean;
@@ -223,7 +223,7 @@ export const FightScreen: React.FC<FightScreenProps> = (props) => {
         )}
       </div>
 
-      {props.aim === 'aiming' && !props.isBare && <div className="fs-aim" />}
+      {props.aim === 'aiming' && !outcome && !props.isBare && <div className="fs-aim" />}
       {props.aim === 'free' && !props.isLoading && !outcome && !isMovesOpen && !props.isBare && (
         <div className="fs-aim-hint" style={{ bottom: 262 * scale }}><b>Click to aim</b> with the mouse. Esc lets it go.</div>
       )}
@@ -235,10 +235,10 @@ export const FightScreen: React.FC<FightScreenProps> = (props) => {
               <button className="fs-title" onClick={() => onMoves(false)}>Close (L)</button>
             </div>
             <div className="fs-moves-list">
-              {moves.map(({ name, tells, keys }) => (
+              {moves.map(({ name, tells, keys, defends }) => (
                 <div key={name}>
                   <kbd>{keys}</kbd>
-                  <div><b className="fs-title">{name}</b><br />{tells}</div>
+                  <div><b className="fs-title">{name}</b>{defends && <em>{defends}</em>}<br />{tells}</div>
                 </div>
               ))}
             </div>
@@ -249,7 +249,7 @@ export const FightScreen: React.FC<FightScreenProps> = (props) => {
       <div className="fs-bar" style={{ transform: `scale(${scale})` }}>
         {vitality < 0.35 && vitality > 0 && <div className="fs-low" style={{ left: 33 }} />}
         {orbs.map(({ ref, at, fill, tint, label }) => (
-          <div key={label} className="fs-orb" style={{ left: at }}>
+          <div key={at} className="fs-orb" style={{ left: at }}>
             {!hasGlass && <div className="fs-orb-fill" style={{ height: `${fill * 100}%`, background: tint }} />}
             <canvas ref={ref} />
           </div>

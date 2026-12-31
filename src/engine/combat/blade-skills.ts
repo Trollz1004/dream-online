@@ -117,7 +117,7 @@ export class BladeFight {
   press(direction: string, shift: boolean, action: string): boolean {
     const asked = skillFor(direction, shift, action);
     if (!asked) return false;
-    this.isHolding = asked.id === 'guard';
+    if (asked.id === 'guard') this.isHolding = true; // any other skill leaves a held guard key held
     if (this.begin(asked)) return true;
     this.pending = { skill: asked, left: REMEMBERED };
     return false;
