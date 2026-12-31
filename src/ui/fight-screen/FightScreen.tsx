@@ -100,6 +100,21 @@ export const FightScreen: React.FC<FightScreenProps> = (props) => {
     glassRef.current.refresh();
   }, [isCalm]);
 
+  const closeMenu = () => {
+    setIsMenuOpen(false);
+    // the keys belong to the arena again: Space on a button that still has focus would press it instead of rolling
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  };
+
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeMenu();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isMenuOpen]);
+
   const toggleCalm = () => {
     setIsCalm(!isCalm);
     try {
@@ -109,38 +124,42 @@ export const FightScreen: React.FC<FightScreenProps> = (props) => {
     }
   };
 
-  const bossTop = props.isBare || window.innerWidth >= 1200 ? 0 : 58;
+  const bossTop = props.isBare || window.innerWidth >= 1240 ? 0 : 58;
+  /** The corner panels grow with the window like the bars, but never shrink below their readable size. */
+  const cornerScale = Math.max(1, scale);
   const orbs = [
     { ref: leftRef, at: 58, fill: vitality, tint: 'linear-gradient(#ff5a26, #7a0a05)', words: String(heroHp), label: 'Vitality' },
     { ref: rightRef, at: 888, fill: resolve / 100, tint: isNight ? 'linear-gradient(#ffb347, #7a3208)' : 'linear-gradient(#3d9dbd, #06263a)', words: `${resolve}%`, label: 'Resolve' },
   ];
 
   return (
-    <div className={`fs absolute inset-0 z-20 pointer-events-none ${isNight ? 'is-night' : ''} ${isCalm ? 'is-calm' : ''}`}>
+    <div className={`fs absolute inset-0 z-20 pointer-events-none ${isNight ? 'is-night' : ''} ${isCalm ? 'is-calm' : ''}`}
+      // a mouse press never takes focus, so Space keeps rolling after a click; the Tab key still reaches every button
+      onMouseDown={(event) => event.preventDefault()}>
       {!props.isBare && (
         <>
-          <div className="absolute top-2 left-3 flex flex-col items-start gap-2">
+          <div className="absolute top-2 left-3 flex flex-col items-start gap-2 origin-top-left" style={{ transform: `scale(${cornerScale})` }}>
             <div className="fs-panel">
-              <div className="fs-title text-[18px] leading-5">Sunken Bastion of Ashfall</div>
-              <div className="hidden xl:block mt-1 text-[14px] leading-4 font-semibold">WASD move · Space roll · N turns the world</div>
+              <div className="fs-title text-[17px] leading-5">Sunken Bastion of Ashfall</div>
+              <div className="hidden xl:block mt-1 text-[16px] leading-5 font-semibold">WASD move · Space roll<br />N turns the world</div>
             </div>
             {/* What Mireth will remember: only where there is room beside the boss */}
-            <div className="fs-panel hidden 2xl:block max-w-[380px]">
+            <div className="fs-panel hidden 2xl:block max-w-[340px]">
               <div className="fs-title text-[16px] leading-5">Mireth's witness</div>
               {props.memories.map((memory, i) => (
-                <div key={i} className="truncate text-[15px] leading-5">{memory}</div>
+                <div key={i} className="mt-1 text-[16px] leading-5">{memory}</div>
               ))}
             </div>
           </div>
-          <div className="absolute top-2 right-3 z-10 flex flex-col items-end gap-1 pointer-events-auto">
-            <button className="fs-panel fs-title fs-menu-button" aria-expanded={isMenuOpen} onClick={() => setIsMenuOpen(!isMenuOpen)}>
+          <div className="absolute top-2 right-3 z-10 flex flex-col items-end gap-1 pointer-events-auto origin-top-right" style={{ transform: `scale(${cornerScale})` }}>
+            <button className="fs-panel fs-title fs-menu-button" aria-expanded={isMenuOpen} onClick={() => (isMenuOpen ? closeMenu() : setIsMenuOpen(true))}>
               Menu
             </button>
             {isMenuOpen && (
               <div className="fs-panel fs-menu w-[300px]">
                 <button aria-pressed={isCalm} onClick={toggleCalm}>Calm motion: {isCalm ? 'on' : 'off'}</button>
                 {props.menu.map(({ label, use }) => (
-                  <button key={label} onClick={() => { setIsMenuOpen(false); use(); }}>{label}</button>
+                  <button key={label} onClick={() => { closeMenu(); use(); }}>{label}</button>
                 ))}
               </div>
             )}

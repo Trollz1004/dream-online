@@ -39,3 +39,14 @@ test('shader steps run from low to high, because the other way round is undefine
   }
   assert.ok(shader.includes('smoothstep('));
 });
+
+test('the keys go back to the arena after the menu or a click, so Space rolls', () => {
+  assert.match(screen, /onMouseDown=\{\(event\) => event\.preventDefault\(\)\}/);
+  assert.match(screen, /const closeMenu = \(\) => \{\s+setIsMenuOpen\(false\);[^}]*\.blur\(\);/);
+  assert.match(screen, /event\.key === 'Escape'\) closeMenu\(\)/);
+  assert.equal(screen.match(/setIsMenuOpen\(false\)/g)?.length, 1, 'every way of closing goes through closeMenu');
+});
+
+test('words in the corners are 16 pixels or more', () => {
+  for (const [, size] of screen.matchAll(/text-\[(\d+)px\]/g)) assert.ok(Number(size) >= 16, `${size}px`);
+});
