@@ -34,7 +34,7 @@ function setMode(next: 'day' | 'night') {
   mode = next;
   $('day').setAttribute('aria-pressed', String(mode === 'day'));
   $('night').setAttribute('aria-pressed', String(mode === 'night'));
-  if (current) { $('mood').textContent = mode === 'day' ? current.place.dayMood : current.place.nightMood; people(); void view?.show(current.place, mode, true); }
+  if (current) { $('mood').textContent = mode === 'day' ? current.place.dayMood : current.place.nightMood; people(); void view?.sweep(mode); }
 }
 function people() {
   $('people').replaceChildren(...current!.place.people.map((p) => {
