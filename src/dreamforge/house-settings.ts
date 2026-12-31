@@ -27,10 +27,11 @@ THE MAP
 - ${HALF * 2} by ${HALF * 2} metres. x runs west (-${HALF}) to east (${HALF}). z runs north (-${HALF}) to south (${HALF}). The far mountain is north. Stay 3 metres inside the edge.
 - spawn is where the player arrives: usually in the south, on the road, with a clear view of the main landmark to the north.
 - road is 3 to 8 points in walking order through the place. Do not run it through landmarks.
+- land is the country the place sits in: heath, meadow, forest, snow, desert, shore, marsh or ash (a volcano). Heath is DREAM Online's own dry open country. Use another when his words call for it. On shore the sea is in the north, past about z -25: boats go there and float, and nothing else does.
 - hills: 0 to 3 smooth rises, radius 10 to 28 and height 2 to 10 metres. The top third is flat, so something can stand there. Use one when he asks for a hill, ridge or high ground, and put the landmark at its centre. Keep ponds and the arena off hills.
 - landmarks: 10 to 22 of them. One clear centrepiece, a few supporting pieces, and small things that make it lived-in. Group them the way a real place grows, never in a grid or a ring.
-- kind is the shape used for it. Footprint radius in metres at medium size: cottage 5, ruin_wall 3, arch 3, tower 5, tree 2.5, stall 2.5, well 2, pond 7, fire 1.5, statue 1.5, cart 2, rocks 2, arena 11. Leave walking room between them.
-- By night each kind becomes its city twin: cottage a shop building, ruin_wall a low concrete wall with a light strip, arch a neon gateway, tower a skyscraper, stall a lit kiosk, well a fountain, fire a street lamp, cart a parked van, rocks street barriers, arena a floodlit court. tree, pond and statue stay, lit by the city.
+- kind is the shape used for it. Footprint radius in metres at medium size: cottage 5, ruin_wall 3, arch 3, tower 5, tree 2.5, stall 2.5, well 2, pond 7, fire 1.5, statue 1.5, cart 2, rocks 2, arena 11, tent 3, boat 4, temple 7, windmill 4. Leave walking room between them.
+- By night each kind becomes its city twin: cottage a shop building, ruin_wall a low concrete wall with a light strip, arch a neon gateway, tower a skyscraper, stall a lit kiosk, well a fountain, fire a street lamp, cart a parked van, rocks street barriers, arena a floodlit court, tent a pop-up shelter, boat a dark hull with neon rails, temple a lit white hall, windmill a turbine. tree, pond and statue stay, lit by the city.
 - turn is degrees; 0 faces south, toward the arriving player.
 - day and night: one short sentence each on what the player sees there.
 - people: 1 to 4. Place each beside the landmark where they work. line is one thing they say, in the game's world, dry or warm, never a speech.

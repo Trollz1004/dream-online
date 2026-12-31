@@ -5,7 +5,10 @@
  */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { type Glow, HALF, type Landmark, type Place, RADIUS, SCALE, groundAt } from './place.ts';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { type Glow, type Land, type Landmark, type Place, RADIUS, SCALE, SEA, groundAt, restAt, seaward } from './place.ts';
+import { LAND, type LandLook } from './lands.ts';
+import { type Kit, boat, cityHouse, fuse, house, temple, tent, tower, windmill } from './shapes.ts';
 
 const PACK = '/assets/third_party/quaternius/';
 const TEX = '/assets/third_party/textures/';
@@ -24,6 +27,7 @@ const TIME = { uForge: { value: 400 }, uCool: { value: 0 }, uSweep: { value: 0 }
 const FORGED = 400, SWEPT = 260;
 /** Teaches an ordinary material to rise hot from the ground, and to give way at the burning ring. */
 function forged(m: THREE.Material, side: 0 | 1, ground = false) {
+  const lava = !!m.userData.lava;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, TIME);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vFw;')
@@ -43,6 +47,7 @@ vec3 fHot = vec3(1.0, 0.17, 0.035), fWhite = vec3(1.0, 0.55, 0.2);
 ${ground ? `float fIn = smoothstep(-0.6, 0.6, fFront);
 float fCrack = pow(1.0 - abs(fNoise(vFw.xz * 0.55) * 2.0 - 1.0), 14.0) * smoothstep(44.0, 3.0, fD);
 outgoingLight *= 0.62 + 0.75 * fNoise(vFw.xz * 0.075) * (0.7 + 0.5 * fNoise(vFw.xz * 0.6 + 9.0));
+${lava ? 'float fVein = pow(1.0 - abs(fNoise(vFw.xz * 0.11 + 4.0) * 2.0 - 1.0), 26.0) * smoothstep(10.0, 30.0, fD); outgoingLight = mix(outgoingLight, vec3(1.0, 0.2, 0.04) * 1.9, clamp(fVein, 0.0, 1.0));' : ''}
 outgoingLight = mix(outgoingLight * 0.10 + fHot * fCrack * 2.2, outgoingLight, fIn);
 float fEdge = exp(-abs(fFront) * 1.1) * step(uForge, 399.0);` : 'float fEdge = exp(-(fFront - vFw.y) * 0.45) * step(uForge, 399.0);'}
 outgoingLight = mix(outgoingLight, mix(fHot * 0.9, fWhite * 2.4, fEdge * fEdge), clamp(fEdge * 1.2, 0.0, 1.0));
@@ -52,14 +57,15 @@ float fBurn = exp(-abs(fRing) * 0.85) * step(0.5, uSweep) * step(uSweep, ${SWEPT
 outgoingLight = mix(outgoingLight, mix(fHot * 1.2, fWhite * 2.6, fBurn * fBurn), clamp(fBurn * 1.3, 0.0, 1.0));
 #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `forged-${side}-${ground}`;
+  m.customProgramCacheKey = () => `forged-${side}-${ground}-${lava}`;
   return m;
 }
-const FOG: Record<Look, number> = { day: 0xd6ad7a, dusk: 0x22303d, night: 0x131d27 };
+const FOG: Record<Look, number> = { day: 0, dusk: 0x22303d, night: 0x131d27 }; // by day the land says
 const SKY: Record<Look, [number, number]> = { day: [0, 0], dusk: [1, 1], night: [1, 0] };
+const NAMED = ['tower', 'cottage', 'arena', 'pond', 'arch', 'stall', 'statue', 'temple', 'tent', 'boat', 'windmill'];
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
-export class PlaceView {
+export class PlaceView implements Kit {
   private renderer: THREE.WebGLRenderer;
   private worlds = [new THREE.Scene(), new THREE.Scene()] as const; // day, night
   private sky = new THREE.Scene();
@@ -105,7 +111,7 @@ export class PlaceView {
     this.renderer.setPixelRatio(this.ratio);
     this.renderer.autoClear = false;
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.shadowMap.autoUpdate = false;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.makeSky(); this.makeFire();
@@ -144,7 +150,7 @@ export class PlaceView {
   }
 
   /** One prop from the game's pack, stood on the ground at the height asked for. */
-  private part(name: string, height: number, tint?: number) {
+  part(name: string, height: number, tint?: number) {
     const src = this.parts.get(name);
     const holder = new THREE.Group();
     if (!src) return holder;
@@ -160,7 +166,25 @@ export class PlaceView {
     holder.add(inner);
     return holder;
   }
-  private stone(color = 0xb7a58c, map = 'rock') { return new THREE.MeshStandardMaterial({ map: this.tex.get(map), color, roughness: 0.9 }); }
+  /** One material per colour while a place is being raised, so its parts can be joined and drawn together. */
+  private mats = new Map<string, THREE.MeshStandardMaterial>();
+  private once(key: string, make: () => THREE.MeshStandardMaterial) { let m = this.mats.get(key); if (!m) { m = make(); this.mats.set(key, m); } return m; }
+  stone(color = 0xb7a58c, map = 'rock') { return this.once(`s${color}${map}`, () => new THREE.MeshStandardMaterial({ map: this.tex.get(map), color: new THREE.Color(color).multiplyScalar(map === 'rock' ? 1.9 : 1), roughness: 0.9 })); }
+  roof(kind: LandLook['roof']) {
+    if (kind === 'snow') return this.flat(0xf1f6fa, 0.9);
+    if (kind === 'thatch') return this.once('thatch', () => new THREE.MeshStandardMaterial({ map: this.thatch(), color: 0xf0d9a0, roughness: 1 }));
+    return this.once(kind, () => { const m = this.slate(); if (kind === 'tile') m.color.setHex(0xe08a5c); return m; });
+  }
+  private thatchTex?: THREE.CanvasTexture;
+  private thatch() {
+    if (!this.thatchTex) {
+      const c = document.createElement('canvas'), r = seeded('thatch'); c.width = c.height = 256; const g = c.getContext('2d')!; g.fillStyle = '#8a7446'; g.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 2600; i++) { const k = r(); g.fillStyle = `rgba(${100 + k * 110},${80 + k * 95},${40 + k * 60},.7)`; g.fillRect(r() * 256, r() * 256, 1.5, 12 + r() * 22); }
+      for (let y = 40; y < 256; y += 64) { g.fillStyle = 'rgba(40,26,12,.4)'; g.fillRect(0, y, 256, 6); }
+      this.thatchTex = new THREE.CanvasTexture(c); this.thatchTex.colorSpace = THREE.SRGBColorSpace; this.kept.add(this.thatchTex);
+    }
+    return this.thatchTex;
+  }
   private slateTex?: THREE.CanvasTexture;
   /** Rows of slate, drawn once. */
   private slate() {
@@ -171,19 +195,19 @@ export class PlaceView {
     }
     return new THREE.MeshStandardMaterial({ map: this.slateTex, color: 0xc4ccd2, roughness: 0.75 });
   }
-  private flat(color: number, roughness = 0.85) { return new THREE.MeshStandardMaterial({ color, roughness }); }
-  private lit(color: number, power = 2.2) { return new THREE.MeshStandardMaterial({ color: 0x111111, emissive: color, emissiveIntensity: power }); }
+  flat(color: number, roughness = 0.85) { return this.once(`f${color}/${roughness}`, () => new THREE.MeshStandardMaterial({ color, roughness })); }
+  lit(color: number, power = 2.2) { return this.once(`l${color}/${power}`, () => new THREE.MeshStandardMaterial({ color: 0x111111, emissive: color, emissiveIntensity: power })); }
   private box(w: number, h: number, d: number, m: THREE.Material | THREE.Material[], x = 0, y = h / 2, z = 0) {
     const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); return b;
   }
   private tube(r1: number, r2: number, h: number, m: THREE.Material, y = h / 2, sides = 20) {
     const c = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, sides), m); c.position.y = y; return c;
   }
-  private glowLight(g: THREE.Group, color: number, power: number, range: number, y: number, z = 0) {
+  lamp(g: THREE.Group, color: number, power: number, range: number, y: number, z = 0) {
     const l = new THREE.PointLight(color, power, range, 1.8); l.position.set(0, y, z); g.add(l);
   }
   /** Building sides with a grid of windows, some lit; plain roof. */
-  private windows(w: number, h: number, rnd: () => number, glow: number) {
+  windows(w: number, h: number, rnd: () => number, glow: number) {
     const side = this.windowFace(w, h, rnd, glow), roof = this.flat(0x343b41);
     return [side, side, roof, roof, side, side];
   }
@@ -201,35 +225,15 @@ export class PlaceView {
     return new THREE.MeshStandardMaterial({ map: this.tex.get('facade'), color: 0x4b525a, roughness: 0.6, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 1.1 });
   }
 
-  private build(l: Landmark, mode: Look, glow: number): THREE.Group {
+  private build(l: Landmark, mode: Look, glow: number, landName: Land): THREE.Group {
     const g = new THREE.Group(), night = mode === 'night', dusk = mode === 'dusk', rnd = seeded(l.id), wood = 0x6b4a30;
-    const pane = dusk ? this.lit(0xffb65c, 2.4) : this.lit(0xff9d4a, 0.55);
+    const land = LAND[landName], dress = { land, dusk, rnd, glow };
     switch (l.kind) {
-      case 'cottage': {
-        if (night) {
-          const h = 6 + Math.floor(rnd() * 3) * 2.4;
-          g.add(this.box(7, h, 6, this.windows(7, h, rnd, glow)));
-          g.add(this.box(6.2, 2, 0.15, this.lit(0xffdca0, 1.3), 0, 1.4, 3.05), this.box(6.6, 0.6, 0.3, this.lit(glow, 2.6), 0, 3, 3.15));
-          this.glowLight(g, glow, 26, 13, 2.6, 5);
-          break;
-        }
-        const wall = this.stone([0xe0cba8, 0xcdb594, 0xd8c4b0][Math.floor(rnd() * 3)]), slate = this.slate(), beam = this.flat(0x4a3020);
-        g.add(this.box(7, 3, 5.4, wall), this.box(7.3, 0.5, 5.7, this.stone(0x9a8c7e), 0, 0.25));
-        const gable = new THREE.Shape([new THREE.Vector2(-2.7, 0), new THREE.Vector2(2.7, 0), new THREE.Vector2(0, 2.3)]);
-        const end = new THREE.Mesh(new THREE.ExtrudeGeometry(gable, { depth: 6.9, bevelEnabled: false }), wall);
-        const uv = end.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 0.2, uv.getY(i) * 0.2);
-        end.rotation.y = Math.PI / 2; end.position.set(-3.45, 3, 0); g.add(end);
-        for (const s of [-1, 1]) {
-          const roof = this.box(8, 0.26, 4, slate, 0, 4.12, s * 1.5); roof.rotation.x = s * 0.705; g.add(roof);
-          for (const x of [-3.5, 3.5]) g.add(this.box(0.24, 3, 0.24, beam, x, 1.5, s * 2.7));
-          for (const x of [-3.98, 3.98]) { const rake = this.box(0.14, 0.34, 4.1, beam, x, 4.2, s * 1.5); rake.rotation.x = s * 0.705; g.add(rake); }
-        }
-        g.add(this.box(7.1, 0.24, 0.16, beam, 0, 3, 2.75), this.box(8.1, 0.24, 0.4, beam, 0, 5.52, 0), this.box(1, 2.6, 1, this.stone(0xa89a8a), 2.3, 5, -0.4), this.box(1.2, 0.2, 1.2, this.flat(0x3b3230), 2.3, 6.35, -0.4));
-        g.add(this.box(1.5, 2.35, 0.1, beam, -0.8, 1.17, 2.74), this.box(1.15, 2.05, 0.14, this.flat([0x7a2f22, 0x2f5a5c, 0x5a4a2a][Math.floor(rnd() * 3)]), -0.8, 1.05, 2.78));
-        for (const [x, z, turn] of [[1.7, 2.72, 0], [3.52, 0.2, 1], [-3.52, -0.4, 1]] as const) { const f = this.box(1.25, 1.15, 0.12, beam, x, 1.7, z), p = this.box(0.95, 0.85, 0.16, pane, x, 1.7, z), c = this.box(0.07, 0.85, 0.19, beam, x, 1.7, z); for (const q of [f, p, c]) { if (turn) q.rotation.y = Math.PI / 2; g.add(q); } }
-        if (dusk) this.glowLight(g, 0xffa64d, 16, 11, 2, 4.4);
-        break;
-      }
+      case 'cottage': if (night) cityHouse(g, this, dress); else house(g, this, dress); break;
+      case 'temple': temple(g, this, dress, night); break;
+      case 'tent': tent(g, this, dress, night); break;
+      case 'boat': boat(g, this, dress, night, landName === 'shore'); break;
+      case 'windmill': windmill(g, this, dress, night); break;
       case 'ruin_wall':
         if (night) g.add(this.box(6, 1.3, 0.6, this.stone(0x7b838a, 'facade')), this.box(6, 0.12, 0.1, this.lit(glow), 0, 1.1, 0.34));
         else {
@@ -240,27 +244,25 @@ export class PlaceView {
       case 'arch':
         if (night) {
           for (const s of [-1, 1]) g.add(this.box(0.6, 6, 0.6, this.flat(0x2a3036), s * 2.6), this.box(0.14, 5.6, 0.1, this.lit(glow), s * 2.6, 3, 0.34));
-          g.add(this.box(6.4, 1.1, 0.5, this.lit(glow, 1.8), 0, 6.2)); this.glowLight(g, glow, 40, 16, 5, 1);
+          g.add(this.box(6.4, 1.1, 0.5, this.lit(glow, 1.8), 0, 6.2)); this.lamp(g, glow, 40, 16, 5, 1);
         } else g.add(this.part('Arch_Gothic_RoundColumn', 6.4, 0xc4b092));
         break;
       case 'tower':
         if (night) {
-          g.add(this.box(9, 30, 9, this.windows(9, 30, rnd, glow)), this.box(7, 5, 7, this.windows(7, 5, rnd, glow), 0, 32.5));
-          for (const s of [-1, 1]) g.add(this.box(0.18, 28, 0.18, this.lit(glow, 2.4), s * 4.55, 15, 4.55));
-          g.add(this.box(5, 2.6, 0.3, this.lit(0xffdca0, 1.4), 0, 1.6, 4.6)); this.glowLight(g, glow, 60, 22, 4, 8);
-        } else {
-          const m = this.stone(0xc9b594);
-          g.add(this.tube(2.9, 3.7, 12, m), this.tube(3.5, 3.1, 1, m, 12.4));
-          for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2; const b = this.box(1.1, 1.1, 0.7, m, Math.cos(a) * 3.1, 13.4, Math.sin(a) * 3.1); b.rotation.y = -a + Math.PI / 2; g.add(b); }
-          g.add(this.box(1.5, 2.5, 0.5, this.flat(wood), 0, 1.25, 3.55));
-          for (const y of [5, 8.6]) g.add(this.box(0.5, 1.3, 0.4, dusk ? pane : this.flat(0x1c2023), 0, y, 3.2));
-          if (dusk) { g.add(this.box(1.4, 1.4, 1.4, this.lit(0xffc46a, 4), 0, 14, 0)); this.glowLight(g, 0xffb65c, 120, 40, 15); }
-        }
+          // Three setbacks and a lit spire, so it reads from anywhere in the city.
+          for (const [w, h, y] of [[9, 14, 0], [7.4, 11, 14], [5.4, 8, 25]]) {
+            g.add(this.box(w, h, w, this.windows(w, h, rnd, glow), 0, y + h / 2), this.box(w + 0.3, 0.3, w + 0.3, this.lit(glow, 2), 0, y + h));
+            for (const a of [-1, 1]) for (const b of [-1, 1]) g.add(this.box(0.2, h, 0.2, this.flat(0x2a3036), a * w / 2, y + h / 2, b * w / 2));
+          }
+          g.add(this.tube(0.12, 0.9, 9, this.flat(0x59636b), 37.5), this.box(0.4, 0.4, 0.4, this.lit(0xff4a3d, 5), 0, 42));
+          g.add(this.box(1.5, 9, 0.3, this.flat(0x14181c), 5.2, 9, 3.4), this.box(1.1, 8.4, 0.4, this.lit(glow, 1.9), 5.2, 9, 3.4)); for (let i = 0; i < 6; i++) g.add(this.box(0.62, 0.8, 0.5, this.flat(0x14181c), 5.2, 5.6 + i * 1.36, 3.4));
+          g.add(this.box(5, 2.6, 0.3, this.lit(0xffdca0, 1.4), 0, 1.6, 4.6), this.box(6.4, 0.3, 2, this.flat(0x272d33), 0, 3.2, 5.3), this.box(6.4, 0.16, 0.1, this.lit(glow, 2.6), 0, 3.2, 6.35)); this.lamp(g, glow, 60, 22, 4, 8);
+        } else tower(g, this, dress, landName === 'shore');
         break;
       case 'tree': {
-        const t = this.part(rnd() < 0.72 ? 'BareTree' : 'LeafTree', 6 + rnd() * 2.5);
-        g.add(t);
-        if (night) { g.add(this.tube(1.5, 1.6, 0.4, this.stone(0x7b838a, 'facade'))); this.glowLight(g, glow, 9, 8, 0.9, 1.4); }
+        if (landName === 'heath' || landName === 'marsh') g.add(this.part(rnd() < 0.72 ? 'BareTree' : 'LeafTree', 6 + rnd() * 2.5));
+        else { const t = new THREE.Mesh(this.treeShape(land.trees, landName === 'snow'), this.leafy()); t.scale.setScalar(1.15 + rnd() * 0.6); g.add(t); }
+        if (night) { g.add(this.tube(1.5, 1.6, 0.4, this.stone(0x7b838a, 'facade'))); this.lamp(g, glow, 9, 8, 0.9, 1.4); }
         break;
       }
       case 'stall': {
@@ -268,9 +270,9 @@ export class PlaceView {
         g.add(this.box(3.6, 1, 1.2, counter, 0, 0.5, 0.6));
         for (const x of [-1.7, 1.7]) for (const z of [-1, 1.1]) g.add(this.box(0.13, 2.6, 0.13, counter, x, 1.3, z));
         const top = this.box(4.2, 0.12, 2.9, cloth, 0, 2.7, 0.1); top.rotation.x = 0.16; g.add(top);
-        if (night) { g.add(this.box(3.4, 1.4, 0.1, this.lit(0xffdca0, 1.2), 0, 1.6, -1)); this.glowLight(g, 0xffdca0, 16, 9, 2.2, 1.5); }
+        if (night) { g.add(this.box(3.4, 1.4, 0.1, this.lit(0xffdca0, 1.2), 0, 1.6, -1)); this.lamp(g, 0xffdca0, 16, 9, 2.2, 1.5); }
         else {
-          if (dusk) { const lamp = this.box(0.3, 0.4, 0.3, this.lit(glow, 3), 0, 2.2, 1.2); g.add(lamp); this.glowLight(g, glow, 14, 9, 2.1, 1.7); }
+          if (dusk) { const lamp = this.box(0.3, 0.4, 0.3, this.lit(glow, 3), 0, 2.2, 1.2); g.add(lamp); this.lamp(g, glow, 14, 9, 2.1, 1.7); }
           const items: [string, number, number, number][] = [['Barrel', 1, -2.4, 0.9], ['Crate', 0.8, 2.4, 0.4], ['Pot1', 0.5, 0.9, 0.6], ['Pot2', 0.55, -0.7, 0.6]];
           items.forEach(([n, h, x, z], i) => { const p = this.part(n, h); p.position.set(x, i > 1 ? 1 : 0, z); g.add(p); });
         }
@@ -279,7 +281,7 @@ export class PlaceView {
       case 'well': {
         const m = night ? this.stone(0x8a9299, 'facade') : this.stone(0xc4b092);
         g.add(this.tube(1.3, 1.4, 0.95, m), this.tube(1.05, 1.05, 0.05, night ? this.lit(glow, 0.8) : this.flat(0x1f3338, 0.15), 0.96));
-        if (night) { g.add(this.tube(0.25, 0.4, 1.8, m), this.tube(0.8, 0.3, 0.3, m, 1.9)); this.glowLight(g, glow, 12, 8, 1.6); }
+        if (night) { g.add(this.tube(0.25, 0.4, 1.8, m), this.tube(0.8, 0.3, 0.3, m, 1.9)); this.lamp(g, glow, 12, 8, 1.6); }
         else { for (const x of [-1.2, 1.2]) g.add(this.box(0.16, 2.5, 0.16, this.flat(wood), x)); const r = this.box(3.2, 0.12, 1.9, this.flat(0x4d5358), 0, 2.6); g.add(r); }
         break;
       }
@@ -291,21 +293,21 @@ export class PlaceView {
         shape.setFromPoints(new THREE.SplineCurve([...pts, pts[0]]).getPoints(90));
         const bank = new THREE.Mesh(new THREE.ShapeGeometry(shape), night ? this.stone(0x6b737a, 'street') : this.stone(0xa58a62, 'dirt')); bank.scale.setScalar(1.12); bank.rotation.x = -Math.PI / 2; bank.position.y = 0.07;
         const w = new THREE.Mesh(new THREE.ShapeGeometry(shape), water); w.rotation.x = -Math.PI / 2; w.position.y = 0.12; g.add(bank, w);
-        if (night) this.glowLight(g, glow, 22, 13, 2.4); 
+        if (night) this.lamp(g, glow, 22, 13, 2.4); 
         for (let i = 0; i < 7; i++) { const a = rnd() * 6.28, r = this.part(night ? 'Brick' : 'Bush_1x1', night ? 0.5 : 0.8); r.position.set(Math.cos(a) * 8, 0, Math.sin(a) * 6.6); g.add(r); }
         break;
       }
       case 'fire':
-        if (night) { g.add(this.tube(0.08, 0.12, 4.6, this.flat(0x2a3036)), this.box(0.9, 0.18, 0.4, this.lit(0xffc873, 3.2), 0, 4.6)); this.glowLight(g, 0xffc873, 42, 15, 4.3); }
+        if (night) { g.add(this.tube(0.08, 0.12, 4.6, this.flat(0x2a3036)), this.box(0.9, 0.18, 0.4, this.lit(0xffc873, 3.2), 0, 4.6)); this.lamp(g, 0xffc873, 42, 15, 4.3); }
         else {
           for (let i = 0; i < 7; i++) { const a = (i / 7) * 6.28; const s = new THREE.Mesh(new THREE.DodecahedronGeometry(0.26), this.stone(0x9a8f86)); s.position.set(Math.cos(a) * 0.8, 0.15, Math.sin(a) * 0.8); g.add(s); }
-          const f = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.1, 9), this.lit(0xff8a2a, 2.6)); f.position.y = 0.6; g.add(f); this.glowLight(g, 0xff9a3a, dusk ? 40 : 14, dusk ? 16 : 9, 1.1);
+          const f = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.1, 9), this.lit(0xff8a2a, 2.6)); f.position.y = 0.6; g.add(f); this.lamp(g, 0xff9a3a, dusk ? 40 : 14, dusk ? 16 : 9, 1.1);
         }
         break;
       case 'statue': {
         g.add(this.box(1.7, 0.9, 1.7, this.stone(night ? 0x8a9299 : 0xc4b092)));
         const s = this.part(rnd() < 0.5 ? 'Statue_Stag' : 'Statue_Fox', 2.5, night ? 0xaab0b4 : 0xc9b594); s.position.y = 0.9; g.add(s);
-        if (night) this.glowLight(g, 0xf4f1ea, 12, 8, 1.4, 1.8);
+        if (night) this.lamp(g, 0xf4f1ea, 12, 8, 1.4, 1.8);
         break;
       }
       case 'cart':
@@ -329,7 +331,7 @@ export class PlaceView {
           if (night) { if (i % 2) continue; g.add(this.box(0.3, 9, 0.3, this.flat(0x2a3036), x, 4.5, z), this.box(1.8, 0.9, 0.4, this.lit(0xf4f1ea, 2.6), x, 9, z)); }
           else { const c = this.part(rnd() < 0.5 ? 'Column_Round' : 'Column_Round_Short', rnd() < 0.5 ? 3.4 : 1.9, 0xc4b092); c.position.set(x, 0, z); g.add(c); }
         }
-        if (night) this.glowLight(g, 0xf4f1ea, 170, 26, 9);
+        if (night) this.lamp(g, 0xf4f1ea, 170, 26, 9);
         break;
       }
     }
@@ -372,14 +374,35 @@ export class PlaceView {
     if (wear === 1) { put(new THREE.CylinderGeometry(0.44, 0.44, 0.04, 16), dark, 0, 2.12, 0); put(new THREE.CylinderGeometry(0.17, 0.23, 0.24, 12), dark, 0, 2.24, 0); }
     if (wear === 2) put(new THREE.SphereGeometry(0.15, 10, 8), hair, 0, 2.2, -0.14);
     if (r() < 0.45) { put(new THREE.CylinderGeometry(0.03, 0.035, 2, 7), this.flat(0x5b3a26), 0.55 * wide, 1, 0.22); if (look !== 'day') put(new THREE.SphereGeometry(0.1, 8, 6), this.lit(night ? glow : 0xffb65c, 3), 0.55 * wide, 2.05, 0.22); }
-    g.scale.setScalar(1.18 * tall);
+    g.scale.setScalar(1.36 * tall);
     return g;
+  }
+
+  private leafy() { return this.once('leafy', () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, flatShading: true })); }
+  /** A tree of our own in one piece, coloured by corner. */
+  private treeShape(kind: LandLook['trees'], snowy: boolean) {
+    const bits: THREE.BufferGeometry[] = [], add = (g: THREE.BufferGeometry, color: number, x = 0, y = 0, z = 0) => {
+      const n = g.index ? g.toNonIndexed() : g, c = new THREE.Color(color), a = new Float32Array(n.attributes.position.count * 3); n.translate(x, y, z);
+      for (let i = 0; i < a.length; i += 3) { a[i] = c.r; a[i + 1] = c.g; a[i + 2] = c.b; } n.setAttribute('color', new THREE.BufferAttribute(a, 3)); bits.push(n);
+    };
+    if (kind === 'pine') { add(new THREE.CylinderGeometry(0.16, 0.26, 1.6, 6), 0x5a3f2a, 0, 0.8); for (const [rad, h, y] of [[1.7, 2.2, 2.1], [1.35, 2, 3.4], [0.95, 1.9, 4.7]]) { add(new THREE.ConeGeometry(rad, h, 8), snowy ? 0x3d5f58 : 0x3f6a3c, 0, y); if (snowy) add(new THREE.ConeGeometry(rad * 0.72, h * 0.62, 8), 0xf4f8fb, 0, y + h * 0.24); } }
+    if (kind === 'round') { add(new THREE.CylinderGeometry(0.17, 0.28, 2, 6), 0x6b4a30, 0, 1); add(new THREE.IcosahedronGeometry(1.6, 1), 0x6f9a3c, 0, 3.1); add(new THREE.IcosahedronGeometry(1.1, 1), 0x86ad48, 0.9, 3.9, 0.3); add(new THREE.IcosahedronGeometry(1, 1), 0x5c8534, -0.9, 3.4, -0.4); }
+    if (kind === 'cactus') { add(new THREE.CapsuleGeometry(0.38, 3, 3, 8), 0x5c8a4a, 0, 1.8); for (const [s, y, h] of [[1, 1.7, 1.2], [-1, 2.2, 0.9]]) { const a = new THREE.CapsuleGeometry(0.24, 0.55, 3, 7); a.rotateZ(Math.PI / 2); add(a, 0x5c8a4a, s * 0.65, y); add(new THREE.CapsuleGeometry(0.24, h, 3, 7), 0x6a9a54, s * 1.05, y + h / 2); } }
+    if (kind === 'burnt' || kind === 'bare') { const c = kind === 'burnt' ? 0x241c1a : 0x6a5442; add(new THREE.CylinderGeometry(0.1, 0.3, 4.2, 6), c, 0, 2.1); for (let i = 0; i < 6; i++) { const a = new THREE.CylinderGeometry(0.03, 0.09, 1.9, 5); a.translate(0, 0.95, 0); a.rotateZ(0.9); a.rotateY(i * 2.4); add(a, c, 0, 1.9 + i * 0.4); } }
+    return mergeGeometries(bits)!;
+  }
+  /** How the land lies: the place itself, then rolling country beyond its edge. */
+  private lie(place: Place, x: number, z: number, city = false) {
+    const land = place.land ?? 'heath', h = groundAt(place, x, z); if (city) return h;
+    let t = Math.max(0, Math.min(1, (Math.hypot(x, z) - 43) / 35)); if (land === 'shore') t *= Math.max(0, Math.min(1, -seaward(x, z) / 20));
+    return h + LAND[land].roll * t * Math.max(0, 0.45 + 0.5 * Math.sin(x * 0.045 + 1.3) * Math.cos(z * 0.052) + 0.25 * Math.sin(x * 0.11 + z * 0.07));
   }
 
   private empty(w: THREE.Scene) {
     const free = (x: { dispose(): void } | null | undefined) => { if (x && !this.kept.has(x)) x.dispose(); };
     w.remove(this.smithy);
     w.traverse((o) => {
+      if ((o as THREE.Points).isPoints && o !== this.sparks && o !== this.embers) { (o as THREE.Points).geometry.dispose(); ((o as THREE.Points).material as THREE.Material).dispose(); return; }
       if ((o as THREE.Light).isLight) { (o as THREE.PointLight).dispose(); return; }
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
@@ -391,19 +414,19 @@ export class PlaceView {
   }
   private clear() {
     this.worlds.forEach((w) => this.empty(w));
-    this.solid = []; this.skyline = []; this.front = 0; TIME.uFlip.value = 0;
+    this.air = []; this.solid = []; this.skyline = []; this.front = 0; TIME.uFlip.value = 0;
     this.labelBox.replaceChildren(); this.labels = [];
   }
   private stands(place: Place, first: Look, second: Look) {
     this.clear(); this.place = place;
     this.raise(place, 0, first); this.raise(place, 1, second);
-    if (first !== 'day') this.raiseLabels(place);
-    for (const p of place.people) { const { x, z } = this.standing(place, p); this.label(p.name, 'person', new THREE.Vector3(x, groundAt(place, x, z) + 2.9, z), 1); }
+    if (first !== 'day' && second !== 'day') this.raiseLabels(place);
+    for (const p of place.people) { const { x, z } = this.standing(place, p); this.label(p.name, 'person', new THREE.Vector3(x, groundAt(place, x, z) + 3.3, z), 1); }
     this.label('You arrive here', 'start', new THREE.Vector3(place.spawn.x, groundAt(place, place.spawn.x, place.spawn.z) + 1.5, place.spawn.z), 4);
     this.renderer.shadowMap.needsUpdate = true;
   }
   private raiseLabels(place: Place) {
-    for (const l of place.landmarks) if (['tower', 'cottage', 'arena', 'pond', 'arch', 'stall', 'statue'].includes(l.kind)) this.label(l.name, 'spot', new THREE.Vector3(l.x, groundAt(place, l.x, l.z) + (l.kind === 'tower' ? 15 : 6.5), l.z), l === place.landmarks[0] ? 0 : 2);
+    for (const l of place.landmarks) if (NAMED.includes(l.kind)) this.label(l.name, 'spot', new THREE.Vector3(l.x, groundAt(place, l.x, l.z) + (l.kind === 'tower' ? 15 : 6.5), l.z), l === place.landmarks[0] ? 0 : 2);
   }
 
   /** Every mesh gets a material that knows how to be forged. Shared ones keep one twin per world. */
@@ -417,13 +440,33 @@ export class PlaceView {
     root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) m.material = Array.isArray(m.material) ? m.material.map(one) : one(m.material); });
   }
 
+  /** Snow, embers or summer motes. It moves in the shader, and holds still in calm motion. */
+  private air: THREE.Points[] = [];
+  private weather(s: THREE.Scene, land: LandLook) {
+    if (!land.fall) return;
+    const snow = land.fall === 'snow', n = snow ? 1400 : 260, seed = new Float32Array(n * 3); for (let i = 0; i < seed.length; i++) seed[i] = Math.random();
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(seed, 3));
+    const p = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: 0 }, px: { value: 1 }, c: { value: new THREE.Color(snow ? 0xffffff : land.fall === 'ember' ? 0xff7a30 : 0xffe9a8) } },
+      vertexShader: `uniform float t, px; varying float vA; void main(){ float k = fract(position.y ${snow ? '-' : '+'} t * (0.02 + position.x * ${snow ? '0.03' : '0.012'})); vec3 p = vec3((position.x - 0.5) * 96.0 + sin(t * 0.5 + position.z * 30.0) * 1.6, k * ${snow ? '34.0' : land.fall === 'ember' ? '24.0' : '7.0'}, (position.z - 0.5) * 96.0); vA = smoothstep(0.0, 0.08, k) * smoothstep(1.0, 0.85, k); vec4 m = viewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * m; gl_PointSize = clamp((${snow ? '120.0' : '90.0'} + position.x * 60.0) * px / max(1.0, -m.z), 1.5, 14.0); }`,
+      fragmentShader: `uniform vec3 c; varying float vA; void main(){ float d = length(gl_PointCoord - 0.5); if (d > 0.5) discard; gl_FragColor = vec4(c * ${land.fall === 'ember' ? '1.8' : '1.0'}, vA * smoothstep(0.5, 0.1, d) * 0.85); }` }));
+    p.frustumCulled = false; p.userData.scene = s; this.air = this.air.filter((x) => x.userData.scene !== s); this.air.push(p); s.add(p);
+  }
+  /** One burning mountain in the north. */
+  private volcano(s: THREE.Scene, dusk: boolean) {
+    const g = new THREE.Group(), pts = [[92, -4], [58, 14], [34, 36], [20, 56], [13, 64], [9, 60]].map(([a, b]) => new THREE.Vector2(a, b));
+    g.add(new THREE.Mesh(new THREE.LatheGeometry(pts, 40), new THREE.MeshBasicMaterial({ color: dusk ? 0x1d1a20 : 0x3a2925, side: THREE.DoubleSide, fog: false })), new THREE.Mesh(new THREE.TorusGeometry(12.6, 1.2, 8, 40).rotateX(Math.PI / 2).translate(0, 63.4, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 1.1, 0.25), fog: false })));
+    const flow = new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 0.75, 0.16), fog: false, side: THREE.DoubleSide });
+    for (const a of [-0.35, 0.18, 0.62]) { const v: number[] = [], idx: number[] = []; for (let i = 0; i <= 14; i++) { const k = i / 14, y = 63 - k * (34 + a * 18), rad = y > 56 ? 13 + (64 - y) * 0.88 : y > 36 ? 20 + (56 - y) * 0.7 : 34 + (36 - y) * 1.1, w = 0.05 * (1 - k * 0.55), q = a + Math.sin(k * 9 + a * 5) * 0.05; for (const e of [-w, w]) v.push(Math.sin(q + e) * (rad + 0.7), y, Math.cos(q + e) * (rad + 0.7)); if (i) { const b = i * 2; idx.push(b - 2, b - 1, b, b - 1, b + 1, b); } } const f = new THREE.BufferGeometry(); f.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); f.setIndex(idx); g.add(new THREE.Mesh(f, flow)); }
+    g.position.set(-46, 0, -150); s.add(g);
+  }
+
   private raise(place: Place, side: 0 | 1, look: Look) {
-    const night = look === 'night', dusk = look === 'dusk', s = this.worlds[side], glow = GLOW[place.glow] ?? GLOW.amber;
-    this.empty(s); this.looks[side] = look; this.solid = this.solid.filter((x) => x.side !== side); this.skyline = night ? [] : this.skyline;
-    const at = (x: number, z: number) => groundAt(place, x, z);
-    s.fog = new THREE.Fog(FOG[look], night ? 70 : 60, night ? 230 : 290);
+    const night = look === 'night', dusk = look === 'dusk', s = this.worlds[side], glow = GLOW[place.glow] ?? GLOW.amber, landName = place.land ?? 'heath', land = LAND[landName];
+    this.mats.clear(); this.empty(s); this.looks[side] = look; this.solid = this.solid.filter((x) => x.side !== side); this.skyline = night ? [] : this.skyline;
+    const at = (x: number, z: number) => this.lie(place, x, z, night);
+    s.fog = new THREE.Fog(night || dusk ? FOG[look] : land.fog, night ? 70 : Math.min(60, land.far * 0.24), night ? 230 : land.far);
     s.add(new THREE.HemisphereLight(night ? 0x9db4c4 : dusk ? 0x7b9ab4 : 0xcfe0ec, night ? 0x39444c : dusk ? 0x2a2a30 : 0x8a7050, night ? 2.4 : dusk ? 1.5 : 1.55));
-    const sun = new THREE.DirectionalLight(night ? 0xb4cbd8 : dusk ? 0xa9c8e6 : 0xffc283, night ? 1.5 : dusk ? 1.7 : 5.0);
+    const sun = new THREE.DirectionalLight(night ? 0xb4cbd8 : dusk ? 0xa9c8e6 : land.sun, night ? 1.5 : dusk ? 1.7 : land.power);
     sun.position.set(dusk ? 40 : -56, night ? 60 : dusk ? 46 : 27, dusk ? -30 : 26); sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.05;
     Object.assign(sun.shadow.camera, { left: -58, right: 58, top: 58, bottom: -58, near: 1, far: 170 });
@@ -434,12 +477,30 @@ export class PlaceView {
     const pos = geo.attributes.position;
     for (let i = 0; i < pos.count; i++) pos.setY(i, at(pos.getX(i), pos.getZ(i)));
     geo.computeVertexNormals();
-    const gt = this.tex.get(night ? 'street' : 'ground')?.clone() ?? null;
+    // Two colours drifting into each other; sand at the waterline.
+    const [one, two] = land.ground.map((c) => new THREE.Color(c).multiplyScalar(land.gain ?? 1)), wash = new THREE.Color(dusk ? 0xa4c0e0 : 0xffffff), tint = new THREE.Color(), cols = new Float32Array(pos.count * 3), city = new THREE.Color(0xb4c0c8);
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), z = pos.getZ(i), k = 0.5 + 0.5 * Math.sin(x * 0.09 + Math.sin(z * 0.07) * 2) * Math.cos(z * 0.08 + 0.6);
+      tint.copy(one).lerp(two, k); if (landName === 'shore') tint.lerp(new THREE.Color(0xf7e6bd), Math.max(0, Math.min(1, (seaward(x, z) + 11) / 8)));
+      if (night) tint.lerp(city, landName === 'snow' ? 0.4 : 0.66); else tint.multiply(wash);
+      cols.set([tint.r, tint.g, tint.b], i * 3);
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+    const gt = (night ? this.tex.get('street') : land.tex ? this.tex.get(land.tex) : null)?.clone() ?? null;
     if (gt) { gt.repeat.set(36, 36); gt.needsUpdate = true; }
-    const gm = new THREE.MeshStandardMaterial({ map: gt, color: night ? 0xb4c0c8 : dusk ? 0x9aa6ac : 0xf0dcb4, roughness: night ? 0.42 : 0.95 });
+    const gm = new THREE.MeshStandardMaterial({ map: gt, vertexColors: true, roughness: night ? 0.42 : 0.95 });
     gm.userData.ground = true;
     const ground = new THREE.Mesh(geo, gm);
     ground.receiveShadow = true; s.add(ground);
+
+    if (landName === 'ash' && !night) gm.userData.lava = true;
+    if (landName === 'shore') {
+      const sea = new THREE.Mesh(new THREE.CircleGeometry(250, 48), new THREE.MeshStandardMaterial({ color: night ? 0x12303a : dusk ? 0x2a5566 : 0x3f98a6, roughness: 0.16, metalness: 0.35 }));
+      sea.rotation.x = -Math.PI / 2; sea.position.y = SEA; sea.receiveShadow = true; s.add(sea);
+      const foam = new THREE.PlaneGeometry(330, 1.1, 60, 1), fp = foam.attributes.position;
+      for (let i = 0; i < fp.count; i++) fp.setY(i, fp.getY(i) + Math.sin(fp.getX(i) * 0.35) * 0.7);
+      for (const [d, o] of [[2.6, 0.85], [5.4, 0.35]]) { const f = new THREE.Mesh(foam, new THREE.MeshBasicMaterial({ color: night ? 0x3d6a74 : dusk ? 0x7f9fb0 : 0xffffff, transparent: true, opacity: o, side: THREE.DoubleSide })); f.rotation.set(-Math.PI / 2, 0, Math.atan2(-0.35, 0.937)); f.position.set(-0.35 * (24 + d), SEA + 0.03, -0.937 * (24 + d)); s.add(f); }
+    }
 
     // Road, laid on the ground as it is drawn: flat between points 2.5 metres apart.
     const drawn = (x: number, z: number) => {
@@ -457,61 +518,86 @@ export class PlaceView {
         if (i < n) for (let k = 0; k < across; k++) { const a = i * (across + 1) + k, b = a + across + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
       }
       const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3)); rg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); rg.setIndex(idx); rg.computeVertexNormals();
-      const road = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ map: this.tex.get(night ? 'street' : 'dirt'), color: night ? 0x7e8a92 : 0xf0dcb8, roughness: night ? 0.28 : 1, metalness: 0, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+      const road = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ map: this.tex.get(night ? 'street' : 'dirt'), color: night ? 0x7e8a92 : dusk ? new THREE.Color(land.road).multiply(wash) : land.road, roughness: night ? 0.28 : 1, metalness: 0, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
       road.receiveShadow = true; s.add(road);
+      if (night) { const dash = new THREE.InstancedMesh(new THREE.BoxGeometry(0.16, 0.03, 1.5), new THREE.MeshStandardMaterial({ color: 0xe8dcc0, emissive: 0xe8dcc0, emissiveIntensity: 0.35 }), 24), o = new THREE.Object3D(); for (let i = 0; i < 24; i++) { const p = curve.getPoint((i + 0.5) / 24), q = curve.getTangent((i + 0.5) / 24); o.position.set(p.x, drawn(p.x, p.z) + 0.16, p.z); o.rotation.y = Math.atan2(q.x, q.z); o.updateMatrix(); dash.setMatrixAt(i, o.matrix); } s.add(dash); }
     }
 
     // Far off: ridges all the way round, tallest in the north, or the city at night.
     const far = seeded(place.name);
+    const faces = night ? Array.from({ length: 7 }, () => this.windows(12, 44, far, glow)) : [];
     if (night) for (let i = 0; i < 46; i++) {
-      const a = (i / 46) * 6.28 + far() * 0.1, r = 74 + far() * 62, h = 16 + far() * 58, w = 9 + far() * 9;
-      const b = this.box(w, h, w, this.windows(w, h, far, glow)); b.position.x = Math.cos(a) * r; b.position.z = Math.sin(a) * r;
-      if (b.position.z < 40) { s.add(b); this.skyline.push(b); }
+      const a = (i / 46) * 6.28 + far() * 0.1, r = 74 + far() * 62, h = 16 + far() * 58, w = 9 + far() * 9, m = faces[i % 7], b = new THREE.Group(), form = i % 4;
+      b.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); b.rotation.y = form === 3 ? 0.6 : 0;
+      if (b.position.z >= 40 || (landName === 'shore' && seaward(b.position.x, b.position.z) > -6 && r < 110)) continue;
+      b.add(this.box(w, h * (form ? 0.62 : 1), w, m));
+      if (form) b.add(this.box(w * 0.72, h * 0.3, w * 0.72, m, 0, h * 0.77));
+      if (form === 2) b.add(this.box(w * 0.4, h * 0.2, w * 0.4, m, 0, h * 1.02), this.tube(0.08, 0.35, 10, this.flat(0x59636b), h * 1.12 + 5));
+      if (form === 1) b.add(this.box(w * 0.74, 0.5, w * 0.74, this.lit(glow, 1.6), 0, h * 0.92));
+      s.add(b); this.skyline.push(b);
     } else {
       const wave = Array.from({ length: 12 }, () => far() * 6.28);
-      ([[136, 13, 0x7d6a58, 0x26333f], [172, 26, 0x9a8570, 0x2e3d4a], [214, 50, 0xb49d83, 0x374856]] as const).forEach(([rad, high, dayC, duskC], k) => {
+      ([[136, 13, 0x7d6a58, 0x26333f], [172, 26, 0x9a8570, 0x2e3d4a], [214, 50, 0xb49d83, 0x374856]] as const).forEach(([rad, high, , duskC], k) => {
         const n = 220, v: number[] = [], idx: number[] = [];
         for (let i = 0; i <= n; i++) {
           const a = (i / n) * Math.PI * 2, north = Math.max(0, -Math.sin(a)) ** 6;
           let h = 0; for (let o = 0; o < 4; o++) h += Math.abs(Math.sin(a * (3 + o * 5 + k) + wave[o + k * 4])) / (1.4 + o * 1.5);
-          const top = high * (0.25 + h * 0.55 + north * (k === 2 ? 1.35 : 0.5));
+          if (land.steps) h = Math.round(h * 1.7) / 1.7;
+          const top = high * (0.25 + h * 0.55 + north * (k === 2 ? 1.35 : 0.5)) * (landName === 'shore' ? (Math.sin(a) < 0 ? 0.28 : 0.6) : landName === 'marsh' || landName === 'meadow' ? 0.6 : landName === 'snow' ? 0.85 : 1);
           v.push(Math.cos(a) * rad, -6, Math.sin(a) * rad, Math.cos(a) * rad, top, Math.sin(a) * rad);
           if (i < n) { const q = i * 2; idx.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); }
         }
         const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(idx);
-        s.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: dusk ? duskC : dayC, side: THREE.DoubleSide, fog: false })));
+        s.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: dusk ? duskC : land.ridges[k], side: THREE.DoubleSide, fog: false })));
       });
     }
     // Dry grass and loose stone, thick at the edges, off the road and out of the buildings.
     if (!night) {
-      const blade = new THREE.ConeGeometry(0.07, 0.75, 3, 1, true); blade.translate(0, 0.32, 0);
-      const spots: THREE.Matrix4[] = [], stones: THREE.Matrix4[] = [], o = new THREE.Object3D();
-      for (let i = 0; i < 1500; i++) {
+      const free = (x: number, z: number, gap: number) => !(landName === 'shore' && seaward(x, z) > -3) && !place.landmarks.some((l) => Math.hypot(l.x - x, l.z - z) < RADIUS[l.kind] * SCALE[l.size] * 0.95 + gap) && !place.people.some((p) => Math.hypot(p.x - x, p.z - z) < 1 + gap) && !place.road.some((p, k) => { const q = place.road[k + 1]; if (!q) return false; const dx = q.x - p.x, dz = q.z - p.z, u = Math.max(0, Math.min(1, ((x - p.x) * dx + (z - p.z) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(p.x + dx * u - x, p.z + dz * u - z) < 2.6 + gap; });
+      const blade = new THREE.ConeGeometry(0.07, 0.75 * land.tall, 3, 1, true); blade.translate(0, 0.32 * land.tall, 0);
+      const spots: THREE.Matrix4[] = [], stones: THREE.Matrix4[] = [], wood: THREE.Matrix4[] = [], bush: THREE.Matrix4[] = [], bloom: THREE.Matrix4[] = [], o = new THREE.Object3D();
+      const lay = (list: THREE.Matrix4[], x: number, y: number, z: number, size: number, flat = 1) => { o.position.set(x, y, z); o.rotation.set(0, far() * 6.28, 0); o.scale.set(size, size * flat, size); o.updateMatrix(); list.push(o.matrix.clone()); };
+      // Trees thicken beyond the edge; in a forest they come right up to the houses.
+      for (let i = 0; i < land.wood; i++) {
+        const inside = landName === 'forest' ? i % 5 === 0 : i % 9 === 0, a = far() * 6.283, d = inside ? 16 + far() * 24 : 43 + far() ** 1.4 * 62, x = Math.cos(a) * d, z = Math.sin(a) * d;
+        if (free(x, z, inside ? 2.6 : 0) && !(z > 8 && Math.abs(x - z * 0.3) < 17)) lay(wood, x, at(x, z) - 0.1, z, 0.85 + far() * 0.75);
+      }
+      for (let i = 0; i < (landName === 'snow' || landName === 'desert' || landName === 'ash' ? 14 : 80); i++) { const x = (far() - 0.5) * 104, z = (far() - 0.5) * 104; if (free(x, z, 0.8)) lay(bush, x, at(x, z) + 0.18, z, 0.5 + far() * 0.8, 0.7); }
+      if (['meadow', 'shore', 'heath', 'forest'].includes(landName)) for (let i = 0; i < (landName === 'meadow' ? 170 : 40); i++) { const cx = (far() - 0.5) * 84, cz = (far() - 0.5) * 84; for (let k = 0; k < 5; k++) { const x = cx + (far() - 0.5) * 3, z = cz + (far() - 0.5) * 3; if (free(x, z, 0)) lay(bloom, x, at(x, z) + 0.42, z, 0.7 + far() * 0.7); } }
+      for (let i = 0; i < Math.round(1500 * land.blades); i++) {
         const x = (far() - 0.5) * 118, z = (far() - 0.5) * 118;
-        if (place.landmarks.some((l) => Math.hypot(l.x - x, l.z - z) < RADIUS[l.kind] * SCALE[l.size] * 0.95) || place.road.some((p, k) => { const q = place.road[k + 1]; if (!q) return false; const dx = q.x - p.x, dz = q.z - p.z, u = Math.max(0, Math.min(1, ((x - p.x) * dx + (z - p.z) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(p.x + dx * u - x, p.z + dz * u - z) < 2.6; })) continue;
+        if (!free(x, z, 0)) continue;
         o.position.set(x, at(x, z), z); o.rotation.set((far() - 0.5) * 0.7, far() * 6, (far() - 0.5) * 0.7);
         if (far() < 0.06) { o.scale.setScalar(0.25 + far() * 0.6); o.updateMatrix(); stones.push(o.matrix.clone()); continue; }
         for (let k = 0; k < 4; k++) { o.position.set(x + (far() - 0.5) * 0.7, at(x, z), z + (far() - 0.5) * 0.7); o.rotation.set((far() - 0.5) * 0.9, far() * 6, (far() - 0.5) * 0.9); o.scale.setScalar(0.6 + far()); o.updateMatrix(); spots.push(o.matrix.clone()); }
       }
       const many = (g: THREE.BufferGeometry, m: THREE.Material, list: THREE.Matrix4[], vary: number[]) => {
-        const mesh = new THREE.InstancedMesh(g, m, list.length); list.forEach((x, i) => { mesh.setMatrixAt(i, x); mesh.setColorAt(i, new THREE.Color(vary[i % vary.length])); }); mesh.receiveShadow = true; s.add(mesh);
+        const mesh = new THREE.InstancedMesh(g, m, list.length); list.forEach((x, i) => { mesh.setMatrixAt(i, x); mesh.setColorAt(i, new THREE.Color(vary[i % vary.length])); }); mesh.receiveShadow = true; mesh.castShadow = m === leaf; s.add(mesh);
       };
-      many(blade, new THREE.MeshStandardMaterial({ roughness: 1, side: THREE.DoubleSide }), spots, dusk ? [0x55606a, 0x444f58, 0x66706f] : [0xb8893f, 0x9a6a34, 0xc9a35a, 0x7d5a30]);
-      many(new THREE.IcosahedronGeometry(0.8, 0), new THREE.MeshStandardMaterial({ map: this.tex.get('rock') ?? null, roughness: 1, flatShading: true }), stones, [0xc9b9a4, 0xa8998a]);
+      const shade = (c: number) => (dusk ? new THREE.Color(c).multiply(new THREE.Color(0x7f98b8)).getHex() : c), leaf = this.leafy();
+      if (wood.length) many(this.treeShape(land.trees, landName === 'snow'), leaf, wood, dusk ? [0x9fb4cc, 0x8aa0ba] : [0xffffff, 0xe2e8d8, 0xf6ead0]);
+      if (bush.length) many(new THREE.IcosahedronGeometry(0.85, 1), new THREE.MeshStandardMaterial({ roughness: 1, flatShading: true }), bush, land.grass.map(shade));
+      if (bloom.length) many(new THREE.OctahedronGeometry(0.13), new THREE.MeshStandardMaterial({ roughness: 0.8 }), bloom, [0xffd84a, 0xffffff, 0xe8543a, 0xffb03a].map(shade));
+      many(blade, new THREE.MeshStandardMaterial({ roughness: 1, side: THREE.DoubleSide }), spots, land.grass.map(shade));
+      many(new THREE.IcosahedronGeometry(0.8, 0), new THREE.MeshStandardMaterial({ map: this.tex.get('rock') ?? null, roughness: 1, flatShading: true }), stones, (landName === 'ash' ? [0x4a3f3b, 0x352c2a] : landName === 'desert' ? [0xd08a58, 0xb8704a] : [0xc9b9a4, 0xa8998a]).map(shade));
+      this.weather(s, land);
+      if (landName === 'ash') this.volcano(s, dusk);
       // Mist lying in the low ground.
-      for (let i = 0; i < 16; i++) { const a = far() * 6.28, d = 24 + far() * 50, m = new THREE.Sprite(this.mistMat); m.position.set(Math.cos(a) * d, 1.6 + far() * 1.6, Math.sin(a) * d); m.scale.set(34 + far() * 26, 7 + far() * 4, 1); s.add(m); }
+      for (let i = 0; i < 16; i++) { const a = far() * 6.28, d = 24 + far() * 50, m = new THREE.Sprite(this.mistMat); m.center.set(0.5, 0); m.position.set(Math.cos(a) * d, at(Math.cos(a) * d, Math.sin(a) * d) + 0.1, Math.sin(a) * d); m.scale.set(34 + far() * 26, 7 + far() * 4, 1); s.add(m); }
     }
     for (const l of place.landmarks) {
-      const g = this.build(l, look, glow);
-      g.position.set(l.x, at(l.x, l.z), l.z); g.rotation.y = THREE.MathUtils.degToRad(l.turn); g.scale.setScalar(SCALE[l.size]);
+      const g = this.build(l, look, glow, landName);
+      fuse(g, { castShadow: true });
+      g.position.set(l.x, restAt(place, l), l.z); g.rotation.y = THREE.MathUtils.degToRad(l.turn); g.scale.setScalar(SCALE[l.size]);
       g.traverse((c) => { if ((c as THREE.Mesh).isMesh) { c.castShadow = true; c.receiveShadow = true; } });
       s.add(g);
       const box = new THREE.Box3().setFromObject(g), top = box.max.y;
       if (l.kind !== 'pond' && l.kind !== 'arena') this.solid.push({ o: g, box: box.expandByScalar(0.6), side });
-      if (look === 'day' && ['tower', 'cottage', 'arena', 'pond', 'arch', 'stall', 'statue'].includes(l.kind)) this.label(l.name, 'spot', new THREE.Vector3(l.x, Math.min(top + 1.2, 18), l.z), l === place.landmarks[0] || ['tower', 'arena'].includes(l.kind) ? 0 : l.kind === 'cottage' ? 3 : 2);
+      if (look === 'day' && NAMED.includes(l.kind)) this.label(l.name, 'spot', new THREE.Vector3(l.x, Math.min(top + 1.2, 18), l.z), l === place.landmarks[0] || ['tower', 'arena', 'temple'].includes(l.kind) ? 0 : l.kind === 'cottage' ? 3 : 2);
     }
     for (const p of place.people) {
       const { x, z } = this.standing(place, p), g = this.figure(p.name, look, glow);
+      fuse(g, { castShadow: true });
       g.position.set(x, at(x, z), z); g.rotation.y = 0.32 + (seeded(p.name)() - 0.5) * 1.3; // turned towards whoever is looking
       g.traverse((c) => { if ((c as THREE.Mesh).isMesh) { c.castShadow = true; c.receiveShadow = true; } });
       s.add(g);
@@ -539,7 +625,12 @@ export class PlaceView {
     this.dirty = true;
     return true;
   }
-  private stand() { this.yaw = 0.32; this.pitch = 0.31; this.dist = 64; this.target.set(0, 2, 0); }
+  private stand() { this.yaw = 0.32; this.pitch = 0.31; this.dist = 58; this.target.set(0, 2, 0); }
+  /** The person nearest the way in. The show opens on them. */
+  private host(place: Place) {
+    const p = [...place.people].sort((a, b) => b.z - a.z)[0]; if (!p) return null;
+    const { x, z } = this.standing(place, p); return new THREE.Vector3(x, groundAt(place, x, z) + 2.1, z);
+  }
 
   /** The cold anvil, waiting. */
   async wait() {
@@ -589,18 +680,22 @@ export class PlaceView {
     this.renderer.shadowMap.needsUpdate = true;
     TIME.uSweep.value = 0; TIME.uForge.value = -2; TIME.uCool.value = 1;
     this.renderer.compile(this.worlds[0], this.camera);
-    const from = { yaw: this.yaw, pitch: this.pitch, dist: this.dist, y: this.target.y };
+    const from = { yaw: this.yaw, pitch: this.pitch, dist: this.dist, at: this.target.clone() }, home = new THREE.Vector3(0, 2, 0);
+    // Down the road and close to the first person while the heat runs out, then back to take in the whole place.
+    const who = this.host(place) ?? home, near = who === home ? 40 : 15;
     await this.tween(5200, (t) => {
-      const c = ease(Math.min(1, t * 1.15));
-      this.yaw = from.yaw + (0.32 - 0.9 - from.yaw) * c + 0.9 * t; this.pitch = from.pitch + (0.31 - from.pitch) * c;
-      this.dist = from.dist + (64 - from.dist) * c; this.target.y = from.y + (2 - from.y) * c;
+      const c = ease(Math.min(1, t * 1.25));
+      this.yaw = from.yaw + (0.1 - from.yaw) * c; this.pitch = from.pitch + (0.2 - from.pitch) * c + 0.16 * Math.sin(c * Math.PI);
+      this.dist = from.dist + (near - from.dist) * c + 26 * Math.sin(c * Math.PI); this.target.lerpVectors(from.at, who, c);
       TIME.uForge.value = -2 + 112 * Math.pow(t, 1.35);
       this.forgeLight.intensity = 42 + 260 * Math.max(0, 1 - Math.abs(t - 0.2) * 5); this.forgeLight.distance = 60;
       this.smithy.scale.setScalar(Math.max(0.001, 1 - Math.max(0, t - 0.35) * 2.2)); if (t > 0.8) this.smithy.visible = false;
     });
     if (!going()) return false;
     this.smithy.visible = false; this.forgeLight.intensity = 0; this.labelBox.style.opacity = '1';
-    await this.tween(1500, (t) => { TIME.uForge.value = 110 + t * 289; TIME.uCool.value = (1 - t) ** 2; });
+    await this.tween(1900, (t) => { TIME.uForge.value = 110 + t * 289; TIME.uCool.value = (1 - t) ** 2; });
+    if (!going()) return false;
+    await this.tween(2600, (t) => { const c = ease(t); this.yaw = 0.1 + 0.22 * c; this.pitch = 0.2 + 0.11 * c; this.dist = near + (58 - near) * c; this.target.lerpVectors(who, home, c); });
     TIME.uForge.value = FORGED; TIME.uCool.value = 0;
     return going();
   }
@@ -623,16 +718,17 @@ export class PlaceView {
 
   private makeSky() {
     this.skyMat = new THREE.ShaderMaterial({
-      side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { uNight: { value: 0 }, uMoon: { value: 0 }, uLit: { value: 1 } },
+      side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { uNight: { value: 0 }, uMoon: { value: 0 }, uLit: { value: 1 }, uAir: { value: 0 }, uLow: { value: new THREE.Color() }, uHigh: { value: new THREE.Color() }, uGlare: { value: new THREE.Color() } },
       vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: `varying vec3 vP; uniform float uNight, uMoon, uLit;
+      fragmentShader: `varying vec3 vP; uniform float uNight, uMoon, uLit, uAir; uniform vec3 uLow, uHigh, uGlare;
 float h(vec3 p){ return fract(sin(dot(p, vec3(12.98, 78.23, 37.7))) * 43758.54); }
 void main(){ float y = clamp(vP.y, -0.1, 1.0);
-vec3 day = mix(vec3(0.93, 0.68, 0.42), vec3(0.42, 0.55, 0.62), smoothstep(0.0, 0.6, y));
-day += vec3(1.0, 0.5, 0.2) * pow(max(0.0, dot(vP, normalize(vec3(-0.8, 0.22, 0.45)))), 14.0) * 0.6;
+vec3 day = mix(uLow, uHigh, smoothstep(0.0, 0.5, y));
+day += uGlare * pow(max(0.0, dot(vP, normalize(vec3(-0.8, 0.22, 0.45)))), 14.0) * 0.6;
 vec3 night = mix(vec3(0.12, 0.17, 0.2), vec3(0.015, 0.025, 0.04), smoothstep(0.0, 0.5, y)) + vec3(step(0.9985, h(floor(vP * 190.0)))) * smoothstep(0.1, 0.4, y) * 0.8;
 vec3 old = mix(vec3(0.16, 0.22, 0.28), vec3(0.02, 0.035, 0.065), smoothstep(0.0, 0.55, y)) + vec3(step(0.9975, h(floor(vP * 170.0)))) * smoothstep(0.05, 0.3, y);
 float moon = dot(vP, normalize(vec3(-0.35, 0.34, -0.87))); old += vec3(0.9, 0.95, 1.0) * smoothstep(0.9982, 0.9986, moon) + vec3(0.25, 0.33, 0.4) * pow(max(0.0, moon), 60.0);
+float veil = sin(atan(vP.x, -vP.z) * 5.0 + sin(y * 9.0) * 1.4); old += uAir * mix(vec3(0.05, 0.55, 0.38), vec3(0.1, 0.5, 0.62), y * 1.6) * pow(max(0.0, veil), 3.0) * smoothstep(0.03, 0.14, y) * smoothstep(0.7, 0.2, y) * 0.9;
 night = mix(night, old, uMoon);
 vec3 smith = mix(vec3(0.03, 0.009, 0.005), vec3(0.004, 0.0035, 0.004), smoothstep(-0.02, 0.3, y));
 gl_FragColor = vec4(mix(smith, mix(day, night, uNight), uLit), 1.0);
@@ -698,6 +794,7 @@ gl_FragColor = vec4(mix(smith, mix(day, night, uNight), uLit), 1.0);
       if (!this.tweens.size) { this.forgeLight.intensity = 25 + Math.sin(now / 130) * 3 + Math.sin(now / 47) * 3; this.yaw = 0.42 + Math.sin(now / 5200) * 0.16; }
       this.dirty = true;
     }
+    if (!this.calm && this.place && this.air.some((p) => p.parent === this.worlds[this.front])) { for (const p of this.air) (p.material as THREE.ShaderMaterial).uniforms.t.value = now / 1000; this.dirty = true; }
     if (this.drift && !this.calm && this.place && !this.tweens.size && now - this.touched > 4000) { this.yaw += dt * 0.055; this.dirty = true; }
     if (!this.dirty) return;
     this.draw();
@@ -735,8 +832,9 @@ gl_FragColor = vec4(mix(smith, mix(day, night, uNight), uLit), 1.0);
     const size = this.renderer.getSize(new THREE.Vector2());
     if (size.x !== w || size.y !== h) this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h; this.camera.setViewOffset(w, h, -this.aside.x * w, -this.aside.y * h, w, h); this.camera.updateProjectionMatrix();
-    const f = Math.cos(this.pitch) * this.dist;
-    this.camera.position.set(this.target.x + Math.sin(this.yaw) * f, this.target.y + Math.sin(this.pitch) * this.dist, this.target.z + Math.cos(this.yaw) * f);
+    // A tall narrow screen sees a thin slice, so stand further back there.
+    const dist = this.dist * (this.place && w < h ? Math.min(1.75, 1 + (h / w - 1) * 0.65) : 1), f = Math.cos(this.pitch) * dist;
+    this.camera.position.set(this.target.x + Math.sin(this.yaw) * f, this.target.y + Math.sin(this.pitch) * dist, this.target.z + Math.cos(this.yaw) * f);
     this.camera.lookAt(this.target);
     // Never look out from inside a building: hide what the camera is in, and the far city on its own side.
     for (const { o, box } of this.solid) o.visible = !box.containsPoint(this.camera.position);
@@ -744,9 +842,11 @@ gl_FragColor = vec4(mix(smith, mix(day, night, uNight), uLit), 1.0);
     const sweep = TIME.uSweep.value, open = Math.max(0, Math.min(1, TIME.uForge.value / 70)), turn = sweep > 0 ? Math.min(1, sweep / 150) : 1;
     const was = SKY[this.place ? (sweep > 0 ? this.from : this.looks[this.front]) : 'day'], is = SKY[this.place ? this.looks[this.front] : 'day'], blend = (k: 0 | 1) => was[k] + (is[k] - was[k]) * turn;
     this.skyMat.uniforms.uNight.value = blend(0); this.skyMat.uniforms.uMoon.value = is[0] ? is[1] : was[1]; this.skyMat.uniforms.uLit.value = open;
+    const lk = LAND[this.place?.land ?? 'heath'], u = this.skyMat.uniforms; u.uLow.value.setHex(lk.low); u.uHigh.value.setHex(lk.high); u.uGlare.value.setHex(lk.glare); u.uAir.value = this.place?.land === 'snow' ? 1 : 0;
     this.renderer.toneMappingExposure = 1.05 + open * 0.15 + blend(0) * 0.3;
-    for (const [i, w] of this.worlds.entries()) if (w.fog) (w.fog as THREE.Fog).color.setHex(this.place ? FOG[this.looks[i]] : 0x0a0807).lerp(new THREE.Color(0x0a0807), 1 - open);
-    this.mistMat.opacity = TIME.uForge.value >= FORGED && !sweep ? 0.2 : 0; this.mistMat.color.setHex(this.looks[this.front] === 'day' ? 0xffe2b8 : 0x8fa9bd);
+    for (const [i, w] of this.worlds.entries()) if (w.fog) (w.fog as THREE.Fog).color.setHex(this.place ? (this.looks[i] === 'day' ? lk.fog : FOG[this.looks[i]]) : 0x0a0807).lerp(new THREE.Color(0x0a0807), 1 - open);
+    this.mistMat.opacity = TIME.uForge.value >= FORGED && !sweep ? 0.2 : 0; this.mistMat.color.setHex(this.looks[this.front] === 'day' ? lk.fog : 0x8fa9bd);
+    for (const p of this.air) { p.visible = TIME.uForge.value >= FORGED && !sweep; (p.material as THREE.ShaderMaterial).uniforms.px.value = h / 900 * this.ratio; }
     for (const p of [this.sparks, this.embers]) (p.material as THREE.ShaderMaterial).uniforms.px.value = h / 700 * this.ratio;
     this.renderer.clear();
     this.sky.position.copy(this.camera.position); this.sky.updateMatrixWorld();
