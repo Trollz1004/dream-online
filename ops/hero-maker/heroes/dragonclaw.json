@@ -1,0 +1,183 @@
+{
+ "file": "dream-dragonclaw.glb",
+ "waist": 0.08,
+ "body": {
+  "macro": {
+   "gender": 1.0,
+   "age": 0.58,
+   "muscle": 0.86,
+   "weight": 0.46,
+   "proportions": 0.9,
+   "height": 0.72,
+   "cupsize": 0.5,
+   "firmness": 0.5
+  },
+  "race": {
+   "asian": 0.65,
+   "caucasian": 0.25,
+   "african": 0.1
+  },
+  "targets": {
+   "head/head-rectangular": 0.1,
+   "head/head-fat-decr": 0.3,
+   "eyes/{}-eye-scale-incr": 0.2,
+   "eyes/{}-eye-bag-decr": 0.5,
+   "eyes/{}-eye-height2-incr": 0.15,
+   "eyebrows/eyebrows-trans-down": 0.15,
+   "cheek/{}-cheek-bones-incr": 0.5,
+   "cheek/{}-cheek-volume-decr": 0.4,
+   "chin/chin-bones-incr": 0.35,
+   "chin/chin-prominent-incr": 0.2,
+   "chin/chin-width-incr": 0.1,
+   "nose/nose-scale-horiz-decr": 0.25,
+   "nose/nose-width2-decr": 0.2,
+   "mouth/mouth-lowerlip-volume-incr": 0.2,
+   "torso/torso-vshape-incr": 0.5,
+   "neck/neck-scale-vert-incr": 0.15
+  },
+  "assets": {
+   "eyes": [
+    "makehuman_system_assets/eyes/high-poly/*.mhclo",
+    "Eyes"
+   ],
+   "brows": [
+    "makehuman_system_assets/eyebrows/eyebrow012/*.mhclo",
+    "Eyebrows"
+   ],
+   "lashes": [
+    "makehuman_system_assets/eyelashes/eyelashes02/*.mhclo",
+    "Eyelashes"
+   ],
+   "suit": [
+    "suits02/**/matcreator_mc-bodysuit*/*.mhclo",
+    "Clothes"
+   ],
+   "boots": [
+    "shoes01/**/culturalibre_hero_boots_2/*.mhclo",
+    "Clothes"
+   ],
+   "gloves": [
+    "gloves01/**/toigo_gloves_long/*.mhclo",
+    "Clothes"
+   ],
+   "hair": [
+    "makehuman_system_assets/hair/ponytail01/*.mhclo",
+    "Hair"
+   ]
+  }
+ },
+ "look": {
+  "skin": "skins02/skins/toigo_light_skin_male_bronze/*.png",
+  "hair": "makehuman_system_assets/hair/ponytail01/*.png",
+  "hair_colours": [
+   [
+    10,
+    9,
+    10
+   ],
+   [
+    66,
+    56,
+    52
+   ]
+  ],
+  "eyes": "brown_eye",
+  "colours": {
+   "coat": "4b4537",
+   "leather": "181517",
+   "plate": "6a665c",
+   "cloth": "1c1d21",
+   "skin": "e2c3ae"
+  }
+ },
+ "keep": {
+  "cloth": 0.42,
+  "leather": 0.4
+ },
+ "parts": [
+  [
+   "quilt",
+   {
+    "z0": "waist-0.12"
+   }
+  ],
+  [
+   "soles",
+   {}
+  ],
+  [
+   "breastplate",
+   {
+    "off": 0.022,
+    "ridge": 0.018
+   }
+  ],
+  [
+   "trousers",
+   {}
+  ],
+  [
+   "tunic",
+   {
+    "hem": 0.26
+   }
+  ],
+  [
+   "scale_coat",
+   {}
+  ],
+  [
+   "coat_skirt",
+   {
+    "z0": "waist-0.15",
+    "hips": 0.0,
+    "hem": 0.56,
+    "back": 0.4,
+    "open0": 62,
+    "open1": 74,
+    "gap": 44,
+    "flare": 0.45,
+    "fold": 0.7
+   }
+  ],
+  [
+   "collar",
+   {
+    "h": 0.07,
+    "open_": 46,
+    "mat": "leather",
+    "orn": null
+   }
+  ],
+  [
+   "belt",
+   {
+    "z": "waist-0.01",
+    "w": 0.075,
+    "off": 0.032,
+    "mat": "leather"
+   }
+  ],
+  [
+   "belt_pouches",
+   {
+    "z": "waist-0.05",
+    "angles": [
+     -68,
+     68
+    ],
+    "off": 0.062
+   }
+  ],
+  [
+   "limb",
+   {
+    "gau": false
+   }
+  ],
+  [
+   "claws",
+   {}
+  ]
+ ]
+}

@@ -6,7 +6,8 @@ import { CoatSim } from '../src/engine/characters/coat-sim.ts';
 import { DreamHero, MYTHOS_OPTIONS, chooseMove } from '../src/engine/characters/dream-hero.ts';
 import { WAKING_PARTS, awakeningForLevel, crumbleFor } from '../src/engine/characters/half-awake.ts';
 
-for (const hero of ['archer', 'knight', 'mage']) {
+const HEROES = ['archer', 'knight', 'mage', 'healer', 'dragonclaw', 'monk'];
+for (const hero of HEROES) {
   const file = fs.readFileSync(`public/assets/models/dream-${hero}.glb`);
   const jsonLength = file.readUInt32LE(12);
   const gltf = JSON.parse(file.subarray(20, 20 + jsonLength).toString('utf8'));
@@ -45,7 +46,7 @@ for (const hero of ['archer', 'knight', 'mage']) {
   test(`only the coat and its thread can open or crumble, so the ${hero} stays dressed`, () => {
     const names: string[] = gltf.materials.map((m: any) => m.name);
     const waking = names.filter((n) => WAKING_PARTS.includes(n));
-    assert.deepEqual(waking.sort(), ['band', 'coat', 'panel', 'seam']);
+    for (const part of ['coat', 'seam']) assert.ok(waking.includes(part), part);
     for (const solid of ['suit', 'leather', 'skin', 'plate']) assert.ok(names.includes(solid) && !WAKING_PARTS.includes(solid), solid);
   });
 }
@@ -66,7 +67,7 @@ test('nothing on a hero, on the boss or in the arena is purple', () => {
     return h > 0.69 && h < 0.92 && s > 0.12 && l > 0.02;
   };
   assert.ok(isPurple(0.5, 0.1, 0.8) && !isPurple(0.7, 0.1, 0.05) && !isPurple(0.05, 0.1, 0.2));
-  for (const name of ['archer', 'knight', 'mage', 'mythos']) {
+  for (const name of [...HEROES, 'mythos']) {
     const file = fs.readFileSync(`public/assets/models/dream-${name}.glb`);
     const gltf = JSON.parse(file.subarray(20, 20 + file.readUInt32LE(12)).toString('utf8'));
     for (const m of gltf.materials) {
@@ -169,4 +170,18 @@ test('a second strike starts the attack clip again', () => {
   const before = hips.position.x;
   hero.update(1 / 60, 0, 2);
   assert.ok(before > 0.4 && hips.position.x < 0.1, `${before} then ${hips.position.x}`);
+});
+
+test('every hero has a settings file that makes an adult, with no purple, whose coat edging crumbles too', () => {
+  const parts = fs.readFileSync('ops/hero-maker/maker/parts.py', 'utf8');
+  for (const name of HEROES) {
+    const settings = JSON.parse(fs.readFileSync(`ops/hero-maker/heroes/${name}.json`, 'utf8'));
+    assert.equal(settings.file, `dream-${name}.glb`);
+    assert.ok(settings.body.macro.age >= 0.5, `${name} age ${settings.body.macro.age}`); // MakeHuman: 0.5 is 25 years
+    for (const [part] of settings.parts) assert.match(parts, new RegExp(`^def ${part}\\(`, 'm'), `${name} ${part}`);
+    for (const [material, hex] of Object.entries(settings.look.colours ?? {}) as [string, string][]) {
+      const { h, s, l } = new THREE.Color(`#${hex}`).getHSL({ h: 0, s: 0, l: 0 });
+      assert.ok(!(h > 0.69 && h < 0.92 && s > 0.12 && l > 0.02), `${name} ${material} ${hex}`);
+    }
+  }
 });

@@ -101,7 +101,7 @@ DREAM ONLINE takes place in a single geography that transforms across the Day/Ni
 Players choose one of six classes. This replaces the earlier five starter paths. Each class awakens into one of two branches at Level 45:
 1. **Knight** (human): **Guard** (damage) or **Defender** (health and area).
 2. **Healer:** **Priest** (heals, defense buffs and auras) or **Templar** (area caster).
-3. **Dragonclaw:** **Sage** (area) or **Knight** (assassin). The crimson dragon form comes only after awakening.
+3. **Dragonclaw:** **Sage** (area) or **Knight** (assassin). The crimson dragon form comes only after awakening. Until then he wears armour of dark bronze scales, never crimson.
 4. **Monk:** **Herald** (speed, single target) or **Seer** (area control). These two branch names are Claude's and wait for the founder's yes.
 5. **Mage:** **Warlock** (solo duels) or **Wizard** (group fights and farming).
 6. **Archer:** **Ranger** (solo damage) or **Scout** (area).

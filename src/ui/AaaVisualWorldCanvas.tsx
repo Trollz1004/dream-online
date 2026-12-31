@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { DREAM_ARCHER_URL, DREAM_KNIGHT_URL, DREAM_MAGE_URL, DREAM_MYTHOS_URL, MYTHOS_OPTIONS, loadDreamHero, type DreamHero } from '../engine/characters/dream-hero.ts';
+import { DREAM_ARCHER_URL, DREAM_DRAGONCLAW_URL, DREAM_HEALER_URL, DREAM_KNIGHT_URL, DREAM_MAGE_URL, DREAM_MONK_URL, DREAM_MYTHOS_URL, MYTHOS_OPTIONS, loadDreamHero, type DreamHero } from '../engine/characters/dream-hero.ts';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
@@ -579,7 +579,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     ];
     // The player: a grown-up hero on the shared skeleton. ?day=1 starts in gold thread, N switches.
     // ?level=1..50 sets how awake she looks; V steps through 1, 20, 35 and 45.
-    // ?hero=knight or ?hero=mage plays another hero. ?solo=1 clears the arena and the panels, to look at her alone.
+    // ?hero=knight, mage, healer, dragonclaw or monk plays another hero. ?solo=1 clears the arena and the panels, to look at her alone.
     let dreamHero: DreamHero | null = null;
     let heroSceneClosed = false;
     let heroFailed = false;
@@ -592,10 +592,20 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       { name: 'knight', url: DREAM_KNIGHT_URL, old: knightRig },
       { name: 'mage', url: DREAM_MAGE_URL, old: mageRig },
     ];
-    const played = party.find((p) => p.name === params.get('hero')) ?? party[0];
+    // these three have no place in the party yet: whoever plays one takes the Archer's place
+    const others = [
+      { name: 'healer', url: DREAM_HEALER_URL, old: archerRig },
+      { name: 'dragonclaw', url: DREAM_DRAGONCLAW_URL, old: archerRig },
+      { name: 'monk', url: DREAM_MONK_URL, old: archerRig },
+    ];
+    const played = [...party, ...others].find((p) => p.name === params.get('hero')) ?? party[0];
     // ?solo=1&hero=mythos shows the boss alone, standing where the player would.
     const bossAlone = isSoloMode && params.get('hero') === 'mythos';
     if (bossAlone) bossRoot.position.copy(heroRoot.position);
+    // The code-built figures only step in when a model fails, so nobody sees them flash past while the real ones load.
+    for (const { old } of party) old.root.visible = false;
+    bossRig.root.visible = false;
+    darkKnightRig.root.visible = false;
     loadDreamHero(played.url)
       .then((hero) => {
         if (heroSceneClosed) return;
@@ -613,17 +623,16 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
         heroRim.position.set(-1.1, 1.5, -1.5);
         heroRoot.add(heroLight, heroRim);
         heroLastPos.copy(heroRoot.position);
-        played.old.root.visible = false;
-        if (isSoloMode) for (const o of [bossRig.root, knightRig.root, archerRig.root, mageRig.root, darkKnightRig.root]) o.visible = false;
       })
       .catch((err) => {
         heroFailed = true;
+        played.old.root.visible = !bossAlone;
         console.warn('[DREAM] Hero model did not load, keeping the code-built archer:', err);
       });
 
     // The other grown-up heroes stand with the party where the code-built ones stood.
     const companions: DreamHero[] = [];
-    for (const { url, old } of isSoloMode ? [] : party.filter((p) => p !== played)) {
+    for (const { url, old } of isSoloMode ? [] : party.filter((p) => p.old !== played.old)) {
       loadDreamHero(url)
         .then((hero) => {
           if (heroSceneClosed) return;
@@ -634,9 +643,9 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
           hero.root.position.copy(old.root.position);
           hero.root.rotation.copy(old.root.rotation);
           scene.add(hero.root, hero.dust);
-          old.root.visible = false;
         })
         .catch((err) => {
+          old.root.visible = true;
           console.warn('[DREAM] Companion model did not load, keeping the code-built one:', err);
         });
     }
@@ -654,10 +663,9 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
           boss.root.scale.setScalar(BOSS_SCALE);
           bossRoot.add(boss.root);
           scene.add(boss.dust);
-          bossRig.root.visible = false;
-          darkKnightRig.root.visible = false; // an old stand-in in the same red and black; beside the real one he looks like a toy
         })
         .catch((err) => {
+          bossRig.root.visible = true;
           console.warn('[DREAM] Boss model did not load, keeping the code-built one:', err);
         });
     }

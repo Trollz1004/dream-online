@@ -10,6 +10,9 @@ import { DreamOrb, HalfAwake, awakeningForLevel } from './half-awake.ts';
 export const DREAM_ARCHER_URL = '/assets/models/dream-archer.glb';
 export const DREAM_KNIGHT_URL = '/assets/models/dream-knight.glb';
 export const DREAM_MAGE_URL = '/assets/models/dream-mage.glb';
+export const DREAM_HEALER_URL = '/assets/models/dream-healer.glb';
+export const DREAM_DRAGONCLAW_URL = '/assets/models/dream-dragonclaw.glb';
+export const DREAM_MONK_URL = '/assets/models/dream-monk.glb';
 export const DREAM_MYTHOS_URL = '/assets/models/dream-mythos.glb';
 
 /** Parts whose gold thread turns to light at night, and how strongly. */
@@ -17,6 +20,8 @@ const THREAD_GLOW: Record<string, number> = { seam: 0.9, band: 0.7, panel: 0.45 
 /** Eyes and blade edges of the boss: lit by day and by night. */
 const VISOR_GLOW = 2.6;
 const RUN_SPEED = 5.8;
+/** The boots reach this far below the skeleton's floor, so the body is lifted to stand on the ground. */
+const SOLE = 0.028;
 
 export type HeroMove = 'idle' | 'walk' | 'run' | 'attack';
 const CLIP: Record<HeroMove, string> = {
@@ -66,7 +71,9 @@ export class DreamHero {
   private nightTarget = 0;
 
   constructor(gltf: GLTF, { glow = 0xbcd6ff, clips = {}, wrath = false }: DreamHeroOptions = {}) {
-    this.root = gltf.scene;
+    this.root = new THREE.Group();
+    gltf.scene.position.y = SOLE;
+    this.root.add(gltf.scene);
     this.mixer = new THREE.AnimationMixer(this.root);
     for (const [move, name] of Object.entries({ ...CLIP, ...clips }) as [HeroMove, string][]) {
       const clip = gltf.animations.find((c) => c.name === name);
