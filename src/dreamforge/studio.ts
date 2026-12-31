@@ -1,5 +1,5 @@
 /** DreamForge Place Studio page: describe a place, wait for Claude's design, look at it, shape it. */
-import type { SavedPlace, OLD_NIGHT } from './place.ts';
+import { type SavedPlace, OLD_NIGHT } from './place.ts';
 import { type Look, PlaceView } from './view.ts';
 
 const API = '/api/dreamforge/studio';
