@@ -50,3 +50,14 @@ test('the keys go back to the arena after the menu or a click, so Space rolls', 
 test('words in the corners are 16 pixels or more', () => {
   for (const [, size] of screen.matchAll(/text-\[(\d+)px\]/g)) assert.ok(Number(size) >= 16, `${size}px`);
 });
+
+test('the words on the orbs stay 16 pixels or more however small the bar gets', () => {
+  assert.match(screen, /orbLabelSize = \(scale: number\) => Math\.max\(19, 16 \/ scale\)/);
+  assert.match(screen, /fontSize: orbLabelSize\(scale\)/);
+  assert.doesNotMatch(css, /\.fs-orb-words span \{[^}]*font-size/);
+});
+
+test('the three newest hits each have a lane of their own', () => {
+  assert.match(arena, /lane: \(newHitId % 3\) - 1/);
+  assert.match(arena, /prev\.slice\(-2\)/);
+});

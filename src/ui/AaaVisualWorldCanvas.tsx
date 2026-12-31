@@ -4,6 +4,7 @@ import { AXE, axeTime, BossDuel, DUEL } from '../engine/combat/boss-duel.ts';
 import { GroundMarkView } from '../engine/combat/ground-mark.ts';
 import { TwoWorlds } from '../engine/world/two-worlds.ts';
 import type { TimedMove } from '../engine/characters/dream-hero.ts';
+import { dimNearOthers, type Standing } from '../engine/characters/hero-lights.ts';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DREAM_ARCHER_URL, DREAM_DRAGONCLAW_URL, DREAM_HEALER_URL, DREAM_KNIGHT_URL, DREAM_MAGE_URL, DREAM_MONK_URL, DREAM_MYTHOS_URL, MYTHOS_OPTIONS, loadDreamHero, type DreamHero } from '../engine/characters/dream-hero.ts';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
@@ -31,6 +32,8 @@ interface RealHitNumber {
   isCrit: boolean;
   screenX: number;
   screenY: number;
+  /** -1, 0 or 1: the three newest hits stand side by side, wide enough apart for the longest name. */
+  lane: number;
 }
 
 /** What the hero can do. The buttons, the keys and the mouse all read this one list. Damage is [PLACEHOLDER]. */
@@ -554,6 +557,16 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     const heroRim = new THREE.PointLight(0xffc48a, 0, 4, 1.6);
     heroRim.position.set(-1.1, 1.5, -1.5);
     heroRoot.add(heroLight, heroRim);
+    let heroLit = false;
+    const lightSpot = new THREE.Vector3();
+    const shineHeroLights = () => {
+      const others: Standing[] = companions.map(({ root }) => ({ x: root.position.x, y: root.position.y, z: root.position.z, height: 2 }));
+      if (mythos && !bossAlone) others.push({ x: bossRoot.position.x, y: bossRoot.position.y, z: bossRoot.position.z, height: 2 * BOSS_SCALE });
+      for (const [light, full] of [[heroLight, 5], [heroRim, 9]] as const) {
+        light.getWorldPosition(lightSpot);
+        light.intensity = heroLit ? full * dimNearOthers(lightSpot, others, 1.9, light.decay) : 0;
+      }
+    };
     loadDreamHero(played.url)
       .then((hero) => {
         if (heroSceneClosed) return;
@@ -564,8 +577,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
         hero.root.scale.setScalar(1.12); // the arena and its other fighters are built a little over life size
         heroRoot.add(hero.root);
         hero.root.visible = hero.dust.visible = !bossAlone;
-        heroLight.intensity = 5;
-        heroRim.intensity = 9;
+        heroLit = true;
         heroLastPos.copy(heroRoot.position);
       })
       .catch((err) => {
@@ -1022,14 +1034,6 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       const { sx, sy } = projectWorldToScreenPct(impactPos.clone().add(new THREE.Vector3(0, 1.1, 0)));
       const newHitId = hitIdCounter++;
 
-      // Spread hit numbers cleanly so they never overlap each other
-      const spreadOffsets = [
-        [-7, -4],
-        [7, -2],
-        [0, -9],
-      ];
-      const [ox, oy] = spreadOffsets[newHitId % spreadOffsets.length];
-
       if (isFightOn) {
         if (duel.hitBoss(finalDamage) === 'won') {
           fallen = 0;
@@ -1052,8 +1056,9 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
           damage: finalDamage,
           label: moveName,
           isCrit: isHeavy,
-          screenX: sx + ox,
-          screenY: Math.max(36, sy + oy), // below the boss bar and the warning
+          screenX: sx,
+          screenY: Math.max(36, sy - 4), // below the boss bar and the warning
+          lane: (newHitId % 3) - 1,
         },
       ]);
     };
@@ -1279,6 +1284,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       }
       heroLastPos.copy(heroRoot.position);
       dreamHero?.update(dt, heroSpeed, activeStrike?.id ?? null, heroTimedMove());
+      shineHeroLights();
 
       // Drive procedural breathing, cape billowing, spell rings, bow draw & halberd poise on all 4 Heroes + Myth@s
       for (const rig of partyHeroRigs) {
@@ -1517,10 +1523,10 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
         {hitNumbers.map((h) => (
           <div
             key={h.id}
-            style={{ left: `${h.screenX}%`, top: `${h.screenY}%` }}
+            style={{ left: `calc(${h.screenX}% + ${h.lane * 10}rem)`, top: `${h.screenY}%` }}
             className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center"
           >
-            <span className="text-sm font-black tracking-[0.1em] uppercase text-amber-200 drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">
+            <span className="text-base whitespace-nowrap font-black tracking-[0.06em] uppercase text-amber-200 drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">
               {h.label}
             </span>
             <span

@@ -34,6 +34,8 @@ export interface FightScreenProps {
 }
 
 /** The art is drawn for a window about 1200 by 760. It grows and shrinks with the window from there. */
+/** The bar shrinks on small windows; the words on the orbs stay at 16 px or more on the screen. */
+const orbLabelSize = (scale: number) => Math.max(19, 16 / scale);
 const readScale = () => Math.max(0.6, Math.min(1.5, window.innerWidth / 1240, window.innerHeight / 740));
 
 const readCalm = (): boolean => {
@@ -202,7 +204,7 @@ export const FightScreen: React.FC<FightScreenProps> = (props) => {
         {orbs.map(({ at, words, label }) => (
           <div key={label} className="fs-orb-words" style={{ left: at }}>
             <b>{words}</b>
-            <span>{label}</span>
+            <span style={{ fontSize: orbLabelSize(scale) }}>{label}</span>
           </div>
         ))}
         {props.skills.map(({ key, name, icon, isUsed, use }, i) => (

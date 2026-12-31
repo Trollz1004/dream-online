@@ -19,7 +19,7 @@
 .fs-orb-fill { position: absolute; inset: auto 0 0; transition: height 0.3s; }
 .fs-orb-words { position: absolute; top: 55px; width: 134px; height: 134px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
 .fs-orb-words b { font: 800 31px/1 'Cinzel', Georgia, serif; color: #fff; -webkit-text-stroke: 5px rgb(10 5 3 / 0.85); paint-order: stroke fill; }
-.fs-orb-words span { margin-top: 5px; font-size: 14px; font-weight: 800; letter-spacing: 0.05em; color: #fff; -webkit-text-stroke: 4px rgb(10 5 3 / 0.85); paint-order: stroke fill; }
+.fs-orb-words span { margin-top: 5px; font-weight: 800; letter-spacing: 0.02em; color: #fff; -webkit-text-stroke: 4px rgb(10 5 3 / 0.85); paint-order: stroke fill; }
 .fs-low { position: absolute; top: 30px; width: 184px; height: 184px; border-radius: 50%; background: radial-gradient(closest-side, transparent 68%, rgb(255 70 30 / 0.85) 76%, transparent 100%); animation: fs-heart 0.9s infinite; }
 @keyframes fs-heart { 0%, 60%, 100% { opacity: 0.35; } 12% { opacity: 1; } 28% { opacity: 0.45; } 38% { opacity: 0.85; } }
 
