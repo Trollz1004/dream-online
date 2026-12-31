@@ -23,6 +23,7 @@ import {
   MemoryTierStatus,
   formatObsidianVaultBundle,
 } from '../engine/studioConfig';
+import { visibleNotes } from './agentNotes.ts';
 import {
   Box,
   Sliders,
@@ -274,7 +275,7 @@ export const DreamStudioPanel: React.FC<DreamStudioPanelProps> = ({
   };
 
   const handleExportObsidianVault = () => {
-    const md = formatObsidianVaultBundle(memoryEntries);
+    const md = formatObsidianVaultBundle(visibleNotes(memoryEntries));
     const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

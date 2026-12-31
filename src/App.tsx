@@ -631,7 +631,7 @@ export default function App() {
               setIsPitchOpen(true);
             }}
             className="flex items-center gap-1.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-500/50 px-2.5 py-1.5 rounded-sm text-xs transition duration-150 cursor-pointer"
-            title="Open 100% AI-Built Crowdfunding Pitch & Co-GM Council Manifesto (P)"
+            title="How the engine was made (P)"
           >
             <Heart className="w-3.5 h-3.5 text-rose-400" />
             <span className="hidden md:inline font-semibold">Pitch (P)</span>

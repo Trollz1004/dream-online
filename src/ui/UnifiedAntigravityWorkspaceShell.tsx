@@ -853,7 +853,7 @@ export function UnifiedAntigravityWorkspaceShell({
                   },
                   {
                     n: '4. Harvey 3-Type Lead Pipeline & Analytics',
-                    d: 'Type 1 Date App Affiliates · Type 2 Date App Subscriptions · Type 3 DREAM Online Open Collective Crowdfunding',
+                    d: 'Type 1 Date App Affiliates · Type 2 Date App Subscriptions · Type 3 DREAM Online Supporters',
                   },
                 ].map((c) => (
                   <div
