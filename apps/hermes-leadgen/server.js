@@ -1883,9 +1883,9 @@ const server = http.createServer(async (req, res) => {
           },
           {
             id: 'cli_anything_red_team_shield',
-            name: 'CLI-Anything Text-In/Text-Out Red/Tag/Triple-Team Shield',
+            name: 'Code checks',
             modes: ['red-team', 'tag-team', 'triple-team'],
-            description: 'Runs deterministic text-in/text-out AI Team security audits to protect the free kids playground.'
+            description: 'Runs four small checks on our own code. Every mode runs the same four. It does not protect players; the chat filter is not hooked up yet.'
           }
         ]
       });

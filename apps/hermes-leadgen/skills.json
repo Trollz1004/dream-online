@@ -99,9 +99,9 @@
   },
   {
     "id": "cli-anything",
-    "name": "CLI-Anything Text-In / Text-Out AI Team & Red/Tag/Triple-Team Shield",
-    "description": "Gives Gemini, Claude, Codex, Free Claude Code (:8082), and Hermes deterministic text-in/text-out CLI control over the entire game & admin dashboard plus Red-Team / Tag-Team / Triple-Team Kids Playground protection.",
-    "cli": "npx tsx ops/cli-anything/dream-cli.ts security run --mode triple-team --json",
+    "name": "Command line and code checks",
+    "description": "Text commands for the game engine, and four small checks on our own code. The chat filter for players is not hooked up yet.",
+    "cli": "npx tsx ops/cli-anything/dream-cli.ts checks run --json",
     "mandatory": true
   }
 ]

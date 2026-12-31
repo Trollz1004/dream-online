@@ -1,6 +1,6 @@
 /**
  * DREAM Engine — OpenUI Lang 1.0 + REA Procedural City + Remake Swap Board +
- * Sculpted Character & Skill Forge + CLI-Anything AI Team & Red/Tag/Triple-Team Shield
+ * Sculpted Character & Skill Forge + command line and code checks
  *
  * 100% In-House AI-Built (`Built with Google Gemini` + Co-GM Council).
  * Zero Unreal Engine, Zero Godot, Zero Paperclip, Zero Box Primitives.
@@ -40,10 +40,7 @@ import {
 } from '../engine/combat/skill-vfx.ts';
 import {
   executeCliAnythingCommand,
-  runKidsPlaygroundSecurityAudit,
-  SecurityTeamMode,
-  WHALE_SECURITY_PATRON_TIERS,
-  WhaleSecurityPatronTierId,
+  runCodeChecks,
 } from '../engine/cli-anything/cli-anything-bridge.ts';
 import { EvolutionPhase } from '../engine/world/world-evolution.ts';
 import {
@@ -119,23 +116,14 @@ export const OpenUiGameDevStudioModal: React.FC<OpenUiGameDevStudioModalProps> =
     'A mill town on a river that only floods at night.'
   );
 
-  // 5. CLI-Anything Text-In / Text-Out AI Team & Red/Tag/Triple-Team Security state
+  // 5. Command line and code checks
   const [cliCommandInput, setCliCommandInput] = useState<string>(
-    'dream-cli security run --mode triple-team --tier sovereign-triple-architect --json'
+    'dream-cli checks run'
   );
   const [cliOutputResult, setCliOutputResult] = useState(() =>
-    executeCliAnythingCommand(
-      'dream-cli security run --mode triple-team --tier sovereign-triple-architect'
-    )
+    executeCliAnythingCommand('dream-cli checks run')
   );
-  const [securityMode, setSecurityMode] = useState<SecurityTeamMode>('triple-team');
-  const [patronTierId, setPatronTierId] = useState<WhaleSecurityPatronTierId>(
-    'sovereign-triple-architect'
-  );
-  const securityReport = useMemo(
-    () => runKidsPlaygroundSecurityAudit(securityMode, patronTierId),
-    [securityMode, patronTierId]
-  );
+  const [codeChecks, setCodeChecks] = useState(() => runCodeChecks());
 
   const parsedAst = useMemo(() => parseOpenUiProgram(openUiSource), [openUiSource]);
   const evaluatedProgram = useMemo(
@@ -331,10 +319,7 @@ export const OpenUiGameDevStudioModal: React.FC<OpenUiGameDevStudioModalProps> =
       } else if (res.mutation.type === 'set-evolution-phase') {
         engine.setEvolutionPhase((res.mutation.payload.phase as EvolutionPhase) || 'nightmare_3d');
       } else if (res.mutation.type === 'security-audit') {
-        setSecurityMode((res.mutation.payload.mode as SecurityTeamMode) || 'triple-team');
-        setPatronTierId(
-          (res.mutation.payload.tierId as WhaleSecurityPatronTierId) || 'sovereign-triple-architect'
-        );
+        setCodeChecks(runCodeChecks());
       }
     }
 
@@ -523,7 +508,7 @@ export const OpenUiGameDevStudioModal: React.FC<OpenUiGameDevStudioModalProps> =
                 </span>
               </div>
               <p className="text-xs text-slate-300 font-mono mt-0.5">
-                Sculpted Action-MMO Heroes · 3D Slash/Shockwave/Pillar VFX · DreamForge · Triple-Team Kids Shield
+                Sculpted Action-MMO Heroes · 3D Slash/Shockwave/Pillar VFX · DreamForge · Code checks
               </p>
             </div>
           </div>
@@ -582,7 +567,7 @@ export const OpenUiGameDevStudioModal: React.FC<OpenUiGameDevStudioModalProps> =
               }`}
             >
               <Terminal className="w-3.5 h-3.5" />
-              <span>2. CLI-Anything AI Team &amp; Red/Tag/Triple Shield</span>
+              <span>2. Commands &amp; code checks</span>
             </button>
 
             <button
@@ -867,18 +852,18 @@ export const OpenUiGameDevStudioModal: React.FC<OpenUiGameDevStudioModalProps> =
           )}
 
           {/* =================================================================
-              TAB 2: CLI-ANYTHING AI TEAM TERMINAL & RED/TAG/TRIPLE-TEAM SHIELD
+              TAB 2: COMMAND LINE AND CODE CHECKS
              ================================================================= */}
           {activeTab === 'cli-anything-security' && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              {/* Left 6 Cols: CLI-Anything Text-In / Text-Out AI Team Console */}
+              {/* Left: command line */}
               <div className="lg:col-span-6 space-y-4">
                 <div className="p-4 rounded-md bg-[#161920] border border-emerald-500/40 space-y-3">
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     <div className="flex items-center gap-2">
                       <Terminal className="w-4 h-4 text-[#00E5A3]" />
                       <h3 className="text-sm font-bold uppercase tracking-wider text-[#00E5A3]">
-                        CLI-Anything (`dream-cli`) Text-In / Text-Out AI Team Bus
+                        Command line (`dream-cli`)
                       </h3>
                     </div>
                     <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[11px] font-bold">
@@ -886,10 +871,10 @@ export const OpenUiGameDevStudioModal: React.FC<OpenUiGameDevStudioModalProps> =
                     </span>
                   </div>
                   <p className="text-xs text-slate-300 leading-relaxed">
-                    AI agents excel at deterministic <strong>text-in, text-out</strong> commands (`--help`, `--json`) instead of brittle screenshot/Playwright pixel clicking. Every Co-GM (`Gemini`, `Claude`, `Codex`, `FCC :8082`, `Hermes`) controls the entire engine and dashboard through this bus.
+                    Type a command and read the answer below. The same commands work from a terminal.
                   </p>
 
-                  {/* Quick AI Team Command Chips */}
+                  {/* Ready-made commands */}
                   <div className="flex flex-wrap gap-1.5">
                     {[
                       ['--help', 'dream-cli --help'],
@@ -904,8 +889,8 @@ export const OpenUiGameDevStudioModal: React.FC<OpenUiGameDevStudioModalProps> =
                       ],
                       ['Fire Awakening Combo', 'dream-cli skill cast --move combo-all'],
                       [
-                        'Triple-Team Kids Audit',
-                        'dream-cli security run --mode triple-team --tier sovereign-triple-architect',
+                        'Run the code checks',
+                        'dream-cli checks run',
                       ],
                     ].map(([label, cmd]) => (
                       <button
@@ -944,94 +929,34 @@ export const OpenUiGameDevStudioModal: React.FC<OpenUiGameDevStudioModalProps> =
                 </div>
               </div>
 
-              {/* Right 6 Cols: Red-Team / Tag-Team / Triple-Team Kids Playground Shield & Whale Patronage */}
+              {/* Right: code checks */}
               <div className="lg:col-span-6 space-y-4">
                 <div className="p-4 rounded-md bg-[#161920] border border-[#FFD21E]/50 space-y-3">
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     <div className="flex items-center gap-2">
                       <ShieldAlert className="w-4 h-4 text-[#FFD21E]" />
                       <h3 className="text-sm font-bold uppercase tracking-wider text-[#FFD21E]">
-                        Red-Team / Tag-Team / Triple-Team Kids Playground Shield
+                        Code checks
                       </h3>
                     </div>
                     <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-xs font-bold">
-                      100% Free For Kids · 0% P2W
+                      {codeChecks.checksPassed} of {codeChecks.checksTotal} passed
                     </span>
                   </div>
 
-                  {/* 3 Team Modes */}
-                  <div className="grid grid-cols-3 gap-2">
-                    {(
-                      [
-                        ['red-team', '🔴 Red-Team Probe', 'Offensive Fuzzer'],
-                        ['tag-team', '🤝 Tag-Team Duel', 'Red vs Blue AI'],
-                        ['triple-team', '🛡️⚡🔥 Triple-Team', '3-Lane Council'],
-                      ] as const
-                    ).map(([mId, title, sub]) => (
-                      <button
-                        key={mId}
-                        onClick={() => {
-                          setSecurityMode(mId);
-                          handleExecuteCliCommand(
-                            `dream-cli security run --mode ${mId} --tier ${patronTierId}`
-                          );
-                        }}
-                        className={`p-2.5 rounded border text-left transition cursor-pointer ${
-                          securityMode === mId
-                            ? 'bg-[#1F2430] border-[#FFD21E] text-white shadow-[0_0_12px_rgba(255,210,30,0.25)]'
-                            : 'bg-[#0B0D11] border-slate-700 text-slate-300'
-                        }`}
-                      >
-                        <div className="text-xs font-bold">{title}</div>
-                        <div className="text-[10px] font-mono text-cyan-300 mt-0.5">{sub}</div>
-                      </button>
-                    ))}
-                  </div>
+                  <p className="text-sm text-slate-200 leading-relaxed">
+                    Four quick checks on our own code. They do not protect players from each other. A chat filter is planned for that. It is not hooked up yet.
+                  </p>
+                  <button
+                    onClick={() => handleExecuteCliCommand('dream-cli checks run')}
+                    className="px-4 py-2.5 rounded bg-[#FFD21E] hover:bg-[#E6B800] text-[#0A0B0D] font-bold text-sm cursor-pointer"
+                  >
+                    Run the checks
+                  </button>
 
-                  {/* Whale Security & Creative Patronage Tiers */}
-                  <div>
-                    <div className="text-xs font-mono uppercase text-slate-400 mb-1.5">
-                      WHALE AI SECURITY &amp; CREATIVE PATRONAGE TIERS (FUNDS FREE KIDS PLAYGROUND):
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {Object.values(WHALE_SECURITY_PATRON_TIERS).map((tier) => {
-                        const active = tier.id === patronTierId;
-                        return (
-                          <button
-                            key={tier.id}
-                            onClick={() => {
-                              setPatronTierId(tier.id);
-                              handleExecuteCliCommand(
-                                `dream-cli security run --mode ${securityMode} --tier ${tier.id}`
-                              );
-                            }}
-                            className={`p-3 rounded border text-left transition cursor-pointer ${
-                              active
-                                ? 'bg-[#18222D] border-[#00E5A3] text-white'
-                                : 'bg-[#0B0D11] border-slate-800 text-slate-300 hover:border-slate-600'
-                            }`}
-                          >
-                            <div className="flex items-center justify-between">
-                              <span className="text-xs font-bold text-white">{tier.name}</span>
-                              <span className="text-[10px] font-mono text-[#00E5A3] font-bold">
-                                0% P2W
-                              </span>
-                            </div>
-                            <div className="text-[11px] text-amber-300 font-mono mt-0.5">
-                              {tier.badge}
-                            </div>
-                            <p className="text-[11px] text-slate-400 mt-1 line-clamp-2">
-                              {tier.kidAccessNote}
-                            </p>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* 6 Security Vectors (4 Runtime Tests + 2 Architectural Design Notes) */}
-                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-                    {securityReport.vectors.map((vec) => (
+                  {/* Four checks, then two items that are not checked */}
+                  <div className="space-y-2 pr-1">
+                    {codeChecks.vectors.map((vec) => (
                       <div
                         key={vec.vectorId}
                         className="p-2.5 rounded bg-[#0B0D11] border border-slate-800 font-mono text-xs"
@@ -1040,20 +965,25 @@ export const OpenUiGameDevStudioModal: React.FC<OpenUiGameDevStudioModalProps> =
                           <span className="text-white font-bold">{vec.title}</span>
                           <span
                             className={`font-bold ${
-                              vec.kind === 'executable_runtime_test'
+                              vec.status === 'PASSED_RUNTIME_TEST'
                                 ? 'text-emerald-400'
+                                : vec.status === 'FAILED_RUNTIME_TEST'
+                                ? 'text-rose-300'
                                 : 'text-amber-300'
                             }`}
                           >
-                            {vec.status}
-                            {vec.latencyMs !== null ? ` (${vec.latencyMs}ms)` : ' (design_note_not_test)'}
+                            {vec.status === 'PASSED_RUNTIME_TEST'
+                              ? 'Passed'
+                              : vec.status === 'FAILED_RUNTIME_TEST'
+                              ? 'Failed'
+                              : 'Not checked'}
                           </span>
                         </div>
-                        <div className="text-rose-300 text-[11px] mt-0.5">
-                          Probe: {vec.redTeamAttackPayload}
+                        <div className="text-slate-300 text-xs mt-0.5">
+                          {vec.redTeamAttackPayload}
                         </div>
-                        <div className="text-cyan-300 text-[11px]">
-                          Result: {vec.blueTeamInterceptAction}
+                        <div className="text-cyan-300 text-xs">
+                          {vec.blueTeamInterceptAction}
                         </div>
                       </div>
                     ))}
