@@ -180,6 +180,22 @@ test('another skill used while the guard key is down does not make the guard for
   assert.equal(fight.skill, null);
 });
 
+test('a chain waits behind the guard, and is over after a pause without one', () => {
+  const fight = new BladeFight();
+  fight.press('', false, 'LMB');
+  for (let t = 0; t < 0.6; t += 0.02) {
+    fight.step(0.02);
+    fight.lands(1.6, 0, 0.75);
+  }
+  assert.equal(fight.chain, 1);
+  fight.press('', false, 'Q');
+  for (let t = 0; t < 2; t += 0.02) fight.step(0.02);
+  assert.equal(fight.chain, 1);
+  fight.release();
+  for (let t = 0; t < 1.5; t += 0.02) fight.step(0.02);
+  assert.equal(fight.chain, 0);
+});
+
 /** The real rules at 60 steps a second: he stands in reach, swings his chain, and may guard while the ring fills. */
 function playWhole(guards: boolean): { outcome: BossDuel['outcome']; seconds: number; reels: number } {
   const duel = new BossDuel();

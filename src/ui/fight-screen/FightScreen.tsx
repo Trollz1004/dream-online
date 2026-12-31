@@ -232,7 +232,7 @@ export const FightScreen: React.FC<FightScreenProps> = (props) => {
           <div className="fs-panel">
             <div className="fs-moves-head">
               <span className="fs-title">All moves</span>
-              <button className="fs-title" onClick={() => onMoves(false)}>Close (L)</button>
+              <button className="fs-title" autoFocus onClick={() => onMoves(false)}>Close (L)</button>
             </div>
             <div className="fs-moves-list">
               {moves.map(({ name, tells, keys, defends }) => (

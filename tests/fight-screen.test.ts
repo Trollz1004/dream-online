@@ -38,7 +38,7 @@ test('calm motion can be chosen, is remembered, and follows the computer until t
 });
 
 test('shader steps run from low to high, because the other way round is undefined', () => {
-  for (const path of ['src/engine/world/two-worlds.ts', 'src/engine/characters/half-awake.ts', 'src/ui/fight-screen/orb-glass.ts']) {
+  for (const path of ['src/engine/world/two-worlds.ts', 'src/engine/characters/half-awake.ts', 'src/engine/characters/blade-moves.ts', 'src/ui/fight-screen/orb-glass.ts']) {
     for (const [call, low, high] of read(path).matchAll(/smoothstep\((-?[\d.]+), (-?[\d.]+),/g)) assert.ok(Number(low) < Number(high), `${path} ${call}`);
   }
   assert.ok(shader.includes('smoothstep('));

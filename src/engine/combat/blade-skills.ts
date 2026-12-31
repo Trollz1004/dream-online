@@ -165,6 +165,7 @@ export class BladeFight {
     for (const [name, left] of this.ready) this.ready.set(name, left - dt);
     this.sinceSpent += dt;
     if (this.sinceSpent > STAMINA.waits) this.stamina = Math.min(STAMINA.max, this.stamina + STAMINA.back * dt);
+    // a chain waits behind the guard on purpose: holding against a blow should not cost what he built up
     if ((this.sinceHit += dt) > CHAIN.breaks && !this.skill) this.chain = 0;
     const carried = { forward: 0, right: 0 };
     const s = this.skill;

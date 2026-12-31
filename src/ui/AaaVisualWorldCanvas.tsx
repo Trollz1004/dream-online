@@ -1011,7 +1011,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     let rollWanted = 0; // seconds an early Space is still remembered
 
     const startRoll = () => {
-      if (!isFightOn || !duel.canAct || awaited > 0) return;
+      if (!isFightOn || !duel.canAct || awaited > 0 || isCoveredRef.current) return;
       if (blade && !blade.canRoll) {
         rollWanted = 0.22; // pressed while the blow lands: he rolls the moment he can
         return;
@@ -1053,7 +1053,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     const heldDirection = () => directions[directions.length - 1] ?? '';
 
     const pressBlade = (key: BladeKey) => {
-      if (!blade || awaited > 0) return;
+      if (!blade || awaited > 0 || isCoveredRef.current) return;
       if (!duel.canAct || heroHurt !== null) {
         if (key === 'Q') blade.hold();
         return;
@@ -1062,7 +1062,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     };
     triggerBladeRef.current = (key) => {
       pressBlade(key);
-      blade?.release(); // a button on the screen is never held
+      if (!keys['KeyQ']) blade?.release(); // a button on the screen is never held, but the key may be
     };
 
     /** Where he stands from the hero, along the aim and to its right. */
@@ -1357,9 +1357,13 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     const onPointerDown = (e: PointerEvent) => {
       if (blade && !isSoloMode) {
         if (!isAiming && !isRefused) {
-          // newer browsers answer with a promise, older ones only with the event
-          void Promise.resolve(canvasEl.requestPointerLock() as unknown).catch(onAimRefused);
-          return;
+          try {
+            // newer browsers answer with a promise, older ones only with the event
+            void Promise.resolve(canvasEl.requestPointerLock() as unknown).catch(onAimRefused);
+            return;
+          } catch {
+            onAimRefused(); // phones have no pointer capture at all: drag to look, tap to strike
+          }
         }
         if (isAiming) return;
       }

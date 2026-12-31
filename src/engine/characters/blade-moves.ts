@@ -450,13 +450,14 @@ export class BladeArms {
     const { root } = this;
     const size = root.getWorldScale(c).x;
     const facing = root.getWorldQuaternion(new THREE.Quaternion());
-    if (m.spin % 360) facing.multiply(r.setFromAxisAngle(UP, (m.spin * Math.PI) / 180));
+    // the spin fades with the rest of the pose, so a blow that breaks it off does not snap him round
+    const spun = new THREE.Quaternion().slerp(r.setFromAxisAngle(UP, (m.spin * Math.PI) / 180), w);
+    facing.multiply(spun);
     const origin = root.getWorldPosition(new THREE.Vector3());
     const place = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).multiplyScalar(size).applyQuaternion(facing).add(origin);
     const way = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).applyQuaternion(facing);
 
     // the hips first: everything hangs from them
-    const spun = new THREE.Quaternion().setFromAxisAngle(UP, (m.spin * Math.PI) / 180);
     turnBone(this.hips, spun.multiply(r.setFromAxisAngle(way(0, 1, 0), ((m.turn * Math.PI) / 180) * 0.35 * w)));
     const seat = this.hips.getWorldPosition(new THREE.Vector3());
     seat.addScaledVector(way(0, 0, 1), m.ahead * size * w).addScaledVector(way(0, -1, 0), m.drop * size * w);
@@ -571,7 +572,7 @@ export class BladeTrail {
           float body = smoothstep(0.05, 0.85, out_);
           vec3 dawn = mix(vec3(0.42, 0.06, 0.03), vec3(0.95, 0.30, 0.06), body);
           vec3 cell = floor(vSpot * 26.0);
-          float star = step(0.93, hash(cell)) * smoothstep(0.45, 0.0, length(fract(vSpot * 26.0) - 0.5));
+          float star = step(0.93, hash(cell)) * (1.0 - smoothstep(0.0, 0.45, length(fract(vSpot * 26.0) - 0.5)));
           vec3 stars = mix(vec3(0.01, 0.05, 0.14), vec3(0.04, 0.24, 0.46), body) + star * 2.2;
           vec3 colour = mix(stars, dawn, uNight) + edge * mix(vec3(0.75, 1.1, 1.3), vec3(1.1, 0.62, 0.22), uNight);
           float alpha = pow(1.0 - age, 1.5) * (0.62 * body + 0.5 * edge) * uStrength;
