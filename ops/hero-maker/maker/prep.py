@@ -1,5 +1,5 @@
 """One-time set-up: downloads the CC0 parts, reads the game's skeleton and draws the shared textures."""
-import json, os, urllib.request, zipfile
+import hashlib, json, os, shutil, sys, urllib.request, zipfile
 import numpy as np
 from PIL import Image, ImageFilter
 import paths, orn
@@ -7,7 +7,15 @@ from gl import G, loc
 
 MPFB = 'https://github.com/makehumancommunity/mpfb2'  # install the add-on from its releases page
 PACK_URL = 'https://files.makehumancommunity.org/asset_packs/{0}/{0}_cc0.zip'
-PACKS = ('makehuman_system_assets', 'hair01', 'shoes01', 'gloves01', 'suits02', 'skins01', 'skins02')
+PACKS = {  # each pack and the sha256 of the file read on 2026-12-31
+    'makehuman_system_assets': 'b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107',
+    'hair01': '49445d69848a313ec41a9970f6a0fe4bcf925c9f1c6ef40a76f119c2e07940c9',
+    'shoes01': 'ded3f70428505eabbf1f6d7b5f61196a7366ef20757103d276ad0ed336c35ada',
+    'gloves01': 'ecdaee1d02749d17352791d415cb622a883350cc8a4b90eda3725aef35d9afb2',
+    'suits02': '437f4d7ab92b698c1fb1047e7d62b22c11f195b2473e936118661dc8e6b7eb7a',
+    'skins01': '7495ab99287053bd19ff1636114e64b608994d9f7437fea6cc75ea387f96dba9',
+    'skins02': '1613f1ef3afca53094511d26620ed7cf1d2dedc29ed3d384d60bdebe250698ae',
+}
 HAVEN = 'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/{0}/{0}_{1}_1k.jpg'
 
 def fetch(url, to):
@@ -17,10 +25,15 @@ def fetch(url, to):
     os.replace(to + '.part', to); return to
 
 def packs():
-    for p in PACKS:
-        d = os.path.join(paths.PACKS, p)
+    for p, right in PACKS.items():
+        d = os.path.join(paths.PACKS, p); half = d + '.part'
         if os.path.isdir(d): continue
-        with zipfile.ZipFile(fetch(PACK_URL.format(p), os.path.join(paths.WORK, p + '.zip'))) as z: z.extractall(d)
+        z = fetch(PACK_URL.format(p), os.path.join(paths.WORK, p + '.zip'))
+        with open(z, 'rb') as f: got = hashlib.file_digest(f, 'sha256').hexdigest()
+        if got != right: sys.exit(f'{z} is not the file this was built with (sha256 {got}). If it was cut off, move it away and run again. If the pack changed, read its licences before trusting it.')
+        shutil.rmtree(half, ignore_errors=True)  # only ever our own half-unpacked copy
+        with zipfile.ZipFile(z) as f: f.extractall(half)
+        os.replace(half, d)
 
 def skeleton():
     g = G(paths.BASE); N = g.j['nodes']; par = {c: i for i, n in enumerate(N) for c in n.get('children', [])}

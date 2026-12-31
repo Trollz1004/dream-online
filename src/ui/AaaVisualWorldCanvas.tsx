@@ -630,6 +630,13 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     const arrived = () => {
       if (--awaited === 0 && !heroSceneClosed) setIsArenaLoading(false);
     };
+    // A soft light travels with the player, so the face reads in a dark arena, and one behind lifts the legs and coat off
+    // the dark floor. Both exist from the start, unlit: a light added later makes every material rebuild, which stutters.
+    const heroLight = new THREE.PointLight(0xffe8d6, 0, 3.4, 1.8);
+    heroLight.position.set(0.9, 2.5, 1.9);
+    const heroRim = new THREE.PointLight(0xffc48a, 0, 4, 1.6);
+    heroRim.position.set(-1.1, 1.5, -1.5);
+    heroRoot.add(heroLight, heroRim);
     loadDreamHero(played.url)
       .then((hero) => {
         if (heroSceneClosed) return;
@@ -640,12 +647,8 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
         hero.root.scale.setScalar(1.12); // the arena and its other fighters are built a little over life size
         heroRoot.add(hero.root);
         hero.root.visible = hero.dust.visible = !bossAlone;
-        // a soft light that travels with the player, so the face reads in a dark arena
-        const heroLight = new THREE.PointLight(0xffe8d6, 5, 3.4, 1.8);
-        heroLight.position.set(0.9, 2.5, 1.9);
-        const heroRim = new THREE.PointLight(0xffc48a, 9, 4, 1.6); // and one behind, to lift the legs and coat off the dark floor
-        heroRim.position.set(-1.1, 1.5, -1.5);
-        heroRoot.add(heroLight, heroRim);
+        heroLight.intensity = 5;
+        heroRim.intensity = 9;
         heroLastPos.copy(heroRoot.position);
       })
       .catch((err) => {
@@ -1302,14 +1305,15 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
 
     const animate = () => {
       animId = requestAnimationFrame(animate);
-      const rawDt = Math.min(clock.getDelta(), 0.05);
+      const frameSec = clock.getDelta(); // the true time, for the frame rate shown
+      const rawDt = Math.min(frameSec, 0.05);
       if (isCoveredRef.current) {
         letGoOfKeys();
         return;
       }
-      if (rawDt > 0.0001) {
+      if (frameSec > 0.0001) {
         fpsFrames++;
-        fpsAccumSec += rawDt;
+        fpsAccumSec += frameSec;
         if (fpsAccumSec >= 0.4) {
           currentRollingFps = Number((fpsFrames / fpsAccumSec).toFixed(1));
           setMeasuredFps(currentRollingFps);
@@ -1319,7 +1323,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       }
       (window as unknown as Record<string, unknown>).__dreamRealModelMetrics = {
         fps: currentRollingFps,
-        frameTimeMs: Number((rawDt * 1000).toFixed(2)),
+        frameTimeMs: Number((frameSec * 1000).toFixed(2)),
         skinnedCopies: skinnedCopyCountRef.current,
         loadedInstances: skinnedHumanoidInstances.length,
         trianglesPerCopy: 2688,
@@ -1489,7 +1493,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       const eAttr = emberGeo.attributes.position as THREE.BufferAttribute;
       for (let i = 0; i < emberCount; i++) {
         let ey = eAttr.getY(i) + dt * (1.1 + (i % 4) * 0.35);
-        const ex = eAttr.getX(i) + Math.sin(simTime * 1.5 + i) * 0.006;
+        const ex = eAttr.getX(i) + Math.sin(simTime * 1.5 + i) * 0.36 * dt;
         if (ey > 8.5) ey = 0.25;
         eAttr.setXY(i, ex, ey);
       }

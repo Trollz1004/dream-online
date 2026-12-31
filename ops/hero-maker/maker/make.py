@@ -1,7 +1,8 @@
 """python make.py NAME [--body] [--ship]
 Builds heroes/NAME.json into one animated .glb. --body makes the body again, --ship copies the result into the game."""
 import ast, glob, json, operator, os, shutil, subprocess, sys
-import paths
+import checks, paths
+from checks import CLIPS, COLOURS, KEEP
 
 OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}
 def measure(text, marks):
@@ -21,9 +22,6 @@ def settle(v, marks):
     if isinstance(v, list): return [settle(x, marks) for x in v]
     return v
 
-CLIPS = ['Idle_Loop', 'Walk_Loop', 'Jog_Fwd_Loop', 'Sprint_Loop', 'Roll', 'Spell_Simple_Shoot', 'Punch_Cross', 'Hit_Chest', 'Death01', 'Dance_Loop', 'Idle_Talking_Loop']
-COLOURS = dict(coat='1d2a3a', leather='14161c', plate='59626c', cloth='1b1f27', suit='23272d', wood='6b4a2c', trim='d0a257', thread='d0a257', skin='f0d6c8', brows='20120d')
-KEEP = dict(trim=.40, leather=.48, cloth=.6, coat=.55, seam=.5, eyes=.35, skin=.6, plate=.55, hair=.75)
 
 def materials(look, tx):
     C = {**COLOURS, **look.get('colours', {})}; T = paths.TEX + '/'
@@ -58,8 +56,9 @@ def head_textures(name, look, head, brows):
     return out
 
 def main():
-    name = sys.argv[1]; S = json.load(open(f'{paths.HERE}/heroes/{name}.json'))
-    if '--body' in sys.argv or not os.path.exists(f'{paths.WORK}/{name}.blend'):
+    name = sys.argv[1]; S = json.load(open(f'{paths.HERE}/heroes/{name}.json')); checks.settings(name, S)
+    made = f'{paths.WORK}/{name}_body.txt'  # which body settings the saved body was made from
+    if '--body' in sys.argv or not os.path.exists(made) or open(made).read() != checks.fingerprint(S):
         subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), 'body.py'), name], check=True)
     import bpy, parts, exp
     k = parts.Kit(name); J = k.J; X = {}
@@ -76,6 +75,7 @@ def main():
         r = keep.get(o['mat'])
         if r and r < 1 and len(o.data.polygons) > 60 and not o.get('whole'): k.mod(o, 'DECIMATE', ratio=r)
     to = os.path.join(paths.OUT, S['file'])
-    exp.write(k.out, {n: list(v) for n, v in J.items()}, to, materials(S['look'], tx), X, clips=S.get('clips', CLIPS))
+    triangles = exp.write(k.out, {n: list(v) for n, v in J.items()}, to, materials(S['look'], tx), X, clips=S.get('clips', CLIPS))
+    if triangles > checks.MOST_TRIANGLES: sys.exit(f'{triangles} triangles is over {checks.MOST_TRIANGLES}: lower "keep"')
     if '--ship' in sys.argv: shutil.copy(to, os.path.join(paths.MODELS, S['file']))
 if __name__ == '__main__': main()

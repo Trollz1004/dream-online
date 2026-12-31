@@ -50,6 +50,8 @@ def write(objs,J,path,mats,extra={},clips=None,scale_h=None):
         A=np.concatenate([co[vi],nr,uv,vi[:,None]],1);key=np.round(A,4);_,fi,inv=np.unique(key,axis=0,return_index=True,return_inverse=True);inv=inv.reshape(-1)
         uv=uv[fi];uv[:,1]=1-uv[:,1]
         groups.setdefault(o['mat'],[]).append((co[vi[fi]],nr[fi],uv,jw[vi[fi]],ww[vi[fi]],inv[tr]))
+    unknown=sorted(set(groups)-set(mats))
+    if unknown: sys.exit('no material is called '+', '.join(unknown))
     prim=[];ML=[];stats={}
     for m,L in groups.items():
         off=0;I=[]
@@ -79,6 +81,8 @@ def write(objs,J,path,mats,extra={},clips=None,scale_h=None):
             if 'min' in d:d['min']=q.min(0).tolist();d['max']=q.max(0).tolist()
     skin={'joints':[B+i for i in range(len(names))],'inverseBindMatrices':add(ib,'MAT4'),'skeleton':B+ix['root']}
     g=G(paths.BASE);an=[]
+    lost=sorted(set(clips or [])-{a['name'].split('|')[-1] for a in g.j['animations']})
+    if lost: sys.exit('the game skeleton has no clip called '+', '.join(lost))
     srcHip=np.array(S['DEF-hips']['bind'])[:3,3]*100;kh=J['DEF-hips'][2]/srcHip[2]
     for a in g.j['animations']:
         nm=a['name'].split('|')[-1]
@@ -102,3 +106,4 @@ def write(objs,J,path,mats,extra={},clips=None,scale_h=None):
     js=json.dumps(j,separators=(',',':')).encode();js+=b' '*(-len(js)%4)
     open(path,'wb').write(struct.pack('<4sII',b'glTF',2,28+len(js)+len(buf))+struct.pack('<I4s',len(js),b'JSON')+js+struct.pack('<I4s',len(buf),b'BIN\0')+buf)
     print(path,round(os.path.getsize(path)/1e6,2),'MB tris',sum(stats.values()),stats)
+    return sum(stats.values())
