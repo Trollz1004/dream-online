@@ -4,9 +4,9 @@ import fs from 'node:fs';
 import * as THREE from 'three';
 import { CoatSim } from '../src/engine/characters/coat-sim.ts';
 import { chooseMove } from '../src/engine/characters/dream-hero.ts';
-import { WAKING_PARTS, awakeningForLevel } from '../src/engine/characters/half-awake.ts';
+import { WAKING_PARTS, awakeningForLevel, crumbleFor } from '../src/engine/characters/half-awake.ts';
 
-for (const hero of ['archer', 'knight']) {
+for (const hero of ['archer', 'knight', 'mage']) {
   const file = fs.readFileSync(`public/assets/models/dream-${hero}.glb`);
   const jsonLength = file.readUInt32LE(12);
   const gltf = JSON.parse(file.subarray(20, 20 + jsonLength).toString('utf8'));
@@ -104,4 +104,8 @@ test('the look wakes with the level, with the canon turning points at 20 and 45'
   assert.ok(awakeningForLevel(20) - awakeningForLevel(19) > 0.15, 'level 20 is a visible step');
   assert.ok(awakeningForLevel(45) - awakeningForLevel(44) > 0.25, 'level 45 is the big one');
   for (let level = 2; level <= 50; level++) assert.ok(awakeningForLevel(level) >= awakeningForLevel(level - 1), `level ${level}`);
+});
+
+test('an awakened coat always keeps enough cloth to reach the thighs', () => {
+  for (const hem of [0.1, 0.24, 0.36, 0.5]) assert.ok(hem + crumbleFor(hem) < 0.7, `hem ${hem}`);
 });

@@ -16,9 +16,10 @@ export function awakeningForLevel(level: number): number {
   return (Math.max(1, level) - 1) / 19 * 0.2;
 }
 
-/** Bind-pose height of the hem, and how much of it an awakened coat loses to dust. */
-const HEM = 0.36;
-const CRUMBLE = 0.17;
+/** How much of its length an awakened coat loses to dust: long coats lose more, short ones keep theirs. */
+export function crumbleFor(hem: number): number {
+  return THREE.MathUtils.clamp(0.53 - hem, 0.17, 0.29);
+}
 
 const VERTEX_HEAD = /* glsl */ `
 attribute float aCoat;
@@ -35,6 +36,8 @@ uniform float uAwake;
 uniform float uNight;
 uniform float uTime;
 uniform float uGround;
+uniform float uHem;
+uniform float uCrumble;
 float dreamHash(vec3 p) {
   p = fract(p * vec3(0.1031, 0.1030, 0.0973));
   p += dot(p, p.yxz + 33.33);
@@ -68,7 +71,11 @@ vec3 dreamSky() {
   // deep colours on purpose: the arena's exposure and glow lift them a long way
   vec3 dawn = mix(vec3(1.00, 0.20, 0.012), vec3(0.72, 0.10, 0.030), smoothstep(0.12, 0.42, up));
   dawn = mix(dawn, vec3(0.020, 0.055, 0.150), smoothstep(0.38, 0.86, up));
-  dawn = mix(dawn, vec3(1.15, 0.42, 0.075), smoothstep(0.50, 0.66, cloud) * 0.85 * (1.0 - 0.45 * up));
+  // Above the belt the sky is always deep dusk with cool cloud. Warm cloud there reads as bare skin.
+  float chest = smoothstep(0.88, 1.02, vDreamBind.y);
+  dawn = mix(dawn, mix(vec3(0.20, 0.035, 0.075), vec3(0.020, 0.055, 0.150), smoothstep(1.0, 1.3, vDreamBind.y)), chest);
+  vec3 cloudColour = mix(vec3(1.15, 0.42, 0.075), vec3(0.045, 0.130, 0.260), chest);
+  dawn = mix(dawn, cloudColour, smoothstep(0.50, 0.66, cloud) * 0.85 * (1.0 - 0.45 * up));
   dawn += vec3(1.0, 0.85, 0.6) * dreamStars(d, 110.0, 0.93) * smoothstep(0.62, 0.9, up);
   vec3 stars = mix(vec3(0.004, 0.012, 0.028), vec3(0.03, 0.10, 0.14), smoothstep(0.42, 0.72, cloud));
   stars += vec3(1.0, 0.92, 0.78) * (dreamStars(d, 95.0, 0.86) * 1.6 + dreamStars(d, 190.0, 0.80) * 0.7);
@@ -86,8 +93,8 @@ float dreamGrain() {
 }
 // how far this point is from having crumbled; below zero it is gone
 float dreamLeft() {
-  float edge = smoothstep(0.15, 1.0, uAwake) * ${CRUMBLE.toFixed(2)};
-  return (vDreamBind.y - ${HEM.toFixed(2)}) - edge + dreamGrain() * 0.26 * smoothstep(0.0, 0.3, uAwake) + (1.0 - smoothstep(0.2, 0.5, vCoat)) * 9.0;
+  float edge = smoothstep(0.0, 1.0, uAwake) * uCrumble;
+  return (vDreamBind.y - uHem) - edge + dreamGrain() * 0.26 * smoothstep(0.0, 0.3, uAwake) + (1.0 - smoothstep(0.2, 0.5, vCoat)) * 9.0;
 }
 `;
 
@@ -96,6 +103,9 @@ export interface AwakeUniforms {
   uNight: { value: number };
   uTime: { value: number };
   uGround: { value: number };
+  /** Bind-pose height of the coat's lowest point, and how much it loses when awake. */
+  uHem: { value: number };
+  uCrumble: { value: number };
 }
 
 /** Cloth shows the other world; thread and trim stay, and only crumble at the hem. */
@@ -183,11 +193,10 @@ class Motes {
     this.points.matrixAutoUpdate = false; // positions are already in the world
   }
 
-  step(dt: number, awake: number, wind: THREE.Vector3): void {
+  step(dt: number, awake: number, wind: THREE.Vector3, edge: number): void {
     const position = this.points.geometry.attributes.position as THREE.BufferAttribute;
     const life = this.points.geometry.attributes.aLife as THREE.BufferAttribute;
     this.owed = Math.min(40, this.owed + dt * 260 * awake * awake);
-    const edge = HEM + 0.04 + THREE.MathUtils.smoothstep(awake, 0.15, 1) * CRUMBLE;
     while (this.owed >= 1 && this.sources.length) {
       this.owed--;
       const source = this.sources[(Math.random() * this.sources.length) | 0];
@@ -225,7 +234,7 @@ class Motes {
 }
 
 export class HalfAwake {
-  readonly uniforms: AwakeUniforms = { uAwake: { value: 0 }, uNight: { value: 0 }, uTime: { value: 0 }, uGround: { value: 0 } };
+  readonly uniforms: AwakeUniforms = { uAwake: { value: 0 }, uNight: { value: 0 }, uTime: { value: 0 }, uGround: { value: 0 }, uHem: { value: 0.36 }, uCrumble: { value: 0.17 } };
   /** Add this to the scene itself, not to the hero: dust stays behind when she runs. */
   readonly dust: THREE.Points;
   private readonly motes: Motes;
@@ -242,6 +251,15 @@ export class HalfAwake {
       markCoat(mesh);
       wake(material, this.uniforms, material.name === 'coat');
     });
+    let hem = Infinity;
+    for (const mesh of cloth) {
+      const { position, aCoat } = mesh.geometry.attributes;
+      for (let i = 0; i < position.count; i++) if (aCoat.getX(i) > 0.5) hem = Math.min(hem, position.getY(i));
+    }
+    if (Number.isFinite(hem)) {
+      this.uniforms.uHem.value = hem;
+      this.uniforms.uCrumble.value = crumbleFor(hem);
+    }
     this.motes = new Motes(cloth);
     this.dust = this.motes.points;
   }
@@ -262,10 +280,72 @@ export class HalfAwake {
     u.uGround.value = ground;
     const gap = this.target - u.uAwake.value;
     u.uAwake.value += Math.sign(gap) * Math.min(Math.abs(gap), dt * 0.35);
-    this.motes.step(dt, u.uAwake.value, wind);
+    const edge = u.uHem.value + 0.04 + THREE.MathUtils.smoothstep(u.uAwake.value, 0, 1) * u.uCrumble.value;
+    this.motes.step(dt, u.uAwake.value, wind, edge);
   }
 
   dispose(): void {
     this.motes.dispose();
+  }
+}
+
+/**
+ * The Mage's orb: a glass ball that holds the other world, small, in two gold rings.
+ * It hangs by the right shoulder. (Sup@ keeps the left one.)
+ */
+export class DreamOrb {
+  readonly root = new THREE.Group();
+  private readonly rings: THREE.Mesh[] = [];
+  private readonly glass: THREE.ShaderMaterial;
+  private time = 0;
+
+  constructor(uniforms: AwakeUniforms) {
+    this.glass = new THREE.ShaderMaterial({
+      uniforms: uniforms as unknown as Record<string, THREE.IUniform>,
+      vertexShader: /* glsl */ `
+        varying float vCoat; varying vec3 vDreamBind; varying vec3 vDreamWorld; varying vec3 vSide; varying vec3 vEye;
+        uniform float uGround;
+        void main() {
+          vCoat = 1.0;
+          vDreamBind = position;
+          // the whole sky fits in the ball: its foot is the horizon, its top is the night
+          vDreamWorld = (modelMatrix * vec4(position * 5.0, 1.0)).xyz;
+          vDreamWorld.y = uGround + 0.75 + position.y * 9.0;
+          vec4 eye = modelViewMatrix * vec4(position, 1.0);
+          vSide = normalize(normalMatrix * normal);
+          vEye = -eye.xyz;
+          gl_Position = projectionMatrix * eye;
+        }`,
+      fragmentShader: `${FRAGMENT_HEAD}
+        varying vec3 vSide; varying vec3 vEye;
+        void main() {
+          float face = clamp(dot(normalize(vEye), normalize(vSide)), 0.0, 1.0);
+          float rim = pow(1.0 - face, 2.5);
+          gl_FragColor = vec4(dreamSky() * 1.15 + vec3(1.0, 0.75, 0.42) * rim * 0.55, 1.0);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`,
+    });
+    this.root.add(new THREE.Mesh(new THREE.SphereGeometry(0.075, 32, 20), this.glass));
+    const gold = new THREE.MeshStandardMaterial({ color: 0xd0a257, metalness: 1, roughness: 0.3 });
+    for (const size of [0.115, 0.135]) {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(size, 0.0035, 8, 64), gold);
+      this.rings.push(ring);
+      this.root.add(ring);
+    }
+  }
+
+  step(dt: number): void {
+    this.time += dt;
+    this.root.position.set(-0.42, 1.62 + Math.sin(this.time * 1.3) * 0.025, 0.1);
+    this.rings[0].rotation.set(1.25 + Math.sin(this.time * 0.5) * 0.25, this.time * 0.7, 0);
+    this.rings[1].rotation.set(0.5, -this.time * 0.45, 1.1 + Math.cos(this.time * 0.4) * 0.25);
+  }
+
+  dispose(): void {
+    for (const o of this.root.children as THREE.Mesh[]) {
+      o.geometry.dispose();
+      (o.material as THREE.Material).dispose();
+    }
   }
 }

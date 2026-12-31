@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { CoatSim } from './coat-sim.ts';
-import { HalfAwake, awakeningForLevel } from './half-awake.ts';
+import { DreamOrb, HalfAwake, awakeningForLevel } from './half-awake.ts';
 
 /**
  * A grown-up hero on the game's shared 53-bone skeleton (plus coat bones).
@@ -9,6 +9,7 @@ import { HalfAwake, awakeningForLevel } from './half-awake.ts';
  */
 export const DREAM_ARCHER_URL = '/assets/models/dream-archer.glb';
 export const DREAM_KNIGHT_URL = '/assets/models/dream-knight.glb';
+export const DREAM_MAGE_URL = '/assets/models/dream-mage.glb';
 
 /** Parts whose gold thread turns to light at night, and how strongly. */
 const THREAD_GLOW: Record<string, number> = { seam: 0.9, band: 0.7, panel: 0.45 };
@@ -35,6 +36,7 @@ export class DreamHero {
   private readonly actions = new Map<HeroMove, THREE.AnimationAction>();
   private readonly coat: CoatSim;
   private readonly waking: HalfAwake;
+  private orb: DreamOrb | null = null;
   private readonly feet = new THREE.Vector3();
   private readonly threads: { material: THREE.MeshStandardMaterial; gold: THREE.Color; strength: number }[] = [];
   private move: HeroMove = 'idle';
@@ -91,7 +93,16 @@ export class DreamHero {
     this.waking.set(awakeningForLevel(level), instantly);
   }
 
+  /** The Mage's orb, by the right shoulder. */
+  giveOrb(): void {
+    if (this.orb) return;
+    this.orb = new DreamOrb(this.waking.uniforms);
+    this.orb.step(0);
+    this.root.add(this.orb.root);
+  }
+
   dispose(): void {
+    this.orb?.dispose();
     this.waking.dispose();
   }
 
@@ -126,6 +137,7 @@ export class DreamHero {
     const strength = 26 * Math.min(1, speed / RUN_SPEED);
     this.coat.wind.set(0, 0.25, -1).transformDirection(this.root.matrixWorld).multiplyScalar(strength);
     this.coat.step(dt);
+    this.orb?.step(dt);
     this.waking.step(dt, this.night, this.root.getWorldPosition(this.feet).y, this.coat.wind);
   }
 
@@ -138,5 +150,7 @@ export class DreamHero {
 }
 
 export async function loadDreamHero(url = DREAM_ARCHER_URL): Promise<DreamHero> {
-  return new DreamHero(await new GLTFLoader().loadAsync(url));
+  const hero = new DreamHero(await new GLTFLoader().loadAsync(url));
+  if (url === DREAM_MAGE_URL) hero.giveOrb();
+  return hero;
 }
