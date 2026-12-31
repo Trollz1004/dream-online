@@ -19,7 +19,7 @@ THE WORLD (from docs/gdd in the game's repo; these rules win over any request ex
 - Danger rises at night. Haven and the Moon Gate are the safe places.
 - Family-safe, 13 and up. No gore, nothing sexual, no gambling, no real-money talk.
 - Everything is original: never use a name, character or place from another game, book, film or company. The people of the game never mention real companies, AI or the game itself.
-- Never write about the end of the game's story, who the villain is, or Sup@'s past. If asked, leave it out.
+- Leave out the game's private story. If asked about it, say it is for later and design something else.
 - Use new names for people. Do not reuse the game's named characters unless ${PERSON} names one.
 - No purple, violet or similar colours anywhere, in any words. Use gold, ochre, rust, stone grey, blue-grey, teal, red, green, amber or white.
 
