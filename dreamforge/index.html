@@ -558,18 +558,20 @@ function generate(){
   openOverlay('result-modal');
   document.getElementById('result-title').textContent = 'Building your world…';
   document.getElementById('result-sub').textContent = MODES[currentMode].label + (selectedStyle ? ' · ' + selectedStyle.replace(/-/g,' ') : '') + (selectedSkills.size ? ' · ' + selectedSkills.size + ' skills' : '');
-  document.getElementById('result-body').innerHTML = `<div class="spinner"></div><div id="result-text">${text || 'Weaving your seed into a living world…'}</div>`;
+  document.getElementById('result-body').innerHTML = `<div class="spinner"></div><div id="result-text"></div>`;
+  document.getElementById('result-text').textContent = text || 'Weaving your seed into a living world…';
   const btn = document.getElementById('send-btn'); btn.disabled = true;
   setTimeout(()=>{
     document.getElementById('result-title').textContent = 'Ready!';
     document.getElementById('result-sub').textContent = m.title + ' generated.';
     document.getElementById('result-body').innerHTML = `
       <img src="${m.img}" alt="${m.title}">
-      <div id="result-text" style="font-size:14px;color:#d4d4d8">${m.title} — ${m.subtitle}. ${text ? 'Based on: "'+text+'"' : ''}</div>
+      <div id="result-text" style="font-size:14px;color:#d4d4d8"></div>
       <div style="display:flex;gap:8px;justify-content:center;margin-top:14px">
         <button class="try-chip" style="position:static" onclick="closeOverlay('result-modal');toast('Opening ' + m.label + ' studio…')">Open in Studio</button>
         <button class="try-chip" style="position:static;background:#3f3f46;color:#ffffff" onclick="closeOverlay('result-modal')">Keep editing</button>
       </div>`;
+    document.getElementById('result-text').textContent = `${m.title} — ${m.subtitle}.` + (text ? ` Based on: "${text}"` : '');
     btn.disabled = false;
   }, 1800);
 }
@@ -613,10 +615,12 @@ function toast(msg){
 }
 
 /* ===== Autoplay carousel ===== */
-function startAuto(){ autoTimer = setInterval(()=>nudge(1), 4200); }
+let handsOn = false;   /* once a person touches the page, it stops changing by itself */
+function startAuto(){ stopAuto(); if(!handsOn) autoTimer = setInterval(()=>nudge(1), 4200); }
 function stopAuto(){ clearInterval(autoTimer); }
 document.getElementById('carousel').addEventListener('mouseenter', stopAuto);
 document.getElementById('carousel').addEventListener('mouseleave', startAuto);
+['pointerdown','keydown','focusin','input'].forEach(t => document.addEventListener(t, () => { handsOn = true; stopAuto(); }, { capture:true }));
 
 
 /* ===== Theme toggle ===== */

@@ -1,6 +1,6 @@
 /** Where DreamForge keeps places and jobs: <home>/DreamForge, outside the repo. Nothing is ever overwritten. */
 import { randomBytes } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, statSync, unlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import type { SavedPlace } from './place.ts';
@@ -19,7 +19,8 @@ const readJson = <T>(file: string): T => JSON.parse(readFileSync(file, 'utf8')) 
 function writeJson(file: string, value: unknown) {
   mkdirSync(path.dirname(file), { recursive: true });
   const tmp = `${file}.${randomBytes(4).toString('hex')}.tmp`;
-  writeFileSync(tmp, typeof value === 'string' ? value : JSON.stringify(value, null, 2));
+  const fd = openSync(tmp, 'w');
+  try { writeFileSync(fd, typeof value === 'string' ? value : JSON.stringify(value, null, 2)); fsyncSync(fd); } finally { closeSync(fd); }
   renameSync(tmp, file);
 }
 
@@ -58,9 +59,36 @@ export function createJob(idea: string, placeId: string, baseVersion: number): J
   writeJson(jobFile(job.id), job);
   return job;
 }
-export const loadJob = (id: string): Job | null => (ID.test(id) && existsSync(jobFile(id)) ? readJson<Job>(jobFile(id)) : null);
+/** A damaged or empty job file counts as no job, so one bad file cannot stop the rest. */
+export function loadJob(id: string): Job | null {
+  if (!ID.test(id) || !existsSync(jobFile(id))) return null;
+  try { const job = readJson<Job>(jobFile(id)); return job?.id === id && typeof job.idea === 'string' ? job : null; } catch { return null; }
+}
 export const updateJob = (job: Job, change: Partial<Job>) => { Object.assign(job, change, { updatedAt: new Date().toISOString() }); writeJson(jobFile(job.id), job); };
 export const openJobs = (): Job[] => (existsSync(JOBS)
-  ? readdirSync(JOBS).filter((f) => f.endsWith('.json')).sort().map((f) => readJson<Job>(path.join(JOBS, f))).filter((j) => j.state === 'waiting' || j.state === 'working')
+  ? readdirSync(JOBS).filter((f) => f.endsWith('.json')).sort().map((f) => loadJob(f.slice(0, -5))).filter((j): j is Job => j?.state === 'waiting' || j?.state === 'working')
   : []);
-export const lockFile = () => { mkdirSync(HOME, { recursive: true }); return path.join(HOME, 'picker.lock'); };
+
+/**
+ * One picker at a time. The lock holds a private word and is touched every few seconds;
+ * one that has gone quiet was left behind. Process numbers are not used: Windows gives them out again.
+ */
+const QUIET_MS = 30_000;
+const LOCK = path.join(HOME, 'picker.lock');
+export async function takeLock(quietMs = QUIET_MS): Promise<{ held: () => boolean; release: () => void } | null> {
+  mkdirSync(HOME, { recursive: true });
+  const word = randomBytes(12).toString('hex');
+  const claim = () => { try { writeFileSync(LOCK, word, { flag: 'wx' }); return true; } catch { return false; } };
+  if (!claim()) {
+    try {
+      if (Date.now() - statSync(LOCK).mtimeMs < quietMs) return null;
+      unlinkSync(LOCK);
+    } catch { /* it went away by itself */ }
+    if (!claim()) return null;
+  }
+  const held = () => { try { return readFileSync(LOCK, 'utf8') === word; } catch { return false; } };
+  await new Promise((r) => setTimeout(r, 250)); // two that arrive together: the later claim wins
+  if (!held()) return null;
+  const beat = setInterval(() => { if (held()) { const now = new Date(); utimesSync(LOCK, now, now); } }, 5000);
+  return { held, release: () => { clearInterval(beat); if (held()) unlinkSync(LOCK); } };
+}

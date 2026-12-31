@@ -4,7 +4,9 @@ import { PlaceView } from './view.ts';
 
 const API = '/api/dreamforge/studio';
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const view = new PlaceView($('view') as HTMLCanvasElement, $('tags'));
+const trouble = (text: string) => { $('trouble').textContent = text; $('trouble').hidden = !text; };
+let view: PlaceView | null = null;
+try { view = new PlaceView($('view') as HTMLCanvasElement, $('tags'), trouble); } catch { trouble('This browser cannot show 3D. The place is still saved, and its words are on the right.'); }
 let current: SavedPlace | null = null;
 let mode: 'day' | 'night' = 'day';
 let busy = false;
@@ -32,7 +34,7 @@ function setMode(next: 'day' | 'night') {
   mode = next;
   $('day').setAttribute('aria-pressed', String(mode === 'day'));
   $('night').setAttribute('aria-pressed', String(mode === 'night'));
-  if (current) { $('mood').textContent = mode === 'day' ? current.place.dayMood : current.place.nightMood; people(); void view.show(current.place, mode, true); }
+  if (current) { $('mood').textContent = mode === 'day' ? current.place.dayMood : current.place.nightMood; people(); void view?.show(current.place, mode, true); }
 }
 function people() {
   $('people').replaceChildren(...current!.place.people.map((p) => {
@@ -70,7 +72,7 @@ async function open(id: string, version = 0) {
   $('idea-label').textContent = 'Or tell Claude what to change'; $('go').textContent = 'Change it';
   ($('saved') as HTMLSelectElement).value = saved.id;
   history.replaceState(null, '', `${location.pathname}?place=${encodeURIComponent(saved.id)}`);
-  await view.show(saved.place, mode, samePlace);
+  await view?.show(saved.place, mode, samePlace);
 }
 async function refreshList() {
   const { places, job } = await call('/places');
@@ -89,7 +91,9 @@ async function follow(jobId: string, startedAt: string) {
       try { ({ job } = await call(`/jobs/${jobId}`)); misses = 0; } catch (e) { if (++misses > 5) throw e; }
       if (job?.state === 'done') {
         await refreshList(); await open(job.placeId);
-        ($('idea') as HTMLTextAreaElement).value = '';
+        // Keep anything typed while Claude was working.
+        const box = $('idea') as HTMLTextAreaElement;
+        if (box.value.trim() === String(job.idea).trim()) box.value = '';
         status('Saved on this PC.');
         return;
       }
@@ -113,8 +117,8 @@ async function send(idea: string) {
 $('go').onclick = () => void send(($('idea') as HTMLTextAreaElement).value);
 $('day').onclick = () => setMode('day');
 $('night').onclick = () => setMode('night');
-$('in').onclick = () => view.move(0, 0, 0.85);
-$('out').onclick = () => view.move(0, 0, 1.18);
+$('in').onclick = () => view?.move(0, 0, 0.85);
+$('out').onclick = () => view?.move(0, 0, 1.18);
 $('saved').onchange = () => open(($('saved') as HTMLSelectElement).value).then(() => status(''), (e) => status(e.message, true));
 $('version').onchange = () => open(current!.id, Number(($('version') as HTMLSelectElement).value)).catch((e) => status(e.message, true));
 

@@ -31,7 +31,7 @@ export interface Place {
 }
 export interface SavedPlace {
   id: string; version: number; savedAt: string; place: Place;
-  /** What Josh asked and what Claude answered, oldest first. */
+  /** What was asked and what the designer answered, oldest first. */
   talk: { asked: string; said: string }[];
   question: string; choices: string[];
 }
@@ -74,7 +74,7 @@ const coord = (v: unknown, pad = 2) => {
 };
 const slug = (v: unknown) => text(v, 40).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-/** Checks what Claude sent, trims it, keeps it on the map and moves overlapping things apart. */
+/** Checks what the designer sent, trims it, keeps it on the map and moves overlapping things apart. */
 export function cleanPlace(raw: any): Place {
   if (!raw || !Array.isArray(raw.landmarks) || !Array.isArray(raw.people) || !Array.isArray(raw.road)) throw new Error('The design came back incomplete');
   const used = new Set<string>();
@@ -122,6 +122,10 @@ export function cleanPlace(raw: any): Place {
     }
     if (!moved) break;
   }
+  for (let i = 0; i < landmarks.length; i++) for (let j = i + 1; j < landmarks.length; j++) {
+    const a = landmarks[i], b = landmarks[j];
+    if (Math.hypot(a.x - b.x, a.z - b.z) < (r(a) + r(b)) * 0.6) throw new Error(`Too much for the space: ${a.name} and ${b.name} sit inside each other`);
+  }
   const place: Place = {
     name: text(raw.name, 60), story: text(raw.story, 700), dayMood: text(raw.dayMood, 240), nightMood: text(raw.nightMood, 240),
     glow: GLOWS.includes(raw.glow) ? raw.glow : 'amber', hills, spawn,
@@ -131,7 +135,7 @@ export function cleanPlace(raw: any): Place {
   return place;
 }
 
-/** Josh's rule, 2026-12-31: no purple anywhere. */
+/** House rule, 2026-12-31: no purple anywhere. */
 export const hasPurple = (v: unknown) =>
   /\b(purpl\w*|violet\w*|lavender|lilac|magenta|mauve|amethyst|indigo|plum-colou?red|fuchsia)\b/i.test(JSON.stringify(v));
 

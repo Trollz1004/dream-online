@@ -24,8 +24,11 @@ export class PlaceView {
   private labels: { el: HTMLElement; at: THREE.Vector3 }[] = [];
   private yaw = 0; private pitch = 0.42; private dist = 62; private target = new THREE.Vector3(0, 2, 0);
   private dirty = true; private ready: Promise<void>; private turn = 0;
+  private kept = new Set<unknown>();
+  private solid: { o: THREE.Object3D; box: THREE.Box3 }[] = [];
+  private skyline: THREE.Object3D[] = [];
 
-  constructor(private canvas: HTMLCanvasElement, private labelBox: HTMLElement) {
+  constructor(private canvas: HTMLCanvasElement, private labelBox: HTMLElement, private trouble: (text: string) => void = () => {}) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
@@ -39,19 +42,29 @@ export class PlaceView {
   }
 
   private async loadParts() {
-    const pack = await this.loader.loadAsync(`${PACK}ModularRuinsPack.glb`);
-    for (const child of [...(pack.scene.children[0]?.children || [])]) this.parts.set(child.name, child);
-    const [dead, twisted] = await Promise.all([this.loader.loadAsync(`${PACK}DeadTree.glb`), this.loader.loadAsync(`${PACK}TwistedTree.glb`)]);
-    this.parts.set('BareTree', dead.scene); this.parts.set('LeafTree', twisted.scene);
+    let missing = 0;
+    const model = (file: string, use: (scene: THREE.Group) => void) => this.loader.loadAsync(PACK + file).then((g) => use(g.scene), () => { missing++; });
+    await Promise.all([
+      model('ModularRuinsPack.glb', (s) => { for (const child of [...(s.children[0]?.children || [])]) this.parts.set(child.name, child); }),
+      model('DeadTree.glb', (s) => this.parts.set('BareTree', s)), model('TwistedTree.glb', (s) => this.parts.set('LeafTree', s)),
+    ]);
     const load = new THREE.TextureLoader();
     await Promise.all(Object.entries({
       ground: 'ground/aerial_grass_rock_diff_1k.jpg', rock: 'rock/rock_face_03_diff_1k.jpg', dirt: 'dirt/dirt_diff_1k.jpg',
       street: 'street/asphalt_02_diff_1k.jpg', facade: 'facade/concrete_wall_003_diff_1k.jpg',
     }).map(async ([k, f]) => {
-      const t = await load.loadAsync(TEX + f);
+      const t = await load.loadAsync(TEX + f).catch(() => null);
+      if (!t) { missing++; return; }
       t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
       this.tex.set(k, t);
     }));
+    // Shared by every view of every place, so never thrown away.
+    for (const t of this.tex.values()) this.kept.add(t);
+    for (const p of this.parts.values()) p.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh) { this.kept.add(m.geometry); for (const one of [m.material].flat()) this.kept.add(one); }
+    });
+    if (missing) this.trouble('Some 3D parts did not load, so this view is incomplete. Your place is safe. Refresh the page to try again.');
   }
 
   /** One prop from the game's pack, stood on the ground at the height asked for. */
@@ -229,10 +242,15 @@ export class PlaceView {
   }
 
   private clear() {
+    const free = (x: { dispose(): void } | null | undefined) => { if (x && !this.kept.has(x)) x.dispose(); };
     this.scene.traverse((o) => {
+      if ((o as THREE.Light).isLight) { (o as THREE.PointLight).dispose(); return; }
       const m = o as THREE.Mesh;
-      if (m.isMesh && m.userData.own) { m.geometry.dispose(); }
+      if (!m.isMesh) return;
+      free(m.geometry);
+      for (const one of [m.material].flat() as THREE.MeshStandardMaterial[]) if (!this.kept.has(one)) { free(one.map); free(one.emissiveMap); one.dispose(); }
     });
+    this.solid = []; this.skyline = [];
     this.scene.clear(); this.labelBox.replaceChildren(); this.labels = [];
   }
 
@@ -258,21 +276,28 @@ export class PlaceView {
     const pos = geo.attributes.position;
     for (let i = 0; i < pos.count; i++) pos.setY(i, at(pos.getX(i), pos.getZ(i)));
     geo.computeVertexNormals();
-    const gt = this.tex.get(night ? 'street' : 'ground')!.clone(); gt.repeat.set(36, 36); gt.needsUpdate = true;
+    const gt = this.tex.get(night ? 'street' : 'ground')?.clone() ?? null;
+    if (gt) { gt.repeat.set(36, 36); gt.needsUpdate = true; }
     const ground = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: gt, color: night ? 0xb4c0c8 : 0xe6dcc6, roughness: night ? 0.5 : 0.95, metalness: 0 }));
     ground.receiveShadow = true; s.add(ground);
 
-    // Road, laid over the hills.
+    // Road, laid on the ground as it is drawn: flat between points 2.5 metres apart.
+    const drawn = (x: number, z: number) => {
+      const g = 2.5, gx = Math.floor(x / g) * g, gz = Math.floor(z / g) * g, u = (x - gx) / g, v = (z - gz) / g;
+      return u + v <= 1
+        ? at(gx, gz) + (at(gx + g, gz) - at(gx, gz)) * u + (at(gx, gz + g) - at(gx, gz)) * v
+        : at(gx + g, gz + g) + (at(gx, gz + g) - at(gx + g, gz + g)) * (1 - u) + (at(gx + g, gz) - at(gx + g, gz + g)) * (1 - v);
+    };
     if (place.road.length > 1) {
       const curve = new THREE.CatmullRomCurve3(place.road.map((p) => new THREE.Vector3(p.x, 0, p.z)), false, 'centripetal');
-      const n = 120, verts: number[] = [], uv: number[] = [], idx: number[] = [];
+      const n = 160, across = 4, verts: number[] = [], uv: number[] = [], idx: number[] = [];
       for (let i = 0; i <= n; i++) {
         const p = curve.getPoint(i / n), t = curve.getTangent(i / n), w = night ? 2.6 : 1.7;
-        for (const side of [-1, 1]) { const x = p.x - t.z * w * side, z = p.z + t.x * w * side; verts.push(x, at(x, z) + 0.1, z); uv.push((side + 1) / 2, i / 6); }
-        if (i < n) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+        for (let k = 0; k <= across; k++) { const side = (k / across) * 2 - 1, x = p.x - t.z * w * side, z = p.z + t.x * w * side; verts.push(x, drawn(x, z) + 0.12, z); uv.push(k / across, i / 8); }
+        if (i < n) for (let k = 0; k < across; k++) { const a = i * (across + 1) + k, b = a + across + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
       }
       const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3)); rg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); rg.setIndex(idx); rg.computeVertexNormals();
-      const road = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ map: this.tex.get(night ? 'street' : 'dirt'), color: night ? 0x7e8a92 : 0xf0dcb8, roughness: night ? 0.28 : 1, metalness: 0, side: THREE.DoubleSide }));
+      const road = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ map: this.tex.get(night ? 'street' : 'dirt'), color: night ? 0x7e8a92 : 0xf0dcb8, roughness: night ? 0.28 : 1, metalness: 0, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
       road.receiveShadow = true; s.add(road);
     }
 
@@ -281,7 +306,7 @@ export class PlaceView {
     if (night) for (let i = 0; i < 46; i++) {
       const a = (i / 46) * 6.28 + far() * 0.1, r = 74 + far() * 62, h = 16 + far() * 58, w = 9 + far() * 9;
       const b = this.box(w, h, w, this.windows(w, h, far, glow)); b.position.x = Math.cos(a) * r; b.position.z = Math.sin(a) * r;
-      if (b.position.z < 40) s.add(b);
+      if (b.position.z < 40) { s.add(b); this.skyline.push(b); }
     } else for (let i = 0; i < 9; i++) {
       const big = i === 4, m = new THREE.Mesh(new THREE.ConeGeometry(big ? 74 : 34 + far() * 26, big ? 62 : 14 + far() * 16, 7, 3), new THREE.MeshStandardMaterial({ color: 0x8b8076, roughness: 1, flatShading: true }));
       m.position.set((i - 4) * 42, big ? 24 : 4, big ? -178 : -150 + far() * 20); m.rotation.y = far() * 6; s.add(m);
@@ -298,7 +323,8 @@ export class PlaceView {
       g.position.set(l.x, at(l.x, l.z), l.z); g.rotation.y = THREE.MathUtils.degToRad(l.turn); g.scale.setScalar(SCALE[l.size]);
       g.traverse((c) => { if ((c as THREE.Mesh).isMesh) { c.castShadow = true; c.receiveShadow = true; } });
       s.add(g);
-      const top = new THREE.Box3().setFromObject(g).max.y;
+      const box = new THREE.Box3().setFromObject(g), top = box.max.y;
+      if (l.kind !== 'pond' && l.kind !== 'arena') this.solid.push({ o: g, box: box.expandByScalar(0.6) });
       if (['tower', 'cottage', 'arena', 'pond', 'arch', 'stall', 'statue'].includes(l.kind)) this.label(l.name, 'spot', new THREE.Vector3(l.x, Math.min(top + 1.2, 18), l.z));
     }
     for (const p of place.people) this.label(p.name, 'person', new THREE.Vector3(p.x, at(p.x, p.z) + 2, p.z));
@@ -337,6 +363,9 @@ export class PlaceView {
     const f = Math.cos(this.pitch) * this.dist;
     this.camera.position.set(this.target.x + Math.sin(this.yaw) * f, this.target.y + Math.sin(this.pitch) * this.dist, this.target.z + Math.cos(this.yaw) * f);
     this.camera.lookAt(this.target);
+    // Never look out from inside a building: hide what the camera is in, and the far city on its own side.
+    for (const { o, box } of this.solid) o.visible = !box.containsPoint(this.camera.position);
+    for (const t of this.skyline) t.visible = (t.position.x * Math.sin(this.yaw) + t.position.z * Math.cos(this.yaw)) / Math.hypot(t.position.x, t.position.z) < 0.35;
     this.renderer.render(this.scene, this.camera);
     // Labels: nearest first, and never on top of each other.
     const boxes: number[][] = [], v = new THREE.Vector3();

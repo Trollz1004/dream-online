@@ -4,8 +4,8 @@
  */
 import { spawn } from 'node:child_process';
 import path from 'node:path';
-import { isAdminHere } from './dreamforge-admin';
-import { createJob, listPlaces, loadJob, loadPlace, openJobs, versions } from './src/dreamforge/store';
+import { fromOwnPage, isAdminHere } from './dreamforge-admin.ts';
+import { createJob, listPlaces, loadJob, loadPlace, openJobs, versions } from './src/dreamforge/store.ts';
 
 const BASE = '/api/dreamforge/studio';
 
@@ -26,6 +26,7 @@ export function dreamforgeStudio(req: any, res: any, next: () => void) {
     res.end(JSON.stringify(body));
   };
   if (!isAdminHere(req)) return send(401, { error: 'Sign in as admin first' });
+  if (req.method !== 'GET' && !fromOwnPage(req)) return send(403, { error: 'Open DreamForge itself to do that' });
   const [what, id] = url.pathname.slice(BASE.length + 1).split('/');
   try {
     if (req.method === 'GET' && what === 'places' && !id) {
@@ -39,6 +40,7 @@ export function dreamforgeStudio(req: any, res: any, next: () => void) {
     }
     if (req.method === 'GET' && what === 'jobs' && id) {
       const job = loadJob(id);
+      if (job?.state === 'waiting' && Date.now() - Date.parse(job.createdAt) > 5000) startPicker(); // nobody picked it up yet
       return job ? send(200, { job }) : send(404, { error: 'No such job' });
     }
     if (req.method === 'POST' && what === 'jobs') {

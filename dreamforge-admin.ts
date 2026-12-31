@@ -16,7 +16,8 @@ const SESSION_MS = 12 * 60 * 60 * 1000;
 const MAX_FAILS = 8;
 const LOCK_MS = 60 * 1000;
 
-const sessions = new Map<string, number>();
+/** Each sign-in remembers which username and password it was made with. */
+const sessions = new Map<string, { until: number; print: string }>();
 let fails = 0;
 let lockedUntil = 0;
 
@@ -36,6 +37,8 @@ function readSettings() {
 const same = (a: string, b: string) =>
   timingSafeEqual(createHash('sha256').update(a).digest(), createHash('sha256').update(b).digest());
 
+const printOf = (s: { user: string; password: string }) => createHash('sha256').update(JSON.stringify([s.user, s.password])).digest('hex');
+
 function onThisPc(req: any) {
   const from = String(req.socket?.remoteAddress || '').replace(/^::ffff:/, '');
   const host = String(req.headers.host || '').replace(/:\d+$/, '');
@@ -48,7 +51,19 @@ function cookieToken(req: any) {
 }
 
 /** True when this request comes from this PC and carries a live admin sign-in. */
-export const isAdminHere = (req: any) => onThisPc(req) && (sessions.get(cookieToken(req)) || 0) > Date.now();
+export function isAdminHere(req: any) {
+  const session = sessions.get(cookieToken(req));
+  if (!session || !onThisPc(req) || session.until <= Date.now()) return false;
+  const now = readSettings();
+  return Boolean(now.password) && session.print === printOf(now); // a changed or emptied password ends it
+}
+
+/** False when another website, or a page on another port, is trying to act for the person. */
+export function fromOwnPage(req: any) {
+  const origin = req.headers.origin;
+  const site = req.headers['sec-fetch-site'];
+  return (!origin || origin === `http://${req.headers.host}`) && (!site || site === 'same-origin' || site === 'none');
+}
 
 export function dreamforgeAdmin(req: any, res: any, next: () => void) {
   const url = String(req.originalUrl || req.url || '').split('?')[0];
@@ -63,11 +78,12 @@ export function dreamforgeAdmin(req: any, res: any, next: () => void) {
   };
 
   if (!onThisPc(req)) return send(403, { ok: false, error: 'Admin works only on this PC' });
+  if (req.method !== 'GET' && !fromOwnPage(req)) return send(403, { ok: false, error: 'Open DreamForge itself to do that' });
   const route = `${req.method} ${url.slice(BASE.length)}`;
   const now = Date.now();
   const token = cookieToken(req);
 
-  if (route === 'GET /session') return send(200, { ok: true, admin: (sessions.get(token) || 0) > now });
+  if (route === 'GET /session') return send(200, { ok: true, admin: isAdminHere(req) });
 
   if (route === 'POST /logout') {
     sessions.delete(token);
@@ -86,9 +102,9 @@ export function dreamforgeAdmin(req: any, res: any, next: () => void) {
       return send(401, { ok: false, error: 'Wrong username or password' });
     }
     fails = 0;
-    for (const [t, until] of sessions) if (until <= now) sessions.delete(t);
+    for (const [t, s] of sessions) if (s.until <= now) sessions.delete(t);
     const fresh = randomBytes(32).toString('hex');
-    sessions.set(fresh, now + SESSION_MS);
+    sessions.set(fresh, { until: now + SESSION_MS, print: printOf(want) });
     return send(200, { ok: true, admin: true }, `${fresh}; Max-Age=${SESSION_MS / 1000}`);
   }
 
