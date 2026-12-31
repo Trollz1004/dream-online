@@ -20,7 +20,7 @@
   <a class="mark" href="./index.html" aria-label="DreamForge, start again"><svg viewBox="0 0 64 40" aria-hidden="true"><path d="M2 10h40v-6h16v10c-7 0-12 3-14 8l6 10H20l5-10C22 16 12 16 2 10z"/><path class="hot" d="M28 1h12"/></svg>DreamForge</a>
   <nav>
     <a href="#parts">What it makes</a>
-    <button id="calm" type="button" aria-pressed="false">Calm motion</button>
+    <button id="calm" type="button" aria-pressed="false">Calm<span class="wide">&nbsp;motion</span></button>
     <button id="admin-btn" type="button">Admin</button>
   </nav>
 </header>
@@ -42,16 +42,16 @@
     </div>
     <div id="made" hidden>
       <p class="by" id="by"></p>
-      <h2 id="name"></h2>
+      <h2 id="name" tabindex="-1"></h2>
       <p id="mood"></p>
-      <div class="turn" role="group" aria-label="Day or night"><button id="day" type="button" aria-pressed="true">Day</button><button id="night" type="button" aria-pressed="false">Night</button></div>
+      <div class="turn" role="group" aria-label="Day or night"><button id="day" type="button" aria-pressed="true">Day</button><button id="dusk" type="button" aria-pressed="false">Old night</button><button id="night" type="button" aria-pressed="false">Neon night</button></div>
       <div class="or"><button id="again" type="button">Strike another</button><a id="shape" class="btn" hidden>Shape it with Claude</a></div>
     </div>
   </section>
 
   <section id="parts" class="plate">
     <h2>Every place is dreamed twice.</h2>
-    <p class="big">Other makers hand you a picture, or a map. DreamForge gives you a place with people in it, and the same place again after dark. Same streets, same faces, another world.</p>
+    <p class="big">Not a picture of a place. A place, with people in it, that you can turn and look around. Then the same place again after dark. Same streets, same faces, another world.</p>
     <ul class="parts" id="part-list"></ul>
   </section>
   <footer>

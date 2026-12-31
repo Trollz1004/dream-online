@@ -1,6 +1,6 @@
 /** DreamForge Place Studio page: describe a place, wait for Claude's design, look at it, shape it. */
-import type { SavedPlace } from './place.ts';
-import { PlaceView } from './view.ts';
+import type { SavedPlace, OLD_NIGHT } from './place.ts';
+import { type Look, PlaceView } from './view.ts';
 
 const API = '/api/dreamforge/studio';
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -8,7 +8,7 @@ const trouble = (text: string) => { $('trouble').textContent = text; $('trouble'
 let view: PlaceView | null = null;
 try { view = new PlaceView($('view') as HTMLCanvasElement, $('tags'), trouble); } catch { trouble('This browser cannot show 3D. The place is still saved, and its words are on the right.'); }
 let current: SavedPlace | null = null;
-let mode: 'day' | 'night' = 'day';
+let mode: Look = 'day';
 let busy = false;
 
 async function call(path: string, body?: object) {
@@ -30,11 +30,10 @@ function signedOut() {
   ($('go') as HTMLButtonElement).disabled = true;
 }
 
-function setMode(next: 'day' | 'night') {
+function setMode(next: Look) {
   mode = next;
-  $('day').setAttribute('aria-pressed', String(mode === 'day'));
-  $('night').setAttribute('aria-pressed', String(mode === 'night'));
-  if (current) { $('mood').textContent = mode === 'day' ? current.place.dayMood : current.place.nightMood; people(); void view?.sweep(mode); }
+  for (const b of ['day', 'dusk', 'night'] as const) $(b).setAttribute('aria-pressed', String(mode === b));
+  if (current) { $('mood').textContent = mode === 'day' ? current.place.dayMood : mode === 'dusk' ? OLD_NIGHT : current.place.nightMood; people(); void view?.sweep(mode); }
 }
 function people() {
   $('people').replaceChildren(...current!.place.people.map((p) => {
@@ -66,7 +65,7 @@ async function open(id: string, version = 0) {
     return b;
   }));
   $('story').textContent = saved.place.story;
-  $('mood').textContent = mode === 'day' ? saved.place.dayMood : saved.place.nightMood;
+  $('mood').textContent = mode === 'day' ? saved.place.dayMood : mode === 'dusk' ? OLD_NIGHT : saved.place.nightMood;
   people();
   $('version').replaceChildren(...[...versions].reverse().map((v) => new Option(`Version ${v}`, String(v), false, v === saved.version)));
   $('idea-label').textContent = 'Or tell Claude what to change'; $('go').textContent = 'Change it';
@@ -115,8 +114,7 @@ async function send(idea: string) {
 }
 
 $('go').onclick = () => void send(($('idea') as HTMLTextAreaElement).value);
-$('day').onclick = () => setMode('day');
-$('night').onclick = () => setMode('night');
+for (const b of ['day', 'dusk', 'night'] as const) $(b).onclick = () => setMode(b);
 $('in').onclick = () => view?.move(0, 0, 0.85);
 $('out').onclick = () => view?.move(0, 0, 1.18);
 $('saved').onchange = () => open(($('saved') as HTMLSelectElement).value).then(() => status(''), (e) => status(e.message, true));

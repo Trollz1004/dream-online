@@ -74,6 +74,14 @@ export function placeFromLine(line: string): Place {
   const small: [Kind, string, string, string][] = [['well', 'The Deep Well', 'Cold water and a worn rope.', 'Water moving in the light.'], ['cart', 'Somebody’s Cart', 'Half unloaded.', 'Parked, with the lamps on.'], ['fire', 'The Corner Fire', 'Low flames, three stones.', 'A lamp on a post.'], ['tree', 'The Meeting Tree', 'Everyone knows it.', 'Lit from below.'], ['rocks', 'The Old Pile', 'Nobody moved them.', 'A dark edge.']];
   small.forEach(([k, n, d, t]) => { if (landmarks.length < 26 && !(found.some((w) => w.kind === k))) add(k, 'medium', (r() - 0.5) * 44, (r() - 0.35) * 44, n, d, t); });
 
+  // More trees or rocks than names: a repeat gets a word in front, so no two labels match.
+  const taken = new Set<string>();
+  for (const l of landmarks) {
+    const base = l.name.replace(/^The /, '');
+    for (const word of ['Far', 'Little', 'Old', 'Lost', 'Last', 'Low', 'High']) if (taken.has(l.name)) l.name = `${word} ${base}`;
+    taken.add(l.name);
+  }
+
   const people: Omit<Person, 'id'>[] = [], firstPerson = Math.floor(r() * PEOPLE.length);
   const near = landmarks.filter((l) => ['stall', 'cottage', 'tower', 'arch', 'well'].includes(l.kind));
   for (let i = 0; i < (empty ? 1 : 3) && near.length; i++) {

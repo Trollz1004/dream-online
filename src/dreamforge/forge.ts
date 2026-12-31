@@ -1,8 +1,8 @@
 /** The DreamForge front page: one line, one blow, one place. Honest about what is AI, what is rules and what is not built. */
 import { DREAMFORGE_MODES, dreamforgeState } from '../engine/combat/skill-vfx.ts';
-import { type Place, cleanPlace } from './place.ts';
+import { type Place, cleanPlace, OLD_NIGHT } from './place.ts';
 import { placeFromLine } from './rules-maker.ts';
-import { PlaceView } from './view.ts';
+import { type Look, PlaceView } from './view.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const LINES = ['A quarry town under a ruined tower, with a night market', 'An abandoned temple in a forest, with one fire still burning', 'A harbour at the foot of a cliff, where a dragon used to land', 'A ring of old stones in the desert, and the camp beside it', 'A ferry village by a cold lake, with a gate nobody guards'];
@@ -14,7 +14,7 @@ const status = (t: string) => { $('status').textContent = t; };
 try {
   view = new PlaceView($('stage') as HTMLCanvasElement, $('tags'), status);
   view.drift = true;
-  const fit = () => { const wide = innerWidth > 900; view!.aside = wide ? { x: 0.17, y: 0 } : { x: 0, y: -0.2 }; };
+  const fit = () => { const wide = innerWidth > 900; view!.aside = wide ? { x: 0.17, y: 0.05 } : { x: 0, y: -0.2 }; view!.maxLabels = wide ? 9 : 4; view!.topBar = 90; };
   fit(); addEventListener('resize', fit);
   view.clearOf = () => ($('made').hidden ? null : $('made').getBoundingClientRect());
   void view.wait();
@@ -29,22 +29,23 @@ const saved = localStorage.getItem('df-calm');
 setCalm(saved ? saved === '1' : matchMedia('(prefers-reduced-motion: reduce)').matches);
 $('calm').onclick = () => setCalm($('calm').getAttribute('aria-pressed') !== 'true');
 
-function showMode(mode: 'day' | 'night') {
-  $('day').setAttribute('aria-pressed', String(mode === 'day'));
-  $('night').setAttribute('aria-pressed', String(mode === 'night'));
-  if (place) $('mood').textContent = mode === 'day' ? place.dayMood : place.nightMood;
+let oldPlace = false; // its night words were written for an old world, not a neon one
+function showMode(mode: Look) {
+  for (const b of ['day', 'dusk', 'night'] as const) $(b).setAttribute('aria-pressed', String(mode === b));
+  if (place) $('mood').textContent = mode === 'day' ? place.dayMood : mode === 'dusk' && !oldPlace ? OLD_NIGHT : place.nightMood;
 }
-$('day').onclick = () => { showMode('day'); void view?.sweep('day'); };
-$('night').onclick = () => { showMode('night'); void view?.sweep('night'); };
+for (const b of ['day', 'dusk', 'night'] as const) $(b).onclick = () => { showMode(b); void view?.sweep(b); };
 
-async function raise(next: Place, by: string, id = '') {
+async function raise(next: Place, by: string, id = '', oldWorld = false) {
   if (!view) return;
-  busy = true; place = next; status('');
+  busy = true; place = next; oldPlace = oldWorld; status('');
   $('ask').hidden = true; $('made').hidden = true; document.body.classList.add('made');
-  await view.forge(next);
+  await view.forge(next, oldWorld ? 'dusk' : 'night');
+  $('night').hidden = oldWorld;
   $('by').textContent = by; $('name').textContent = next.name; showMode('day');
   const shape = $<HTMLAnchorElement>('shape'); shape.hidden = !id; if (id) shape.href = `./place.html?place=${encodeURIComponent(id)}`;
   $('made').hidden = false; busy = false;
+  $('name').focus({ preventScroll: true });
 }
 $('again').onclick = () => {
   if (busy) return;
@@ -88,7 +89,7 @@ $('keel').onclick = async () => {
   if (busy) return;
   try {
     const r = await fetch('./examples/keel-hollow/place-town.json');
-    await raise(cleanPlace((await r.json()).place), 'A finished example, written by Claude');
+    await raise(cleanPlace((await r.json()).place), 'A finished example, written by Claude. Its ships are drawn as houses for now', '', true);
   } catch { status('The example did not load.'); }
 };
 
@@ -101,8 +102,8 @@ $('part-list').replaceChildren(...DREAMFORGE_MODES.map((m) => {
 
 function setAdmin(on: boolean) {
   admin = on; $('admin-in').hidden = on; $('admin-on').hidden = !on;
-  $('admin-btn').textContent = on ? 'Admin: signed in' : 'Admin';
-  $('how').textContent = on ? 'Signed in. Claude designs this one, in about half a minute.' : 'Free to try. This page builds it with its own rules, not AI.';
+  $('admin-btn').textContent = on ? 'Signed in' : 'Admin';
+  $('how').textContent = on ? 'Signed in. Claude designs this one, usually in under a minute.' : 'Free to try. This page builds it with its own rules, not AI.';
 }
 $('admin-btn').onclick = () => $<HTMLDialogElement>('admin').showModal();
 $('admin-form').onsubmit = async (e) => {
