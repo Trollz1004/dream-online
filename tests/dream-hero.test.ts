@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import * as THREE from 'three';
 import { CoatSim } from '../src/engine/characters/coat-sim.ts';
 import { DreamHero, MYTHOS_OPTIONS, chooseMove } from '../src/engine/characters/dream-hero.ts';
-import { WAKING_PARTS, awakeningForLevel, crumbleFor } from '../src/engine/characters/half-awake.ts';
+import { HalfAwake, WAKING_PARTS, awakeningForLevel, crumbleFor } from '../src/engine/characters/half-awake.ts';
 
 const HEROES = ['archer', 'knight', 'mage', 'healer', 'dragonclaw', 'monk'];
 for (const hero of HEROES) {
@@ -59,6 +59,42 @@ test('the coat hangs the same at any frame rate', () => {
     return coat.ropePoints()[0][3].z;
   });
   assert.ok(Math.max(...hem) - Math.min(...hem) < 0.01, `hems at ${hem}`);
+});
+
+test('a moving coat is in the same place at the same moment on slow and fast screens', () => {
+  const hem = [30, 60, 144, 240].map((fps) => {
+    const root = coatRig();
+    const coat = new CoatSim(root);
+    coat.step(1 / fps);
+    coat.wind.set(0, 0, -26);
+    for (let i = 1; i <= fps / 2; i++) {
+      root.position.z = (5.8 * i) / fps;
+      coat.step(1 / fps);
+    }
+    const rope = coat.ropePoints()[0];
+    return rope[3].sub(rope[0]);
+  });
+  for (const h of hem) assert.ok(h.distanceTo(hem[1]) < 0.02, `hems at ${hem.map((v) => v.toArray())}`);
+});
+
+test('dust that was hidden stays hidden, and the coat has its own shadow that crumbles with it', () => {
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute([0, 0.4, 0, 0.1, 0.4, 0, 0, 0.5, 0], 3));
+  geometry.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(new Array(12).fill(0), 4));
+  geometry.setAttribute('skinWeight', new THREE.Float32BufferAttribute([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], 4));
+  const material = new THREE.MeshStandardMaterial();
+  material.name = 'coat';
+  const mesh = new THREE.SkinnedMesh(geometry, material);
+  const bone = new THREE.Bone();
+  bone.name = 'coat_L0_0';
+  mesh.add(bone);
+  mesh.bind(new THREE.Skeleton([bone]));
+  const waking = new HalfAwake(mesh);
+  waking.set(1, true);
+  waking.dust.visible = false;
+  waking.step(1 / 60, 1, 0, new THREE.Vector3());
+  assert.equal(waking.dust.visible, false);
+  assert.ok(mesh.customDepthMaterial && mesh.customDistanceMaterial);
 });
 
 test('nothing on a hero, on the boss or in the arena is purple', () => {

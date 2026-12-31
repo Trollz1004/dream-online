@@ -1,12 +1,12 @@
 # an adult body, posed to match the game's skeleton. Runs in its own process.
 import sys,json,glob,math,os,bpy,numpy as np
-import paths
+import checks,paths
 bpy.ops.preferences.addon_enable(module='bl_ext.user_default.mpfb')
 from mathutils import Matrix,Vector as V
 from bl_ext.user_default.mpfb.services.humanservice import HumanService as H
 from bl_ext.user_default.mpfb.services.targetservice import TargetService as T
 from bl_ext.user_default.mpfb.services.locationservice import LocationService as L
-NAME=sys.argv[1]; cfg=json.load(open(f'{paths.HERE}/heroes/{NAME}.json'))['body']
+NAME=sys.argv[1]; settings=json.load(open(f'{paths.HERE}/heroes/{NAME}.json')); checks.settings(NAME,settings); cfg=settings['body']
 for o in list(bpy.data.objects): bpy.data.objects.remove(o)
 m=T.get_default_macro_info_dict(); m.update(cfg['macro']); m['race']=cfg['race']
 b=H.create_human(macro_detail_dict=m); td=L.get_mpfb_data('targets')
@@ -14,7 +14,7 @@ for k,w in cfg['targets'].items():
     for sd in (('l','r') if '{}' in k else ('',)):
         p=td+'/'+k.format(sd)+'.target.gz'
         if os.path.exists(p): T.load_target(b,p,weight=w)
-        else: print('missing',k)
+        else: sys.exit('no such body slider: '+k)
 T.bake_targets(b)
 rig=H.add_builtin_rig(b,'game_engine')
 PK=paths.PACKS+'/'
@@ -67,6 +67,8 @@ for k,o in objs.items():
     keep.append(n); print(k,len(me.vertices),len(me.polygons),[x.name for x in me.materials],len(n.vertex_groups))
 for o in list(bpy.data.objects):
     if o not in keep: bpy.data.objects.remove(o)
-zmin=min(v.co.z for v in bpy.data.objects['T_body'].data.vertices); print('zmin',zmin,'height',max(v.co.z for v in bpy.data.objects['T_body'].data.vertices)-zmin)
+zs=lambda o:[v.co.z for v in o.data.vertices]; zmin=min(min(zs(o)) for o in keep); height=max(zs(bpy.data.objects['T_body']))-zmin; print('zmin',zmin,'height',height)  # T_body is the head: the rest is under the clothes
+checks.adult_measures(height,J['DEF-head'][2]-zmin)
 json.dump(J,open(f'{paths.WORK}/{NAME}_j.json','w'))
 bpy.ops.wm.save_as_mainfile(filepath=f'{paths.WORK}/{NAME}.blend')
+open(f'{paths.WORK}/{NAME}_body.txt','w').write(checks.fingerprint(settings))

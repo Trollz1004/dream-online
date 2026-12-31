@@ -120,7 +120,7 @@ export interface AwakeUniforms {
 }
 
 /** Cloth shows the other world; thread and trim stay, and only crumble at the hem. */
-function wake(material: THREE.MeshStandardMaterial, uniforms: AwakeUniforms, cloth: boolean): void {
+function wake(material: THREE.Material, uniforms: AwakeUniforms, cloth: boolean): void {
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = VERTEX_HEAD + shader.vertexShader
@@ -235,7 +235,7 @@ class Motes {
     }
     position.needsUpdate = true;
     life.needsUpdate = true;
-    this.points.visible = awake > 0.05;
+    this.points.geometry.setDrawRange(0, awake > 0.05 ? MOTES : 0); // `visible` belongs to whoever shows the hero
   }
 
   dispose(): void {
@@ -249,6 +249,7 @@ export class HalfAwake {
   /** Add this to the scene itself, not to the hero: dust stays behind when she runs. */
   readonly dust: THREE.Points;
   private readonly motes: Motes;
+  private readonly shadows: THREE.Material[] = [];
   private target = 0;
 
   constructor(root: THREE.Object3D) {
@@ -261,6 +262,13 @@ export class HalfAwake {
       if (!WAKING_PARTS.includes(material.name)) return;
       markCoat(mesh);
       wake(material, this.uniforms, material.name === 'coat');
+      // the shadow crumbles with the cloth; each mesh has its own, because the renderer copies the cloth's cut-outs into it
+      mesh.customDepthMaterial = new THREE.MeshDepthMaterial();
+      mesh.customDistanceMaterial = new THREE.MeshDistanceMaterial();
+      for (const shadow of [mesh.customDepthMaterial, mesh.customDistanceMaterial]) {
+        wake(shadow, this.uniforms, false);
+        this.shadows.push(shadow);
+      }
     });
     let hem = Infinity;
     for (const mesh of cloth) {
@@ -297,6 +305,7 @@ export class HalfAwake {
 
   dispose(): void {
     this.motes.dispose();
+    for (const shadow of this.shadows) shadow.dispose();
   }
 }
 

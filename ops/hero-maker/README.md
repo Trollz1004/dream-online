@@ -9,17 +9,23 @@ Needs Python 3.13 with `bpy` 5.3, `numpy` and `pillow`, plus the MPFB add-on (li
     cd ops/hero-maker/maker
     python prep.py            # once: downloads the CC0 parts, reads the skeleton, draws the textures
     python make.py monk       # makes artifacts/hero-maker/out/dream-monk.glb
-    python make.py monk --body    # also rebuilds the body: use it after changing "body"
+    python make.py monk --body    # makes the body again even if "body" did not change
     python make.py monk --ship    # also copies the model into public/assets/models
 
 `HERO_WORK` moves the downloads and half-made files somewhere else.
 
 ## A settings file (`heroes/NAME.json`)
 
-- `body`: MakeHuman sliders and the parts worn (eyes, brows, hair, boots, gloves). Keep `age` adult.
+- `body`: MakeHuman sliders and the parts worn (eyes, brows, hair, boots, gloves). `age` is 0.5 (25 years) or more, always.
 - `look`: skin, hair colours, and the colour of each material.
 - `parts`: the outfit, in order. Each name is a function in `maker/parts.py`; heights can be written as `waist+0.02`.
 - `keep`: how much detail each material keeps. A hero must stay under 55,000 triangles.
+
+## It stops, on purpose
+
+It builds adults only: it checks the settings, then measures the finished body's height and head. There is no switch to
+turn that off. It also stops at a misspelled colour, material, slider or clip, at a changed download and at too many
+triangles. `python checks.py monk` checks a settings file without Blender.
 
 ## Rules
 

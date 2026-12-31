@@ -17,6 +17,8 @@ interface Chain {
   tip: THREE.Vector3;
   points: THREE.Vector3[];
   previous: THREE.Vector3[];
+  /** The tailored shape in the world, one frame ago. */
+  restBefore: THREE.Vector3[];
 }
 
 interface Leg {
@@ -27,6 +29,8 @@ interface Leg {
 
 /** One cloth step. Always the same length, so a coat hangs the same at 30, 60 or 144 frames per second. */
 const STEP = 1 / 120;
+/** After a long stall the cloth catches up this much, in seconds, and skips the rest. */
+const LONGEST_CATCH_UP = 0.06;
 const CLOTH_GAP = 0.03;
 const TELEPORT_DISTANCE = 0.8;
 const ONE = new THREE.Vector3(1, 1, 1);
@@ -43,6 +47,8 @@ export class CoatSim {
   private readonly hips: THREE.Object3D | undefined;
   private readonly chains: Chain[] = [];
   private readonly legs: Leg[] = [];
+  private readonly restNow = [0, 1, 2, 3].map(() => new THREE.Vector3());
+  private owed = 0;
   private readonly stiffness: number;
   private readonly damping: number;
   private readonly gravity: number;
@@ -84,6 +90,7 @@ export class CoatSim {
         tip: bones[2].position.clone(),
         points: [],
         previous: [],
+        restBefore: [],
       });
     }
   }
@@ -100,16 +107,28 @@ export class CoatSim {
   step(dt: number): void {
     if (!this.hips || dt <= 0) return;
     this.root.updateWorldMatrix(true, true);
-    const steps = THREE.MathUtils.clamp(Math.round(dt / STEP), 1, 4);
+    // The rope always moves in equal steps of time, so it flies the same at 30 frames a second as at 240.
+    // What is left over waits for the next frame.
+    this.owed = Math.min(this.owed + dt, LONGEST_CATCH_UP);
+    const steps = Math.floor(this.owed / STEP + 1e-6);
+    this.owed = Math.max(0, this.owed - steps * STEP);
     const floor = this.root.getWorldPosition(this.a).y + 0.03;
     for (const chain of this.chains) {
       const rest = this.restPoints(chain);
       if (!chain.points.length || chain.points[0].distanceTo(rest[0]) > TELEPORT_DISTANCE) {
         chain.points = rest.map((p) => p.clone());
         chain.previous = rest.map((p) => p.clone());
+        chain.restBefore = rest;
       }
       const lengths = [0, 1, 2].map((i) => rest[i].distanceTo(rest[i + 1]));
-      for (let s = 0; s < steps; s++) this.moveRope(chain, rest, lengths, floor);
+      for (let s = 0; s < steps; s++) {
+        // where the body was at this step's own moment, between the last frame and this one
+        const ago = this.owed + (steps - 1 - s) * STEP;
+        const along = THREE.MathUtils.clamp(1 - ago / dt, 0, 1);
+        for (let i = 0; i < 4; i++) this.restNow[i].lerpVectors(chain.restBefore[i], rest[i], along);
+        this.moveRope(chain, this.restNow, lengths, floor);
+      }
+      chain.restBefore = rest;
       this.turnBones(chain);
     }
   }
