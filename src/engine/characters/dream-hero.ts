@@ -1,5 +1,8 @@
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { unlessStalled } from '../assets/stall-watch.ts';
+import type { BladeSkill } from '../combat/blade-skills.ts';
+import { BladeArms } from './blade-moves.ts';
 import { CoatSim, findBone } from './coat-sim.ts';
 import { DreamOrb, HalfAwake, awakeningForLevel } from './half-awake.ts';
 
@@ -23,11 +26,12 @@ const RUN_SPEED = 5.8;
 /** The boots reach this far below the skeleton's floor, so the body is lifted to stand on the ground. */
 const SOLE = 0.028;
 
-export type HeroMove = 'idle' | 'walk' | 'run' | 'attack' | 'strike' | 'hurt' | 'roll' | 'fall';
+export type HeroMove = 'idle' | 'walk' | 'run' | 'sprint' | 'attack' | 'strike' | 'hurt' | 'roll' | 'fall';
 const CLIP: Record<HeroMove, string> = {
   idle: 'Idle_Loop',
   walk: 'Walk_Loop',
   run: 'Jog_Fwd_Loop',
+  sprint: 'Sprint_Loop',
   attack: 'Spell_Simple_Shoot',
   strike: 'Sword_Attack',
   hurt: 'Hit_Chest',
@@ -47,6 +51,8 @@ export interface DreamHeroOptions {
   glow?: THREE.ColorRepresentation;
   /** Other clips for some moves. */
   clips?: Partial<Record<HeroMove, string>>;
+  /** Carries a sword, and moves with it. */
+  sword?: boolean;
   /** Fire and smoke in the cloth instead of the other world's sky. */
   wrath?: boolean;
 }
@@ -58,9 +64,20 @@ export const MYTHOS_OPTIONS: DreamHeroOptions = {
   clips: { idle: 'Idle_Torch_Loop', walk: 'Walk_Formal_Loop', run: 'Walk_Formal_Loop', attack: 'Hit_Chest' },
 };
 
+/** The Knight stands ready, sword in hand. */
+export const KNIGHT_OPTIONS: DreamHeroOptions = { sword: true, clips: { idle: 'Sword_Idle' } };
+
+/** The sword skill under way. `count` tells a new one from the last. */
+export interface BladeMove {
+  skill: BladeSkill | null;
+  time: number;
+  count: number;
+}
+
 /** Which clip fits this moment. An attack always wins over walking. */
 export function chooseMove(speed: number, attacking: boolean): HeroMove {
   if (attacking) return 'attack';
+  if (speed > 7) return 'sprint';
   if (speed > 2.5) return 'run';
   return speed > 0.15 ? 'walk' : 'idle';
 }
@@ -75,6 +92,7 @@ export class DreamHero {
   private readonly coat: CoatSim;
   private readonly waking: HalfAwake;
   private orb: DreamOrb | null = null;
+  private readonly arms: BladeArms | null = null;
   /** Where a strike leaves from. */
   readonly hand: THREE.Object3D;
   private readonly feet = new THREE.Vector3();
@@ -84,7 +102,7 @@ export class DreamHero {
   private night = 0;
   private nightTarget = 0;
 
-  constructor(gltf: GLTF, { glow = 0xbcd6ff, clips = {}, wrath = false }: DreamHeroOptions = {}) {
+  constructor(gltf: GLTF, { glow = 0xbcd6ff, clips = {}, wrath = false, sword = false }: DreamHeroOptions = {}) {
     this.root = new THREE.Group();
     gltf.scene.position.y = SOLE;
     this.root.add(gltf.scene);
@@ -127,6 +145,13 @@ export class DreamHero {
       material.emissiveIntensity = 0;
       this.threads.push({ material, gold: material.color.clone(), strength });
     });
+    const fist = gltf.animations.find((c) => c.name === 'Sword_Idle');
+    if (sword && fist) {
+      this.arms = new BladeArms(this.root, fist);
+      const { channel } = this.arms;
+      channel.emissive.copy(light);
+      this.threads.push({ material: channel, gold: channel.color.clone(), strength: 1.5 });
+    }
     this.coat = new CoatSim(this.root);
     this.waking = new HalfAwake(this.root);
     this.waking.uniforms.uWrath.value = wrath ? 1 : 0;
@@ -181,6 +206,7 @@ export class DreamHero {
 
   dispose(): void {
     this.orb?.dispose();
+    this.arms?.dispose();
     this.waking.dispose();
   }
 
@@ -195,7 +221,7 @@ export class DreamHero {
   }
 
   /** `speed` is metres per second across the ground. `strike` is the number of the strike under way, or null. */
-  update(dt: number, speed: number, strike: number | null, timed: TimedMove | null = null): void {
+  update(dt: number, speed: number, strike: number | null, timed: TimedMove | null = null, blade: BladeMove | null = null): void {
     const next = timed && this.actions.has(timed.move) ? timed.move : chooseMove(speed, strike !== null);
     const again = strike !== null && strike !== this.strike && this.move === 'attack';
     this.strike = strike;
@@ -218,7 +244,9 @@ export class DreamHero {
       this.night = THREE.MathUtils.clamp(this.night + Math.sign(this.nightTarget - this.night) * dt * 1.4, 0, 1);
       this.paintThreads();
     }
+    this.arms?.release();
     this.mixer.update(dt);
+    this.arms?.apply(dt, blade?.skill ?? null, blade?.time ?? 0, blade?.count ?? -1);
     // running makes its own wind, straight behind the hero
     const strength = 26 * Math.min(1, speed / RUN_SPEED);
     this.coat.wind.set(0, 0.25, -1).transformDirection(this.root.matrixWorld).multiplyScalar(strength);
@@ -229,6 +257,7 @@ export class DreamHero {
   }
 
   private paintThreads(): void {
+    if (this.arms) this.arms.trail.night = this.night;
     for (const t of this.threads) {
       t.material.emissiveIntensity = t.strength * this.night;
       t.material.color.copy(t.gold).multiplyScalar(1 - 0.9 * this.night);
@@ -237,7 +266,12 @@ export class DreamHero {
 }
 
 export async function loadDreamHero(url = DREAM_ARCHER_URL, options?: DreamHeroOptions): Promise<DreamHero> {
-  const hero = new DreamHero(await new GLTFLoader().loadAsync(url), options);
+  // Only the download is watched. Reading the file afterwards can take a slow PC a while, and that is no stall.
+  const file = await unlessStalled(
+    (onProgress) => new THREE.FileLoader().setResponseType('arraybuffer').loadAsync(url, onProgress) as Promise<ArrayBuffer>,
+    url
+  );
+  const hero = new DreamHero(await new GLTFLoader().parseAsync(file, THREE.LoaderUtils.extractUrlBase(url)), options);
   if (url === DREAM_MAGE_URL) hero.giveOrb();
   return hero;
 }

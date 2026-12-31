@@ -126,8 +126,8 @@ def belt(k,z,w,off,tilt=0,mat='leather',name='belt',buckle=True,sag=0):
         for i in range(4):
             for t in range(6):pts.append(L[i].lerp(L[(i+1)%4],t/6))
         k.skin(k.tubes(name+'_b',[(pts,True)],.0038,'trim'),fix='DEF-hips')
-def sword(k,p0,p1,w=.034,bone='DEF-spine.003',scab=True):
-    """hilt over the shoulder, blade in a slim scabbard"""
+def sword(k,p0,p1,w=.034,bone='DEF-spine.003',drawn=False):
+    """hilt over the shoulder, blade in a slim scabbard. drawn: only the scabbard, the game puts the sword in the hand"""
     ax=(p1-p0).normalized(); sd=ax.cross(V((0,1,0))).normalized(); nr=sd.cross(ax); L=(p1-p0).length
     def bar(name,s0,s1,wf,tf,mat,nv=14):
         def f(u,v):
@@ -137,10 +137,11 @@ def sword(k,p0,p1,w=.034,bone='DEF-spine.003',scab=True):
         bm=bmesh.new();bm.from_mesh(g.data);bmesh.ops.holes_fill(bm,edges=[e for e in bm.edges if e.is_boundary]);bmesh.ops.recalc_face_normals(bm,faces=bm.faces);bm.to_mesh(g.data);bm.free();k.skin(g,fix=bone)
     bar('scab',0,L,lambda v:w*(1-.35*v**3)*(1-.9*max(0,v-.95)/.05),lambda v:.011*(1-.6*max(0,v-.95)/.05),'leather',24)
     for a in(.0,.30,.62,.93): bar('band%g'%a,L*a,L*a+.028,lambda v:w*1.08*(1-.35*a**3),lambda v:.014,'trim',3)
+    k.skin(k.tubes('sword_seam',[(resamp([p0+ax*(L*t)+nr*-.0125 for t in(.06,.5,.9)],.02,False),False)],.0028,'seam'),fix=bone)
+    if drawn: return
     bar('guard',-.024,-.004,lambda v:.092*(1-.3*abs(v-.5)),lambda v:.012,'trim',4)
     bar('grip',-.245,-.024,lambda v:.0125+.002*math.sin(v*40),lambda v:.0125,'leather',26)
     bar('pommel',-.275,-.245,lambda v:.021*math.sin(math.pi*(v*.8+.1)),lambda v:.021*math.sin(math.pi*(v*.8+.1)),'trim',7)
-    k.skin(k.tubes('sword_seam',[(resamp([p0+ax*(L*t)+nr*-.0125 for t in(.06,.5,.9)],.02,False),False)],.0028,'seam'),fix=bone)
 def base(k,suitdec=.30):
     s=k.suit; s['mat']='suit'; k.mod(s,'DECIMATE',ratio=suitdec); k.out.append(s)
     # trousers: the lower half is the same leather as the boots

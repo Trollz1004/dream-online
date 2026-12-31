@@ -257,6 +257,27 @@ def roll():
     rod([(math.cos(t) * .27 + .04, math.sin(t) * .27, .03 + .055 * k / 11) for k, t in enumerate([math.radians(-140 - k * 20) for k in range(12)])], m, .12)
     x, y = .31, -.02; plate([(x - .19, y + .02), (x, y - .30), (x + .19, y + .02), (x, y - .04)], .06, .24, m, .05)
     for k in range(3): rod([(math.cos(u) * (.36 + k * .055) + .04, math.sin(u) * (.36 + k * .055), .018) for u in [math.radians(158 + j * 10 + k * 10) for j in range(6)]], d2, 0)
+def guard():
+    m = ink('g', (.30, .42, .50), .05); d = ink('g2', (.04, .20, .30), .5)
+    half = [(0, .44), (.16, .36), (.36, .34), (.37, .06), (.28, -.18), (.14, -.36), (0, -.47)]
+    full = lambda k: [(x * k, y * k) for x, y in half] + [(-x * k, y * k) for x, y in half[-2:0:-1]]
+    plate(full(1), 0, .14, TRIM, .04); plate(full(.84), .06, .20, m, .05); plate(full(.52), .16, .26, d, .03)
+    for k in range(4): blade(0, 0, k * math.pi / 2, (.30, .24, .34, .24)[k], .045, 0, TRIM, .24, .10)
+    ball(0, 0, .32, .085, CORAL, .8); ring(0, 0, .10, .026, TRIM, .32)
+def rise():
+    m = ink('u', (.95, .62, .22), .12); t = ink('u2', (.85, .16, .02), .9)
+    for k, w in ((0, .12), (1, .07), (2, .04)):
+        R = .62 + k * .09; pts = [(-.40 + math.cos(a) * R, .30 + math.sin(a) * R, .012 + w * .42 * math.sin(math.pi * j / 15)) for j, a in enumerate([math.radians(-78 + j * 6.2) for j in range(16)])]; rod(pts, t, .04 * (2 - k))
+    a = math.radians(68); blade(.02, -.12, a, .60, .10, 0, m, .2, .26)
+    rod([(-.13, -.06, .03), (.17, -.18, .03)], TRIM, .26); rod([(.02, -.12, .036), (-.10, -.42, .036)], TRIM, .22); ball(-.11, -.44, .24, .06, CORAL, .8)
+def ram():
+    m = ink('p', (.46, .44, .42), .03); h = ink('p2', (.95, .32, .06), .9)
+    for k in range(3):
+        R = .30 - k * .075; y = .16 - k * .17
+        pts = [(math.cos(a) * R * 1.15 - .10, y + math.sin(a) * R) for a in [math.radians(200 - j * 20) for j in range(12)]]; plate(pts, .20 - k * .07, .34 - k * .07, m if k != 1 else TRIM, .05)
+    blade(-.12, .36, math.radians(75), .16, .05, 0, TRIM, .22, .12)
+    for k in range(3): blade(.27, .20 - k * .20, math.radians(24 - k * 24), .22, .07, 0, h, .1, .16)
+    ball(-.10, .16, .36, .06, CORAL, .7)
 
 W, H = (globals()[PIECE]() or (1, 1))
 # ---------- light: the world this screen is dreamed in ----------

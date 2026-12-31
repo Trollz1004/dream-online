@@ -1,12 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { AXE, axeTime, BossDuel, DUEL } from '../engine/combat/boss-duel.ts';
+import { AXE, axeTime, BossDuel, DUEL, isBehind } from '../engine/combat/boss-duel.ts';
+import { BLADE_SKILLS, BladeFight, STAMINA, skillFor, type Defence } from '../engine/combat/blade-skills.ts';
+import { Combo } from '../engine/combat/combo.ts';
 import { GroundMarkView } from '../engine/combat/ground-mark.ts';
 import { TwoWorlds } from '../engine/world/two-worlds.ts';
 import type { TimedMove } from '../engine/characters/dream-hero.ts';
+import { watchForStall } from '../engine/assets/stall-watch.ts';
 import { dimNearOthers, type Standing } from '../engine/characters/hero-lights.ts';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { DREAM_ARCHER_URL, DREAM_DRAGONCLAW_URL, DREAM_HEALER_URL, DREAM_KNIGHT_URL, DREAM_MAGE_URL, DREAM_MONK_URL, DREAM_MYTHOS_URL, MYTHOS_OPTIONS, loadDreamHero, type DreamHero } from '../engine/characters/dream-hero.ts';
+import { DREAM_ARCHER_URL, DREAM_DRAGONCLAW_URL, DREAM_HEALER_URL, DREAM_KNIGHT_URL, DREAM_MAGE_URL, DREAM_MONK_URL, DREAM_MYTHOS_URL, KNIGHT_OPTIONS, MYTHOS_OPTIONS, loadDreamHero, type DreamHero } from '../engine/characters/dream-hero.ts';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
@@ -18,7 +21,7 @@ import {
 } from '../engine/characters/hero-and-boss-builder.ts';
 import { loadGlbFromUrl } from '../engine/assets/glb-loader.ts';
 import { SkeletonAnimationMixer } from '../engine/animation/skeleton-mixer.ts';
-import { FightScreen } from './fight-screen/FightScreen.tsx';
+import { FightScreen, readCalm } from './fight-screen/FightScreen.tsx';
 import { PbrTextureData } from '../engine/scene/mesh.ts';
 import {
   UnifiedAntigravityWorkspaceShell,
@@ -27,6 +30,7 @@ import {
 
 interface RealHitNumber {
   id: number;
+  /** 0 shows the words alone. */
   damage: number;
   label: string;
   isCrit: boolean;
@@ -54,6 +58,32 @@ const SKILLS = [
 ] as const;
 type Skill = (typeof SKILLS)[number];
 const skillOn = (key: Skill['key']): Skill => SKILLS.find((s) => s.key === key)!;
+
+/** The Knight's bar, in the same order. What each key does depends on the direction and Shift held with it. */
+const BLADE_KEYS = ['LMB', 'RMB', 'Q', 'E', 'R', 'F'] as const;
+type BladeKey = (typeof BLADE_KEYS)[number];
+const KEY_WORDS: Record<string, string> = { SHIFT: 'Shift', LMB: 'Left click', RMB: 'Right click' };
+/** Every move for the list: one line for each name, with all the keys that fire it. */
+const BLADE_MOVES = [...new Set(BLADE_SKILLS.filter((s) => s.sets.length).map((s) => s.name))].map((name) => {
+  const all = BLADE_SKILLS.filter((s) => s.name === name && s.sets.length);
+  return {
+    name,
+    tells: all[0].tells.replace(/ (left|right|back)(?=[ .])/, all.length > 1 ? ' that way' : ' $1'),
+    // the same move in several directions is told once: A or D + Shift + Q
+    keys: [all.map((s) => s.sets[0].split('+')[0]).join(' or '), ...all[0].sets[0].split('+').slice(1)].map((k) => KEY_WORDS[k] ?? k).join(' + '),
+  };
+});
+
+/** What the bar shows of the sword fight. It changes only when something on the bar changes. */
+interface BladeView {
+  stamina: number;
+  slots: { name: string; icon: string; isSpecial: boolean; isUsed: boolean; cooldown: number; isTired: boolean }[];
+}
+/** Metres: how wide the boss is, and how close anyone can stand to his middle. */
+const BOSS_WIDTH = 0.75;
+const BOSS_ROOM = 1.35;
+/** Seconds into his fall at which he is on one knee. */
+const REEL_POSE = 0.62;
 
 export interface AaaVisualWorldCanvasProps {
   onOpenStudioDrawer?: () => void;
@@ -113,6 +143,10 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
   const [duelOutcome, setDuelOutcome] = useState<BossDuel['outcome']>(null);
   const [isArenaLoading, setIsArenaLoading] = useState<boolean>(true);
   const [showDodgeHint, setShowDodgeHint] = useState<boolean>(false);
+  const [bossStance, setBossStance] = useState<number>(0);
+  const [bladeView, setBladeView] = useState<BladeView | null>(null);
+  const [aim, setAim] = useState<'free' | 'aiming' | 'refused'>('free');
+  const [isMovesOpen, setIsMovesOpen] = useState<boolean>(false);
   const [heroResolve, setHeroResolve] = useState<number>(85);
   const [hitNumbers, setHitNumbers] = useState<RealHitNumber[]>([]);
   const [activeMoveLabel, setActiveMoveLabel] = useState<string>('READY');
@@ -122,7 +156,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
 
   // While the dashboard covers the arena, the fight stands still and hears no keys.
   const isCoveredRef = useRef(isUnifiedWorkspaceOpen);
-  isCoveredRef.current = isUnifiedWorkspaceOpen;
+  isCoveredRef.current = isUnifiedWorkspaceOpen || isMovesOpen;
   const triggerRollRef = useRef<(() => void) | null>(null);
   const [hasLightShadows, setHasLightShadows] = useState(() => {
     try {
@@ -142,6 +176,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     }
   };
   const triggerAttackRef = useRef<((skill: Skill) => void) | null>(null);
+  const triggerBladeRef = useRef<((key: BladeKey) => void) | null>(null);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -377,11 +412,15 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     // ---------------------------------------------------------------------------
     // Ruins and trees that arrive in the middle of a fight stutter it, so the fight waits for them too.
     let isSceneryIn = false;
-    const scenery = new THREE.LoadingManager(() => {
+    const openWithoutScenery = () => {
       if (isSceneryIn) return;
       isSceneryIn = true;
+      sceneryWatch.stop();
       arrived();
-    });
+    };
+    // A ruin or tree that stops arriving must not keep the fight shut. It takes its place later, if it ever comes.
+    const sceneryWatch = watchForStall(openWithoutScenery);
+    const scenery = new THREE.LoadingManager(openWithoutScenery, sceneryWatch.touch);
     const gltfLoader = new GLTFLoader(scenery);
 
     gltfLoader.load('/assets/third_party/quaternius/ModularRuinsPack.glb', (gltf) => {
@@ -466,7 +505,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       placePiece('Crate', -5.4, 0.26, -3.6, 0.85, 0.8, false);
       placePiece('Barrel', 6.4, 0.26, -2.8, 1.05, -0.4, false);
       placePiece('Chest_Gold_Base', 0, 0.26, -9.6, 0.8, 0, false);
-    });
+    }, sceneryWatch.touch);
 
     for (const treeUrl of [
       '/assets/third_party/quaternius/CommonTree.glb',
@@ -502,7 +541,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
           });
           scene.add(tClone);
         }
-      });
+      }, sceneryWatch.touch);
     }
 
     // ---------------------------------------------------------------------------
@@ -550,7 +589,8 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     ];
     // The player: a grown-up hero on the shared skeleton. ?day=1 starts in gold thread, N switches.
     // ?level=1..50 sets how awake she looks; V steps through 1, 20, 35 and 45.
-    // ?hero=knight, mage, healer, dragonclaw or monk plays another hero. ?solo=1 clears the arena and the panels, to look at her alone.
+    // The Knight is first to fight with key combinations, so he is who you play. ?hero=archer, mage, healer, dragonclaw or
+    // monk plays another hero. ?solo=1 clears the arena and the panels, to look at her alone.
     let dreamHero: DreamHero | null = null;
     let heroSceneClosed = false;
     let heroFailed = false;
@@ -568,7 +608,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       { name: 'dragonclaw', url: DREAM_DRAGONCLAW_URL, old: archerRig },
       { name: 'monk', url: DREAM_MONK_URL, old: archerRig },
     ];
-    const played = [...party, ...others].find((p) => p.name === params.get('hero')) ?? party[0];
+    const played = [...party, ...others].find((p) => p.name === (params.get('hero') ?? 'knight')) ?? party[1];
     // ?solo=1&hero=mythos shows the boss alone, standing where the player would.
     const bossAlone = isSoloMode && params.get('hero') === 'mythos';
     if (bossAlone) bossRoot.position.copy(heroRoot.position);
@@ -576,7 +616,12 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     for (const { old } of party) old.root.visible = false;
     bossRig.root.visible = false;
     darkKnightRig.root.visible = false;
+    /** The sword fight of the Knight. The other heroes still have one move for each key. */
+    const blade = played.name === 'knight' && !isCaptureMode ? new BladeFight() : null;
+    const optionsFor = (url: string) => (url === DREAM_KNIGHT_URL ? KNIGHT_OPTIONS : undefined);
     const friends = isSoloMode ? [] : party.filter((p) => p.old !== played.old);
+    // The sword fight needs room: the friends watch from the sides, out of the way of a dash.
+    if (blade) for (const { old } of friends) old.root.position.x = Math.sign(old.root.position.x) * 3.9;
     // Nobody can fight until the scenery, the player's hero, the friends and the boss are here, or their stand-ins.
     let awaited = 2 + friends.length + (isSoloMode && !bossAlone ? 0 : 1);
     function arrived() {
@@ -589,17 +634,18 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     const heroRim = new THREE.PointLight(0xffc48a, 0, 4, 1.6);
     heroRim.position.set(-1.1, 1.5, -1.5);
     heroRoot.add(heroLight, heroRim);
+    if (blade) heroRoot.rotation.y = Math.PI; // he starts with his eyes on the boss
     let heroLit = false;
     const lightSpot = new THREE.Vector3();
     const shineHeroLights = () => {
-      const others: Standing[] = companions.map(({ root }) => ({ x: root.position.x, y: root.position.y, z: root.position.z, height: 2 }));
+      const others: Standing[] = [...companions.map(({ root }) => root), ...friends.map(({ old }) => old.root).filter((root) => root.visible)].map((root) => ({ x: root.position.x, y: root.position.y, z: root.position.z, height: 2 }));
       if (mythos && !bossAlone) others.push({ x: bossRoot.position.x, y: bossRoot.position.y, z: bossRoot.position.z, height: 2 * BOSS_SCALE });
       for (const [light, full] of [[heroLight, 5], [heroRim, 9]] as const) {
         light.getWorldPosition(lightSpot);
         light.intensity = heroLit ? full * dimNearOthers(lightSpot, others, 1.9, light.decay) : 0;
       }
     };
-    loadDreamHero(played.url)
+    loadDreamHero(played.url, optionsFor(played.url))
       .then((hero) => {
         if (heroSceneClosed) return;
         dreamHero = hero;
@@ -626,7 +672,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     // The other grown-up heroes stand with the party where the code-built ones stood.
     const companions: DreamHero[] = [];
     for (const { url, old } of friends) {
-      loadDreamHero(url)
+      loadDreamHero(url, optionsFor(url))
         .then((hero) => {
           if (heroSceneClosed) return;
           companions.push(hero);
@@ -954,7 +1000,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     // The fight itself: he marks the ground and strikes it, and either of them can fall.
     const isFightOn = !isCaptureMode && !isSoloMode;
     const duel = new BossDuel();
-    const markView = new GroundMarkView(DUEL.radius);
+    const markView = new GroundMarkView(DUEL.radius, blade !== null);
     if (isFightOn) scene.add(markView.root);
     let bossRecovery: number | null = null; // seconds since his axe hit the ground
     let heroHurt: number | null = null;
@@ -963,7 +1009,10 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     const rollDir = new THREE.Vector2(0, -1);
 
     const startRoll = () => {
-      if (!isFightOn || !duel.roll()) return;
+      if (!isFightOn || !duel.canAct || awaited > 0) return;
+      if (blade && (!blade.canRoll || !blade.spend(DUEL.roll.stamina))) return;
+      blade?.stop();
+      duel.roll();
       activeStrike = null;
       heroHurt = null;
       const move = readMoveKeys();
@@ -984,10 +1033,125 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       return x === 0 && z === 0 ? null : Math.atan2(x, z) + camYaw;
     };
 
+    // -- the sword --
+    /** Direction keys held, the newest last: that one picks the skill. */
+    const directions: string[] = [];
+    /** Which way the sword points: where the camera looks, until the blow itself begins. */
+    let aimYaw = 0;
+    let hitStop = 0;
+    let shake = 0;
+    let bladeShown = '';
+    let stanceShown = 0;
+    const heldShift = () => Boolean(keys['ShiftLeft'] || keys['ShiftRight']);
+    const heldDirection = () => directions[directions.length - 1] ?? '';
+
+    const pressBlade = (key: BladeKey) => {
+      if (!blade || awaited > 0) return;
+      if (!duel.canAct || heroHurt !== null) {
+        if (key === 'Q') blade.hold();
+        return;
+      }
+      blade.press(heldDirection(), heldShift(), key);
+    };
+    triggerBladeRef.current = (key) => {
+      pressBlade(key);
+      blade?.release(); // a button on the screen is never held
+    };
+
+    /** Where he stands from the hero, along the aim and to its right. */
+    const bossFromAim = () => {
+      const x = bossRoot.position.x - heroRoot.position.x;
+      const z = bossRoot.position.z - heroRoot.position.z;
+      return { ahead: x * Math.sin(aimYaw) + z * Math.cos(aimYaw), aside: -x * Math.cos(aimYaw) + z * Math.sin(aimYaw) };
+    };
+
+    const heroDefence = (): Defence => {
+      const defence = blade?.defence ?? 'open';
+      if (defence !== 'block' && defence !== 'parry') return defence;
+      const { ahead, aside } = bossFromAim();
+      return Math.abs(Math.atan2(aside, ahead)) < 1.2 ? defence : 'open'; // a guard covers only the front
+    };
+
+    const jolt = (seconds: number, metres: number) => {
+      hitStop = Math.max(hitStop, seconds);
+      if (!readCalm()) shake = Math.max(shake, metres);
+    };
+
+    /** Carries the hero with the skill under way and lets its blow land. */
+    const stepBlade = (dt: number) => {
+      if (!blade) return;
+      if (!blade.skill || blade.skill.id === 'guard' || blade.time < blade.skill.startup) aimYaw = camYaw + Math.PI;
+      const { forward, right } = blade.step(dt, duel.canAct && heroHurt === null);
+      moveHero(forward * Math.sin(aimYaw) - right * Math.cos(aimYaw), forward * Math.cos(aimYaw) + right * Math.sin(aimYaw));
+      const { ahead, aside } = bossFromAim();
+      if (isFightOn && duel.outcome === null && blade.lands(ahead, aside, BOSS_WIDTH)) {
+        const s = blade.skill!;
+        const x = heroRoot.position.x - bossRoot.position.x;
+        const z = heroRoot.position.z - bossRoot.position.z;
+        const fromBehind = isBehind(bossRoot.rotation.y, x, z);
+        const isHeavy = s.shock >= 14;
+        const away = Math.max(0.01, Math.hypot(x, z));
+        if (!duel.mark && bossRecovery === null && !duel.isReeling) bossFlinch = { id: blade.count, left: 0.35 };
+        spawnRealHitImpact(
+          new THREE.Vector3(bossRoot.position.x + (x / away) * 0.5, 1.55, bossRoot.position.z + (z / away) * 0.5),
+          fromBehind ? `${s.name}, from behind` : s.name,
+          duel.worth(blade.damage, fromBehind),
+          isHeavy,
+        );
+        jolt(isHeavy ? 0.1 : 0.05, isHeavy ? 0.07 : 0.025);
+        if (duel.shake(s.shock)) reels();
+      }
+      const now: BladeView = {
+        stamina: Math.round((blade.stamina / STAMINA.max) * 50) * 2,
+        slots: BLADE_KEYS.map((key) => {
+          const s = skillFor(heldDirection(), heldShift(), key)!;
+          return {
+            name: s.name,
+            icon: s.icon,
+            isSpecial: s.sets[0] !== key,
+            isUsed: blade.skill !== null && (blade.skill.name === s.name || (s.id === 'light1' && blade.skill.id.startsWith('light'))),
+            cooldown: s.cooldown ? Math.ceil(Math.max(0, blade.cooldownLeft(s) / s.cooldown) * 20) / 20 : 0,
+            isTired: blade.stamina < s.stamina,
+          };
+        }),
+      };
+      const key = JSON.stringify(now);
+      if (key !== bladeShown) {
+        bladeShown = key;
+        setBladeView(now);
+      }
+    };
+
+    /** His stance is broken: he reels, and the hero has a moment to give him everything. */
+    const reels = () => {
+      markView.hide();
+      bossFlinch = null;
+      bossRecovery = null;
+      setShowDodgeHint(false);
+      sayAt(bossRoot.position, 'He reels!');
+      jolt(0.14, 0.1);
+    };
+
+    /** Moves the hero on the ground, inside the arena and never through the boss. */
+    const moveHero = (dx: number, dz: number) => {
+      const at = heroRoot.position;
+      at.x += dx;
+      at.z += dz;
+      const x = at.x - bossRoot.position.x;
+      const z = at.z - bossRoot.position.z;
+      const away = Math.hypot(x, z);
+      if (isFightOn && duel.outcome !== 'won' && away < BOSS_ROOM) {
+        at.x = bossRoot.position.x + (away > 0.01 ? x / away : 0) * BOSS_ROOM;
+        at.z = bossRoot.position.z + (away > 0.01 ? z / away : 1) * BOSS_ROOM;
+      }
+      at.x = Math.max(-9.5, Math.min(9.5, at.x));
+      at.z = Math.max(-8.5, Math.min(8.5, at.z));
+    };
+
     const stepDuel = (dt: number) => {
       const wasRolling = duel.isRolling;
       const target = duel.mark;
-      for (const event of duel.step(dt, heroRoot.position)) {
+      for (const event of duel.step(dt, heroRoot.position, heroDefence())) {
         if (event === 'mark') {
           bossRecovery = null;
           bossFlinch = null;
@@ -1004,12 +1168,27 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
           hasDodged = false;
           heroHurt = 0;
           activeStrike = null;
+          blade?.stop();
           setHeroHp(duel.heroHp);
+          jolt(0.08, 0.12);
+        } else if (event === 'blocked' || event === 'braced') {
+          setHeroHp(duel.heroHp);
+          sayAt(heroRoot.position, event === 'blocked' ? 'Blocked' : 'Held');
+          jolt(0.06, 0.05);
+        } else if (event === 'thrown-back') {
+          sparkAt(heroRoot.position.clone().lerp(bossRoot.position, 0.35).setY(1.7), true);
+          sayAt(heroRoot.position, 'Thrown back!');
+          jolt(0.14, 0.06);
+        } else if (event === 'reels') {
+          reels();
         } else if (event === 'lost') {
           fallen = 0;
+          blade?.stop();
+          setHeroHp(duel.heroHp);
           setDuelOutcome('lost');
         } else if (event === 'restart') {
           setDuelOutcome(null);
+          if (blade) blade.stamina = STAMINA.max;
           setHeroHp(duel.heroHp);
           setBossHp(duel.bossHp);
         }
@@ -1017,12 +1196,14 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       if (wasRolling && !duel.isRolling) setActiveMoveLabel('READY');
       if (duel.mark) markView.show(duel.mark.x, 0.31, duel.mark.z, 1 - duel.mark.left / duel.mark.total);
       markView.step(dt);
+      const stance = duel.isReeling ? 1 : Math.round((duel.stance / DUEL.stance.full) * 50) / 50;
+      if (stance !== stanceShown) setBossStance((stanceShown = stance));
       if (bossRecovery !== null && (bossRecovery += dt) > AXE.end - AXE.down) bossRecovery = null;
       if (heroHurt !== null && (heroHurt += dt) > 0.33) heroHurt = null;
       if (duel.outcome) fallen += dt;
 
       // he turns to the hero, and to his mark once it is set
-      if (duel.outcome !== 'won' && bossRecovery === null) {
+      if (duel.outcome !== 'won' && bossRecovery === null && !duel.isReeling) {
         const at = duel.mark ?? heroRoot.position;
         const turn = Math.atan2(at.x - bossRoot.position.x, at.z - bossRoot.position.z) - bossRoot.rotation.y;
         bossRoot.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(1, dt * 5);
@@ -1037,21 +1218,23 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
 
     const bossTimedMove = (): TimedMove | null => {
       if (duel.outcome === 'won') return { move: 'fall', time: fallen };
+      if (duel.isReeling) {
+        // he sinks to a knee, sways there, and comes up again
+        const t = duel.reelTime;
+        const down = Math.min(1, t / 0.4) * Math.min(1, Math.max(0, (DUEL.stance.reels - t) / 0.45));
+        return { move: 'fall', time: REEL_POSE * THREE.MathUtils.smoothstep(down, 0, 1) + Math.sin(t * 5) * 0.015 * down };
+      }
       if (duel.mark) return { move: 'strike', time: axeTime(duel.mark) };
       return bossRecovery !== null ? { move: 'strike', time: AXE.down + bossRecovery } : null;
     };
 
-    const spawnRealHitImpact = (
-      impactPos: THREE.Vector3,
-      moveName: string,
-      baseDmg: number,
-      isHeavy: boolean
-    ) => {
+    /** Light and sparks where two things met. */
+    const sparkAt = (impactPos: THREE.Vector3, isHeavy: boolean) => {
       impactLight.position.copy(impactPos);
       impactLight.intensity = isHeavy ? 6.5 : 4.2;
       impactFlashSprite.position.copy(impactPos);
       impactFlashSprite.material.opacity = 0.82;
-      impactFlashSprite.scale.setScalar(isHeavy ? 2.4 : 1.7);
+      impactFlashSprite.scale.setScalar((isHeavy ? 2.4 : 1.7) * (blade ? 0.5 : 1)); // the sword's camera stands much closer
 
       burstSparks.forEach((bs, i) => {
         bs.sprite.position.copy(impactPos);
@@ -1062,11 +1245,24 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
         bs.maxLife = 0.32 + Math.random() * 0.22;
         bs.sprite.material.opacity = 1.0;
       });
+    };
 
+    const showNumber = (at: THREE.Vector3, label: string, damage: number, isCrit: boolean) => {
+      const { sx, sy } = projectWorldToScreenPct(at);
+      const id = hitIdCounter++;
+      setHitNumbers((prev) => [
+        ...prev.slice(-2),
+        // below the boss bar and the warning
+        { id, damage, label, isCrit, screenX: sx, screenY: Math.max(36, sy - 4), lane: (id % 3) - 1 },
+      ]);
+    };
+    /** Words over someone's head, without a number. */
+    const sayAt = (at: THREE.Vector3, words: string) => showNumber(at.clone().setY(2.6), words, 0, true);
+
+    const spawnRealHitImpact = (impactPos: THREE.Vector3, moveName: string, baseDmg: number, isHeavy: boolean) => {
+      sparkAt(impactPos, isHeavy);
       const variance = Math.floor((Math.sin(hitIdCounter * 19.7) * 0.5 + 0.5) * 42);
       const finalDamage = baseDmg + variance;
-      const { sx, sy } = projectWorldToScreenPct(impactPos.clone().add(new THREE.Vector3(0, 1.1, 0)));
-      const newHitId = hitIdCounter++;
 
       if (isFightOn) {
         if (duel.hitBoss(finalDamage) === 'won') {
@@ -1083,18 +1279,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
         `Mireth will remember: ${moveName} struck Myth@s (${finalDamage})`,
         ...prev.slice(0, 2),
       ]);
-      setHitNumbers((prev) => [
-        ...prev.slice(-2),
-        {
-          id: newHitId,
-          damage: finalDamage,
-          label: moveName,
-          isCrit: isHeavy,
-          screenX: sx,
-          screenY: Math.max(36, sy - 4), // below the boss bar and the warning
-          lane: (newHitId % 3) - 1,
-        },
-      ]);
+      showNumber(impactPos.clone().add(new THREE.Vector3(0, 1.1, 0)), moveName, finalDamage, isHeavy);
     };
 
     const startHeroAttack = ({ name, dmg: baseDmg, heavy: isHeavy }: Skill) => {
@@ -1119,9 +1304,11 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     // 8. MOUSE ORBIT + SCROLL WHEEL ZOOM + SMOOTH FOLLOW + RAYCAST WALL COLLISION
     // ---------------------------------------------------------------------------
     let camYaw = initialYawParam !== null ? initialYawParam : 0.0;
-    let camPitch = initialPitchParam !== null ? initialPitchParam : 0.24;
+    let camPitch = initialPitchParam !== null ? initialPitchParam : blade ? 0.03 : 0.24;
+    /** With the sword the camera sits close behind the shoulder and may look up at him. */
+    const lowest = blade ? -0.12 : 0.14;
     let stepBack = 0;
-    let camDist = initialDistParam !== null ? initialDistParam : 7.6;
+    let camDist = initialDistParam !== null ? initialDistParam : blade && !isSoloMode ? 5.5 : 7.6;
     const smoothFocus = new THREE.Vector3(0, 1.65, 1.5);
     const raycaster = new THREE.Raycaster();
 
@@ -1135,7 +1322,38 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     canvasEl.style.touchAction = 'none';
     canvasEl.style.cursor = 'grab';
 
+    // The first click takes the mouse for aiming; from then on it turns the camera and both buttons strike.
+    // Esc gives it back. Where the browser refuses, holding a button and dragging turns the camera instead.
+    let isAiming = false;
+    let wasAiming = false;
+    let isRefused = false;
+    const onAimChange = () => {
+      isAiming = document.pointerLockElement === canvasEl;
+      wasAiming ||= isAiming;
+      if (!isAiming) blade?.release();
+      setAim(isAiming ? 'aiming' : isRefused ? 'refused' : 'free');
+    };
+    const onAimRefused = () => {
+      if (wasAiming) return; // a second click too soon after Esc is refused too, but only for a moment
+      isRefused = true;
+      setAim('refused');
+    };
+    if (blade) {
+      document.addEventListener('pointerlockchange', onAimChange);
+      document.addEventListener('pointerlockerror', onAimRefused);
+    }
+
     const onPointerDown = (e: PointerEvent) => {
+      if (blade && !isSoloMode) {
+        if (!isAiming && !isRefused) {
+          // newer browsers answer with a promise, older ones only with the event
+          void Promise.resolve(canvasEl.requestPointerLock() as unknown).catch(onAimRefused);
+          return;
+        }
+        if (e.button === 0) pressBlade('LMB');
+        if (e.button === 2) pressBlade('RMB');
+        if (isAiming) return;
+      }
       isDraggingCamera = true;
       dragButton = e.button;
       dragStartX = e.clientX;
@@ -1150,6 +1368,11 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     };
 
     const onPointerMove = (e: PointerEvent) => {
+      if (isAiming && !isCoveredRef.current) {
+        camYaw -= e.movementX * 0.0026;
+        camPitch = Math.max(lowest, Math.min(1.25, camPitch + e.movementY * 0.0022));
+        return;
+      }
       if (!isDraggingCamera) return;
       const dx = e.clientX - dragStartX;
       const dy = e.clientY - dragStartY;
@@ -1158,7 +1381,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       totalDragPixels += Math.hypot(dx, dy);
 
       camYaw -= dx * 0.0075;
-      camPitch = Math.max(0.14, Math.min(1.25, camPitch + dy * 0.0065));
+      camPitch = Math.max(lowest, Math.min(1.25, camPitch + dy * 0.0065));
     };
 
     const onPointerUp = (e: PointerEvent) => {
@@ -1170,7 +1393,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       } catch {
         // Ignore synthetic event pointer capture errors
       }
-      if (totalDragPixels < 5 && !isCaptureMode) {
+      if (totalDragPixels < 5 && !isCaptureMode && !blade) {
         if (dragButton === 2) {
           startHeroAttack(skillOn('RMB'));
         } else if (dragButton === 0) {
@@ -1201,7 +1424,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       }),
       setOrbit: (yaw: number, pitch: number, dist: number) => {
         camYaw = yaw;
-        camPitch = Math.max(0.14, Math.min(1.25, pitch));
+        camPitch = Math.max(lowest, Math.min(1.25, pitch));
         camDist = Math.max(3.2, Math.min(16.5, dist));
       },
     };
@@ -1229,17 +1452,29 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
         for (const c of companions) c.setLevel(heroLevel);
       }
       if (e.repeat) return; // a held key is one blow, not many
+      const letter = e.code.replace(/^Key/, '');
+      if (blade) {
+        if (Combo.DIRECTIONS.includes(letter)) directions.push(letter);
+        const pressed = BLADE_KEYS.find((k) => k === letter);
+        if (pressed) pressBlade(pressed);
+        return;
+      }
       const skill = SKILLS.find((k) => e.code === `Key${k.key}`);
       if (skill) startHeroAttack(skill);
     };
     const onKeyUp = (e: KeyboardEvent) => {
       keys[e.code] = false;
+      const at = directions.indexOf(e.code.replace(/^Key/, ''));
+      if (at >= 0) directions.splice(at, 1);
+      if (e.code === 'KeyQ') blade?.release();
     };
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     // a key let go in another window never reports back, so let go of all of them on the way out
     const letGoOfKeys = () => {
       for (const code of Object.keys(keys)) keys[code] = false;
+      directions.length = 0;
+      blade?.release();
     };
     window.addEventListener('blur', letGoOfKeys);
 
@@ -1258,6 +1493,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       const rawDt = Math.min(frameSec, 0.05);
       if (isCoveredRef.current) {
         letGoOfKeys();
+        if (isAiming) document.exitPointerLock();
         return;
       }
       if (frameSec > 0.0001) {
@@ -1279,7 +1515,9 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
         bonesPerCopy: 16,
       };
       const simTime = pinnedTimeParam !== null ? pinnedTimeParam : clock.getElapsedTime();
-      const dt = pinnedTimeParam !== null ? 0.016 : rawDt;
+      // a blow that lands holds the moment for a few hundredths of a second, so it is felt
+      const dt = pinnedTimeParam !== null ? 0.016 : hitStop > 0 ? rawDt * 0.06 : rawDt;
+      hitStop = Math.max(0, hitStop - rawDt);
 
       if (isCaptureMode || pinnedTimeParam !== null) {
         const cycleT = pinnedTimeParam !== null ? pinnedTimeParam : simTime % 7.0;
@@ -1294,14 +1532,17 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       } else {
         const held = readMoveKeys();
         const rolling = duel.isRolling;
-        const canWalk = !rolling && duel.outcome !== 'lost';
-        const speed = rolling ? duel.rollSpeed : held !== null && canWalk ? 5.8 : 0;
+        // a skill carries the hero itself; its last part can be walked out of
+        const skill = blade?.skill;
+        const isBusy = Boolean(blade && skill && (skill.id === 'guard' || blade.time < skill.startup + skill.active + skill.recovery * 0.5));
+        const canWalk = !rolling && !isBusy && duel.outcome !== 'lost' && !(blade && heroHurt !== null);
+        const speed = rolling ? duel.rollSpeed : held !== null && canWalk ? (blade && heldShift() ? 8 : 5.8) : 0;
         if (speed > 0) {
           const dirX = rolling ? rollDir.x : Math.sin(held ?? 0);
           const dirZ = rolling ? rollDir.y : Math.cos(held ?? 0);
-          heroRoot.position.x = Math.max(-9.5, Math.min(9.5, heroRoot.position.x + dirX * speed * dt));
-          heroRoot.position.z = Math.max(-8.5, Math.min(8.5, heroRoot.position.z + dirZ * speed * dt));
+          moveHero(dirX * speed * dt, dirZ * speed * dt);
         }
+        stepBlade(dt);
       }
       if (isFightOn) stepDuel(dt);
 
@@ -1312,12 +1553,16 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       const stepX = heroRoot.position.x - heroLastPos.x;
       const stepZ = heroRoot.position.z - heroLastPos.z;
       const heroSpeed = dt > 0 ? Math.hypot(stepX, stepZ) / dt : 0;
-      if (heroSpeed > 0.15) {
+      const isSwinging = Boolean(blade?.skill && !duel.isRolling);
+      if (isSwinging) {
+        const turn = aimYaw - heroRoot.rotation.y;
+        heroRoot.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(1, dt * 26);
+      } else if (heroSpeed > 0.15) {
         const turn = Math.atan2(stepX, stepZ) - heroRoot.rotation.y;
         heroRoot.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(1, dt * 12);
       }
       heroLastPos.copy(heroRoot.position);
-      dreamHero?.update(dt, heroSpeed, activeStrike?.id ?? null, heroTimedMove());
+      dreamHero?.update(dt, isSwinging ? 0 : heroSpeed, activeStrike?.id ?? null, heroTimedMove(), blade);
       shineHeroLights();
 
       // Drive procedural breathing, cape billowing, spell rings, bow draw & halberd poise on all 4 Heroes + Myth@s
@@ -1462,15 +1707,21 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
         heroRoot.position.y + (window.innerWidth < 1280 && !isCaptureMode ? 2.3 : 1.75),
         heroRoot.position.z * 0.55 - 0.8
       );
+      if (blade && !isSoloMode) {
+        // a little to the right of him, so he never stands in front of what he aims at
+        desiredFocus.set(heroRoot.position.x + Math.cos(camYaw) * 0.6, heroRoot.position.y + 1.85, heroRoot.position.z - Math.sin(camYaw) * 0.6);
+      }
       if (isSoloMode) desiredFocus.copy(heroRoot.position).setY(heroRoot.position.y + 1.0);
       // While the ring is on the ground the camera eases back, so all of it shows above the skill bar.
-      stepBack += ((markView.root.visible && !isSoloMode ? 1 : 0) - stepBack) * Math.min(1, dt * 5);
+      // close behind the sword the falling boss would fill the view, so step well back and watch him go down
+      const wantedBack = blade && duel.outcome === 'won' ? 3 : markView.root.visible && !isSoloMode ? 1 : 0;
+      stepBack += (wantedBack - stepBack) * Math.min(1, dt * 5);
       desiredFocus.y -= stepBack * 0.1;
-      smoothFocus.lerp(desiredFocus, Math.min(1, dt * 8.0));
+      smoothFocus.lerp(desiredFocus, Math.min(1, rawDt * (blade ? 14 : 8)));
 
       let effectiveYaw = camYaw;
-      let effectivePitch = camPitch;
-      let effectiveDist = camDist + stepBack * 3.8;
+      let effectivePitch = camPitch + (blade ? stepBack * 0.12 : 0); // a little from above, so the ring reads as a ring
+      let effectiveDist = camDist + stepBack * (blade ? 0.8 : 3.8);
 
       if ((isCaptureMode || pinnedTimeParam !== null) && initialYawParam === null) {
         effectiveYaw = 0.0;
@@ -1500,6 +1751,11 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
 
       camera.position.copy(desiredCamPos);
       camera.lookAt(smoothFocus);
+      if (shake > 0.001) {
+        camera.position.x += (Math.random() - 0.5) * shake;
+        camera.position.y += (Math.random() - 0.5) * shake;
+        shake *= Math.pow(0.0008, rawDt);
+      }
 
       renderer.shadowMap.autoUpdate = !hasLightShadowsRef.current;
       if (hasLightShadowsRef.current && ++shadowTurn % 2 === 0) renderer.shadowMap.needsUpdate = true;
@@ -1546,8 +1802,13 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       window.removeEventListener('blur', letGoOfKeys);
       triggerAttackRef.current = null;
       triggerRollRef.current = null;
+      triggerBladeRef.current = null;
+      document.removeEventListener('pointerlockchange', onAimChange);
+      document.removeEventListener('pointerlockerror', onAimRefused);
+      if (document.pointerLockElement === canvasEl) document.exitPointerLock();
       delete (window as unknown as Record<string, unknown>).__dreamCamera;
       heroSceneClosed = true;
+      sceneryWatch.stop();
       dreamHero?.dispose();
       mythos?.dispose();
       markView.dispose();
@@ -1579,7 +1840,11 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
             style={{ left: `calc(${h.screenX}% + ${h.lane * 10}rem)`, top: `${h.screenY}%` }}
             className={`absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center ${isArenaLoading ? 'opacity-[0.01]' : ''}`}
           >
-            <span className="text-base whitespace-nowrap font-black tracking-[0.06em] uppercase text-amber-200 drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">
+            <span
+              className={`whitespace-nowrap font-black tracking-[0.06em] uppercase drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)] ${
+                h.damage ? 'text-base text-amber-200' : 'text-2xl text-white' // a word with no number is news: he reels, blocked
+              }`}
+            >
               {h.label}
             </span>
             <span
@@ -1589,7 +1854,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
                   : 'text-2xl md:text-3xl text-amber-200'
               }`}
             >
-              {h.damage}
+              {h.damage || ''}
             </span>
           </div>
         ))}
@@ -1610,12 +1875,20 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
           isNight={isNightWorld}
           heroHp={heroHp}
           heroMaxHp={DUEL.heroHp}
-          resolve={heroResolve}
+          power={bladeView ? bladeView.stamina : heroResolve}
+          powerName={bladeView ? 'Stamina' : 'Resolve'}
+          bossStance={bossStance}
+          aim={bladeView ? aim : null}
+          moves={bladeView ? BLADE_MOVES : null}
+          isMovesOpen={isMovesOpen}
+          onMoves={setIsMovesOpen}
           bossName="MYTH@S · THE CRIMSON SOVEREIGN"
           bossHp={bossHp}
           bossMaxHp={DUEL.bossHp}
           skills={[
-            ...SKILLS.map((s) => ({ ...s, isUsed: activeMoveLabel === s.name.toUpperCase(), use: () => triggerAttackRef.current?.(s) })),
+            ...(bladeView
+              ? bladeView.slots.map((slot, i) => ({ ...slot, key: BLADE_KEYS[i], use: () => triggerBladeRef.current?.(BLADE_KEYS[i]) }))
+              : SKILLS.map((s) => ({ ...s, isUsed: activeMoveLabel === s.name.toUpperCase(), use: () => triggerAttackRef.current?.(s) }))),
             { key: 'SPACE', name: 'Roll', icon: 'roll', isUsed: activeMoveLabel === 'ROLL', use: () => triggerRollRef.current?.() },
           ]}
           isLoading={isArenaLoading && !isCaptureMode}

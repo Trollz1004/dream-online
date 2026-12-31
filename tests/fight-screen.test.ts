@@ -9,8 +9,8 @@ const shader = read('src/ui/fight-screen/orb-glass.ts');
 const arena = read('src/ui/AaaVisualWorldCanvas.tsx');
 
 test('every picture the fight screen asks for is in the repo, as a real webp', () => {
-  const icons = [...arena.matchAll(/icon: '(\w+)'/g)].map((m) => `skill-${m[1]}`);
-  assert.equal(new Set(icons).size, 7, icons.join());
+  const icons = [...(arena + read('src/engine/combat/blade-skills.ts')).matchAll(/icon: '(\w+)'/g)].map((m) => `skill-${m[1]}`);
+  assert.equal(new Set(icons).size, 10, icons.join());
   const frames = ['bar', 'boss', 'panel'].flatMap((piece) => [`${piece}-day`, `${piece}-night`]);
   for (const name of [...icons, ...frames]) {
     const bytes = fs.readFileSync(`public/assets/ui/${name}.webp`);
@@ -58,6 +58,6 @@ test('the words on the orbs stay 16 pixels or more however small the bar gets', 
 });
 
 test('the three newest hits each have a lane of their own', () => {
-  assert.match(arena, /lane: \(newHitId % 3\) - 1/);
+  assert.match(arena, /lane: \(id % 3\) - 1/);
   assert.match(arena, /prev\.slice\(-2\)/);
 });

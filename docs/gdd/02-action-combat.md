@@ -245,3 +245,16 @@ In group and open-world PvP, **Coordinated Team Play & Same-Target Focus** (call
 6. **In-Game PvP Skill Rating + Armor/Gear + Active Free Pet Summoned** — Every player can earn and summon a free pet (`+10%` class-branded boost); forgetting to have your pet out when your opponent has theirs summoned forfeits that edge.
 7. **Crafted Elixirs, Feasts & Food Buffs (Solo & Party)** — Produced through Fishing, Gathering, Forging, and Alchemy.
 
+
+## First hero on this grammar: the Knight (2026-12-31)
+
+The Knight in the boss arena plays by the rules above. The other five heroes still use one key for one skill until he has been played and corrected. The list of his skills lives in `src/engine/combat/blade-skills.ts`, and the game shows it with L. All numbers there are [PLACEHOLDER] until playtested.
+
+Claude's design choices, open to change by Joshua:
+
+- **A set with no skill of its own fires the plainer one, never nothing.** D + left mouse has no skill yet, so it is the light chain.
+- **Moves flow.** Each skill names the skills it leads into. Those cut off the end of its recovery; any other waits longer. A press a little early is remembered.
+- **Defence is timing.** A dash is untouchable only midway. Some skills cannot be stopped by a blow. The guard covers the front only; raised at the last moment it throws the blow back.
+- **The guard key can be held early.** The guard rises the moment the running skill can be left.
+- **Hard blows shake the boss's stance.** When it breaks he reels and takes more damage, then nothing can shake him for five seconds.
+- **The player aims.** The mouse turns the view, a blow goes where the ring in the middle points, and it can miss.

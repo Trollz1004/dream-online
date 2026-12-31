@@ -1,3 +1,5 @@
+import type { Defence } from './blade-skills.ts';
+
 /**
  * The arena fight with Myth@s: he marks the ground, he strikes the mark, and someone falls.
  * All numbers are [PLACEHOLDER] until playtested. This is the plain single fight only.
@@ -17,10 +19,20 @@ export const DUEL = {
   /** Seconds the fallen stay down before the fight starts over. */
   rest: 4.5,
   /** The plain roll: a short safe moment, then a recovery. */
-  roll: { total: 0.75, safeFrom: 0.04, safeTo: 0.3, speed: 7.5, travel: 0.45 },
+  roll: { total: 0.75, safeFrom: 0.04, safeTo: 0.3, speed: 7.5, travel: 0.45, stamina: 20 },
+  /** A blow taken on the raised blade still hurts this much of its worth. */
+  blocked: 0.25,
+  /** Hard blows shake his stance. Full, he reels and takes more; then nothing can shake him for a while. */
+  stance: { full: 100, reels: 2.2, steady: 5, thrownBack: 55, worth: 1.35, waits: 3, fades: 12 },
+  /** What a blow to his back is worth. */
+  behind: 1.25,
 } as const;
 
-export type DuelEvent = 'mark' | 'strike' | 'hero-hit' | 'lost' | 'restart';
+/**
+ * 'hero-hit' stops the hero. A 'blocked' blow hurts a little, a 'braced' one hurts in full but stops nothing, and a
+ * 'thrown-back' one costs the hero nothing and shakes the boss.
+ */
+export type DuelEvent = 'mark' | 'strike' | 'hero-hit' | 'blocked' | 'braced' | 'thrown-back' | 'reels' | 'lost' | 'restart';
 export interface GroundMark {
   x: number;
   z: number;
@@ -39,11 +51,21 @@ export function axeTime(mark: GroundMark): number {
   return AXE.up + ((done - 0.72) / 0.28) * (AXE.down - AXE.up);
 }
 
+/** True when (x, z), measured from him, is at his back. `facing` is his turn around the upright axis. */
+export function isBehind(facing: number, x: number, z: number): boolean {
+  return Math.cos(Math.atan2(x, z) - facing) < -0.35;
+}
+
 export class BossDuel {
   bossHp: number = DUEL.bossHp;
   heroHp: number = DUEL.heroHp;
   outcome: 'won' | 'lost' | null = null;
   mark: GroundMark | null = null;
+  /** How shaken he is, up to DUEL.stance.full. */
+  stance = 0;
+  private reeling = 0;
+  private steady = 0;
+  private sinceShaken = 0;
   private started = false;
   private pause = 0.8;
   private rest = 0;
@@ -51,6 +73,37 @@ export class BossDuel {
 
   get angry(): boolean {
     return this.bossHp < DUEL.bossHp / 2;
+  }
+
+  get isReeling(): boolean {
+    return this.reeling > 0;
+  }
+
+  /** Seconds since he began to reel. */
+  get reelTime(): number {
+    return DUEL.stance.reels - this.reeling;
+  }
+
+  /** True for the while after reeling in which nothing shakes him. */
+  get isSteady(): boolean {
+    return this.steady > 0;
+  }
+
+  /** What a blow is worth against him right now. */
+  worth(damage: number, fromBehind: boolean): number {
+    return Math.round(damage * (fromBehind ? DUEL.behind : 1) * (this.isReeling ? DUEL.stance.worth : 1));
+  }
+
+  /** Shakes his stance. True when this is what makes him reel. */
+  shake(shock: number): boolean {
+    if (this.outcome || this.isReeling || this.isSteady || shock <= 0) return false;
+    this.sinceShaken = 0;
+    this.stance = Math.min(DUEL.stance.full, this.stance + shock);
+    if (this.stance < DUEL.stance.full) return false;
+    this.reeling = DUEL.stance.reels;
+    this.mark = null;
+    this.pause = 0.6;
+    return true;
   }
 
   get isRolling(): boolean {
@@ -88,7 +141,8 @@ export class BossDuel {
     return 'won';
   }
 
-  step(dt: number, hero: { x: number; z: number }): DuelEvent[] {
+  /** `defence` is what the hero is doing against a blow at this moment. */
+  step(dt: number, hero: { x: number; z: number }, defence: Defence = 'open'): DuelEvent[] {
     if (this.outcome) {
       if ((this.rest -= dt) > 0) return [];
       this.restart();
@@ -96,6 +150,14 @@ export class BossDuel {
     }
     if (this.rolling !== null && (this.rolling += dt) >= DUEL.roll.total) this.rolling = null;
     if (!this.started) return [];
+    if (this.isReeling) {
+      if ((this.reeling -= dt) > 0) return [];
+      this.reeling = 0;
+      this.stance = 0;
+      this.steady = DUEL.stance.steady;
+    }
+    this.steady = Math.max(0, this.steady - dt);
+    if ((this.sinceShaken += dt) > DUEL.stance.waits) this.stance = Math.max(0, this.stance - DUEL.stance.fades * dt);
     const pace = this.angry ? DUEL.angry : DUEL.calm;
     if (!this.mark) {
       if ((this.pause -= dt) > 0) return [];
@@ -106,9 +168,10 @@ export class BossDuel {
     const caught = Math.hypot(hero.x - this.mark.x, hero.z - this.mark.z) < DUEL.reach && !this.isSafe;
     this.mark = null;
     this.pause = pace.pause;
-    if (!caught) return ['strike'];
-    this.heroHp = Math.max(0, this.heroHp - DUEL.damage);
-    if (this.heroHp > 0) return ['strike', 'hero-hit'];
+    if (!caught || defence === 'safe') return ['strike'];
+    if (defence === 'parry') return this.shake(DUEL.stance.thrownBack) ? ['strike', 'thrown-back', 'reels'] : ['strike', 'thrown-back'];
+    this.heroHp = Math.max(0, this.heroHp - Math.round(DUEL.damage * (defence === 'block' ? DUEL.blocked : 1)));
+    if (this.heroHp > 0) return ['strike', defence === 'block' ? 'blocked' : defence === 'armour' ? 'braced' : 'hero-hit'];
     this.end('lost');
     return ['strike', 'hero-hit', 'lost'];
   }
@@ -122,6 +185,7 @@ export class BossDuel {
     this.rest = DUEL.rest;
     this.mark = null;
     this.rolling = null;
+    this.stance = this.reeling = this.steady = 0;
   }
 
   private restart(): void {

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { AXE, axeTime, BossDuel, DUEL, type DuelEvent } from '../src/engine/combat/boss-duel.ts';
+import { AXE, axeTime, BossDuel, DUEL, isBehind, type DuelEvent } from '../src/engine/combat/boss-duel.ts';
 
 type Spot = { x: number; z: number };
 const HERE: Spot = { x: 0, z: 1.3 };
@@ -90,4 +90,58 @@ test('the axe rises, and is on the ground at the very moment the blow lands', ()
   assert.equal(at(1.4), 0);
   assert.ok(Math.abs(at(0) - AXE.down) < 1e-9);
   for (let left = 1.4; left > 0.05; left -= 0.05) assert.ok(at(left - 0.05) > at(left));
+});
+
+/** Starts the fight and lets the first blow fall on a hero who stands still in this defence. */
+function firstBlow(defence: 'safe' | 'parry' | 'block' | 'armour'): { duel: BossDuel; events: DuelEvent[] } {
+  const duel = new BossDuel();
+  duel.hitBoss(1);
+  const events: DuelEvent[] = [];
+  while (!events.includes('strike')) events.push(...duel.step(1 / 60, HERE, defence));
+  return { duel, events };
+}
+
+test('what the hero is doing decides what a blow costs', () => {
+  assert.equal(firstBlow('safe').duel.heroHp, DUEL.heroHp);
+  const parry = firstBlow('parry');
+  assert.equal(parry.duel.heroHp, DUEL.heroHp);
+  assert.ok(parry.events.includes('thrown-back') && parry.duel.stance > 0);
+  const block = firstBlow('block');
+  assert.ok(block.events.includes('blocked'));
+  assert.equal(DUEL.heroHp - block.duel.heroHp, Math.round(DUEL.damage * DUEL.blocked));
+  const braced = firstBlow('armour');
+  assert.ok(braced.events.includes('braced') && !braced.events.includes('hero-hit'));
+  assert.equal(DUEL.heroHp - braced.duel.heroHp, DUEL.damage);
+});
+
+test('hard blows make him reel once, then nothing shakes him for a while', () => {
+  const duel = new BossDuel();
+  duel.hitBoss(1);
+  assert.equal(duel.shake(DUEL.stance.full - 1), false);
+  assert.equal(duel.worth(100, false), 100);
+  assert.equal(duel.shake(5), true);
+  assert.equal(duel.worth(100, false), Math.round(100 * DUEL.stance.worth));
+  assert.equal(duel.mark, null);
+  assert.ok(!run(duel, DUEL.stance.reels - 0.1).includes('mark'), 'he cannot strike while he reels');
+  run(duel, 0.2);
+  assert.equal(duel.isReeling, false);
+  assert.equal(duel.shake(500), false);
+  assert.equal(duel.stance, 0);
+  run(duel, DUEL.stance.steady, (d) => ({ x: d.mark ? 9 : 0, z: 0 }));
+  assert.equal(duel.shake(500), true);
+});
+
+test('a shaken stance settles when he is left alone', () => {
+  const duel = new BossDuel();
+  duel.hitBoss(1);
+  duel.shake(20);
+  run(duel, DUEL.stance.waits + 20 / DUEL.stance.fades + 0.2, (d) => ({ x: d.mark ? 9 : 0, z: 0 }));
+  assert.equal(duel.stance, 0);
+});
+
+test('a blow to the back is worth more', () => {
+  assert.equal(isBehind(0, 0, 2), false);
+  assert.equal(isBehind(0, 2, 0), false);
+  assert.equal(isBehind(0, 0, -2), true);
+  assert.ok(new BossDuel().worth(100, true) > 100);
 });
