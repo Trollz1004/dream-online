@@ -34,8 +34,10 @@ the mode's skills with a paid-plan lock note — the paywall structure is ready 
 - `src/dreamforge/house-settings.ts`: whose world it is, its rules and which AI answers. A product for sale replaces this file.
 - `src/dreamforge/view.ts`, `studio.ts`: the 3D view and the page.
 - `dreamforge-studio.ts`: the local routes, admin only, wired in `vite.config.ts` (dev server only).
-- Not hooked up yet: the game does not load these scene files, and hills are only in the place file. The other six modes still show a stock picture.
-- Not for sale as it stands: the seven pictures in `assets/` and the look of `index.html` came from another site and have to be replaced.
+- Not hooked up yet: the game does not load these scene files, and hills are only in the place file. The other six modes say they are not hooked up yet.
+- The page draws its own simple line art in code and loads no picture files, so a fresh copy looks the same as ours.
+- Not for sale as it stands: the layout, wording and mode names of `index.html` follow another site and have to be replaced.
+- Never use the seven pictures in `assets/`: they were captured from that site. The page no longer loads them. `brand/og.png` has no record of how it was made, so leave it out too. `brand/logo.svg` and `brand/favicon.svg` are plain shapes written as code.
 - Example data: `tests/fixtures/dreamforge-place.json`.
 
 ## Art styles — 43
@@ -69,10 +71,8 @@ See `index.html` `STYLES` array for the full list.
 
 - `index.html` is the self-contained app (all logic: MODES, ALL_SKILLS, MODE_SKILLS, STYLES,
   generate flow, dark mode, admin, scroll-zoom).
-- Mode images are referenced as `../assets/<mode>.png`; brand assets live in `brand/`.
-- Style thumbnails are re-encoded by the remake engine and served from `../_ext/...` (the `const base`
-  in `index.html`), so those 43 thumbs need the remake engine (or a re-wire of `base`) to display;
-  everything else runs standalone.
+- Mode art is drawn in code (`ART` in `index.html`).
+- The 43 styles are listed by name. They have no thumbnails.
 
 ## Original source
 

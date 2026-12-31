@@ -16,7 +16,7 @@
 
 :root{
   --bg:#ffffff; --ink:#0a0a0a; --grey:#71717a; --line:#e4e4e7;
-  --accent:#0ea5e1; --accent-soft:#eff6ff; --purple:#8b5cf6;
+  --accent:#0ea5e1; --accent-soft:#eff6ff; --gem:#b98a00;
   --card:#111418; --gold:#eab308;
 }
 *{box-sizing:border-box;-webkit-font-smoothing:antialiased}
@@ -54,17 +54,20 @@ main#hero{position:relative;min-height:155vh}
 .hero-headline{text-align:center;margin:0 0 2px}
 .hero-headline h1{font-family:'Anton',Impact,'Figtree',sans-serif;font-size:50px;font-weight:400;margin:0;letter-spacing:1px}
 .hero-headline .tag{display:inline-flex;align-items:center;gap:8px;background:var(--accent-soft);color:var(--accent);padding:4px 16px;border-radius:999px;font-size:32px;font-weight:600;margin:0 6px;font-family:'Figtree',sans-serif;text-transform:none}
-.hero-headline .tag .gem{color:var(--purple)}
+.hero-headline .tag .gem{color:var(--gem)}
 .subheadline{font-family:'Fraunces',Georgia,serif;font-style:italic;font-size:18px;color:var(--grey);text-align:center;margin:6px 0 16px}
 
 /* ---- carousel ---- */
 .carousel{position:relative;width:100%;max-width:900px;display:flex;align-items:center;justify-content:center;gap:14px}
 .flank-card{flex:0 0 175px;height:250px;border-radius:14px;overflow:hidden;position:relative;cursor:pointer;opacity:.6;transform:scale(.94);transition:all .3s ease;filter:blur(2px) brightness(.6)}
 .flank-card:hover{opacity:.8;transform:scale(.97)}
-.flank-card img{width:100%;height:100%;object-fit:cover}
 .flank-card::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.35)}
 .active-card{flex:0 0 440px;height:288px;border-radius:16px;overflow:hidden;position:relative;cursor:pointer;box-shadow:0 18px 40px rgba(0,0,0,.28);z-index:2}
-.active-card img{width:100%;height:100%;object-fit:cover}
+/* Drawn here in code, so the page needs no picture files */
+.mode-art{display:flex;align-items:center;justify-content:center;width:100%;height:100%;background-color:#0a0b0d;background-image:radial-gradient(circle,#2b3036 1.2px,transparent 1.4px);background-size:22px 22px}
+.mode-art svg{width:46%;max-width:150px;height:auto;max-height:78%;fill:none;stroke:#f4f1ea;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mode-art svg .hot{stroke:#ffd21e}
+.active-card .mode-art{padding-bottom:58px}
 .active-card .overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 0%,rgba(0,0,0,.78) 100%)}
 .active-card .card-label{position:absolute;left:16px;bottom:14px;right:16px;color:#ffffff}
 .active-card .card-title{font-size:20px;font-weight:800;margin:0 0 2px}
@@ -119,16 +122,16 @@ textarea::placeholder{color:#a1a1aa}
 
 /* style grid */
 .style-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.style-cell{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;cursor:pointer;border:2px solid transparent}
-.style-cell img{width:100%;height:100%;object-fit:cover}
-.style-cell .s-name{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.8));color:#ffffff;font-size:10px;padding:14px 6px 5px;text-align:center;line-height:1.1}
+.style-cell{position:relative;min-height:64px;border-radius:10px;cursor:pointer;border:2px solid var(--line);display:flex;align-items:center;padding:10px 30px 10px 12px}
+.style-cell:hover{border-color:var(--grey)}
+.style-cell .s-name{font-size:15px;font-weight:600;line-height:1.25}
+.style-cell .s-name::first-letter{text-transform:uppercase}
 .style-cell.selected{border-color:var(--accent);box-shadow:0 0 0 3px rgba(14,165,225,.25)}
 .style-cell.selected::after{content:"✓";position:absolute;top:6px;right:6px;background:var(--accent);color:#ffffff;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
 
 /* signin */
 .google-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#ffffff;border:1px solid var(--line);padding:12px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer}
 .google-btn:hover{background:#fafafa}
-.google-btn img{width:20px;height:20px}
 .divider{text-align:center;color:var(--grey);font-size:12px;margin:16px 0;position:relative}
 .divider::before,.divider::after{content:"";position:absolute;top:50%;width:42%;height:1px;background:var(--line)}
 .divider::before{left:0}.divider::after{right:0}
@@ -141,9 +144,7 @@ textarea::placeholder{color:#a1a1aa}
 
 /* result */
 .result-inner{padding:18px;background:#111418;border-radius:14px;text-align:center;color:#ffffff}
-.result-inner img{max-width:100%;border-radius:10px;margin-bottom:12px}
-.spinner{width:40px;height:40px;border:4px solid #e4e4e7;border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 12px}
-@keyframes spin{to{transform:rotate(360deg)}}
+.result-inner .mode-art{height:170px;border-radius:10px;margin-bottom:12px}
 
 /* dropdown */
 .dropdown{position:absolute;background:#ffffff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.12);padding:6px;min-width:190px;z-index:90;display:none}
@@ -164,7 +165,7 @@ textarea::placeholder{color:#a1a1aa}
 .modes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;max-width:1100px;width:100%}
 .mode-card{border-radius:14px;overflow:hidden;background:#ffffff;border:1px solid var(--line);cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.05);transition:transform .35s ease, box-shadow .35s ease;text-align:left}
 .mode-card:hover{transform:translateY(-6px) scale(1.025);box-shadow:0 18px 42px rgba(0,0,0,.16)}
-.mode-card img{width:100%;height:150px;object-fit:cover;display:block}
+.mode-card .mode-art{height:150px}
 .mode-card .mode-card-meta{padding:14px 16px}
 .mode-card strong{font-size:16px;display:flex;align-items:center;gap:8px}
 .mode-card p{color:var(--grey);font-size:13px;margin:6px 0 0;line-height:1.4}
@@ -178,7 +179,7 @@ body.dark header{background:rgba(15,19,25,.82)}
 body.dark header.scrolled{background:rgba(15,19,25,.96)}
 
 /* ---- dark mode ---- */
-body.dark{--bg:#0b0e13;--ink:#e6e8ec;--grey:#8b93a1;--line:#262a33;--accent:#22b8e6;--accent-soft:#153240;--purple:#a78bfa;--card:#0f1319}
+body.dark{--bg:#0b0e13;--ink:#e6e8ec;--grey:#8b93a1;--line:#262a33;--accent:#22b8e6;--accent-soft:#153240;--gem:#ffd21e;--card:#0f1319}
 body.dark #app{background-image:radial-gradient(circle,#2a2f3a 1px,transparent 1px)}
 body.dark header{background:#0f1319;border-color:#262a33}
 body.dark nav .tab{color:#cbd2dd}
@@ -210,7 +211,7 @@ body.dark .admin-btn{color:#cbd2dd}
 .admin-badge{background:var(--accent);color:#ffffff;font-size:9px;padding:1px 5px;border-radius:6px;margin-left:2px}
 
 </style>
-<link rel="stylesheet" href="/_remake/fonts.css"></head>
+</head>
 <body>
 <div id="app">
 
@@ -237,7 +238,7 @@ body.dark .admin-btn{color:#cbd2dd}
 
   <main id="hero">
     <div id="hero-inner">
-    <div class="hero-headline"><h1>Start with <span class="tag" id="mode-tag"><span class="gem">🔮</span> <span id="mode-tag-text">World Seed</span></span></h1></div>
+    <div class="hero-headline"><h1>Start with <span class="tag" id="mode-tag"><span class="gem">✦</span> <span id="mode-tag-text">World Seed</span></span></h1></div>
     <p class="subheadline" id="subheadline">One sentence in, one world out.</p>
 
     <div class="carousel" id="carousel"></div>
@@ -315,7 +316,7 @@ body.dark .admin-btn{color:#cbd2dd}
     <button class="modal-close" onclick="closeOverlay('signin-modal')">×</button>
     <h3>Sign in to Dreamforge</h3>
     <p class="m-sub">Continue to build and remix worlds.</p>
-    <button class="google-btn" onclick="googleSignIn()"><img src="../_ext/accounts.google.com/gsi-static/google-logo.png" alt="Google"> Continue with Google</button>
+    <button class="google-btn" onclick="googleSignIn()">Continue with Google</button>
     <div class="divider">or</div>
     <div style="display:flex;flex-direction:column;gap:10px">
       <input placeholder="Email address" style="padding:12px;border:1px solid var(--line);border-radius:10px;font-size:14px">
@@ -341,11 +342,9 @@ body.dark .admin-btn{color:#cbd2dd}
 <div class="overlay" id="result-modal">
   <div class="modal" style="width:520px">
     <button class="modal-close" onclick="closeOverlay('result-modal')">×</button>
-    <h3 id="result-title">Building your world…</h3>
-    <p class="m-sub" id="result-sub">This usually takes under 30 seconds.</p>
+    <h3 id="result-title"></h3>
+    <p class="m-sub" id="result-sub"></p>
     <div class="result-inner" id="result-body">
-      <div class="spinner"></div>
-      <div id="result-text">Weaving your seed into a living world…</div>
     </div>
   </div>
 </div>
@@ -374,8 +373,6 @@ body.dark .admin-btn{color:#cbd2dd}
     <p class="m-sub">Administrator controls.</p>
     <div class="skill-list">
       <a class="dd-item" href="./place.html"><strong>🗺️ Build a place with Claude</strong></a>
-      <a class="dd-item" href="/_remake/swap/" target="_blank">🖼️ Remake swap board</a>
-      <a class="dd-item" href="/_remake/" target="_blank">🔀 Original vs remake</a>
       <div class="dd-item" onclick="toggleTheme()">🌙 Toggle dark mode</div>
       <div class="dd-item" onclick="resetSession()">🧹 Reset session data</div>
       <div class="dd-item" onclick="adminSignOut()">🚪 Sign out admin</div>
@@ -389,14 +386,26 @@ body.dark .admin-btn{color:#cbd2dd}
 <script>
 /* ===== Data ===== */
 const MODES = [
-  { id: 'world-seed', label: 'World Seed', emoji: '🔮', sub: 'One sentence in, one world out.', cardline: 'Write one line of setting and get a whole world back', img: './assets/world-seed.png', title: 'The Gilded Curse', subtitle: 'A web of power and fate', placeholder: 'A single heirloom changes hands across a divided pantheon…' },
-  { id: 'ip-jump', label: 'IP Jump', emoji: '🚪', sub: 'Step into a world you love.', cardline: 'Jump into a story you already know', img: './assets/ip-jump.png', title: 'The Enchanted Hall', subtitle: 'Step into the story', placeholder: 'Drop into a familiar world and see what happens next.' },
-  { id: 'world-map', label: 'World Map', emoji: '🗺️', sub: 'Draw a line, the land appears.', cardline: 'Sketch borders and watch nations rise', img: './assets/world-map.png', title: 'A Realm in Ink', subtitle: 'An illustrated map', placeholder: 'Name a realm. Its mountains, rivers and cities take shape.' },
-  { id: 'pov-video', label: 'POV Video', emoji: '🎬', sub: 'Shoot one shot, the rest tags along.', cardline: 'Shoot one shot, the rest tags along', img: './assets/pov-video.png', title: 'Academy of Cats', subtitle: 'A first-person story', placeholder: 'Everyone at magic school wakes up as a cat. What happens next?' },
-  { id: 'roleplay', label: 'Roleplay', emoji: '🎭', sub: 'One character. One conversation.', cardline: 'Step into a character and start talking', img: './assets/roleplay.png', title: 'A Quiet Carriage', subtitle: 'A slice-of-life scene', placeholder: 'Two strangers on a train start talking about a book. A quiet friendship begins.' },
-  { id: 'pixel-room', label: 'Pixel Room', emoji: '🧱', sub: 'Build a room, brick by brick.', cardline: 'Build a room you can walk through', img: './assets/pixel-room.png', title: 'A Cozy Room', subtitle: 'Build it yourself', placeholder: 'Build the coziest room you can imagine and make it a home.' },
-  { id: 'scroll-world', label: 'Scroll World', emoji: '📜', sub: 'One scene, endlessly scrolling.', cardline: 'One scene, scrolling on forever', img: './assets/scroll-world.png', title: 'The Long Corridor', subtitle: 'A gothic hall', placeholder: 'A hallway that goes on forever. What waits at the far end?' },
+  { id: 'world-seed', label: 'World Seed', emoji: '🌱', sub: 'One sentence in, one world out.', cardline: 'Write one line of setting and get a whole world back', placeholder: 'A single heirloom changes hands across a divided pantheon…' },
+  { id: 'ip-jump', label: 'IP Jump', emoji: '🚪', sub: 'Step into a world you love.', cardline: 'Jump into a story you already know', placeholder: 'Drop into a familiar world and see what happens next.' },
+  { id: 'world-map', label: 'World Map', emoji: '🗺️', sub: 'Draw a line, the land appears.', cardline: 'Sketch borders and watch nations rise', placeholder: 'Name a realm. Its mountains, rivers and cities take shape.' },
+  { id: 'pov-video', label: 'POV Video', emoji: '🎬', sub: 'Shoot one shot, the rest tags along.', cardline: 'Shoot one shot, the rest tags along', placeholder: 'Everyone at magic school wakes up as a cat. What happens next?' },
+  { id: 'roleplay', label: 'Roleplay', emoji: '🎭', sub: 'One character. One conversation.', cardline: 'Step into a character and start talking', placeholder: 'Two strangers on a train start talking about a book. A quiet friendship begins.' },
+  { id: 'pixel-room', label: 'Pixel Room', emoji: '🧱', sub: 'Build a room, brick by brick.', cardline: 'Build a room you can walk through', placeholder: 'Build the coziest room you can imagine and make it a home.' },
+  { id: 'scroll-world', label: 'Scroll World', emoji: '📜', sub: 'One scene, endlessly scrolling.', cardline: 'One scene, scrolling on forever', placeholder: 'A hallway that goes on forever. What waits at the far end?' },
 ];
+
+/* Line drawings made for this page */
+const ART = {
+  'world-seed': '<path d="M8 50h48"/><path d="M32 50V28"/><path class="hot" d="M32 32c0-10 7-16 17-16 0 10-7 16-17 16z"/><path class="hot" d="M32 38c0-8-6-13-15-13 0 8 6 13 15 13z"/>',
+  'ip-jump': '<path d="M14 54V14h26v40"/><path d="M8 54h48"/><path d="M40 14l10 6v34"/><path class="hot" d="M20 34h14m-5-5l5 5-5 5"/>',
+  'world-map': '<path d="M8 16l16-6 16 6 16-6v38l-16 6-16-6-16 6z"/><path d="M24 10v38M40 16v38"/><path class="hot" d="M13 38l7-8 10 6 8-12 12 4" stroke-dasharray="3 4"/>',
+  'pov-video': '<rect x="8" y="18" width="34" height="28" rx="4"/><path d="M42 28l14-8v24l-14-8z"/><path class="hot" d="M20 26l11 6-11 6z"/>',
+  'roleplay': '<path d="M8 12h32v20H22l-8 8v-8H8z"/><path class="hot" d="M46 24h10v20h-6v8l-8-8H28v-6"/>',
+  'pixel-room': '<path d="M32 8l24 13v24L32 58 8 45V21z"/><path d="M8 21l24 13 24-13M32 34v24"/><path class="hot" d="M40 45v-9l8-4v9z"/>',
+  'scroll-world': '<path d="M6 20h52M6 46h52"/><path d="M12 46V32h8v14M26 46V26h10v20M42 46V34h8v12"/><path class="hot" d="M22 55h20m-5-4l5 4-5 4"/>',
+};
+const art = (m) => `<div class="mode-art"><svg viewBox="0 0 64 64" role="img" aria-label="${m.label}">${ART[m.id]}</svg></div>`;
 
 const ALL_SKILLS = [
   { emoji:'🗺️', name:'Map & Geography', desc:'Terrain, nations, borders, routes.' },
@@ -453,9 +462,9 @@ function renderCarousel(){
   const mPrev = MODES[prev], mCur = MODES[currentMode], mNext = MODES[next];
   c.innerHTML = `
     <button class="car-arrow" onclick="nudge(-1)" aria-label="Previous">‹</button>
-    <div class="flank-card" onclick="goTo(${prev})"><img src="${mPrev.img}" alt="${mPrev.label}"></div>
+    <div class="flank-card" onclick="goTo(${prev})">${art(mPrev)}</div>
     <div class="active-card" onclick="tryMode()">
-      <img src="${mCur.img}" alt="${mCur.label}">
+      ${art(mCur)}
       <div class="overlay"></div>
       <div class="card-label">
         <div class="card-title">${mCur.label}</div>
@@ -463,7 +472,7 @@ function renderCarousel(){
       </div>
       <button class="try-chip" onclick="event.stopPropagation();tryMode()">TRY IT ↗</button>
     </div>
-    <div class="flank-card" onclick="goTo(${next})"><img src="${mNext.img}" alt="${mNext.label}"></div>
+    <div class="flank-card" onclick="goTo(${next})">${art(mNext)}</div>
     <button class="car-arrow" onclick="nudge(1)" aria-label="Next">›</button>
     <div class="car-dots">${MODES.map((m,i)=>`<div class="dot ${i===currentMode?'active':''}" onclick="goTo(${i})"></div>`).join('')}</div>
   `;
@@ -521,16 +530,10 @@ function toggleSkill(name,on){ on ? selectedSkills.add(name) : selectedSkills.de
 
 /* ===== Styles ===== */
 function renderStyles(){
-  const fallbackImgs = MODES.map(m => m.img);
-  document.getElementById('style-grid').innerHTML = STYLES.map((s, idx)=>{
-    const imgSrc = fallbackImgs[idx % fallbackImgs.length];
-    const hue = (idx * 37) % 360;
-    return `
+  document.getElementById('style-grid').innerHTML = STYLES.map(s => `
     <div class="style-cell ${selectedStyle===s?'selected':''}" onclick="pickStyle('${s}')">
-      <img src="${imgSrc}" style="filter:hue-rotate(${hue}deg) contrast(1.08)" alt="${s}" loading="lazy">
       <div class="s-name">${s.replace(/-/g,' ')}</div>
-    </div>`;
-  }).join('');
+    </div>`).join('');
 }
 function pickStyle(s){
   selectedStyle = s;
@@ -554,26 +557,18 @@ function generate(){
     location.href = './place.html';
     return;
   }
-  // open result modal in loading state
-  openOverlay('result-modal');
-  document.getElementById('result-title').textContent = 'Building your world…';
-  document.getElementById('result-sub').textContent = MODES[currentMode].label + (selectedStyle ? ' · ' + selectedStyle.replace(/-/g,' ') : '') + (selectedSkills.size ? ' · ' + selectedSkills.size + ' skills' : '');
-  document.getElementById('result-body').innerHTML = `<div class="spinner"></div><div id="result-text"></div>`;
-  document.getElementById('result-text').textContent = text || 'Weaving your seed into a living world…';
-  const btn = document.getElementById('send-btn'); btn.disabled = true;
-  setTimeout(()=>{
-    document.getElementById('result-title').textContent = 'Ready!';
-    document.getElementById('result-sub').textContent = m.title + ' generated.';
-    document.getElementById('result-body').innerHTML = `
-      <img src="${m.img}" alt="${m.title}">
-      <div id="result-text" style="font-size:14px;color:#d4d4d8"></div>
+  /* Say plainly what this can and can't do yet. The idea stays in the box. */
+  const seed = m.id === 'world-seed';
+  document.getElementById('result-title').textContent = seed ? 'Sign in to build this' : `${m.label} is not hooked up yet`;
+  document.getElementById('result-sub').textContent = seed ? 'World Seed builds a real place you can save and open again.' : 'World Seed is the one that builds for real today.';
+  document.getElementById('result-body').innerHTML = `${art(m)}
+      <div id="result-text" style="font-size:16px;color:#f4f1ea"></div>
       <div style="display:flex;gap:8px;justify-content:center;margin-top:14px">
-        <button class="try-chip" style="position:static" onclick="closeOverlay('result-modal');toast('Opening ' + m.label + ' studio…')">Open in Studio</button>
-        <button class="try-chip" style="position:static;background:#3f3f46;color:#ffffff" onclick="closeOverlay('result-modal')">Keep editing</button>
+        <button class="signin-btn" style="background:#ffd21e;color:#0a0b0d" onclick="closeOverlay('result-modal');${seed ? 'adminAction()' : 'goTo(0)'}">${seed ? 'Sign in as admin' : 'Go to World Seed'}</button>
+        <button class="signin-btn" style="background:#3f3f46" onclick="closeOverlay('result-modal')">Keep editing</button>
       </div>`;
-    document.getElementById('result-text').textContent = `${m.title} — ${m.subtitle}.` + (text ? ` Based on: "${text}"` : '');
-    btn.disabled = false;
-  }, 1800);
+  document.getElementById('result-text').textContent = text ? `Your idea is kept: “${text}”` : 'Type an idea in the box first.';
+  openOverlay('result-modal');
 }
 function randomIdea(){
   const ideas = ['A city where memories are traded as currency.','The last dragon has a day job at a coffee shop.','Two stars fall in love across a billion light years.','A library that contains every book never written.'];
@@ -709,7 +704,7 @@ function renderModesGrid(){
   const g = document.getElementById('modes-grid');
   g.innerHTML = MODES.map((m,i)=>`
     <div class="mode-card reveal" onclick="goTo(${i});document.getElementById('hero').scrollIntoView({behavior:'smooth'})">
-      <img src="${m.img}" alt="${m.label}">
+      ${art(m)}
       <div class="mode-card-meta"><strong><span>${m.emoji}</span> ${m.label}</strong><p>${m.sub}</p></div>
     </div>`).join('');
 }
