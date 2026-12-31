@@ -38,14 +38,14 @@ const PLAN: [RegExp, Plan][] = [
   [/\b(village|road|crossroads|inn)\b/i, 'road'],
 ];
 /** Things people name, and what each one adds. */
-const WORDS: { re: RegExp; kind: Kind; n: number; size?: Size; names: string[]; day: string; night: string }[] = [
+export const WORDS: { re: RegExp; kind: Kind; n: number; size?: Size; names: string[]; day: string; night: string }[] = [
   { re: /\b(temples?|shrines?|monastery|sanctuary|crypt)\b/i, kind: 'temple', n: 1, size: 'large', names: ['The House of Steps', 'The Listening Hall', 'Old Mercy'], day: 'Tall columns and a door that is never shut.', night: 'White columns with light on every step.' },
-  { re: /\b(towers?|castles?|keeps?|forts?|fortress|lighthouses?|spires?|citadels?|watchtowers?)\b/i, kind: 'tower', n: 1, size: 'large', names: ['The Long Watch', 'Old Stonehand', 'The Last Lamp', 'Highkeep'], day: 'Weathered stone, taller than anything near it.', night: 'A lit tower that can be seen for miles.' },
+  { re: /\b(towers?|castles?|keeps?|forts?|fortress|lighthouses?|spires?|citadels?|watchtowers?)\b/i, kind: 'tower', n: 1, size: 'large', names: ['The Long Watch', 'Old Stonehand', 'The Last Lamp', 'The Tall Excuse'], day: 'Weathered stone, taller than anything near it.', night: 'A lit tower that can be seen for miles.' },
   { re: /\b(windmills?|mills?|farm\w*|grain|wheat)\b/i, kind: 'windmill', n: 1, size: 'large', names: ['Grindwell', 'The Slow Sails', 'Four Arms'], day: 'Wide sails, turning when they feel like it.', night: 'A white turbine with a line of light on each blade.' },
   { re: /\b(lakes?|ponds?|mere|water\w*|marsh|swamps?|oasis|well-?springs?)\b/i, kind: 'pond', n: 1, size: 'large', names: ['The Still Water', 'Glass Mere', 'The Cold Pool', 'Heron Water'], day: 'Flat water with the sky in it.', night: 'Black water holding every light upside down.' },
   { re: /\b(boats?|ships?|harbou?rs?|docks?|ports?|fishing|sail\w*|pirates?|fleet)\b/i, kind: 'boat', n: 3, names: ['The Patient Oar', 'Second Tide', 'Little Thunder', 'The Dry Joke'], day: 'Paint worn thin where the ropes run.', night: 'A dark hull with one warm lamp.' },
   { re: /\b(markets?|bazaar|traders?|shops?|merchants?|fair|stalls?|festival)\b/i, kind: 'stall', n: 6, names: ['The Early Table', 'Salt and Rope', 'The Copper Scale', 'Second Bell', 'The Loud Corner', 'Last Price'], day: 'Goods laid out under patched cloth.', night: 'A bright counter with steam rising.' },
-  { re: /\b(arenas?|battles?|battlefield|boss|duels?|fight|stadium|training)\b/i, kind: 'arena', n: 1, size: 'medium', names: ['The Ring', 'Oathground', 'The Broken Circle'], day: 'Packed earth inside a ring of old columns.', night: 'The same ring under floodlights.' },
+  { re: /\b(arenas?|battles?|battlefield|boss|duels?|fight|stadium|training)\b/i, kind: 'arena', n: 1, size: 'medium', names: ['The Ring', 'Oathground', 'The Bent Circle'], day: 'Packed earth inside a ring of old columns.', night: 'The same ring under floodlights.' },
   { re: /\b(ruins?|ruined|abandoned|ancient|lost|fallen|forgotten|haunted|graveyard)\b/i, kind: 'ruin_wall', n: 6, names: ['The Half Wall', 'Nobody’s Door', 'The Leaning Stones', 'Old Boundary', 'The Quiet Corner', 'What Stayed Up'], day: 'Walls with the roof long gone.', night: 'Low walls with a thin line of light.' },
   { re: /\b(gates?|arch|archway|walls?|walled|kingdom|entrance)\b/i, kind: 'arch', n: 1, size: 'large', names: ['The Open Gate', 'Traveller’s Arch', 'The First Door'], day: 'A stone arch with nothing left to guard.', night: 'A gateway edged in light.' },
   { re: /\b(trees?|orchards?|grove|garden|oaks?|pines?)\b/i, kind: 'tree', n: 8, names: ['The Crooked Tree', 'Windward', 'The Old Tall One', 'Three Crows', 'Bent Back'], day: 'Roots in the path and birds overhead.', night: 'Branches lit from below.' },
@@ -55,11 +55,13 @@ const WORDS: { re: RegExp; kind: Kind; n: number; size?: Size; names: string[]; 
   { re: /\b(mountains?|cliffs?|rocky|rocks?|quarry|mines?|mining|canyons?|stones?)\b/i, kind: 'rocks', n: 6, size: 'large', names: ['The Shoulder', 'Split Rock', 'The Heap', 'Grey Teeth', 'Old Knuckle', 'The Sitting Stone'], day: 'Boulders warm from the sun.', night: 'Hard shapes at the edge of the light.' },
 ];
 const RIVER = /\b(rivers?|riverside|streams?|brooks?|creeks?|bridges?|fords?|canals?|rapids|ferry|crossing|lava flow)\b/i;
-const RIVERS = ['The Long Cold', 'Eelwater', 'The Hurry', 'Slow Annie', 'The Silver Mile'], BRIDGES = ['Nobody’s Toll', 'The Old Crossing', 'Wet Boots Bridge', 'The Humped One'];
+export const RIVERS = ['The Long Cold', 'Eelwater', 'The Hurry', 'Slow Annie', 'The Silver Mile'];
+export const BRIDGES = ['Nobody’s Toll', 'The Old Crossing', 'Wet Boots Bridge', 'The Humped One'];
 const HILL = /\b(hills?|hilltop|cliffs?|mountains?|ridge|high|highlands?|peak|above|top)\b/i;
 const EMPTY = /\b(abandoned|empty|nobody (lives|visits|comes|left)|deserted|haunted|lonely|silent|forgotten)\b/i;
 const GLOW: [RegExp, Glow][] = [[/\b(blood|war|battle|dragons?|lava|volcan\w+|boss|bandits?)\b/i, 'red'], [/\b(snow\w*|holy|moon|ghosts?|haunted|sacred)\b/i, 'white'], [/\b(ice|frozen|winter|night|storm)\b/i, 'blue'], [/\b(sea|lake|harbou?r|water|fish\w*|river|marsh|port|coast)\b/i, 'teal'], [/\b(forest|swamp|garden|poison|jungle|orchard|farm)\b/i, 'green']];
-const PEOPLE = ['Bram Ostler', 'Ilse Marrow', 'Teck Varley', 'Oda Finch', 'Corrin Hale', 'Mab Thistle', 'Joss Penhallow', 'Wyn Sedge', 'Perrin Ash', 'Nell Cobb', 'Dov Harrow', 'Sanna Reeve'];
+/** Every name here is our own. The tests hold a list of famous names from other worlds and check each one against it. */
+export const PEOPLE = ['Bram Ostler', 'Ilse Marrow', 'Teck Varley', 'Oda Finch', 'Corley Hask', 'Mab Thistle', 'Joss Pellow', 'Wyn Sedge', 'Pim Ashlar', 'Nell Cobb', 'Dov Harrow', 'Sanna Reeve'];
 const JOBS: [string, string, string][] = [
   ['Mends what other people break.', 'Runs the late repair shop.', 'It was fine until you leaned on it.'],
   ['Sells whatever came in this morning.', 'Works the bright counter.', 'Fresh. Mostly.'],
@@ -67,15 +69,18 @@ const JOBS: [string, string, string][] = [
   ['Remembers the old names of things.', 'Tells them to anyone awake.', 'That stone had a name once. So did the hole.'],
   ['Feeds everyone, asked or not.', 'Runs the all-night kitchen.', 'Sit. You look like weather.'],
 ];
-const HOUSES = ['Low House', 'The Blue Door', 'Widow’s Step', 'The Lean', 'Two Chimneys', 'Baker’s End', 'The Narrow One', 'Halfway', 'The Good Roof', 'Cobbler’s', 'Aunt’s', 'The Late Lamp'];
-const FIRST: Record<Land, string[]> = {
-  heath: ['Ash', 'Raven', 'Stone', 'Thorn', 'Marrow', 'Grey'], meadow: ['Clover', 'Barley', 'Honey', 'Lark', 'Green'], forest: ['Fern', 'Moss', 'Alder', 'Owl', 'Root'], snow: ['Frost', 'Winter', 'Hoar', 'White', 'Cold'],
-  desert: ['Dust', 'Sun', 'Amber', 'Dry', 'Copper'], shore: ['Gull', 'Salt', 'Tide', 'Anchor', 'Kelp'], marsh: ['Reed', 'Heron', 'Mire', 'Lantern', 'Eel'], ash: ['Cinder', 'Ember', 'Iron', 'Soot', 'Scorch'],
+export const HOUSES = ['Low House', 'The Blue Door', 'Widow’s Step', 'The Lean', 'Two Chimneys', 'Baker’s End', 'The Narrow One', 'Halfway', 'The Good Roof', 'Cobbler’s', 'Aunt’s', 'The Late Lamp'];
+/** Plain odd country words, not the grand ones every fantasy world has used. */
+export const FIRST: Record<Land, string[]> = {
+  heath: ['Dunnock', 'Burrel', 'Tarrow', 'Cobble', 'Wether', 'Haggle'], meadow: ['Dilly', 'Haycock', 'Tansy', 'Butter', 'Bumble', 'Oatmeal'], forest: ['Burdock', 'Owlet', 'Toadsel', 'Mossop', 'Acorn', 'Fernie'],
+  snow: ['Mitten', 'Rime', 'Flurry', 'Icicle', 'Shiver', 'Woolly'], desert: ['Parch', 'Saffron', 'Tamarisk', 'Squint', 'Dusty', 'Melon'], shore: ['Gannet', 'Cockle', 'Brine', 'Winkle', 'Bollard', 'Barnacle'],
+  marsh: ['Midge', 'Bogbean', 'Puddle', 'Sedgy', 'Newt', 'Squelch'], ash: ['Clinker', 'Smoulder', 'Grate', 'Singe', 'Tongs', 'Kettle'],
 };
-const LAST: Record<Land, string[]> = {
-  heath: ['hold', 'stead', 'wick', 'cross'], meadow: ['field', 'ham', 'mead', 'dale'], forest: ['hollow', 'holt', 'shade', 'grove'], snow: ['fell', 'hearth', 'pass', 'watch'],
-  desert: ['well', 'gate', 'rest', 'reach'], shore: ['haven', 'quay', 'mouth', 'point'], marsh: ['mere', 'walk', 'fen', 'landing'], ash: ['forge', 'maw', 'hold', 'scar'],
+export const LAST: Record<Land, string[]> = {
+  heath: ['rigg', 'garth', 'stile', 'wick'], meadow: ['croft', 'ham', 'acre', 'churn'], forest: ['shaw', 'holt', 'nook', 'copse'], snow: ['garth', 'stoop', 'lee', 'thaw'],
+  desert: ['jar', 'shade', 'stair', 'awning'], shore: ['staithe', 'wharf', 'hythe', 'strand'], marsh: ['walk', 'landing', 'plank', 'hythe'], ash: ['kiln', 'hob', 'vent', 'shelf'],
 };
+const NEON: Record<Land, Glow> = { heath: 'amber', meadow: 'green', forest: 'teal', snow: 'blue', desert: 'amber', shore: 'teal', marsh: 'green', ash: 'red' };
 const MOOD: Record<Land, string> = {
   heath: 'Low sun on stone and slate, and someone already at work.', meadow: 'Warm thatch, tall grass, and a gate nobody shuts.', forest: 'Green light under tall pines, and smoke above the roofs.', snow: 'Deep snow, bright windows, and your breath in the air.',
   desert: 'White heat on clay walls, and shade worth paying for.', shore: 'Salt wind, bright paint, and gulls arguing over nothing.', marsh: 'Houses on legs, and mist that never quite leaves.', ash: 'Black ground, red cracks, and a mountain that is still awake.',
@@ -125,30 +130,31 @@ export function wordsDrawn(line: string, place: Place): string[] {
 }
 
 /** What to make when not one word means anything here: the best-looking places, never a dull one. */
-const SHOWPIECES = ['a harbour with a lighthouse and boats', 'a frozen castle by a river', 'a desert market around an oasis', 'a forest temple by a stream', 'a farm with a windmill by a river'];
+const SHOWPIECES = ['a harbour with a lighthouse and boats', 'a frozen castle by a river', 'a desert market around an oasis', 'a forest temple by a stream', 'a farm with a windmill by a river', 'a fishing port with a market', 'a village under a volcano with a bridge', 'a temple in the snow', 'a camp by a lake in the forest'];
 const steers = (text: string) => [...COUNTRY, ...PLAN].some(([re]) => re.test(text)) || [...WORDS.map((w) => w.re), RIVER, HILL, EMPTY].some((re) => re.test(text));
-/** The showpiece this line gets because none of its words are known, or null. */
-export const insteadOf = (line: string) => { const text = line.trim().slice(0, 400); return steers(text) ? null : pick(seeded(text.toLowerCase()), SHOWPIECES); };
+/** The showpiece this line gets because none of its words are known, or null. `last` is the one shown before, which is never repeated. */
+export const insteadOf = (line: string, last: string | null = null) => { const text = line.trim().slice(0, 400); return steers(text) ? null : pick(seeded(text.toLowerCase()), SHOWPIECES.filter((s) => s !== last)); };
 
 /** One honest sentence for the page: what the place was built from. */
-export function builtFrom(line: string, place: Place): string {
-  const instead = insteadOf(line), drawn = wordsDrawn(line, place);
+export function builtFrom(line: string, place: Place, instead = insteadOf(line)): string {
+  const drawn = wordsDrawn(line, place);
   if (instead) return `I can’t draw those words yet, so here is ${instead} instead. Built by rules, not AI`;
   return drawn.length ? `Built by rules, not AI, from: ${drawn.slice(0, 7).join(', ')}` : 'I can’t draw those words themselves yet, so this is my nearest guess. Built by rules, not AI';
 }
 
-export function placeFromLine(line: string): Place {
-  const instead = insteadOf(line);
+export function placeFromLine(line: string, instead = insteadOf(line)): Place {
+  const typed = line.trim().slice(0, 400);
   // A crowded line can ask for more than fits. Then the least important things are left out.
   for (let fewer = 0; ; fewer++) try {
-    const place = design(instead ?? line, fewer);
-    if (instead) place.story = `None of the words “${line.trim().slice(0, 400)}” were known, so this is ${instead}.`;
+    // What was typed is in the seed, so the same showpiece still comes out different for a different line.
+    const place = design(instead ?? line, fewer, instead ? `${instead}|${typed}` : typed);
+    if (instead) place.story = `None of the words “${typed}” were known, so this is ${instead}.`;
     return place;
   } catch (e) { if (fewer > 20) throw e; }
 }
 
-function design(line: string, fewer: number): Place {
-  const text = line.trim().slice(0, 400), r = seeded(text.toLowerCase());
+function design(line: string, fewer: number, seed: string): Place {
+  const text = line.trim().slice(0, 400), r = seeded(seed.toLowerCase());
   const land: Land = COUNTRY.find(([re]) => re.test(text))?.[1] ?? pick(r, ['meadow', 'forest', 'shore', 'heath'] as const);
   const plan: Plan = PLAN.find(([re]) => re.test(text))?.[1] ?? pick(r, ['road', 'ring', 'street', 'scatter'] as const);
   const found = WORDS.filter((w) => w.re.test(text) && !(w.kind === 'pond' && land === 'shore'));
@@ -187,7 +193,7 @@ function design(line: string, fewer: number): Place {
   });
   // What gives the plan its shape.
   if (plan === 'camp') { const t = word('tent'); for (let i = 0; i < 7; i++) { const a = 0.45 + i * 0.9, x = Math.sin(a) * 13, z = Math.cos(a) * 13; add('tent', pick(r, ['medium', 'medium', 'large'] as const), x, z, t.names[i % t.names.length], t.day, t.night, facing(x, z, 0, 0)); } }
-  if (plan === 'keep') { const w = word('ruin_wall'); for (const [x, z, turn] of [[-15, -4, 90], [15, -4, 90], [-15, -16, 90], [15, -16, 90], [-8, 4, 0], [8, 4, 0]]) add('ruin_wall', 'large', x, z, 'The Outer Wall', w.day, w.night, turn); if (hero.kind !== 'arch') add('arch', 'large', 0, 6, 'The Open Gate', word('arch').day, word('arch').night, 0); for (const s of [-1, 1]) add('tower', 'small', s * 17, 5, s < 0 ? 'West Watch' : 'East Watch', word('tower').day, word('tower').night, 0); }
+  if (plan === 'keep') { const w = word('ruin_wall'); for (const [x, z, turn] of [[-15, -4, 90], [15, -4, 90], [-15, -16, 90], [15, -16, 90], [-8, 4, 0], [8, 4, 0]]) add('ruin_wall', 'large', x, z, 'The Outer Wall', w.day, w.night, turn); if (hero.kind !== 'arch') add('arch', 'large', 0, 6, 'The Open Gate', word('arch').day, word('arch').night, 0); for (const s of [-1, 1]) add('tower', 'small', s * 17, 5, s < 0 ? 'The West Stair' : 'The East Stair', word('tower').day, word('tower').night, 0); }
   if (plan === 'temple') for (const s of [-1, 1]) for (let i = 0; i < 3; i++) add('statue', 'medium', s * 6.5, 4 + i * 9, ['The One Who Stayed', 'The Patient Beast', 'Old Listener'][i], word('statue').day, word('statue').night, s < 0 ? 90 : 270);
   if (plan === 'quay' && land === 'shore') { const b = word('boat'); for (let i = 0; i < 4; i++) add('boat', pick(r, ['medium', 'large'] as const), -31 + i * 12.5, -35, b.names[i], b.day, b.night, 60 + r() * 60); }
 
@@ -236,7 +242,7 @@ function design(line: string, fewer: number): Place {
     story: `Made from your words: “${text}”.`,
     dayMood: empty ? `${MOOD[land].split(',')[0]}, and nobody to ask.` : MOOD[land],
     nightMood: 'The same place after dark, lit and awake.',
-    glow: GLOW.find(([re]) => re.test(text))?.[1] ?? pick(r, ['amber', 'teal', 'amber', 'blue'] as const),
+    glow: GLOW.find(([re]) => re.test(text))?.[1] ?? NEON[land],
     land, river, hills, spawn: { x: 0, z: 35 }, road, landmarks, people,
   });
 }

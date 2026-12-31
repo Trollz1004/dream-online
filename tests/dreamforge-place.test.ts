@@ -62,7 +62,7 @@ test('DreamForge: the page takes its names and honest labels from the same list 
 });
 
 test('DreamForge: different lines give different countries, plans and buildings', () => {
-  const [castle, harbour, bazaar, farm] = ['A frozen castle', 'A harbour with boats', 'A desert bazaar', 'A farm with a windmill'].map(placeFromLine);
+  const [castle, harbour, bazaar, farm] = ['A frozen castle', 'A harbour with boats', 'A desert bazaar', 'A farm with a windmill'].map((l) => placeFromLine(l));
   assert.deepEqual([castle, harbour, bazaar, farm].map((p) => p.land), ['snow', 'shore', 'desert', 'meadow']);
   const count = (p: typeof castle, kind: string) => p.landmarks.filter((l) => l.kind === kind).length;
   assert.ok(count(castle, 'tower') >= 3 && count(harbour, 'boat') >= 3 && count(bazaar, 'stall') >= 5 && count(farm, 'windmill') === 1);
@@ -90,6 +90,15 @@ test('DreamForge: a line with no known word gets a showpiece and is told so', ()
     assert.ok(!hasPurple({ ...p, story: '' }));
   }
   assert.equal(insteadOf('a castle'), null);
+  // One after another, never the same stand-in, and the same stand-in still differs from line to line.
+  let last: string | null = null; const seen = new Map<string, string>();
+  for (let i = 0; i < 200; i++) {
+    const line = `zorp ${i}`, now: string = insteadOf(line, last)!, p = placeFromLine(line, now);
+    assert.notEqual(now, last); last = now;
+    assert.ok(wordsDrawn(now, p).length >= 2, `${now}: ${wordsDrawn(now, p)}`);
+    const layout = JSON.stringify(p.landmarks.map((l) => [l.kind, l.x, l.z]));
+    assert.notEqual(seen.get(now), layout, now); seen.set(now, layout);
+  }
 });
 
 test('DreamForge: on a shore, boats float and nothing else gets wet', () => {

@@ -150,7 +150,7 @@ const text = (v: unknown, max: number) => String(v ?? '').replace(/\s+/g, ' ').t
 const coord = (v: unknown, pad = 2) => {
   const n = Number(v);
   if (!Number.isFinite(n)) throw new Error('A position is not a number');
-  return Math.round(Math.max(-HALF + pad, Math.min(HALF - pad, n)) * 10) / 10;
+  return Math.round(Math.max(-HALF + pad, Math.min(HALF - pad, n)) * 10) / 10 || 0; // never -0, which a saved file cannot hold
 };
 const slug = (v: unknown) => text(v, 40).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -180,7 +180,7 @@ export function cleanPlace(raw: any): Place {
     return dry(land, {
       id: id(l.id || l.name, `landmark-${i + 1}`), name: text(l.name, 60), kind: l.kind,
       size: SIZES.includes(l.size) ? l.size : 'medium', x: coord(l.x), z: coord(l.z),
-      turn: Math.round((((Number(l.turn) || 0) % 360) + 360) % 360), day: text(l.day, 240), night: text(l.night, 240),
+      turn: Math.round((((Number(l.turn) || 0) % 360) + 360) % 360) % 360, day: text(l.day, 240), night: text(l.night, 240),
     }, l.kind === 'boat');
   });
   if (landmarks.length < 3) throw new Error('The design needs at least three landmarks');

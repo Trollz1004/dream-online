@@ -1,14 +1,14 @@
 /** The DreamForge front page: one line, one blow, one place. Honest about what is AI, what is rules and what is not built. */
 import { DREAMFORGE_MODES, dreamforgeState } from '../engine/combat/skill-vfx.ts';
 import { type Place, cleanPlace, OLD_NIGHT } from './place.ts';
-import { builtFrom, placeFromLine } from './rules-maker.ts';
+import { builtFrom, insteadOf, placeFromLine } from './rules-maker.ts';
 import { type Look, PlaceView } from './view.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const LINES = ['A quarry town under a ruined tower, with a night market', 'A frozen castle in the mountains', 'A harbour with a lighthouse and too many boats', 'A desert bazaar beside an oasis', 'A forest temple nobody visits', 'A dragon’s forge under a volcano', 'A mill town on a river, with an old bridge', 'A farm with a windmill and an orchard', 'A bandit camp in the marsh'];
 let view: PlaceView | null = null;
 let place: Place | null = null;
-let admin = false, busy = false;
+let admin = false, busy = false, lastInstead: string | null = null;
 
 const status = (t: string) => { $('status').textContent = t; };
 try {
@@ -88,7 +88,7 @@ $('anvil').onsubmit = (e) => {
   const line = $<HTMLInputElement>('line').value.trim();
   if (busy) return;
   if (line.length < 3) { status('Type a few words first.'); $('line').focus(); return; }
-  if (admin) void withClaude(line); else { const made = placeFromLine(line); void raise(made, builtFrom(line, made)); }
+  if (admin) void withClaude(line); else { const instead = insteadOf(line, lastInstead), made = placeFromLine(line, instead); lastInstead = instead ?? lastInstead; void raise(made, builtFrom(line, made, instead)); }
 };
 $('dice').onclick = () => { const i = $<HTMLInputElement>('line'); i.value = LINES[(LINES.indexOf(i.value) + 1) % LINES.length]; i.focus(); };
 $('keel').onclick = async () => {
