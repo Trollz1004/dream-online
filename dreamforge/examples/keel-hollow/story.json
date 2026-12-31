@@ -1,0 +1,1262 @@
+{
+  "title": "The Lamp at Keel Hollow",
+  "blurb": "The lighthouse at Keel Hollow was dark for ninety years. Last night it came on. You are Wren Adair, salt runner, with a box to deliver to the clerk beside it and a habit of asking one question too many.",
+  "start": "morning-after",
+  "flags": [
+    {
+      "id": "promised-ines",
+      "means": "Wren promised to bring Ines an answer about Orrin's string in the well."
+    },
+    {
+      "id": "tamsin-word",
+      "means": "Wren promised Tamsin she would hear any news first."
+    },
+    {
+      "id": "boat-soaking",
+      "means": "Hob agreed to leave the little boat in his trough until night."
+    },
+    {
+      "id": "broad-wheels",
+      "means": "Hob fitted broad wheels to Wren's sled, so it stays on top of soft salt."
+    },
+    {
+      "id": "pells-lamp",
+      "means": "Wren traded water for one of Pell's lamps and carries it with her."
+    },
+    {
+      "id": "knows-posts",
+      "means": "Wren can tell where she is by touching a channel post, from its number or from her own notch."
+    },
+    {
+      "id": "salt-bottle",
+      "means": "Wren carries a bottle of the first water from the flats."
+    },
+    {
+      "id": "has-cord",
+      "means": "Orrin lent Wren the cord that has one knot for each night the well rose."
+    },
+    {
+      "id": "orrin-asked",
+      "means": "Wren asked Orrin to tell people himself, starting with Ines at the well."
+    },
+    {
+      "id": "bell-ready",
+      "means": "Wren spliced the bell rope and Orrin will ring the bell at dark."
+    },
+    {
+      "id": "lamp-again",
+      "means": "Orrin agreed to light the lighthouse lamp again and keep it lit."
+    },
+    {
+      "id": "pell-promise",
+      "means": "Wren promised to go with Pell to look for the lone hulls past the posts."
+    },
+    {
+      "id": "market-moves",
+      "means": "Tamsin is willing to move the night market to the old quay at Lamp Point."
+    },
+    {
+      "id": "hob-floats",
+      "means": "Hob has seen a hull float and believes the Long Patience could do it."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "morning-after",
+      "title": "Burnt Soup",
+      "place": "keel-hollow",
+      "time": "day",
+      "people": [
+        "wren-adair",
+        "tamsin-roe",
+        "pell-soames",
+        "ines-coll"
+      ],
+      "text": "The soup has burned in half the kitchens of Keel Hollow because nobody is watching it. They are all at the rail of the Long Patience, looking at the lighthouse. Last night its lamp came on. It had been dark for ninety years, and people had stopped seeing it, the way you stop seeing your own nose. This morning it is out again and everybody has an opinion.\n\nYou have a sled to load. Tamsin Roe has the weekly box ready for Orrin Vael, who lives out on Lamp Point, right beside that lamp. She counts it into your arms and counts it again. She does not look at the lighthouse once. That is odd. Tamsin looks at everything.\n\nBy the mast, Pell Soames is telling a crowd that he sold the lamp its oil. Down at the well, Ines Coll tips a full bucket out onto the salt. Nobody in this town pours water away.",
+      "lines": [
+        {
+          "who": "pell-soames",
+          "says": "Best oil I ever carried. I told the man, sir, that will burn for a week."
+        },
+        {
+          "who": "wren-adair",
+          "says": "What man?"
+        },
+        {
+          "who": "pell-soames",
+          "says": "Tall fellow. On the short side."
+        },
+        {
+          "who": "tamsin-roe",
+          "says": "One loaf, one jar of ink. One loaf, one jar. Off you go, love, before the heat gets its boots on."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Go down and ask Ines about the bucket",
+          "to": "the-well",
+          "sets": [],
+          "needs": []
+        },
+        {
+          "label": "Ask Tamsin what she isn't looking at",
+          "to": "tamsin-counts",
+          "sets": [],
+          "needs": []
+        }
+      ],
+      "ending": false
+    },
+    {
+      "id": "the-well",
+      "title": "A Cup of Something",
+      "place": "keel-hollow",
+      "time": "day",
+      "people": [
+        "wren-adair",
+        "ines-coll"
+      ],
+      "text": "The well sits in the shade of an old sail. Ines does not stop working when you arrive. She fills a cup and holds it out, so you drink. It is cold. Then, at the back of your tongue, there is a taste you know from licking your lips after a day on the flats.\n\nShe watches your face and nods, as if you had signed for something. She has scrubbed the bucket and changed the rope. Last week she climbed down and washed the stones by hand. The taste is still there, and it is worst when the bucket goes deep.\n\nShe has told nobody else. People bring her their jugs every morning without a thought, she says, and that is the part she can't stand.\n\nThere is one more thing. Orrin Vael comes at night and lets a weighted string down her well. He has done it for a year. He says good evening first.",
+      "lines": [
+        {
+          "who": "ines-coll",
+          "says": "I've done something wrong and I can't find what."
+        },
+        {
+          "who": "wren-adair",
+          "says": "Did you ask him about the string?"
+        },
+        {
+          "who": "ines-coll",
+          "says": "I asked if he'd lost something. He said, not yet."
+        },
+        {
+          "who": "wren-adair",
+          "says": "What sort of answer is that?"
+        },
+        {
+          "who": "ines-coll",
+          "says": "The sort that keeps you scrubbing. You're going out there. I can't leave the well."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Promise to bring her Orrin's answer",
+          "to": "hobs-yard",
+          "sets": [
+            "promised-ines"
+          ],
+          "needs": []
+        },
+        {
+          "label": "Say Orrin ought to tell her himself",
+          "to": "hobs-yard",
+          "sets": [],
+          "needs": []
+        }
+      ],
+      "ending": false
+    },
+    {
+      "id": "tamsin-counts",
+      "title": "Forty Spoons",
+      "place": "keel-hollow",
+      "time": "day",
+      "people": [
+        "wren-adair",
+        "tamsin-roe"
+      ],
+      "text": "You follow Tamsin to her table under the big sail. She is counting spoons for the soup stall. She gets to forty, and then she gets to forty again, which is normal. Then she starts a third time.\n\nPeople keep stopping to ask whether the market will open tonight. She tells each of them yes, loudly, and gives them something to carry. By the time you have waited your turn, a man has gone off with a bench he did not come for.\n\nWhen it is only you, her voice drops to the size of an ordinary person's. She says that a town like this one eats because it trades. It trades because everybody expects tomorrow to look like today. She lines up the spoons while she says it. All the handles point the same way.\n\nShe still hasn't looked at the lighthouse. You ask her why. She drops a spoon.",
+      "lines": [
+        {
+          "who": "tamsin-roe",
+          "says": "You'll see Orrin, and he'll talk or he won't. If he does, you bring it to me first. Before the deck hears."
+        },
+        {
+          "who": "wren-adair",
+          "says": "Bring what to you first?"
+        },
+        {
+          "who": "tamsin-roe",
+          "says": "Whatever it is."
+        },
+        {
+          "who": "wren-adair",
+          "says": "You sound as if you know what it is."
+        },
+        {
+          "who": "tamsin-roe",
+          "says": "I sound like a woman with thirty-nine spoons. Get your foot up, you're standing on it."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Promise she will hear it first",
+          "to": "hobs-yard",
+          "sets": [
+            "tamsin-word"
+          ],
+          "needs": []
+        },
+        {
+          "label": "Tell her you can't promise that",
+          "to": "hobs-yard",
+          "sets": [],
+          "needs": []
+        }
+      ],
+      "ending": false
+    },
+    {
+      "id": "hobs-yard",
+      "title": "One Job Before Noon",
+      "place": "keel-hollow",
+      "time": "day",
+      "people": [
+        "wren-adair",
+        "hob-larkin"
+      ],
+      "text": "One of your wheels has been clicking all week, so you stop at Hob Larkin's yard. Hob is a shipwright. This means he cuts windows. He is very good at it, and there is a kitchen in town that gets the sunset because of him.\n\nToday he is bent over the long trough where he soaks planks before bending them. He has put a boat in it. It is a little rowing boat, about two metres long, which he normally keeps offcuts in. He says the lighthouse made him curious. As you both watch, water comes in through every seam and the boat settles on the bottom with a small, polite bump.\n\nHob looks sorry for it. He reaches in to lift it out.\n\nHe has a window promised by noon, so he can do you one favour and no more. There is a pair of broad wheels on the wall that would fit your sled.",
+      "lines": [
+        {
+          "who": "hob-larkin",
+          "says": "There you are, then. Ninety years dry. There isn't a hull in this town would float, and I say that as somebody who's fond of them."
+        },
+        {
+          "who": "wren-adair",
+          "says": "How long do you soak a plank before it changes?"
+        },
+        {
+          "who": "hob-larkin",
+          "says": "Most of a day. It swells up. Why?"
+        },
+        {
+          "who": "wren-adair",
+          "says": "How long has the boat had?"
+        },
+        {
+          "who": "hob-larkin",
+          "says": "Oh. Well. About as long as you've been stood there."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Ask him to leave the boat in till tonight",
+          "to": "harbour-arch",
+          "sets": [
+            "boat-soaking"
+          ],
+          "needs": []
+        },
+        {
+          "label": "Ask him to fit the broad wheels",
+          "to": "harbour-arch",
+          "sets": [
+            "broad-wheels"
+          ],
+          "needs": []
+        }
+      ],
+      "ending": false
+    },
+    {
+      "id": "harbour-arch",
+      "title": "Where the Quay Used to End",
+      "place": "keel-hollow",
+      "time": "day",
+      "people": [
+        "wren-adair",
+        "pell-soames"
+      ],
+      "text": "The harbour arch stands at the edge of town with nothing on the other side of it but white. There are iron rings in the stone, worn thin on one side by ropes nobody living ever tied. You go through it most days. You always duck, although it is four metres high.\n\nPell Soames is sitting on the last step with his pack of lamps beside him. An hour ago he had a crowd. Now he is polishing a lamp that is already clean. He jumps up when he sees you and becomes Pell again, all elbows and good news.\n\nHe is going out as far as the Marigold, he says. There may be customers. You point out that the Marigold is a wreck. He says that in his experience wrecks are badly lit.\n\nThe quick way to Lamp Point follows the old channel posts. The Marigold is a little off that line.",
+      "lines": [
+        {
+          "who": "pell-soames",
+          "says": "I grew up on the flats, you know. My mother steered by the smell."
+        },
+        {
+          "who": "wren-adair",
+          "says": "Last week you told me she was a baker in a town with stairs."
+        },
+        {
+          "who": "pell-soames",
+          "says": "She was. The smell of the bread. It all joins up if you don't pull at it."
+        },
+        {
+          "who": "wren-adair",
+          "says": "Is anybody actually expecting you out there?"
+        },
+        {
+          "who": "pell-soames",
+          "says": "Not so as you'd notice."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Let him walk with you to the Marigold",
+          "to": "marigold-shade",
+          "sets": [],
+          "needs": []
+        },
+        {
+          "label": "Go alone, along the channel posts",
+          "to": "channel-posts",
+          "sets": [],
+          "needs": []
+        }
+      ],
+      "ending": false
+    },
+    {
+      "id": "marigold-shade",
+      "title": "The Marigold",
+      "place": "the-flats",
+      "time": "day",
+      "people": [
+        "wren-adair",
+        "pell-soames"
+      ],
+      "text": "The Marigold lies half under the salt with her ribs showing. She came down badly on the night the sea left, and she is the only ship out here that did. Inside the ribs there is a strip of shade just wide enough for two people who don't mind each other's elbows.\n\nPell talks all the way there. In the shade he runs out. He hangs three of his lamps from the timbers, unlit, and moves one a little to the left. You realise he has done this before. There are nails already in the right places, and a folded blanket behind a plank.\n\nHe has forgotten to bring water. He mentions this as if it had happened to a friend. Then he unhooks the smallest lamp, a squat brass one, and offers you a trade.\n\nHe means to stay here until evening. Lamp Point is still a fair walk off.",
+      "lines": [
+        {
+          "who": "pell-soames",
+          "says": "That lamp belonged to an admiral."
+        },
+        {
+          "who": "wren-adair",
+          "says": "Did it?"
+        },
+        {
+          "who": "pell-soames",
+          "says": "It belonged to a shelf. But it's a good lamp. It lights first time, even in a wind, and I wouldn't say that about the others."
+        },
+        {
+          "who": "wren-adair",
+          "says": "Do you sleep out here, Pell?"
+        },
+        {
+          "who": "pell-soames",
+          "says": "Now and then. It's quiet. You can hear if anyone's coming."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Trade him half your water for the lamp",
+          "to": "last-post",
+          "sets": [
+            "pells-lamp"
+          ],
+          "needs": []
+        },
+        {
+          "label": "Keep your water and get moving",
+          "to": "last-post",
+          "sets": [],
+          "needs": []
+        }
+      ],
+      "ending": false
+    },
+    {
+      "id": "channel-posts",
+      "title": "Counting Posts",
+      "place": "the-flats",
+      "time": "day",
+      "people": [
+        "wren-adair"
+      ],
+      "text": "The posts run out across the salt in a line, each one taller than you and grey as a heron in a picture book. They used to show ships where the deep water was. Now they show you where to walk, and one of them has a hook where you hang your hat.\n\nYou have passed them hundreds of times. This morning you look at them properly, because of the lamp. There is a number cut into each one at chest height, filled with salt so that it hardly shows. The numbers go up as you leave town. The cuts are deep, with square edges. Whoever made them wanted them found by a cold hand on a bad night.\n\nThe heat is starting. The far end of the line has begun to wobble, and there is a brightness on the ground out there that you don't remember. If you stop to learn the numbers, you will pay for it in sweat.",
+      "lines": [
+        {
+          "who": "wren-adair",
+          "says": "Four. Five. Who were you for, then?"
+        },
+        {
+          "who": "wren-adair",
+          "says": "And now I'm asking a post. Orrin will be the sensible one today."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Shut your eyes and learn them by touch",
+          "to": "last-post",
+          "sets": [
+            "knows-posts"
+          ],
+          "needs": []
+        },
+        {
+          "label": "Keep walking and beat the heat",
+          "to": "last-post",
+          "sets": [],
+          "needs": []
+        }
+      ],
+      "ending": false
+    },
+    {
+      "id": "last-post",
+      "title": "Sky on the Ground",
+      "place": "the-flats",
+      "time": "day",
+      "people": [
+        "wren-adair"
+      ],
+      "text": "At the last channel post there is a piece of sky lying on the ground.\n\nYou stop the sled. You walk up to it slowly, as you would to a strange dog. It is blue, with one small cloud in it, and when you put the toe of your boot in, the cloud breaks up and then mends itself.\n\nIt is water. It is no deeper than a coin. You have seen water in buckets and cups, and in a trough if somebody was feeling rich. You have never seen it just lying about with no edges to hold it in. It goes on for a long way. The post is standing in it.\n\nYou crouch and taste a fingertip. Salt, but it would be, out here.\n\nThen you notice the edge. There is a flake of salt beside your boot, dry and white. While you look at it, it turns dark.",
+      "lines": [
+        {
+          "who": "wren-adair",
+          "says": "Hello."
+        },
+        {
+          "who": "wren-adair",
+          "says": "Nobody spilled you. Did they?"
+        }
+      ],
+      "choices": [
+        {
+          "label": "Fill your spare bottle with it",
+          "to": "hut-door",
+          "sets": [
+            "salt-bottle"
+          ],
+          "needs": []
+        },
+        {
+          "label": "Cut a notch in the last post",
+          "to": "hut-door",
+          "sets": [
+            "knows-posts"
+          ],
+          "needs": []
+        }
+      ],
+      "ending": false
+    },
+    {
+      "id": "hut-door",
+      "title": "The Clerk Is Not In",
+      "place": "lamp-point",
+      "time": "day",
+      "people": [
+        "wren-adair",
+        "orrin-vael"
+      ],
+      "text": "Lamp Point is a lump of dark rock with the lighthouse on top, rust running down from its rail. The old quay sticks out below, ending in air. Orrin Vael's hut is tucked in beside it with its door shut. The door is never shut. He says a closed office gives a poor impression.\n\nYou knock. Something is put down quickly inside. You say it's Wren, with the box. There is a silence in which you can hear a man deciding whether to have gone out.\n\nThere are oil spots on the step, fresh ones, leading from the lighthouse stairs. Somebody has tried to clean them up and has only made them longer.\n\nYou sit down on the step with your back against the door. You have carried messages all your working life, and you know that people talk more easily to a door than to a face. It ought to work from either side.",
+      "lines": [
+        {
+          "who": "orrin-vael",
+          "says": "The office is closed. You may leave the box. Kindly initial for it yourself."
+        },
+        {
+          "who": "wren-adair",
+          "says": "Was it hard to light? After ninety years?"
+        },
+        {
+          "who": "orrin-vael",
+          "says": "I couldn't say."
+        },
+        {
+          "who": "wren-adair",
+          "says": "There's oil on your step, Mr Vael."
+        },
+        {
+          "who": "orrin-vael",
+          "says": "There is less than there was."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Tell him the last post is standing in water",
+          "to": "tide-book",
+          "sets": [],
+          "needs": []
+        },
+        {
+          "label": "Say Ines thinks the salt is her fault",
+          "to": "tide-book",
+          "sets": [],
+          "needs": [
+            "promised-ines"
+          ]
+        },
+        {
+          "label": "Stand the bottle where he can see it",
+          "to": "tide-book",
+          "sets": [],
+          "needs": [
+            "salt-bottle"
+          ]
+        }
+      ],
+      "ending": false
+    },
+    {
+      "id": "tide-book",
+      "title": "None",
+      "place": "lamp-point",
+      "time": "day",
+      "people": [
+        "wren-adair",
+        "orrin-vael"
+      ],
+      "text": "The door opens. Orrin gives you the good chair and stays standing, like a man waiting to be told off.\n\nHe shows you the tide book. There is a line for every day since the sea went out, and every line says none. The handwriting changes as one clerk gives way to the next, and then it is his for a very long time. This morning's line says none as well. He looks at it as if it smelled.\n\nThen he takes a cord down from a nail. It is thick with knots, each a finger's width from the last. For a year he has measured the well every night, and every night the water has stood one finger higher and tasted of salt. He tied a knot each time. He never put it in the book.\n\nThe sea is coming back, he says. Slowly. He lit the lamp because that is what a harbour does when ships may be moving.",
+      "lines": [
+        {
+          "who": "wren-adair",
+          "says": "Who else knows?"
+        },
+        {
+          "who": "orrin-vael",
+          "says": "I told Tamsin Roe. I had intended to tell everyone. I got as far as Tamsin."
+        },
+        {
+          "who": "wren-adair",
+          "says": "What happened?"
+        },
+        {
+          "who": "orrin-vael",
+          "says": "She turned quite white, and I found I had somewhere to be. I am seventy-one, Miss Adair. I had thought I would be better at it."
+        },
+        {
+          "who": "wren-adair",
+          "says": "Is it going to come all at once?"
+        },
+        {
+          "who": "orrin-vael",
+          "says": "A finger a night. It has never missed, and it has never hurried. I wish I could say the same."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Ask to borrow the knotted cord",
+          "to": "the-bell",
+          "sets": [
+            "has-cord"
+          ],
+          "needs": []
+        },
+        {
+          "label": "Ask him to tell people himself",
+          "to": "the-bell",
+          "sets": [
+            "orrin-asked"
+          ],
+          "needs": []
+        }
+      ],
+      "ending": false
+    },
+    {
+      "id": "the-bell",
+      "title": "A Bell With No Rope",
+      "place": "lamp-point",
+      "time": "day",
+      "people": [
+        "wren-adair",
+        "orrin-vael"
+      ],
+      "text": "You stay through the worst of the heat, because nobody crosses the flats at that hour unless they are lost. Orrin shares the loaf. He cuts it with a ruler.\n\nLater he walks you out along the quay. The bell hangs at the end of it, green all over, as big as a cooking pot for thirty. In thick weather the clerk rang it to bring boats home. You ask what thick weather is. He has only read about it.\n\nThe bell rope has rotted to a stump. There is good rope in the hut, and you could splice it in an hour. Or there is the lamp. He put it out at dawn and has been pretending since then that he never touched it. It would take an hour to fill and trim, and somebody to talk him up the stairs.\n\nThe light is already going yellow. You have time for one.",
+      "lines": [
+        {
+          "who": "orrin-vael",
+          "says": "I shall be at the well after dark in any case. I always am. I take the ridge, it's longer but it suits my knees."
+        },
+        {
+          "who": "wren-adair",
+          "says": "And after the well? Would you come up on deck?"
+        },
+        {
+          "who": "orrin-vael",
+          "says": "I go as far as the well."
+        },
+        {
+          "who": "wren-adair",
+          "says": "It's only twenty more steps."
+        },
+        {
+          "who": "orrin-vael",
+          "says": "Twenty-two. I have looked at them a good deal."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Splice the rope so he can ring it",
+          "to": "thick-air",
+          "sets": [
+            "bell-ready"
+          ],
+          "needs": []
+        },
+        {
+          "label": "Talk him into lighting the lamp again",
+          "to": "thick-air",
+          "sets": [
+            "lamp-again"
+          ],
+          "needs": []
+        }
+      ],
+      "ending": false
+    },
+    {
+      "id": "thick-air",
+      "title": "Thick Weather",
+      "place": "the-flats",
+      "time": "night",
+      "people": [
+        "wren-adair"
+      ],
+      "text": "You are halfway home when the air goes wrong. It turns white and wet and sits down on the flats all around you. You hold out your arm and your hand is gone. You bring it back, to check.\n\nSo this is thick weather. Any light in it comes from every side at once. You can't see the town, or the point, or the posts, and when you turn round to look for your own tracks you lose which way you were facing.\n\nYou take four careful steps. On the fifth, the salt creaks like a stair and your left leg goes through to the knee. It is cold down there, and it moves. The sled stops beside you. When you lean on your other foot, the crust creaks under that one too.\n\nYou stand very still. Yesterday this was the hardest ground in the world. You used to bounce a ball on it.",
+      "lines": [
+        {
+          "who": "wren-adair",
+          "says": "All right. Don't stamp. Who stamps?"
+        },
+        {
+          "who": "wren-adair",
+          "says": "What have you got, Wren? Come on. What did you bring?"
+        }
+      ],
+      "choices": [
+        {
+          "label": "Shout, in case anybody is out here",
+          "to": "on-your-front",
+          "sets": [],
+          "needs": []
+        },
+        {
+          "label": "Listen for the bell and crawl by it",
+          "to": "hard-salt",
+          "sets": [],
+          "needs": [
+            "bell-ready"
+          ]
+        },
+        {
+          "label": "Lie along the sled on its broad wheels",
+          "to": "hard-salt",
+          "sets": [],
+          "needs": [
+            "broad-wheels"
+          ]
+        },
+        {
+          "label": "Light the brass lamp and find firm salt",
+          "to": "hard-salt",
+          "sets": [],
+          "needs": [
+            "pells-lamp"
+          ]
+        },
+        {
+          "label": "Reach for a post and read it",
+          "to": "hard-salt",
+          "sets": [],
+          "needs": [
+            "knows-posts"
+          ]
+        }
+      ],
+      "ending": false
+    },
+    {
+      "id": "hard-salt",
+      "title": "Somebody Hanging Lamps",
+      "place": "the-flats",
+      "time": "night",
+      "people": [
+        "wren-adair",
+        "pell-soames"
+      ],
+      "text": "It takes a long time and most of the skin of one knee, but you get yourself out. When the salt stops creaking you lie on it for a bit and think well of it. Your sled has come too. You had the rope round your wrist and forgot.\n\nThen a light appears, low down and yellow. After a while there is another beside it. You walk towards them and find Pell Soames going from post to post, hanging up his stock. He has lit every lamp he owns. He found water inside the Marigold at dusk, he says, and then the air went white, and it struck him that someone might be out in it.\n\nNobody asked him to. He looks caught.\n\nYou hold the lamps while he ties them. Perhaps because he can hardly see you, he tells you where he is from, and this time it doesn't sound like a story.",
+      "lines": [
+        {
+          "who": "pell-soames",
+          "says": "It's a hull on its own, two days past the posts. There were a few of us and then there was me. I left a lamp in the window when I went."
+        },
+        {
+          "who": "wren-adair",
+          "says": "Is there anyone else out there?"
+        },
+        {
+          "who": "pell-soames",
+          "says": "There were other lights, a long way off. I used to look at them every night. I never walked over. I always meant to have something to say first."
+        },
+        {
+          "who": "wren-adair",
+          "says": "Do they know about the water?"
+        },
+        {
+          "who": "pell-soames",
+          "says": "Who'd have told them?"
+        }
+      ],
+      "choices": [
+        {
+          "label": "Say you'll go with him and find them",
+          "to": "market-night",
+          "sets": [
+            "pell-promise"
+          ],
+          "needs": []
+        },
+        {
+          "label": "Ask him to keep these posts lit tonight",
+          "to": "market-night",
+          "sets": [],
+          "needs": []
+        }
+      ],
+      "ending": false
+    },
+    {
+      "id": "on-your-front",
+      "title": "Flat on Your Front",
+      "place": "the-flats",
+      "time": "night",
+      "people": [
+        "wren-adair",
+        "pell-soames"
+      ],
+      "text": "You shout your own name, which is silly, but it is the first word that comes. The white swallows it. You shout again. Then, a long way off to the left, somebody shouts back that you are to stay put and not be clever.\n\nIt is Pell. He comes on his belly, pushing the wooden tray from his pack ahead of him with one lamp standing on it. He has left all the rest of his stock out on the salt. You can hear the crust complaining under him the whole way, and he keeps coming, talking to it as if it were a customer.\n\nHe gets the tray under your arms. You both pull. Your boot nearly stays behind, and then it doesn't, and you crawl back side by side with the sled dragging after you. His teeth are chattering. To keep them busy he tells you where he is from.",
+      "lines": [
+        {
+          "who": "pell-soames",
+          "says": "This is the real one, so it's short. It's a hull on its own, two days past the posts. The others went off, and I was the last. I left a lamp in the window."
+        },
+        {
+          "who": "wren-adair",
+          "says": "Was there nobody else for two days?"
+        },
+        {
+          "who": "pell-soames",
+          "says": "There were lights, far off. Other hulls. I never went and knocked. I thought, what if they're busy?"
+        },
+        {
+          "who": "wren-adair",
+          "says": "They'll have water under them by now. Won't they?"
+        },
+        {
+          "who": "pell-soames",
+          "says": "Yes. I've been trying to think about something else."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Say you'll go and knock with him",
+          "to": "market-night",
+          "sets": [
+            "pell-promise"
+          ],
+          "needs": []
+        },
+        {
+          "label": "Tell him to come and get warm",
+          "to": "market-night",
+          "sets": [],
+          "needs": []
+        }
+      ],
+      "ending": false
+    },
+    {
+      "id": "market-night",
+      "title": "The Market Opens Anyway",
+      "place": "keel-hollow",
+      "time": "night",
+      "people": [
+        "wren-adair",
+        "tamsin-roe"
+      ],
+      "text": "The white air stops at the harbour arch, as if it had not been invited. Behind it the town is lit from top to bottom. There is a lamp in every porthole, and the market is open on the main deck of the Long Patience, louder than usual. People are buying things they already own.\n\nYou come up the gangway with one wet leg. Nobody has ever seen a person wet to the knee. A small boy follows you, putting his feet in your footprints, until his father calls him back.\n\nEverybody wants to know what Orrin said. You tell them he said thank you for the ink. It gets a laugh, and you feel bad about the laugh.\n\nAcross the deck, Tamsin is selling a kettle. She sees your leg. She goes on talking to the customer, and wraps the kettle beautifully, and forgets to take his money.",
+      "lines": [
+        {
+          "who": "tamsin-roe",
+          "says": "Get yourself some soup, Wren! On me! One bowl! One!"
+        },
+        {
+          "who": "wren-adair",
+          "says": "Can I ask you something?"
+        },
+        {
+          "who": "tamsin-roe",
+          "says": "When have I ever been able to stop you?"
+        }
+      ],
+      "choices": [
+        {
+          "label": "Go straight to Tamsin's table",
+          "to": "tamsins-table",
+          "sets": [],
+          "needs": []
+        },
+        {
+          "label": "Find Ines, as you promised",
+          "to": "string-in-the-well",
+          "sets": [],
+          "needs": [
+            "promised-ines"
+          ]
+        },
+        {
+          "label": "See if Orrin has reached the well",
+          "to": "string-in-the-well",
+          "sets": [],
+          "needs": [
+            "orrin-asked"
+          ]
+        }
+      ],
+      "ending": false
+    },
+    {
+      "id": "tamsins-table",
+      "title": "What a Frightened Town Does",
+      "place": "keel-hollow",
+      "time": "night",
+      "people": [
+        "wren-adair",
+        "tamsin-roe"
+      ],
+      "text": "Tamsin pulls the curtain across behind her stall, sits you on a flour sack and dries your leg herself, hard, as if it were a pan. You say that Orrin told you. She keeps drying.\n\nThen she talks. Once, when she was a girl, a rumour went round that the well was failing. It wasn't true. But people kept their flour at home, just in case, and the baker shut, and the lamp oil stopped coming because nobody would sell any. It was eleven days before the market opened again. She remembers what they ate on the tenth. She won't say what it was.\n\nSo she kept quiet about the sea. She has been turning it over ever since, looking for a place to put a market that isn't on the bottom of a harbour. The old quay at Lamp Point is high enough. But she can't see how anybody moves a town's dinner without scaring it first.",
+      "lines": [
+        {
+          "who": "tamsin-roe",
+          "says": "I'm not proud of it. I've sold people doormats this week. Doormats, Wren."
+        },
+        {
+          "who": "wren-adair",
+          "says": "What if they weren't scared? What if they were just busy?"
+        },
+        {
+          "who": "tamsin-roe",
+          "says": "Busy takes time. Has he told you how much time we've got? He told me the sea was coming and then he ran away."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Lay the cord down and let her count",
+          "to": "the-saw",
+          "sets": [
+            "market-moves"
+          ],
+          "needs": [
+            "has-cord"
+          ]
+        },
+        {
+          "label": "You kept your word. Ask her to move",
+          "to": "the-saw",
+          "sets": [
+            "market-moves"
+          ],
+          "needs": [
+            "tamsin-word"
+          ]
+        },
+        {
+          "label": "Go and look in Hob's trough",
+          "to": "the-trough",
+          "sets": [],
+          "needs": [
+            "boat-soaking"
+          ]
+        },
+        {
+          "label": "Say \"a finger a night\" and find Hob",
+          "to": "the-saw",
+          "sets": [],
+          "needs": []
+        }
+      ],
+      "ending": false
+    },
+    {
+      "id": "string-in-the-well",
+      "title": "Good Evening",
+      "place": "keel-hollow",
+      "time": "night",
+      "people": [
+        "wren-adair",
+        "ines-coll",
+        "orrin-vael"
+      ],
+      "text": "Orrin is at the well. He has a weight on a plain line, and he is letting it down hand over hand while Ines stands two metres away with her arms folded. By the look of it they have said good evening and nothing since.\n\nYou say that one of them has a question and the other has the answer, and that your leg is cold.\n\nSo he tells her. He does it badly. He begins with the depth of the well and has to be steered. But he gets there, and when he says the word sea, Ines sits down on the edge of the stones. She asks him to say again that it was not the bucket.\n\nIt was not the bucket, he says. It was never anything she did.\n\nShe is quiet for a good while. Then she is angry, which seems to do her good. Orrin stands and takes it with his hat in his hands.",
+      "lines": [
+        {
+          "who": "ines-coll",
+          "says": "A year. You stood there a year and watched me scrub."
+        },
+        {
+          "who": "orrin-vael",
+          "says": "Yes. I have no excuse. I did look for one."
+        },
+        {
+          "who": "wren-adair",
+          "says": "Is there still anything fit to drink?"
+        },
+        {
+          "who": "ines-coll",
+          "says": "The top of it's sweet, if you don't drag the bucket. I can fill barrels. I'd have started months ago if somebody had opened his mouth."
+        },
+        {
+          "who": "orrin-vael",
+          "says": "One finger since last night. I thought you should be the first to hear it."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Go and see how Hob's boat is doing",
+          "to": "the-trough",
+          "sets": [],
+          "needs": [
+            "boat-soaking"
+          ]
+        },
+        {
+          "label": "Follow the sound of Hob's saw",
+          "to": "the-saw",
+          "sets": [],
+          "needs": []
+        }
+      ],
+      "ending": false
+    },
+    {
+      "id": "the-saw",
+      "title": "A Window Below",
+      "place": "keel-hollow",
+      "time": "night",
+      "people": [
+        "wren-adair",
+        "hob-larkin"
+      ],
+      "text": "You find Hob by the noise. He is down in the bottom of the Long Patience with a lamp and a saw, working late on somebody's pantry. There is a neat square drawn on the planks in chalk, and he has cut along one side of it. Through the cut you can see a line of outside, about level with your shins.\n\nYou put your hand flat over the chalk. You tell him about the well and the lamp. You tell him what your leg went into.\n\nHob listens to all of it. He doesn't argue, because he has never known you to make things up. He just looks slowly round the hull, and you can see him counting. He is counting windows. He cut most of them. He knows the name of the person behind each one and what they like to look at.\n\nThen he lays the saw down on the floor very quietly.",
+      "lines": [
+        {
+          "who": "hob-larkin",
+          "says": "I've put holes in everybody's house."
+        },
+        {
+          "who": "wren-adair",
+          "says": "Can you put them back?"
+        },
+        {
+          "who": "hob-larkin",
+          "says": "I kept the pieces. I always keep the pieces. But she'd still not float, Wren. Shut or open. She's ninety years dry."
+        },
+        {
+          "who": "wren-adair",
+          "says": "How do you know?"
+        },
+        {
+          "who": "hob-larkin",
+          "says": "I just always have."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Take him to look at the boat you left",
+          "to": "the-trough",
+          "sets": [],
+          "needs": [
+            "boat-soaking"
+          ]
+        },
+        {
+          "label": "Hand him the salt water to taste",
+          "to": "captains-table",
+          "sets": [],
+          "needs": [
+            "salt-bottle"
+          ]
+        },
+        {
+          "label": "Bring him up to the captain's table",
+          "to": "captains-table",
+          "sets": [],
+          "needs": []
+        }
+      ],
+      "ending": false
+    },
+    {
+      "id": "the-trough",
+      "title": "Two Metres of Boat",
+      "place": "keel-hollow",
+      "time": "night",
+      "people": [
+        "wren-adair",
+        "hob-larkin"
+      ],
+      "text": "Hob has hung a lamp over the trough and is standing beside it with his big hands held a little away from his sides, as if he had been asked not to touch anything.\n\nThe boat is up. This morning she lay on the bottom. Since then the planks have been drinking, and they have swollen until every seam shut itself. He baled her out with a teacup, he says, and then he waited for her to fill again. She hasn't. She sits on top of the water with her nose moving a little from side to side.\n\nYou tell him about the sea from the beginning, in case any of it got past him. He nods in the right places. He never takes his eyes off the boat.\n\nHe puts one finger on her edge and presses. She goes down. He lets go, and she comes back up.",
+      "lines": [
+        {
+          "who": "hob-larkin",
+          "says": "I had that wrong. I've had that wrong my whole life, and I've said it to people. I've said it to children."
+        },
+        {
+          "who": "wren-adair",
+          "says": "Are you upset?"
+        },
+        {
+          "who": "hob-larkin",
+          "says": "No. I don't know. Look at her, though. She's doing it by herself."
+        },
+        {
+          "who": "wren-adair",
+          "says": "How big a boat does it work for?"
+        },
+        {
+          "who": "hob-larkin",
+          "says": "Oh, don't ask me that. I'll be up all night."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Ask if the Long Patience could do it",
+          "to": "captains-table",
+          "sets": [
+            "hob-floats"
+          ],
+          "needs": []
+        }
+      ],
+      "ending": false
+    },
+    {
+      "id": "captains-table",
+      "title": "The Captain's Table",
+      "place": "keel-hollow",
+      "time": "night",
+      "people": [
+        "wren-adair",
+        "tamsin-roe",
+        "ines-coll",
+        "hob-larkin",
+        "pell-soames"
+      ],
+      "text": "The captain's table is where the town settles arguments about washing lines. Tonight Tamsin has cleared it. Hob takes up one side. Pell has come in from the flats and stands near the door in case he isn't meant to be here, until Ines pushes a stool at him with her foot.\n\nInes has put a cup of well water in the middle, drawn from deep down. It goes round. Everybody sips and nobody pulls a face, and by the time the cup is back in front of her they all know the same thing.\n\nTamsin says it plainly, so that it has been said. She knew, and she kept it to herself, and she won't do so again.\n\nThrough the porthole you can see Orrin at the foot of the gangway, with the tide book under his arm. He has one shoe on the first step. Above you the market is still going. Four faces turn to you.",
+      "lines": [
+        {
+          "who": "tamsin-roe",
+          "says": "They'll hear it tonight, whatever else we do. I want to hand them something to do along with it."
+        },
+        {
+          "who": "ines-coll",
+          "says": "I can keep them in water. I need barrels, and I need nobody lying to me."
+        },
+        {
+          "who": "hob-larkin",
+          "says": "It's slow, isn't it? A finger a night. You can do a lot of work in front of slow."
+        },
+        {
+          "who": "pell-soames",
+          "says": "Ask Wren. She's the one with the wet leg."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Go up now and tell the whole deck",
+          "to": "first-entry",
+          "sets": [],
+          "needs": []
+        },
+        {
+          "label": "Shut the windows and make the ships ready",
+          "to": "the-lift",
+          "sets": [],
+          "needs": [
+            "hob-floats"
+          ]
+        },
+        {
+          "label": "Carry the market out to Lamp Point",
+          "to": "quay-market",
+          "sets": [],
+          "needs": [
+            "market-moves"
+          ]
+        },
+        {
+          "label": "Go past the posts with Pell, lamp behind you",
+          "to": "lit-porthole",
+          "sets": [],
+          "needs": [
+            "pell-promise",
+            "lamp-again"
+          ]
+        }
+      ],
+      "ending": false
+    },
+    {
+      "id": "first-entry",
+      "title": "Ending: The First Entry",
+      "place": "keel-hollow",
+      "time": "night",
+      "people": [
+        "wren-adair",
+        "orrin-vael",
+        "tamsin-roe",
+        "ines-coll",
+        "hob-larkin",
+        "pell-soames"
+      ],
+      "text": "You stand on a crate of onions and tell them. You use short words. When you finish, the deck is so quiet that you can hear the lamps burning.\n\nThen there are footsteps on the gangway. They stop twice. Orrin Vael comes up into the light and says that Miss Adair is correct, and that he should have said it a year ago. He waits for the shouting. There is some. A woman wants to know if her beans will drown. Somebody's uncle sits down on the deck and laughs until he has to be patted. Then a girl of about six asks how deep it is now, and Orrin bends down and shows her on his finger.\n\nTamsin finds him a table. He opens the tide book and uncaps the new ink. Until this week he had only ever written one word in it, and he can't think how to begin. So the whole market helps him spell it.",
+      "lines": [
+        {
+          "who": "orrin-vael",
+          "says": "Is it \"one finger, rising\", or \"rising, one finger\"?"
+        },
+        {
+          "who": "wren-adair",
+          "says": "Which sounds more like the sea?"
+        },
+        {
+          "who": "orrin-vael",
+          "says": "I have no idea. I have never met it."
+        },
+        {
+          "who": "tamsin-roe",
+          "says": "Put it down, love, and then we'll all sign. Two hundred and twelve of us. I'll just check that."
+        }
+      ],
+      "choices": [],
+      "ending": true
+    },
+    {
+      "id": "the-lift",
+      "title": "Ending: The Long Patience",
+      "place": "keel-hollow",
+      "time": "night",
+      "people": [
+        "wren-adair",
+        "hob-larkin",
+        "ines-coll",
+        "tamsin-roe"
+      ],
+      "text": "It takes most of half a year. The town hears the news that same night, and in the morning Hob is at the first door with a square of planking under his arm, saying sorry about the view.\n\nEverybody works. The nine knots turn out to be for something. Ines keeps her barrels in rows and lets nobody touch the taps. The water comes in through the arch and stands round the hulls, and each night it is one finger higher. Hob walks the bilges of the Long Patience with a lamp, listening. The seams weep, and then they swell and stop.\n\nThe market is open when it happens. A ladle swings on its hook. Every bowl of soup leans the same way, politely, and leans back. The deck you have walked on all your life moves under your feet, very slightly, as if it had just thought of something.\n\nNobody speaks. You all look at Hob.",
+      "lines": [
+        {
+          "who": "hob-larkin",
+          "says": "That's her. That's her up."
+        },
+        {
+          "who": "tamsin-roe",
+          "says": "I feel sick. Is that right? Are we meant to feel sick?"
+        },
+        {
+          "who": "ines-coll",
+          "says": "Sit down and look at something far off."
+        },
+        {
+          "who": "wren-adair",
+          "says": "Hob? How do you steer it?"
+        },
+        {
+          "who": "hob-larkin",
+          "says": "Oh, no. Oh, I never thought about that."
+        }
+      ],
+      "choices": [],
+      "ending": true
+    },
+    {
+      "id": "quay-market",
+      "title": "Ending: The Market on the Quay",
+      "place": "lamp-point",
+      "time": "night",
+      "people": [
+        "wren-adair",
+        "tamsin-roe",
+        "orrin-vael",
+        "ines-coll",
+        "hob-larkin"
+      ],
+      "text": "Tamsin tells the deck that the sea is coming and that the market is moving, and she says both in the same breath, so that people are asking about stall sizes before they remember to be frightened.\n\nYou lead the way over the ridge, because you know which salt still holds. It takes nine nights. Ines's barrels go first, then the ovens. A family carries its own front door. Hob follows with a wagon of planks and roofs the old quay in sailcloth and good timber. Not a single dinner is late, and Tamsin tells you so twice.\n\nOn the tenth night the market opens on Lamp Point under the big lamp. Orrin stands at the entrance and stamps everybody's hand, since it is technically a harbour. The town's lights still show across the flats, where people have stayed to finish packing. Between here and there, for the first time, the lights have reflections.\n\nYou sit on the end of the quay. Something below you goes slap.",
+      "lines": [
+        {
+          "who": "wren-adair",
+          "says": "What was that?"
+        },
+        {
+          "who": "orrin-vael",
+          "says": "I believe that was a wave. A small one. I shall have to look up whether they count."
+        },
+        {
+          "who": "tamsin-roe",
+          "says": "Forty stalls! And forty! Who wants soup?"
+        },
+        {
+          "who": "wren-adair",
+          "says": "You didn't count that twice. You just said it twice."
+        },
+        {
+          "who": "tamsin-roe",
+          "says": "I'm in a good mood. Eat."
+        }
+      ],
+      "choices": [],
+      "ending": true
+    },
+    {
+      "id": "lit-porthole",
+      "title": "Ending: Past the Last Post",
+      "place": "the-flats",
+      "time": "night",
+      "people": [
+        "wren-adair",
+        "pell-soames"
+      ],
+      "text": "You help tell the town first, and you stay for the questions. Then, while the others are arguing usefully about barrels, you load the sled. Pell brings every lamp he has. Orrin promises that the big one will burn until you are back, and he writes the promise down.\n\nYou pass the last post at dawn, on the firm salt along the water's edge. Pell hangs a lamp wherever there is something to hang one on, so that people will have a road to follow in. He tells no stories. He asks you things instead, and he listens to the answers.\n\nOn the second night you find his old hull, dark, and beyond it a light the size of a crumb. You walk to it through water that just covers your boots. It is a porthole. Somebody is moving about inside, and there is a smell of onions.\n\nPell straightens his coat. Behind you, very small, the lighthouse is still there. He knocks.",
+      "lines": [
+        {
+          "who": "pell-soames",
+          "says": "What do I say?"
+        },
+        {
+          "who": "wren-adair",
+          "says": "Where are you from?"
+        },
+        {
+          "who": "pell-soames",
+          "says": "Just over there. I'm from just over there. I could see their light from my window."
+        },
+        {
+          "who": "wren-adair",
+          "says": "Say that. Then tell them about the water."
+        },
+        {
+          "who": "pell-soames",
+          "says": "They're coming to the door. Wren, they're actually coming."
+        }
+      ],
+      "choices": [],
+      "ending": true
+    }
+  ],
+  "added": [
+    "Orrin keeps the well measurements as a cord with one knot per night, a finger's width apart. The tide book itself still says none on every line, including this morning's.",
+    "Orrin put the lighthouse lamp out at dawn after lighting it.",
+    "Orrin measures the well after dark and walks to town by a longer ridge of hard salt. Ines has seen him do it for a year without knowing why.",
+    "The well is saltiest deep down and still sweet at the top if the bucket is not dragged.",
+    "Hob has a plank-soaking trough and a rowing boat about 2 metres long. Its dry planks swell shut after most of a day in water.",
+    "Hob keeps the pieces he cuts out of hulls when he makes windows.",
+    "The channel posts have numbers cut at chest height, rising as you leave town.",
+    "Pell sometimes camps in the Marigold. His true origin is a lone hull two days past the posts, and there are other lit hulls beyond it.",
+    "When Tamsin was a girl, a false rumour about the well closed the market for eleven days.",
+    "The harbour arch is 4 metres high, and the gangway of the Long Patience has 22 steps.",
+    "The first fog in living memory comes over the flats on the night after the lamp, and the salt crust has begun to soften near the water.",
+    "The Long Patience has a captain's table where the town settles small disputes.",
+    "Tamsin gives the number of townspeople on deck as 212, in the ending The First Entry only.",
+    "In the ending The Long Patience, the ship floats after most of half a year."
+  ],
+  "doubts": [
+    "Pell's true origin should be checked against the Characters and NPCs parts. If they give another, change the lines in hard-salt and on-your-front, and the text and lines of lit-porthole.",
+    "The brief does not say when Orrin told Tamsin. The story leaves it open, but her doormat line suggests she has known for some days.",
+    "The brief does not say how far the lighthouse is from town. The story treats it as a fair walk, which should be checked against the Places map.",
+    "The reading time of 15 to 25 minutes is an estimate for a careful reader on one route of 16 or 17 scenes. A fast reader may finish sooner."
+  ]
+}

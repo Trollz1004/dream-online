@@ -1,0 +1,347 @@
+{
+  "place": {
+    "name": "Lamp Point",
+    "story": "Lamp Point is the high rock where the harbour kept its light. When the sea left, the lamp went dark and people stopped climbing up. Only Orrin Vael stayed on, in a hut made from an upturned launch, keeping office hours for ships that never came. Last night the lamp came on. All of Keel Hollow saw it, and so did anyone out on the flats. Orrin says he has no comment. He also has lamp oil on his cuffs. Follow the road past the old quay, climb to his hut, then go on up to the tower. Look behind things as you go.",
+    "dayMood": "Hard white light and a wind that never quite stops. The rock throws the only big shade for a long way. From the top you can see the hulls of the town with their work sails stretched out, and hear nothing from them at all.",
+    "nightMood": "The air turns cool and the salt goes grey-blue. The lamp lays a slow amber beam over the rock and out across the flats. Far below, the portholes of the town are lit, and a good many faces are probably turned this way.",
+    "glow": "amber",
+    "hills": [
+      {
+        "x": 8,
+        "z": -14,
+        "radius": 30,
+        "height": 12
+      },
+      {
+        "x": -16,
+        "z": -14,
+        "radius": 20,
+        "height": 6
+      }
+    ],
+    "spawn": {
+      "x": -6,
+      "z": 35
+    },
+    "road": [
+      {
+        "x": -6,
+        "z": 35
+      },
+      {
+        "x": -5,
+        "z": 26
+      },
+      {
+        "x": -8,
+        "z": 16
+      },
+      {
+        "x": -15,
+        "z": 6
+      },
+      {
+        "x": -11,
+        "z": -2
+      },
+      {
+        "x": -9,
+        "z": -9
+      },
+      {
+        "x": -3,
+        "z": -7
+      },
+      {
+        "x": 3,
+        "z": -5
+      },
+      {
+        "x": 8,
+        "z": -5
+      }
+    ],
+    "landmarks": [
+      {
+        "id": "lighthouse",
+        "name": "The Lighthouse",
+        "kind": "tower",
+        "size": "large",
+        "x": 8,
+        "z": -14,
+        "turn": 0,
+        "day": "A white stone tower with one rust red band. The lamp is out while the sun is up. The outside of the glass is crusted with salt, but the inside has been wiped clean, right into the corners.",
+        "night": "The lamp is lit. Its amber beam goes round slowly, and the salt on the glass puts freckles in it. Stand by the door and you can hear the gear turning, with a small click once each round."
+      },
+      {
+        "id": "orrins-hut",
+        "name": "Orrin's Hut",
+        "kind": "cottage",
+        "size": "small",
+        "x": -16,
+        "z": -14,
+        "turn": 45,
+        "day": "A harbour launch turned upside down, with a door cut in the side. The paint is teal where the wind can't reach. A card in the porthole says OFFICE OPEN. The card has faded and been inked over many times.",
+        "night": "One lamp in the porthole, turned low. The tide book lies open on the desk inside, with a pen beside it. The card still says OFFICE OPEN."
+      },
+      {
+        "id": "quay-bell",
+        "name": "The Quay Bell",
+        "kind": "arch",
+        "size": "small",
+        "x": -1,
+        "z": 13,
+        "turn": 0,
+        "day": "A bronze bell gone teal, hung in a frame of ship's timber. It used to tell the quay that a ship was coming in. The clapper is wrapped in sailcloth so the wind can't tell lies with it.",
+        "night": "The beam catches the rim of the bell each time it passes. The sailcloth holds, but in a strong gust you can still feel a hum if you put your palm on the metal."
+      },
+      {
+        "id": "quay-head",
+        "name": "Old Quay, Rock End",
+        "kind": "ruin_wall",
+        "size": "medium",
+        "x": 4,
+        "z": 18,
+        "turn": 90,
+        "day": "The quay starts here, at the foot of the rock. The top stones are worn into a shallow path by people carrying heavy things. Iron rings hang down the side, all of them rusted to the same red.",
+        "night": "The stones give back the day's heat, so this is the warmest seat on the Point. When the beam comes over, the iron rings throw long round shadows down the wall."
+      },
+      {
+        "id": "quay-middle",
+        "name": "Old Quay, Broken Stretch",
+        "kind": "ruin_wall",
+        "size": "medium",
+        "x": 4,
+        "z": 25,
+        "turn": 90,
+        "day": "Some of the blocks have been taken away for doorsteps in town. Whoever did it left a note scratched in the gap: BORROWED. The date is too worn to read.",
+        "night": "Lamplight comes through the gap and makes a bright doorway on the salt. It slides along the ground, goes out, and comes back."
+      },
+      {
+        "id": "quay-end",
+        "name": "Old Quay, Last Steps",
+        "kind": "ruin_wall",
+        "size": "medium",
+        "x": 4,
+        "z": 32,
+        "turn": 90,
+        "day": "Stone steps lead down the side of the quay to where the boats used to wait. The bottom step is as sharp as the day it was cut. Hardly anyone ever stood on it, because it was always under water.",
+        "night": "The steps go down into shadow, and the salt at the bottom is pale enough to pass for water. People who know better still test it with one foot."
+      },
+      {
+        "id": "dues-window",
+        "name": "The Harbour Dues Window",
+        "kind": "stall",
+        "size": "small",
+        "x": -1,
+        "z": 21,
+        "turn": 270,
+        "day": "A counter under a scrap of rope yellow sail, where captains paid to tie up. The price board lists every size of ship. At the bottom, in newer ink, it says: SLEDS, NO CHARGE, WIPE WHEELS.",
+        "night": "The shutter is down and tied. The beam reads the price board from top to bottom as it passes, like somebody checking the sums."
+      },
+      {
+        "id": "first-bollard",
+        "name": "The First Bollard",
+        "kind": "statue",
+        "size": "small",
+        "x": 0,
+        "z": 29,
+        "turn": 0,
+        "day": "A squat iron post for tying up ships. Ropes have worn a groove round its neck as wide as a hand. The top is polished, because everyone who walks past pats it.",
+        "night": "Cold to the touch and dark with rust, except for the polished top, which holds a small amber dot of lamplight."
+      },
+      {
+        "id": "rope-store",
+        "name": "The Rope Store",
+        "kind": "cottage",
+        "size": "small",
+        "x": -18,
+        "z": 24,
+        "turn": 90,
+        "day": "A stubby cabin lifted off some old boat and set down on the salt. The door is tied shut. Every child in Keel Hollow can tie nine knots, and this is not one of them.",
+        "night": "No lamp inside. Through the porthole the beam shows coil after coil of rope on pegs, and one peg with nothing on it."
+      },
+      {
+        "id": "tide-post",
+        "name": "The Tide Post",
+        "kind": "statue",
+        "size": "medium",
+        "x": 11,
+        "z": 25,
+        "turn": 0,
+        "day": "A stone post behind the quay, cut with a line for every hand of water. It stands on dry salt. The lowest lines have been brushed clean, and there are knee marks in front of them.",
+        "night": "The cut lines fill with shadow and are easy to count. Low down, a chalk tick shows up white beside the bottom line. It is a very neat tick."
+      },
+      {
+        "id": "pilot-boat",
+        "name": "The Pilot Boat's Ribs",
+        "kind": "arch",
+        "size": "medium",
+        "x": 22,
+        "z": 26,
+        "turn": 30,
+        "day": "The small boat that led the big ships in. Its planks went for shelves long ago. Two curved ribs are left, meeting at the top, and they make a good frame for looking back at the lighthouse.",
+        "night": "The ribs stand black against the pale salt. Get underneath and wait, and the lamp will swing round until it sits exactly between them."
+      },
+      {
+        "id": "leaning-thorn",
+        "name": "The Leaning Thorn",
+        "kind": "tree",
+        "size": "small",
+        "x": -21,
+        "z": 1,
+        "turn": 120,
+        "day": "The only tree on the Point. The wind has pushed it so far over that it looks as if it is searching for a dropped button. Someone has propped it up with an oar.",
+        "night": "The twigs tick against the oar. When the beam goes by, the tree's shadow stands up straight on the rock for a second, then lies down again."
+      },
+      {
+        "id": "oil-pit",
+        "name": "The Oil Pit",
+        "kind": "well",
+        "size": "small",
+        "x": -22.5,
+        "z": -14,
+        "turn": 0,
+        "day": "A round stone pit where lamp oil was kept cool. There is thick salt dust all over the kerb. There is none on the lid.",
+        "night": "The lid sits a little crooked, and the smell of oil comes out through the crack. A drip has run down the kerb and shines amber when the beam goes over."
+      },
+      {
+        "id": "oil-cart",
+        "name": "The Handcart Behind the Hut",
+        "kind": "cart",
+        "size": "small",
+        "x": -19,
+        "z": -21,
+        "turn": 200,
+        "day": "A handcart pushed in close behind the hut, with an old sail thrown over it. The sail is too short. Four empty oil cans stick out at the back, and the axle has been greased.",
+        "night": "The wind lifts the sail and drops it on the empty cans, which knock together. For a hidden cart it makes a good deal of noise."
+      },
+      {
+        "id": "orrins-brazier",
+        "name": "Orrin's Brazier",
+        "kind": "fire",
+        "size": "small",
+        "x": -13,
+        "z": -8.5,
+        "turn": 0,
+        "day": "An iron basket of cold ash with a kettle hanging over it. There are two mugs on the stone beside it. One is stained brown and the other looks new, though it is a very old mug.",
+        "night": "Low red coals and a kettle just short of boiling. Orrin turns the handle away from the wind each time he passes, whether it needs it or not."
+      },
+      {
+        "id": "windbreak",
+        "name": "The Windbreak",
+        "kind": "ruin_wall",
+        "size": "small",
+        "x": 15,
+        "z": -6.5,
+        "turn": 45,
+        "day": "A low curved wall near the top of the rock, just high enough to sit behind. Lamp keepers scratched their initials here. Sit down and the wind stops so suddenly that your ears ring.",
+        "night": "The beam passes overhead and leaves the seat in the dark, so this is the best place for stars. There is a folded blanket under a stone, with O.V. stitched in the corner."
+      },
+      {
+        "id": "sighting-table",
+        "name": "The Sighting Table",
+        "kind": "statue",
+        "size": "small",
+        "x": 12,
+        "z": -3,
+        "turn": 0,
+        "day": "A round stone table with a brass pointer. Ships' names are cut around the edge, and the pointer finds each one where it settled. LONG PATIENCE is worn smooth by fingers. MARIGOLD still has sharp edges.",
+        "night": "Set the pointer to LONG PATIENCE and look along it, and you get a cluster of small lit portholes. Set it to MARIGOLD and you get the dark."
+      },
+      {
+        "id": "step-rocks",
+        "name": "The Step Rocks",
+        "kind": "rocks",
+        "size": "large",
+        "x": 0,
+        "z": 3,
+        "turn": 15,
+        "day": "Big rust-streaked slabs stacked on the slope like badly shelved books. They look like a short cut to the tower. The scrape marks show how that usually goes.",
+        "night": "Each slab has a bright edge and a black gap behind it. The beam makes the gaps open and close, so it is wiser to keep to the road."
+      },
+      {
+        "id": "barnacle-rocks",
+        "name": "The Barnacle Rocks",
+        "kind": "rocks",
+        "size": "large",
+        "x": 17,
+        "z": 14,
+        "turn": 70,
+        "day": "Dry barnacles cover these rocks up to shoulder height and stop in a straight line. Above the line the stone is bare. That is where the sea used to come to, and you can put your hand on it.",
+        "night": "The barnacles sparkle a little with salt, and the line across the rock is clearer than by day. The wind makes a thin dry whisper going over the shells."
+      },
+      {
+        "id": "north-landing",
+        "name": "The North Landing",
+        "kind": "ruin_wall",
+        "size": "small",
+        "x": 27,
+        "z": -32,
+        "turn": 135,
+        "day": "A little stone landing on the far side of the rock, out of sight of the road. The iron ring is ninety years rusted. The rope tied to it is new and yellow, and the other end is tied to nothing.",
+        "night": "The tower stands between here and most of the Point, and it feels like the back step of a house. The new rope lies in a tidy coil, bright yellow whenever the light comes round."
+      },
+      {
+        "id": "whistling-rocks",
+        "name": "The Whistling Rocks",
+        "kind": "rocks",
+        "size": "medium",
+        "x": -33,
+        "z": -4,
+        "turn": 300,
+        "day": "The wind goes through a hole in the tallest rock and plays one flat note. A wooden plug hangs beside it on a string, for anybody who has had enough.",
+        "night": "The night wind is steadier, so the note is longer and lower. Somebody has usually put the plug in by supper, and the wind has usually blown it out again."
+      }
+    ],
+    "people": [
+      {
+        "id": "orrin-vael",
+        "name": "Orrin Vael",
+        "x": -11.5,
+        "z": -11.5,
+        "dayJob": "Keeps the harbour office open and the tide book up to date",
+        "nightJob": "Watches the lamp go round and checks it against his pocket watch",
+        "line": "The harbour office is open. It has been open for ninety years. If this is about the lamp, the clerk has no comment, and I am the clerk."
+      }
+    ]
+  },
+  "look_first": "You start on the salt at the south edge, looking north. The lighthouse stands on top of its rock, white with one rust red band, and at night its amber beam swings right over you. The old quay runs along on your right, with the bell hanging in its frame near the far end. Up to the left, on a lower shelf of the rock, is a small upturned boat with a door in it, and someone is standing outside. The road bends that way before it climbs to the tower.",
+  "walk": [
+    "Start beside the last steps of the old quay and pat the First Bollard on the way past, since everyone does.",
+    "Stop level with the Harbour Dues Window and read the price board down to the line about sleds.",
+    "Look across at the Quay Bell before the road swings west, then watch for the Leaning Thorn and its oar as you begin to climb.",
+    "Meet Orrin outside his hut on the shelf, and when he has finished not commenting, take a look behind the hut.",
+    "Finish at the lighthouse door, then step over to the Sighting Table and find the Long Patience with the pointer."
+  ],
+  "sounds_day": [
+    "Steady wind over bare rock, with a stronger gust every so often",
+    "One flat note from the Whistling Rocks",
+    "Loose canvas flapping at the Harbour Dues Window",
+    "Salt grit crunching underfoot on the road",
+    "A pen scratching near Orrin's hut, then stopping when you come close"
+  ],
+  "sounds_night": [
+    "The lamp gear turning, with one click each round",
+    "A lower, longer note from the Whistling Rocks",
+    "Empty oil cans knocking together behind the hut",
+    "Coals settling in the brazier and a kettle beginning to mutter",
+    "A faint hum from the Quay Bell in the strongest gusts",
+    "A scrap of market noise from the town when the wind drops"
+  ],
+  "added": [
+    "Orrin's hut is an upturned harbour launch, with a card reading OFFICE OPEN in the porthole.",
+    "The lighthouse is white stone with one rust red band. The lamp turns, is lit at night and is out by day.",
+    "Hints that Orrin lit the lamp: oil on his cuffs, a clean lid on the oil pit, and a handcart of empty oil cans behind his hut.",
+    "Hints that he expects the sea: a brushed and chalked tide post, and a new yellow rope on the north landing.",
+    "The Quay Bell once announced incoming ships. Its clapper is wrapped in sailcloth, which can be taken off.",
+    "The Sighting Table has ships' names cut round its edge, including Long Patience and Marigold.",
+    "Smaller additions: the Harbour Dues Window, the Rope Store, the Pilot Boat's Ribs, the Windbreak, one thorn tree, and the named rocks.",
+    "Orrin has a pocket watch, a brazier with two mugs, and a blanket stitched O.V."
+  ],
+  "doubts": [
+    "The brief does not say which way the town lies. Here the road comes in from the south edge, and the town can be seen from the top of the rock without a compass direction being given.",
+    "The brief puts the old quay at Lamp Point and says it used to end at the harbour arch in town. I treated this as the rock end of one long quay, mostly gone in between.",
+    "The brief does not say whether the lamp stays lit after the first night. The night version shows it lit, so the Stories and Cut Scenes writers should match that."
+  ]
+}

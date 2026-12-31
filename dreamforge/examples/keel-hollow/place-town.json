@@ -1,0 +1,398 @@
+{
+ "place": {
+  "name": "Keel Hollow",
+  "story": "Ninety years ago the sea went out one night and did not come back. The ships settled upright on the salt, and the people aboard stayed and made a town of them. The biggest, the Long Patience, gave up her main deck to the market. By day everyone works under stretched sails. After dark the lamps come on and the trading starts. Last night another lamp came on, the one in the lighthouse, which had been dark for ninety years. Today people are talking about the price of rope, a little too loudly. Start at the south end, follow the road over the deck, and see who changes the subject.",
+  "dayMood": "White glare off the salt, and cool patches under rust red and teal sails. People keep to the shade and talk across the gaps. The market is shut, but someone is always hammering.",
+  "nightMood": "The air is cool and every porthole has a lamp in it. The market is open on the deck and smells of onions and lamp oil. People stop in mid-sentence to look towards the lighthouse, then ask what the soup costs.",
+  "glow": "amber",
+  "hills": [
+   {
+    "x": 0,
+    "z": -2,
+    "radius": 26,
+    "height": 2
+   },
+   {
+    "x": -32,
+    "z": 32,
+    "radius": 12,
+    "height": 3
+   },
+   {
+    "x": 32,
+    "z": -32,
+    "radius": 10,
+    "height": 2
+   }
+  ],
+  "spawn": {
+   "x": 0,
+   "z": 33
+  },
+  "road": [
+   {
+    "x": 0,
+    "z": 38
+   },
+   {
+    "x": 0,
+    "z": 26
+   },
+   {
+    "x": -5,
+    "z": 16
+   },
+   {
+    "x": -5,
+    "z": 4
+   },
+   {
+    "x": 5,
+    "z": -6
+   },
+   {
+    "x": 5,
+    "z": -17
+   },
+   {
+    "x": 0,
+    "z": -27
+   }
+  ],
+  "landmarks": [
+   {
+    "id": "first-shade",
+    "name": "First Shade",
+    "kind": "tree",
+    "size": "medium",
+    "x": -8,
+    "z": 31,
+    "turn": 0,
+    "day": "An old spar set upright in the salt, with a patched teal sail spread from the top. Anyone coming in off the flats stops under it until they can see properly again.",
+    "night": "The sail hangs slack and a lamp swings from the spar. Someone has left a cup of water on the salt for whoever comes in late."
+   },
+   {
+    "id": "wrens-sled",
+    "name": "Wren's Sled",
+    "kind": "cart",
+    "size": "small",
+    "x": 6,
+    "z": 28,
+    "turn": 20,
+    "day": "A salt sled on four wheels, no two from the same maker. Parcels are tied down with rope yellow cord, and one label says only 'You know who'.",
+    "night": "The sled is empty except for a folded blanket and one parcel nobody has claimed. A small lamp hangs off the back so people stop walking into it."
+   },
+   {
+    "id": "the-fair-enough",
+    "name": "The Fair Enough, Wren's Hull",
+    "kind": "cottage",
+    "size": "medium",
+    "x": 17,
+    "z": 26,
+    "turn": 270,
+    "day": "A stubby fishing hull with a door cut in its side. Washing hangs from the rigging, and spare sled wheels lean by the step.",
+    "night": "One porthole is lit. The washing is still out, because Wren remembered it and then met somebody."
+   },
+   {
+    "id": "the-well",
+    "name": "The Well",
+    "kind": "well",
+    "size": "medium",
+    "x": 3,
+    "z": 18,
+    "turn": 0,
+    "day": "A round stone well with a scrubbed bucket. Inside the wall is a neat ladder of scratches, each one a finger above the last. The lowest are under water.",
+    "night": "A lamp hangs over the water, and its reflection is closer than you would expect. Half the bucket rope lies coiled on the ground, not needed."
+   },
+   {
+    "id": "hobs-shed",
+    "name": "Hob's Shed",
+    "kind": "cottage",
+    "size": "medium",
+    "x": -22,
+    "z": 18,
+    "turn": 90,
+    "day": "The back half of a cargo hull, open at the front for the light. Hob has cut so many practice windows in it that the walls are mostly good intentions.",
+    "night": "Lamplight comes out through all the practice windows and lays bright squares across the yard. Hob's tools hang inside, each on its own nail."
+   },
+   {
+    "id": "window-wall",
+    "name": "The Window Wall",
+    "kind": "ruin_wall",
+    "size": "medium",
+    "x": -14,
+    "z": 22,
+    "turn": 30,
+    "day": "A length of old hull propped upright, with a row of round holes sawn through it. Customers point at the size they want. Children post things through.",
+    "night": "The holes frame bits of the lit town. The smallest is at child height and has the best view of the mast."
+   },
+   {
+    "id": "timber-cart",
+    "name": "The Timber Cart",
+    "kind": "cart",
+    "size": "medium",
+    "x": -17,
+    "z": 28,
+    "turn": 110,
+    "day": "A cart stacked with the round pieces Hob has sawn out of hulls. He keeps every one and has never said what for.",
+    "night": "The cart is under a sheet, tied with a very good knot. The round pieces show through the cloth like a stack of plates."
+   },
+   {
+    "id": "sail-menders-stall",
+    "name": "The Sail Mender's Stall",
+    "kind": "stall",
+    "size": "medium",
+    "x": -11,
+    "z": 10,
+    "turn": 90,
+    "day": "The one stall that works in daylight. Torn shade sails lie folded on the counter, and a chalk board says 'Tomorrow' with no date.",
+    "night": "The mended sails are tied up for collection. The chalk board still says 'Tomorrow', and a customer has written 'Which?' underneath."
+   },
+   {
+    "id": "the-mainmast",
+    "name": "The Mast of the Long Patience",
+    "kind": "tower",
+    "size": "medium",
+    "x": 4,
+    "z": 7,
+    "turn": 0,
+    "day": "The mainmast stands higher than anything else in town. Shade sails run out from it over the deck. Bare feet have worn the lower rungs smooth.",
+    "night": "Lamps are strung up the mast as far as the longest ladder reaches. Above them it is dark, and that is where people climb to look at the lighthouse."
+   },
+   {
+    "id": "the-stern-house",
+    "name": "The Stern House of the Long Patience",
+    "kind": "cottage",
+    "size": "large",
+    "x": -14,
+    "z": -3,
+    "turn": 90,
+    "day": "The great stern cabin of the Long Patience, with rust red shutters closed against the glare. The ship's name is over the door in letters someone repaints every year.",
+    "night": "The shutters are open and all the stern windows are amber. People eat on the steps with bowls on their knees and leave a narrow path for the door."
+   },
+   {
+    "id": "the-thimble",
+    "name": "The Thimble",
+    "kind": "cart",
+    "size": "small",
+    "x": -24,
+    "z": -9,
+    "turn": 150,
+    "day": "A little rowing boat behind the Stern House, brim full of washing water. Nobody ever cut a window in it. The salt underneath is perfectly dry.",
+    "night": "The boat is still full, and one lamp shines in the water. The salt underneath is still dry. Somebody ought to show this to Hob."
+   },
+   {
+    "id": "tamsins-stall",
+    "name": "Tamsin's Counting Stall",
+    "kind": "stall",
+    "size": "medium",
+    "x": 9,
+    "z": -1,
+    "turn": 225,
+    "day": "The counter is bare except for a slate with last night's takings. Every sum has been done twice. The second column is in a shakier hand.",
+    "night": "Lamps crowd the counter and Tamsin's slate is filling up. Every trader pays the deck fee here and gets told to eat something."
+   },
+   {
+    "id": "pells-lamp-stall",
+    "name": "Pell's Lamp Stall",
+    "kind": "stall",
+    "size": "medium",
+    "x": -3,
+    "z": -6,
+    "turn": 45,
+    "day": "Unlit lamps hang in rows and flash whenever the shade sail moves. A sign says 'Finest glass from' and the rest has been painted over several times.",
+    "night": "Every lamp is lit, amber and teal, and you can feel the warmth from the road. One plain old lamp at the back has a ticket that says 'Not for sale'."
+   },
+   {
+    "id": "soup-stall",
+    "name": "The Bottom of the Pot",
+    "kind": "stall",
+    "size": "medium",
+    "x": 11.5,
+    "z": -9,
+    "turn": 270,
+    "day": "Upturned bowls dry on the counter under a strip of rust red sail. The price has been rubbed out and written in again so often that the board has a dent.",
+    "night": "Onion soup, and a queue that bends round the end of the counter. The bowls are chipped, and regulars ask for theirs by the chip."
+   },
+   {
+    "id": "knot-stall",
+    "name": "The Nine Knot Stall",
+    "kind": "stall",
+    "size": "medium",
+    "x": -2,
+    "z": -13,
+    "turn": 90,
+    "day": "Nine short ropes are nailed along the front, each tied in a different knot. A child has added a tenth, which is mostly a tangle.",
+    "night": "Tie all nine before the little sand glass runs out and you get a yard of rope yellow cord. The tenth knot has its own small lamp."
+   },
+   {
+    "id": "galley-fire",
+    "name": "The Galley Fire",
+    "kind": "fire",
+    "size": "medium",
+    "x": -9,
+    "z": -12,
+    "turn": 0,
+    "day": "An iron fire basket from a ship's galley, down to warm ash under a lid. A kettle sits on top, because that is no reason to waste it.",
+    "night": "The lid is off and the fire is high. People who have been avoiding each other all day end up here, holding their hands out."
+   },
+   {
+    "id": "the-kind-regards",
+    "name": "The Kind Regards",
+    "kind": "cottage",
+    "size": "medium",
+    "x": 23,
+    "z": 3,
+    "turn": 270,
+    "day": "A tidy passenger hull with herbs growing in cut-down barrels. Its owners wash the salt off the portholes each morning, and by noon they are white again.",
+    "night": "Every porthole has a lamp on the sill, set exactly in the middle. The herbs smell stronger now the air is cool."
+   },
+   {
+    "id": "the-plain-answer",
+    "name": "The Plain Answer, Pell's Hull",
+    "kind": "cottage",
+    "size": "medium",
+    "x": 19,
+    "z": -20,
+    "turn": 290,
+    "day": "A narrow hull with crates of lamp glass by the door. There are two chairs outside. One has never been sat in and still has its string on.",
+    "night": "The man who sells lamps has left his own hull almost dark. A single light burns by the two chairs."
+   },
+   {
+    "id": "the-late-supper",
+    "name": "The Late Supper",
+    "kind": "cottage",
+    "size": "medium",
+    "x": -14,
+    "z": -20,
+    "turn": 80,
+    "day": "A round-bellied hull that takes lodgers. The shutters stay closed until noon, and a card on the door asks people to hammer somewhere else.",
+    "night": "The shutters are open and somebody inside is practising a tune on a squeezebox. They get as far as the difficult bit and go back."
+   },
+   {
+    "id": "the-last-bollard",
+    "name": "The Last Bollard",
+    "kind": "statue",
+    "size": "medium",
+    "x": -7,
+    "z": -28,
+    "turn": 0,
+    "day": "An iron mooring post, rusted red, with a rope still made fast to it. The other end lies on the salt, tied to nothing. Someone has replaced the rope lately.",
+    "night": "The post is still warm from the day, so people lean on it. The new rope shows pale yellow in the lamplight."
+   },
+   {
+    "id": "the-harbour-arch",
+    "name": "The Harbour Arch",
+    "kind": "arch",
+    "size": "large",
+    "x": 0,
+    "z": -34,
+    "turn": 0,
+    "day": "Two curved ship's ribs meet over the place where the quay used to end. The road stops a few steps short of it. Beyond is only white salt, and heat moving over it.",
+    "night": "Two lamps hang at the feet of the arch. Along the top lies a thin line of amber from the lighthouse, and nobody here hung that one."
+   },
+   {
+    "id": "the-quay-wall",
+    "name": "The End of the Quay",
+    "kind": "ruin_wall",
+    "size": "medium",
+    "x": 9,
+    "z": -33,
+    "turn": 0,
+    "day": "The last few metres of quay wall, with iron rings set in the stone. An old weed line runs along it, higher than Hob's head.",
+    "night": "People sit on the wall with their soup and face the dark flats. By lamplight the old weed line is easy to find, and tonight people keep finding it."
+   }
+  ],
+  "people": [
+   {
+    "id": "wren-adair",
+    "name": "Wren Adair",
+    "x": 3.5,
+    "z": 29.5,
+    "dayJob": "Loads her sled and runs messages over the flats",
+    "nightJob": "Delivers parcels round the market and asks about the lighthouse",
+    "line": "Mind the sled, it pulls left. Did you see the lighthouse last night? Who's even got a key? Do you think they'd mind being asked?"
+   },
+   {
+    "id": "tamsin-roe",
+    "name": "Tamsin Roe",
+    "x": 7.5,
+    "z": -4.5,
+    "dayJob": "Checks last night's takings, then checks them again",
+    "nightJob": "Runs the market, takes the deck fee and feeds people",
+    "line": "Forty-one lamps lit. Hang on. Forty-one. Come in, my love, you look hungry! If it's about that lighthouse, soup first."
+   },
+   {
+    "id": "hob-larkin",
+    "name": "Hob Larkin",
+    "x": -14,
+    "z": 17,
+    "dayJob": "Cuts windows into hulls and sands the edges smooth",
+    "nightJob": "Mends stall legs and shutters for the market",
+    "line": "I can put you a window in anything. Float? Oh, no. Sorry. I've cut too many holes in this town for that."
+   },
+   {
+    "id": "ines-coll",
+    "name": "Ines Coll",
+    "x": 6,
+    "z": 19.5,
+    "dayJob": "Draws water, scrubs the bucket and tastes every batch",
+    "nightJob": "Sits by the well with a lamp, checking the water",
+    "line": "Taste that. Don't be polite. I've scrubbed the bucket twice and it isn't the bucket. So it's something I did."
+   },
+   {
+    "id": "pell-soames",
+    "name": "Pell Soames",
+    "x": 0.2,
+    "z": -7.2,
+    "dayJob": "Polishes lamp glass and tries out new stories",
+    "nightJob": "Sells lamps, with a different home town for each buyer",
+    "line": "My father blew this glass himself, up in the hills. Oh, I told you it was my uncle? Well, he held the other end. Are you stopping long?"
+   }
+  ]
+ },
+ "look_first": "You stand on the road at the south end, facing north. Wren and her sled are close by on the right, and a patched teal sail gives shade on the left. Ahead, just right of the road, is the well with Ines beside it. Behind the well the ground rises to the deck of the Long Patience, and her mast stands over everything. The road bends left round the mast, so you have to walk to see the market. The Thimble is out of sight behind the Stern House.",
+ "walk": [
+  "Start beside Wren's sled, where the teal sail of First Shade marks the way in from the flats.",
+  "Stop at the well, taste what Ines hands you, and look at the scratches inside the wall.",
+  "Where the road bends, look left to Hob's yard, where he will explain why nothing here could float.",
+  "Climb on to the deck of the Long Patience, where Tamsin and Pell stand on opposite sides of the road, and slip behind the Stern House to find the Thimble.",
+  "Follow the road down to where it stops, a few steps short of the Harbour Arch, and see what is tied to the Last Bollard."
+ ],
+ "sounds_day": [
+  "Hob's saw, stopping whenever he measures",
+  "Shade sails pulling at their ropes",
+  "Sled wheels crunching over salt",
+  "The well bucket knocking on stone",
+  "A shutter closing against the glare",
+  "Lamp glass chiming when the shade sail moves"
+ ],
+ "sounds_night": [
+  "Tamsin counting aloud over the crowd",
+  "Soup bowls being stacked",
+  "The galley fire cracking",
+  "A squeezebox in the Late Supper, stuck on the same few notes",
+  "Pell telling a buyer where he is from",
+  "Rigging tapping against the mast",
+  "A quiet patch by the arch, where people stop talking to look out"
+ ],
+ "added": [
+  "Hull names: the Fair Enough (Wren's home), the Plain Answer (Pell's home), the Kind Regards and the Late Supper (takes lodgers).",
+  "The Thimble, an uncut rowing boat behind the Stern House. It holds washing water without leaking, which is a quiet clue that Hob is wrong about floating.",
+  "A ladder of scratches inside the well, one finger apart, the lowest now under water. They are meant to be Orrin's measuring marks. Nobody in this place says so.",
+  "The Last Bollard has a rope that was replaced lately. Who did it is left open.",
+  "An old weed line on the quay wall, higher than Hob's head, shows where the sea once stood.",
+  "Unnamed townspeople are implied: a sail mender, a soup seller, a knot stall keeper, lodgers, and the owners of the Kind Regards.",
+  "Small stall details: Tamsin takes a deck fee from traders, Pell keeps one plain lamp that is not for sale, and Hob saves the round pieces he saws out.",
+  "The Harbour Arch is at the north edge of town and is made of two ship's ribs. Wren's way in from the flats is at the south end.",
+  "Two low salt drifts, in the south-west and north-east corners, are there only to shape the ground."
+ ],
+ "doubts": [
+  "The deck of the Long Patience is a low hill with the mast, Stern House and stalls on it. An arena would have pushed the stalls off, because cleanPlace keeps landmarks apart.",
+  "The road stops 7 metres short of the arch, because an arch standing on the road would break the rule about keeping things off it.",
+  "The code gives no road width. I allowed at least 2 metres between the road's centre line and the edge of every landmark.",
+  "The turns assume that a building at turn 0 faces south and that an arch at turn 0 opens north to south. If the models face another way, the turns need adjusting.",
+  "At night the lighthouse is assumed to be lit and to reach the top of the arch. The writer of lamp-point should check that this agrees with where the lighthouse stands.",
+  "ANSWER_SCHEMA also asks for say, question and choices beside place. The form in the task leaves them out, so I did too."
+ ]
+}
