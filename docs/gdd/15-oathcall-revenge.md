@@ -14,6 +14,8 @@ The player-facing name is **Oathcall**. "Vengeance" in older docs means this sys
 4. If the killer dies, that revenge is used up. It cannot be repeated.
 5. If you fail, you can try again.
 6. Many players ganging up on one solo player is unfair. Revenge has to help the outnumbered player.
+7. When a gang kills you, you get one revenge on each player who took real part, not only the last hitter. This is the feature that sets our game apart. Working name: **Everyone Answers** (the name is Claude's pick).
+8. Ideas from other games are fine. Copies are not: our own names, screens and art.
 
 **What this changes.** Section 13 of `docs/DREAM-MASTER-DIRECTIVE.md` said never to jump to the target and to track them by old clues. For Oathcall, rule 3 replaces that. There is still no fast travel for anything else, and the group is still six at most.
 
@@ -22,7 +24,7 @@ The player-facing name is **Oathcall**. "Vengeance" in older docs means this sys
 **Getting a revenge**
 - Any player who kills you outside a safe area owes you one, not only a stronger one. Two cases count as a bully kill: the killer is 10 or more levels above you or 150 or more gear above you, or two or more players killed you together.
 - After a bully kill, your group hits 18 percent harder during the hunt. After an even one-on-one fight there is no bonus.
-- When a gang kills you, you get one revenge on each player who did at least 10 percent of the damage in your last 30 seconds. The last hitter always counts.
+- For Everyone Answers, "real part" means at least 10 percent of the damage in your last 30 seconds. The last hitter always counts.
 - A second kill by the same player while you hold an unused revenge does not add another. A new kill after you have used it does.
 - A revenge lasts 7 days.
 - You lose no experience, gold or items when a bully kills you.
@@ -83,8 +85,9 @@ One practice scene at `?revenge=1`, against a computer-controlled bully, with co
 3. You pick zero to three friends and press **Go**.
 4. You all land beside the bully and fight.
 5. Win: the card says the revenge is used, and **Go** is gone.
-6. Lose: the card counts down, then **Go** comes back. The practice wait is 10 seconds, not 3 minutes.
-7. If the bully is inside the safe area, **Go** is off and the card says why.
+6. A second setup, **Gang**: three bullies kill you together. The card lists all three with their own **Go**, and each one is crossed off when you beat them.
+7. Lose: the card counts down, then **Go** comes back. The practice wait is 10 seconds, not 3 minutes.
+8. If the bully is inside the safe area, **Go** is off and the card says why.
 
 Fight numbers are placeholders. Aim: alone is hard but possible, and with three friends you usually win.
 
