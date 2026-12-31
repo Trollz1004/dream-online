@@ -253,23 +253,27 @@ export const ACTION_MMO_CLASSES: Record<ActionMmoClassId, ActionMmoClassProfile>
   },
 };
 
+/** The seven parts of DreamForge. Ids are older inner names; people read the label. Kept the same as dreamforge/index.html. */
 export interface DreamforgeModeSpec {
   id: string;
   label: string;
   emoji: string;
   sub: string;
-  engineMapping: string;
+  /** True only when it really builds something. */
+  ready: boolean;
 }
 
 export const DREAMFORGE_MODES: DreamforgeModeSpec[] = [
-  { id: 'world-seed', label: 'World Seed', emoji: '🔮', sub: 'One sentence in, one world out.', engineMapping: 'Procedural World & Character Lore Generator' },
-  { id: 'ip-jump', label: 'Archetype Jump', emoji: '🚪', sub: 'Step into a dark-fantasy realm you love.', engineMapping: 'Action-MMO Archetype & Skill Remapper' },
-  { id: 'world-map', label: 'World Map', emoji: '🗺️', sub: 'Draw a line, nations and boss citadels rise.', engineMapping: 'REA Procedural City & Overworld Sector Builder' },
-  { id: 'pov-video', label: 'POV Video', emoji: '🎬', sub: 'Shoot one action combo, generate a <=59s Short.', engineMapping: 'YouTube Shorts <=59s Combat & Female TTS Trailer' },
-  { id: 'roleplay', label: 'Roleplay', emoji: '🎭', sub: 'One character. Live AI voice & combat soul.', engineMapping: 'Live NPC Lab (:9127) & Sup@ / OpenAeYe Companion' },
-  { id: 'pixel-room', label: 'Pixel Room / 16-Bit Circles', emoji: '🧱', sub: 'Morph into 16-Bit Circle-Craft radial sanctuaries.', engineMapping: '16-Bit Circle-Craft (RGB565 Cylindrical Voxel Morph)' },
-  { id: 'scroll-world', label: 'Scroll World', emoji: '📜', sub: 'Endless Nightfall abyssal dungeon progression.', engineMapping: 'Nightfall Escalation & Boss Gauntlet Director' },
+  { id: 'world-seed', label: 'Places', emoji: '🏘️', sub: 'Describe it. Then walk your eyes around it.', ready: true },
+  { id: 'ip-jump', label: 'Characters', emoji: '🧍', sub: 'Who they are, before what they do.', ready: false },
+  { id: 'roleplay', label: 'People', emoji: '💬', sub: 'The ones who live there when you are not looking.', ready: false },
+  { id: 'scroll-world', label: 'Stories', emoji: '📖', sub: 'Scenes, joined by choices.', ready: false },
+  { id: 'pov-video', label: 'Cut Scenes', emoji: '🎬', sub: 'Give a moment its camera.', ready: false },
+  { id: 'world-map', label: 'Regions', emoji: '🗺️', sub: 'Join your places into one land.', ready: false },
+  { id: 'pixel-room', label: 'Rooms', emoji: '🚪', sub: 'Step inside and shut the door.', ready: false },
 ];
+
+export const dreamforgeState = (m: DreamforgeModeSpec) => (m.ready ? 'works today' : 'not hooked up yet');
 
 export const DREAMFORGE_SKILLS: string[] = [
   'Map & Geography',
@@ -287,19 +291,54 @@ export const DREAMFORGE_SKILLS: string[] = [
   'Procedural Events',
 ];
 
-export const DREAMFORGE_STYLES: string[] = [
-  'aged-paper-painting','american-comics','animation-sketch','anime-cel-painted-key-art',
-  'bold-line-comic','broad-brush-painting','cel-shaded-3d-game','cel-shading',
-  'clean-black-and-white-manga','clean-line-anime','commercial-game-painterly','crayon-watercolor',
-  'east-asian-grace-3d-animation','east-asian-style-acg','flat-webtoon','grainy-print',
-  'graphic-color-block','high-contrast-manga-ink','high-contrast-neon','idol-semi-3d-painterly',
-  'ink-gesture-wash','journal-doodle','line-scribble','marker-style',
-  'minimal-geometric-graphic','monochrome-ink-wash','pixel-art','realistic-3d-render',
-  'retro-halftone-comic','rough-ink-print','semi-realistic-painterly','soft-edge-pastel-airbrush',
-  'soft-flat-color','soft-polished-webtoon','soft-tone-brushwork','stop-motion-animation',
-  'structure-flat-cel','stuffed-plush-rendering','stylized-semi-real-3d-game','tenebrist-painterly',
-  'three-color-cutout-graphic','toy-figure-rendering','watercolor-sketch',
-];
+/** Inner name: what people read. */
+export const DREAMFORGE_STYLE_LABELS: Record<string, string> = {
+  'aged-paper-painting': 'Old map paper',
+  'american-comics': 'Bold page panels',
+  'animation-sketch': 'Pencil test',
+  'anime-cel-painted-key-art': 'Painted hero poster',
+  'bold-line-comic': 'Thick outline',
+  'broad-brush-painting': 'Wide brush',
+  'cel-shaded-3d-game': 'Toy-shop 3D',
+  'cel-shading': 'Flat shadows',
+  'clean-black-and-white-manga': 'Black ink pages',
+  'clean-line-anime': 'Clean outline',
+  'commercial-game-painterly': 'Game box cover',
+  'crayon-watercolor': 'Crayon and wash',
+  'east-asian-grace-3d-animation': 'Silk and lantern 3D',
+  'east-asian-style-acg': 'Ink and jade',
+  'flat-webtoon': 'Phone comic',
+  'grainy-print': 'Rough print',
+  'graphic-color-block': 'Big colour blocks',
+  'high-contrast-manga-ink': 'Hard black ink',
+  'high-contrast-neon': 'Night signs',
+  'idol-semi-3d-painterly': 'Soft portrait',
+  'ink-gesture-wash': 'Quick ink wash',
+  'journal-doodle': 'Notebook doodle',
+  'line-scribble': 'One loose line',
+  'marker-style': 'Felt pen',
+  'minimal-geometric-graphic': 'Few plain shapes',
+  'monochrome-ink-wash': 'Grey ink',
+  'pixel-art': 'Chunky pixels',
+  'realistic-3d-render': 'Like a photo',
+  'retro-halftone-comic': 'Old newsprint dots',
+  'rough-ink-print': 'Woodcut',
+  'semi-realistic-painterly': 'Oil portrait',
+  'soft-edge-pastel-airbrush': 'Chalk and mist',
+  'soft-flat-color': 'Soft flat colour',
+  'soft-polished-webtoon': 'Glossy comic',
+  'soft-tone-brushwork': 'Gentle brush',
+  'stop-motion-animation': 'Clay and wire',
+  'structure-flat-cel': 'Drawn like a plan',
+  'stuffed-plush-rendering': 'Stitched toys',
+  'stylized-semi-real-3d-game': 'Storybook 3D',
+  'tenebrist-painterly': 'One candle',
+  'three-color-cutout-graphic': 'Cut paper, three colours',
+  'toy-figure-rendering': 'Shelf figure',
+  'watercolor-sketch': 'Watercolour and pencil',
+};
+
+export const DREAMFORGE_STYLES: string[] = Object.keys(DREAMFORGE_STYLE_LABELS);
 
 export interface Active3DSlashRibbon {
   id: string;

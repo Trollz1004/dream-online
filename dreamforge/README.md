@@ -16,7 +16,7 @@ Describe a place, see it in 3D by day and by night, save it, open it again and c
 
 The inner names are older and stay because other code uses them. Never show them to a visitor. The same goes for the 13 focus choices (`ALL_SKILLS`) and the 43 looks (`STYLE_LABELS`): each has an inner name and the words people read. The builder does not read either of them yet.
 
-The studio panel inside the game (`src/ui/OpenUiGameDevStudioModal.tsx`) still shows the older names.
+The studio panel inside the game reads the same names from `src/engine/combat/skill-vfx.ts`. A test keeps the two the same.
 
 No prices, plans or visitor accounts exist. Do not add any to the page until Josh sets them.
 
@@ -33,7 +33,6 @@ No prices, plans or visitor accounts exist. Do not add any to the page until Jos
 - Not hooked up yet: the game does not load these scene files, and hills are only in the place file. The other six parts say they are not hooked up yet.
 - The page draws its own simple line art in code and loads no picture files, so a fresh copy looks the same as ours.
 - **Not for sale as it stands: the layout of `index.html` still follows another site and has to be replaced.** The words and the drawings are our own.
-- Never use the seven pictures in `assets/`: they were captured from that site. The page no longer loads them. `brand/og.png` has no record of how it was made, so leave it out too. `brand/logo.svg` and `brand/favicon.svg` are plain shapes written as code.
 - Example data: `tests/fixtures/dreamforge-place.json`.
 
 ## Notes for running it
@@ -42,8 +41,14 @@ No prices, plans or visitor accounts exist. Do not add any to the page until Jos
 - Admin sign-in is checked by `dreamforge-admin.ts` against `%USERPROFILE%\.dreamforge\admin.env`, on this PC only.
 - Dark mode is remembered in the browser.
 
-## Original source
+## What is ours, and what is not yet
 
-Rebuilt with the remake engine from: `%USERPROFILE%\remakes\neta-art-world-new`
-(desktop visual score 81.69% before de-branding; de-branding intentionally diverged from the
-original for ToS compliance). Content swap board: `remake/content.json` (131 slots, 100% re-authored).
+DreamForge's front page began in October 2026 as a rebuild of another company's site, neta.art, made with a page-copying tool. Earlier versions of this file called it fully re-authored. That was not true.
+
+**Ours now:** the words, names, examples and drawings on the page, and the whole Place Studio (`place.html`, `src/dreamforge/`, `dreamforge-admin.ts`, `dreamforge-studio.ts`).
+
+**Still follows the other site:** the layout of `index.html`, which means the headline with a coloured tag, the row of sliding cards, the box under them, the grid of parts and the way they move. Some of its styling came with it. The older inner names in the code also began there. The layout has to be replaced before DreamForge is sold.
+
+**Taken out:** the seven pictures captured from that site, a share picture with no record of how it was made, and three small unused ones. They stay in the git history. Do not bring them back.
+
+**Not ours, but free to use:** the 3D props and ground pictures in the Place Studio. Their licences are in `public/assets/third_party/LICENSES.md`.

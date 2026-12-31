@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { cleanPlace, groundAt, hasPurple, sceneObjects, HALF } from '../src/dreamforge/place.ts';
 import { parseScene, serializeScene } from '../src/engine/contracts/scene-format.ts';
+import { DREAMFORGE_MODES, DREAMFORGE_STYLE_LABELS } from '../src/engine/combat/skill-vfx.ts';
 
 const sample = () => JSON.parse(readFileSync(new URL('./fixtures/dreamforge-place.json', import.meta.url), 'utf8')).place;
 
@@ -45,4 +46,14 @@ test('DreamForge: day and night share every id and position, and the game reads 
 test('DreamForge: purple is caught in any wording', () => {
   assert.ok(hasPurple({ sky: 'a violet haze' }) && hasPurple('Purplish light'));
   assert.ok(!hasPurple(sample()));
+});
+
+test('DreamForge: the page and the game panel use the same names and the same honest labels', () => {
+  const page = readFileSync(new URL('../dreamforge/index.html', import.meta.url), 'utf8');
+  const modes = [...page.matchAll(/\{ id: '([^']+)', label: '([^']+)', emoji: '([^']+)',(.*?) sub: '([^']+)'/g)]
+    .map(([, id, label, emoji, flags, sub]) => ({ id, label, emoji, sub, ready: flags.includes('ready: true') }));
+  assert.deepEqual(modes, DREAMFORGE_MODES);
+  const looks = page.slice(page.indexOf('const STYLE_LABELS = {'), page.indexOf('const STYLES ='));
+  assert.deepEqual(Object.fromEntries([...looks.matchAll(/'([a-z0-9-]+)': '([^']+)'/g)].map((m) => [m[1], m[2]])), DREAMFORGE_STYLE_LABELS);
+  assert.match(page, /#TeamClaudeForLife/);
 });
