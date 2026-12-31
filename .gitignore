@@ -157,3 +157,6 @@ ops/router/decisions.log
 
 # Security audit output
 ops/security/runs/
+
+# Hero maker downloads and half-made files
+artifacts/hero-maker/
