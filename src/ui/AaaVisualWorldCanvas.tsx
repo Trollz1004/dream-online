@@ -1507,7 +1507,8 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       // Update Camera Position with Smooth Follow & Raycast Wall/Ground Collision
       const desiredFocus = new THREE.Vector3(
         heroRoot.position.x * 0.65,
-        heroRoot.position.y + 1.55,
+        // look a little higher where the boss bar hangs lower, so it never covers his face
+        heroRoot.position.y + (window.innerWidth < 1280 && !isCaptureMode ? 2.15 : 1.55),
         heroRoot.position.z * 0.55 - 0.8
       );
       if (isSoloMode) desiredFocus.copy(heroRoot.position).setY(heroRoot.position.y + 1.0);
