@@ -147,6 +147,8 @@ Events need stable IDs, timestamps, correlation IDs, region, involved entity IDs
 
 ## 8. Vengeance PvP — founder locked
 
+**Changed by founder ruling, 2026-12-31.** The no-teleport line below no longer applies to this system. Current rules: `docs/gdd/15-oathcall-revenge.md`.
+
 A player killed in eligible open-world PvP receives a Vengeance claim. The victim can form a party of up to **6 total** and hunt the target outside protected safe zones.
 
 Do not make this teleport-to-target or permanent exact GPS. Use imperfect/stale intelligence: last-known region, recent activity, NPC witness reports, tracks, scouts, guild intelligence and world events.
