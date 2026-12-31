@@ -282,6 +282,21 @@ export class TwoWorlds {
     maker.dispose();
   }
 
+  /** Both worlds stand at once for one picture, drawn while the game still loads: turning the dream then builds nothing. */
+  rehearse(draw: () => void) {
+    this.towers.visible = this.mountain.visible = true;
+    draw();
+    this.apply();
+  }
+
+  /** Light shadows are a quarter of the picture, for weaker graphics cards. */
+  setShadowDetail(isLight: boolean) {
+    const { shadow } = this.key;
+    shadow.mapSize.setScalar(isLight ? 1024 : 2048);
+    shadow.map?.dispose();
+    shadow.map = null;
+  }
+
   setNight(isNight: boolean) {
     this.target = isNight ? 1 : 0;
   }

@@ -65,6 +65,9 @@ export function chooseMove(speed: number, attacking: boolean): HeroMove {
   return speed > 0.15 ? 'walk' : 'idle';
 }
 
+/** The big shapes that make up a hero's outline. */
+const OUTLINED = new Set(['skin', 'hair', 'suit', 'coat', 'leather', 'plate']);
+
 export class DreamHero {
   readonly root: THREE.Object3D;
   private readonly mixer: THREE.AnimationMixer;
@@ -128,6 +131,34 @@ export class DreamHero {
     this.waking = new HalfAwake(this.root);
     this.waking.uniforms.uWrath.value = wrath ? 1 : 0;
     this.hand = findBone(this.root, 'DEF-hand.R') ?? this.root;
+  }
+
+  /**
+   * Whoever stands in front of this hero, a woven outline of them still shows through. It is drawn after the world
+   * and before the hero, only where something nearer than 0.4 m in front hides them.
+   */
+  showThrough(color: number): void {
+    const outline = new THREE.MeshBasicMaterial({ color, depthFunc: THREE.GreaterDepth, depthWrite: false, fog: false, toneMapped: false });
+    outline.onBeforeCompile = (shader) => {
+      shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+        vec4 nearer = projectionMatrix * (mvPosition + vec4(0.0, 0.0, 0.4, 0.0));
+        gl_Position.z = nearer.z / nearer.w * gl_Position.w;`);
+      shader.fragmentShader = shader.fragmentShader.replace('void main() {', `void main() {
+        if (mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.0) > 0.5) discard;`);
+    };
+    const meshes: THREE.SkinnedMesh[] = [];
+    this.root.traverse((o) => {
+      if ((o as THREE.SkinnedMesh).isSkinnedMesh) meshes.push(o as THREE.SkinnedMesh);
+    });
+    for (const mesh of meshes) {
+      mesh.renderOrder = 2;
+      if (!OUTLINED.has((mesh.material as THREE.Material).name)) continue;
+      const ghost = new THREE.SkinnedMesh(mesh.geometry, outline);
+      ghost.bind(mesh.skeleton, mesh.bindMatrix);
+      ghost.frustumCulled = false;
+      ghost.renderOrder = 1;
+      mesh.parent?.add(ghost);
+    }
   }
 
   /** Dust from the coat. Add it to the scene, not to the hero, so it stays behind when she runs. */

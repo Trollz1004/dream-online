@@ -36,6 +36,13 @@ interface RealHitNumber {
   lane: number;
 }
 
+/** Drawn all but unseen while the game loads: the browser is slow the first time it paints numbers this large. */
+const FIRST_NUMBERS: RealHitNumber[] = [true, false].map((isCrit, i) => (
+  { id: -1 - i, damage: 1234567890, label: 'Loading', isCrit, screenX: 50, screenY: 60, lane: i }
+));
+
+const SHADOW_KEY = 'dream-shadows';
+
 /** What the hero can do. The buttons, the keys and the mouse all read this one list. Damage is [PLACEHOLDER]. */
 const SKILLS = [
   { key: 'LMB', name: 'Shadow Fang', dmg: 220, heavy: false, icon: 'fang' },
@@ -117,6 +124,23 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
   const isCoveredRef = useRef(isUnifiedWorkspaceOpen);
   isCoveredRef.current = isUnifiedWorkspaceOpen;
   const triggerRollRef = useRef<(() => void) | null>(null);
+  const [hasLightShadows, setHasLightShadows] = useState(() => {
+    try {
+      return localStorage.getItem(SHADOW_KEY) === 'light';
+    } catch {
+      return false; // storage can be switched off
+    }
+  });
+  const hasLightShadowsRef = useRef(hasLightShadows);
+  hasLightShadowsRef.current = hasLightShadows;
+  const toggleShadows = () => {
+    setHasLightShadows(!hasLightShadows);
+    try {
+      localStorage.setItem(SHADOW_KEY, hasLightShadows ? 'full' : 'light');
+    } catch {
+      // it still holds until the page closes
+    }
+  };
   const triggerAttackRef = useRef<((skill: Skill) => void) | null>(null);
 
   useEffect(() => {
@@ -351,7 +375,14 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     // ---------------------------------------------------------------------------
     // 4. LOAD MODULAR RUINS ARCHITECTURE & TREES
     // ---------------------------------------------------------------------------
-    const gltfLoader = new GLTFLoader();
+    // Ruins and trees that arrive in the middle of a fight stutter it, so the fight waits for them too.
+    let isSceneryIn = false;
+    const scenery = new THREE.LoadingManager(() => {
+      if (isSceneryIn) return;
+      isSceneryIn = true;
+      arrived();
+    });
+    const gltfLoader = new GLTFLoader(scenery);
 
     gltfLoader.load('/assets/third_party/quaternius/ModularRuinsPack.glb', (gltf) => {
       const findMeshObj = (exactOrPartial: string): THREE.Object3D | null => {
@@ -545,11 +576,12 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     for (const { old } of party) old.root.visible = false;
     bossRig.root.visible = false;
     darkKnightRig.root.visible = false;
-    // Nobody can fight until the player's hero and the boss have both arrived, or their stand-ins have.
-    let awaited = isSoloMode && !bossAlone ? 1 : 2;
-    const arrived = () => {
-      if (--awaited === 0 && !heroSceneClosed) setIsArenaLoading(false);
-    };
+    const friends = isSoloMode ? [] : party.filter((p) => p.old !== played.old);
+    // Nobody can fight until the scenery, the player's hero, the friends and the boss are here, or their stand-ins.
+    let awaited = 2 + friends.length + (isSoloMode && !bossAlone ? 0 : 1);
+    function arrived() {
+      awaited -= 1;
+    }
     // A soft light travels with the player, so the face reads in a dark arena, and one behind lifts the legs and coat off
     // the dark floor. Both exist from the start, unlit: a light added later makes every material rebuild, which stutters.
     const heroLight = new THREE.PointLight(0xffe8d6, 0, 3.4, 1.8);
@@ -576,6 +608,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
         scene.add(hero.dust);
         hero.root.scale.setScalar(1.12); // the arena and its other fighters are built a little over life size
         heroRoot.add(hero.root);
+        if (!isSoloMode) hero.showThrough(0xfff0d0);
         hero.root.visible = hero.dust.visible = !bossAlone;
         heroLit = true;
         heroLastPos.copy(heroRoot.position);
@@ -592,7 +625,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
 
     // The other grown-up heroes stand with the party where the code-built ones stood.
     const companions: DreamHero[] = [];
-    for (const { url, old } of isSoloMode ? [] : party.filter((p) => p.old !== played.old)) {
+    for (const { url, old } of friends) {
       loadDreamHero(url)
         .then((hero) => {
           if (heroSceneClosed) return;
@@ -607,7 +640,8 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
         .catch((err) => {
           old.root.visible = true;
           console.warn('[DREAM] Companion model did not load, keeping the code-built one:', err);
-        });
+        })
+        .finally(arrived);
     }
 
     // Myth@s, the Crimson Sovereign, in the same grown-up build. If he can't load, the code-built one stands in.
@@ -1467,8 +1501,27 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       camera.position.copy(desiredCamPos);
       camera.lookAt(smoothFocus);
 
+      renderer.shadowMap.autoUpdate = !hasLightShadowsRef.current;
+      if (hasLightShadowsRef.current && ++shadowTurn % 2 === 0) renderer.shadowMap.needsUpdate = true;
+      if (hadLightShadows !== hasLightShadowsRef.current) {
+        hadLightShadows = hasLightShadowsRef.current;
+        worlds.setShadowDetail(hadLightShadows);
+        renderer.shadowMap.needsUpdate = true;
+      }
+      if (!hasRehearsed && awaited === 0) {
+        // Everything the fight will need is drawn once, under the loading line. The true picture follows at once, so
+        // this one is never seen.
+        hasRehearsed = true;
+        if (isFightOn) markView.rehearse();
+        worlds.rehearse(() => composer.render());
+        markView.hide();
+        setIsArenaLoading(false);
+      }
       composer.render();
     };
+    let hasRehearsed = false;
+    let hadLightShadows = false;
+    let shadowTurn = 0;
     animate();
 
     const onResize = () => {
@@ -1520,11 +1573,11 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
 
       {/* REAL COMBAT HIT DAMAGE NUMBERS */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden z-10">
-        {hitNumbers.map((h) => (
+        {(isArenaLoading ? FIRST_NUMBERS : hitNumbers).map((h) => (
           <div
             key={h.id}
             style={{ left: `calc(${h.screenX}% + ${h.lane * 10}rem)`, top: `${h.screenY}%` }}
-            className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center"
+            className={`absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center ${isArenaLoading ? 'opacity-[0.01]' : ''}`}
           >
             <span className="text-base whitespace-nowrap font-black tracking-[0.06em] uppercase text-amber-200 drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">
               {h.label}
@@ -1571,6 +1624,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
           memories={mirethMemories}
           isBare={isCaptureMode}
           menu={[
+            { label: `Shadows: ${hasLightShadows ? 'light (for slower PCs)' : 'full'}`, use: toggleShadows },
             { label: 'Studio dashboard', use: () => setIsUnifiedWorkspaceOpen(true) },
             ...(onOpenStudioDrawer ? [{ label: 'Studio tools', use: onOpenStudioDrawer }] : []),
             { label: `Crowd test: ${skinnedCopyCount === 30 ? 'on' : 'off'} (${measuredFps} frames a second)`, use: () => setSkinnedCopyCount((prev) => (prev === 30 ? 1 : 30)) },
