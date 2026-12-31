@@ -22,7 +22,7 @@ Supersedes the "nothing changes stats" wording in the wardrobe rules, the NEEDs 
 ## 4. Classes and builds
 - Monk: energy only; HP and mana sit at 1; Focus is the awakening; before awakening, normal HP and mana potions. Energy use after awakening is our own take on action-game resource systems, built unique.
 - Human defender: the vitality path (defender awakening). Knight: the damage, melee path. Dragon characters: HP-based surprise builds found later.
-- Priest or healer: a full reset to INT can make a mace-and-shield melee build; a wizard can go warlock. The templar name is not used; the awakening is a choice. Adult-humor class names stay out of the game.
+- Priest or healer: a full reset to INT can make a mace-and-shield melee build; a wizard can go warlock. The templar name is not used; the awakening is a choice. (Newer ruling, 2026-11-12: Templar is back, as one of the Healer's two awakenings.) Adult-humor class names stay out of the game.
 - Every class can cast; a dexterity ranger can skill into magic for a hybrid build that levels easier or beats a particular Captain.
 
 ## 5. Captains

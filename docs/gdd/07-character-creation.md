@@ -22,20 +22,16 @@ There are no outfits inside the creator. Everyone leaves the creator in kid-safe
 the same plain set for every character, so no player enters the world in anything but
 kid-safe clothing. The wardrobe is the NEEDs shop (`docs/gdd/12-wardrobe-needs-shop.md`).
 
-## Starter paths (picked in the same flow, not part of the body)
+## Class and life skill (picked in the same flow, not part of the body)
 
-- Starter combat path.
+- Class.
 - Starter life-skill interest.
 
-## Starter combat paths
+## Classes
 
-Starter paths should teach play style without locking the final identity too early.
+The player picks one of six classes: Knight, Healer, Dragonclaw, Monk, Mage or Archer (founder ruling, 2026-11-12). Each has two awakenings at Level 45, listed in `canon-lore-inhouse.md`.
 
-- Blade path: fast melee, dodge, pressure.
-- Hammer path: heavy melee, stagger, commitment.
-- Spear path: reach, spacing, controlled engage.
-- Bow path: range, positioning, weak-point timing.
-- Focus path: projectile and field-control direction.
+The older five starter paths (blade, hammer, spear, bow, focus) are history. The character profile contract still uses them until it is moved to classes.
 
 ## Level identity beats
 

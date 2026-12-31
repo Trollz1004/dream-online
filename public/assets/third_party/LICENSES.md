@@ -427,7 +427,7 @@ Ground, rock, facade and street textures: Poly Haven (polyhaven.com), CC0."
 - Size: 2.57 MB total (diff 0.70 MB, nor_gl 1.15 MB, arm 0.62 MB).
 
 
-## MakeHuman community packs and Poly Haven, inside `dream-archer.glb`, `dream-knight.glb` and `dream-mage.glb` (2026-12-31)
+## MakeHuman community packs and Poly Haven, inside `dream-archer.glb`, `dream-knight.glb`, `dream-mage.glb` and `dream-mythos.glb` (2026-12-31)
 
 - File: `public/assets/models/dream-archer.glb`, one file with its textures embedded. The coat, collar,
   belts, shoulder plate, bow, quiver and all scrollwork are our own, built by code in Blender.
@@ -447,6 +447,8 @@ Ground, rock, facade and street textures: Poly Haven (polyhaven.com), CC0."
   eyebrow `eyebrow006` and `brownlight_eye`, MakeHuman system assets. His armour, scarf, sword and coat are ours.
 - Mage only, all CC0: hair `toigo_blunt_bob`, MargaretToigo (both); skin `cutoff3d_indian_female_enhanced`, CutOff3D (pack
   list; head and neck only); `ice_eye`, MakeHuman system asset. Her coat, armour and orb are ours.
+- Myth@s: under-suit, gloves (the ones listed above) and the Knight's boots. No skin, hair or eyes. His armour, helm,
+  horns, cape and polearm are ours.
 - Surface textures: Poly Haven `brown_leather` and `metal_plate_02`, CC0 (https://polyhaven.com/license).
 - Skeleton and animation clips: Quaternius, CC0, as described above.
 - Trap for the next hero: the MakeHuman pack lists call some hair CC0 while the hair's own file says AGPL3

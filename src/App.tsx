@@ -505,7 +505,7 @@ export default function App() {
           <span className="text-neutral-600">|</span>
           <span className="flex items-center gap-1">
             <kbd className="px-1.5 py-0.5 bg-neutral-800 border border-neutral-700 rounded text-[10px] font-mono">H</kbd>
-            <span className="text-violet-300 font-semibold">graphy/AFK</span>
+            <span className="text-amber-300 font-semibold">graphy/AFK</span>
           </span>
         </div>
 
@@ -562,12 +562,12 @@ export default function App() {
             }}
             className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm text-xs border transition duration-150 cursor-pointer ${
               !isOverlayDismissed || isAfkScreensaver
-                ? 'bg-violet-500/25 text-violet-200 border-violet-400 shadow-[0_0_12px_rgba(167,139,250,0.3)]'
-                : 'bg-neutral-900/85 hover:bg-neutral-800/90 text-violet-300 border-violet-500/40'
+                ? 'bg-amber-500/25 text-amber-200 border-amber-400 shadow-[0_0_12px_rgba(251,191,36,0.3)]'
+                : 'bg-neutral-900/85 hover:bg-neutral-800/90 text-amber-300 border-amber-500/40'
             }`}
             title="Toggle Split-Screen Graphy Workflow + Obsidian Memory Home & AFK Code Shield (H)"
           >
-            <Network className="w-3.5 h-3.5 text-violet-400" />
+            <Network className="w-3.5 h-3.5 text-amber-400" />
             <span className="hidden sm:inline font-semibold">
               Graphy / Memory (H) · {idleSecondsRemaining}s
             </span>
@@ -705,7 +705,7 @@ export default function App() {
             {metrics.worldMode === 'day' ? (
               <Sun className="w-3.5 h-3.5 text-amber-400" />
             ) : (
-              <Moon className="w-3.5 h-3.5 text-indigo-400" />
+              <Moon className="w-3.5 h-3.5 text-sky-400" />
             )}
           </button>
 

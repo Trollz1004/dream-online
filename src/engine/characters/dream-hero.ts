@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { CoatSim } from './coat-sim.ts';
+import { CoatSim, findBone } from './coat-sim.ts';
 import { DreamOrb, HalfAwake, awakeningForLevel } from './half-awake.ts';
 
 /**
@@ -10,9 +10,12 @@ import { DreamOrb, HalfAwake, awakeningForLevel } from './half-awake.ts';
 export const DREAM_ARCHER_URL = '/assets/models/dream-archer.glb';
 export const DREAM_KNIGHT_URL = '/assets/models/dream-knight.glb';
 export const DREAM_MAGE_URL = '/assets/models/dream-mage.glb';
+export const DREAM_MYTHOS_URL = '/assets/models/dream-mythos.glb';
 
 /** Parts whose gold thread turns to light at night, and how strongly. */
 const THREAD_GLOW: Record<string, number> = { seam: 0.9, band: 0.7, panel: 0.45 };
+/** Eyes and blade edges of the boss: lit by day and by night. */
+const VISOR_GLOW = 2.6;
 const RUN_SPEED = 5.8;
 
 export type HeroMove = 'idle' | 'walk' | 'run' | 'attack';
@@ -21,6 +24,22 @@ const CLIP: Record<HeroMove, string> = {
   walk: 'Walk_Loop',
   run: 'Jog_Fwd_Loop',
   attack: 'Spell_Simple_Shoot',
+};
+
+export interface DreamHeroOptions {
+  /** Colour of the thread at night. */
+  glow?: THREE.ColorRepresentation;
+  /** Other clips for some moves. */
+  clips?: Partial<Record<HeroMove, string>>;
+  /** Fire and smoke in the cloth instead of the other world's sky. */
+  wrath?: boolean;
+}
+
+/** Myth@s stands with his axe upright. His "attack" slot is the flinch: he does not strike back yet. */
+export const MYTHOS_OPTIONS: DreamHeroOptions = {
+  glow: 0xff1408,
+  wrath: true,
+  clips: { idle: 'Idle_Torch_Loop', walk: 'Walk_Formal_Loop', run: 'Walk_Formal_Loop', attack: 'Hit_Chest' },
 };
 
 /** Which clip fits this moment. An attack always wins over walking. */
@@ -37,16 +56,19 @@ export class DreamHero {
   private readonly coat: CoatSim;
   private readonly waking: HalfAwake;
   private orb: DreamOrb | null = null;
+  /** Where a strike leaves from. */
+  readonly hand: THREE.Object3D;
   private readonly feet = new THREE.Vector3();
   private readonly threads: { material: THREE.MeshStandardMaterial; gold: THREE.Color; strength: number }[] = [];
   private move: HeroMove = 'idle';
+  private strike: number | null = null;
   private night = 0;
   private nightTarget = 0;
 
-  constructor(gltf: GLTF, glow: THREE.ColorRepresentation = 0xbcd6ff) {
+  constructor(gltf: GLTF, { glow = 0xbcd6ff, clips = {}, wrath = false }: DreamHeroOptions = {}) {
     this.root = gltf.scene;
     this.mixer = new THREE.AnimationMixer(this.root);
-    for (const [move, name] of Object.entries(CLIP) as [HeroMove, string][]) {
+    for (const [move, name] of Object.entries({ ...CLIP, ...clips }) as [HeroMove, string][]) {
       const clip = gltf.animations.find((c) => c.name === name);
       if (clip) this.actions.set(move, this.mixer.clipAction(clip));
     }
@@ -73,6 +95,11 @@ export class DreamHero {
         material.polygonOffsetFactor = -1;
         mesh.castShadow = false;
       }
+      if (material.name === 'visor') {
+        material.emissive.copy(light);
+        material.emissiveIntensity = VISOR_GLOW;
+        mesh.castShadow = false;
+      }
       const strength = THREAD_GLOW[material.name];
       if (strength === undefined) return;
       material.emissive.copy(light);
@@ -81,6 +108,8 @@ export class DreamHero {
     });
     this.coat = new CoatSim(this.root);
     this.waking = new HalfAwake(this.root);
+    this.waking.uniforms.uWrath.value = wrath ? 1 : 0;
+    this.hand = findBone(this.root, 'DEF-hand.R') ?? this.root;
   }
 
   /** Dust from the coat. Add it to the scene, not to the hero, so it stays behind when she runs. */
@@ -116,9 +145,12 @@ export class DreamHero {
     this.paintThreads();
   }
 
-  /** `speed` is metres per second across the ground. */
-  update(dt: number, speed: number, attacking: boolean): void {
-    const next = chooseMove(speed, attacking);
+  /** `speed` is metres per second across the ground. `strike` is the number of the strike under way, or null. */
+  update(dt: number, speed: number, strike: number | null): void {
+    const next = chooseMove(speed, strike !== null);
+    const again = strike !== null && strike !== this.strike && this.move === 'attack';
+    this.strike = strike;
+    if (again) this.actions.get('attack')?.reset().play();
     if (next !== this.move) {
       const to = this.actions.get(next);
       if (to) {
@@ -137,6 +169,7 @@ export class DreamHero {
     const strength = 26 * Math.min(1, speed / RUN_SPEED);
     this.coat.wind.set(0, 0.25, -1).transformDirection(this.root.matrixWorld).multiplyScalar(strength);
     this.coat.step(dt);
+    this.root.updateMatrixWorld(true); // the dust reads the coat's points, so they must be where the coat is now
     this.orb?.step(dt);
     this.waking.step(dt, this.night, this.root.getWorldPosition(this.feet).y, this.coat.wind);
   }
@@ -149,8 +182,8 @@ export class DreamHero {
   }
 }
 
-export async function loadDreamHero(url = DREAM_ARCHER_URL): Promise<DreamHero> {
-  const hero = new DreamHero(await new GLTFLoader().loadAsync(url));
+export async function loadDreamHero(url = DREAM_ARCHER_URL, options?: DreamHeroOptions): Promise<DreamHero> {
+  const hero = new DreamHero(await new GLTFLoader().loadAsync(url), options);
   if (url === DREAM_MAGE_URL) hero.giveOrb();
   return hero;
 }

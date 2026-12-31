@@ -13,7 +13,7 @@ export const WAKING_PARTS = ['coat', 'seam', 'band', 'panel'];
 export function awakeningForLevel(level: number): number {
   if (level >= 45) return 1;
   if (level >= 20) return 0.42 + ((level - 20) / 25) * 0.23;
-  return (Math.max(1, level) - 1) / 19 * 0.2;
+  return 0;
 }
 
 /** How much of its length an awakened coat loses to dust: long coats lose more, short ones keep theirs. */
@@ -38,6 +38,7 @@ uniform float uTime;
 uniform float uGround;
 uniform float uHem;
 uniform float uCrumble;
+uniform float uWrath;
 float dreamHash(vec3 p) {
   p = fract(p * vec3(0.1031, 0.1030, 0.0973));
   p += dot(p, p.yxz + 33.33);
@@ -70,16 +71,24 @@ vec3 dreamSky() {
   float cloud = dreamCloud(vec3(d.x * 7.0 + drift, d.y * 34.0, d.z * 7.0));
   // deep colours on purpose: the arena's exposure and glow lift them a long way
   vec3 dawn = mix(vec3(1.00, 0.20, 0.012), vec3(0.72, 0.10, 0.030), smoothstep(0.12, 0.42, up));
-  dawn = mix(dawn, vec3(0.020, 0.055, 0.150), smoothstep(0.38, 0.86, up));
+  dawn = mix(dawn, vec3(0.100, 0.050, 0.025), smoothstep(0.34, 0.54, up));
+  // red never meets blue directly: that would make purple, so it burns down to brown first
+  dawn = mix(dawn, vec3(0.010, 0.046, 0.085), smoothstep(0.52, 0.86, up));
   // Above the belt the sky is always deep dusk with cool cloud. Warm cloud there reads as bare skin.
   float chest = smoothstep(0.88, 1.02, vDreamBind.y);
-  dawn = mix(dawn, mix(vec3(0.20, 0.035, 0.075), vec3(0.020, 0.055, 0.150), smoothstep(1.0, 1.3, vDreamBind.y)), chest);
-  vec3 cloudColour = mix(vec3(1.15, 0.42, 0.075), vec3(0.045, 0.130, 0.260), chest);
+  dawn = mix(dawn, mix(vec3(0.050, 0.055, 0.050), vec3(0.010, 0.046, 0.085), smoothstep(1.0, 1.3, vDreamBind.y)), chest);
+  vec3 cloudColour = mix(vec3(1.15, 0.42, 0.075), vec3(0.040, 0.150, 0.230), chest);
   dawn = mix(dawn, cloudColour, smoothstep(0.50, 0.66, cloud) * 0.85 * (1.0 - 0.45 * up));
   dawn += vec3(1.0, 0.85, 0.6) * dreamStars(d, 110.0, 0.93) * smoothstep(0.62, 0.9, up);
   vec3 stars = mix(vec3(0.004, 0.012, 0.028), vec3(0.03, 0.10, 0.14), smoothstep(0.42, 0.72, cloud));
   stars += vec3(1.0, 0.92, 0.78) * (dreamStars(d, 95.0, 0.86) * 1.6 + dreamStars(d, 190.0, 0.80) * 0.7);
-  return mix(stars, dawn, uNight);
+  vec3 sky = mix(stars, dawn, uNight);
+  if (uWrath < 0.5) return sky;
+  // the boss carries no dawn: black smoke with fire moving inside it
+  float smoke = dreamCloud(vec3(d.x * 9.0, d.y * 14.0 - uTime * 0.10, d.z * 9.0));
+  float vein = exp(-abs(smoke - 0.52) * 46.0);
+  vec3 ember = mix(vec3(0.010, 0.002, 0.001), vec3(0.120, 0.008, 0.002), smoothstep(0.42, 0.74, smoke));
+  return ember + vec3(1.0, 0.085, 0.012) * vein * (1.15 - 0.75 * up);
 }
 // 0 at the hem and fingertips, 1 at the heart: the order in which the coat wakes
 float dreamOrder() {
@@ -106,6 +115,8 @@ export interface AwakeUniforms {
   /** Bind-pose height of the coat's lowest point, and how much it loses when awake. */
   uHem: { value: number };
   uCrumble: { value: number };
+  /** 1 for the boss: fire in smoke instead of the other world's sky. */
+  uWrath: { value: number };
 }
 
 /** Cloth shows the other world; thread and trim stay, and only crumble at the hem. */
@@ -123,9 +134,9 @@ function wake(material: THREE.MeshStandardMaterial, uniforms: AwakeUniforms, clo
         float dreamOpen = smoothstep(0.0, 0.05, dreamFront) * step(0.01, uAwake);
         float dreamFace = clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0);
         float dreamRim = pow(1.0 - dreamFace, 3.0);
-        outgoingLight = mix(outgoingLight, dreamSky() * (0.55 + 0.5 * dreamFace) + vec3(1.0, 0.62, 0.25) * dreamRim * 0.12, dreamOpen);
-        outgoingLight += vec3(1.0, 0.66, 0.25) * 0.8 * exp(-abs(dreamFront) * 60.0) * step(0.01, uAwake);` : ''}
-        outgoingLight += vec3(1.0, 0.70, 0.32) * 0.9 * exp(-dreamRest * 70.0) * smoothstep(0.02, 0.2, uAwake);
+        outgoingLight = mix(outgoingLight, dreamSky() * (0.55 + 0.5 * dreamFace) + mix(vec3(1.0, 0.62, 0.25), vec3(1.0, 0.10, 0.02), uWrath) * dreamRim * 0.12, dreamOpen);
+        outgoingLight += mix(vec3(1.0, 0.66, 0.25), vec3(1.0, 0.12, 0.02), uWrath) * 0.8 * exp(-abs(dreamFront) * 60.0) * step(0.01, uAwake);` : ''}
+        outgoingLight += mix(vec3(1.0, 0.70, 0.32), vec3(1.0, 0.14, 0.03), uWrath) * 0.9 * exp(-dreamRest * 70.0) * smoothstep(0.02, 0.2, uAwake);
         #include <opaque_fragment>`);
   };
   material.customProgramCacheKey = () => `half-awake-${cloth}`;
@@ -234,7 +245,7 @@ class Motes {
 }
 
 export class HalfAwake {
-  readonly uniforms: AwakeUniforms = { uAwake: { value: 0 }, uNight: { value: 0 }, uTime: { value: 0 }, uGround: { value: 0 }, uHem: { value: 0.36 }, uCrumble: { value: 0.17 } };
+  readonly uniforms: AwakeUniforms = { uAwake: { value: 0 }, uNight: { value: 0 }, uTime: { value: 0 }, uGround: { value: 0 }, uHem: { value: 0.36 }, uCrumble: { value: 0.17 }, uWrath: { value: 0 } };
   /** Add this to the scene itself, not to the hero: dust stays behind when she runs. */
   readonly dust: THREE.Points;
   private readonly motes: Motes;

@@ -655,7 +655,7 @@ export const SplitLandingAndScreensaver: React.FC<SplitLandingAndScreensaverProp
           <div className="flex items-center justify-between gap-2 px-5 py-3 border-b border-slate-800/80 bg-slate-950/60 flex-wrap">
             <div>
               <div className="flex items-center gap-2">
-                <Database className="w-4 h-4 text-purple-400" />
+                <Database className="w-4 h-4 text-amber-400" />
                 <h2 className="text-sm font-bold tracking-wide text-slate-100 uppercase">
                   Obsidian Session-End (RI) Memory Graph & System Soul
                 </h2>
@@ -722,7 +722,7 @@ export const SplitLandingAndScreensaver: React.FC<SplitLandingAndScreensaverProp
                         x2={node.x}
                         y2={node.y}
                         stroke={
-                          isSelected ? '#a855f7' : 'rgba(168, 85, 247, 0.35)'
+                          isSelected ? '#f59e0b' : 'rgba(245, 158, 11, 0.35)'
                         }
                         strokeWidth={isSelected ? 2.2 : 1.3}
                       />
@@ -769,7 +769,7 @@ export const SplitLandingAndScreensaver: React.FC<SplitLandingAndScreensaverProp
                             isHub
                               ? '#22d3ee'
                               : isSelected
-                              ? '#a855f7'
+                              ? '#f59e0b'
                               : 'rgba(148,163,184,0.35)'
                           }
                           strokeWidth={isSelected || isHub ? 2 : 1}
@@ -805,7 +805,7 @@ export const SplitLandingAndScreensaver: React.FC<SplitLandingAndScreensaverProp
                   <div className="p-4 rounded bg-slate-900/80 border border-slate-800 space-y-2.5">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <div>
-                        <span className="font-mono text-xs text-purple-300 font-bold">
+                        <span className="font-mono text-xs text-amber-300 font-bold">
                           {selectedMemoryEntry.vikingUri}
                         </span>
                         <h3 className="text-sm font-bold text-white mt-0.5">

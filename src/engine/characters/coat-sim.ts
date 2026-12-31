@@ -25,7 +25,8 @@ interface Leg {
   radius: number;
 }
 
-const SUBSTEPS = 2;
+/** One cloth step. Always the same length, so a coat hangs the same at 30, 60 or 144 frames per second. */
+const STEP = 1 / 120;
 const CLOTH_GAP = 0.03;
 const TELEPORT_DISTANCE = 0.8;
 const ONE = new THREE.Vector3(1, 1, 1);
@@ -99,7 +100,7 @@ export class CoatSim {
   step(dt: number): void {
     if (!this.hips || dt <= 0) return;
     this.root.updateWorldMatrix(true, true);
-    const h = Math.min(dt, 1 / 30) / SUBSTEPS;
+    const steps = THREE.MathUtils.clamp(Math.round(dt / STEP), 1, 4);
     const floor = this.root.getWorldPosition(this.a).y + 0.03;
     for (const chain of this.chains) {
       const rest = this.restPoints(chain);
@@ -108,7 +109,7 @@ export class CoatSim {
         chain.previous = rest.map((p) => p.clone());
       }
       const lengths = [0, 1, 2].map((i) => rest[i].distanceTo(rest[i + 1]));
-      for (let s = 0; s < SUBSTEPS; s++) this.moveRope(chain, rest, lengths, h, floor);
+      for (let s = 0; s < steps; s++) this.moveRope(chain, rest, lengths, floor);
       this.turnBones(chain);
     }
   }
@@ -124,20 +125,17 @@ export class CoatSim {
     return out;
   }
 
-  private moveRope(chain: Chain, rest: THREE.Vector3[], lengths: number[], h: number, floor: number): void {
+  private moveRope(chain: Chain, rest: THREE.Vector3[], lengths: number[], floor: number): void {
     const { points, previous } = chain;
-    const ticks = h * 120; // same cloth at 30, 60 or 144 frames per second
-    const keep = Math.pow(this.damping, ticks);
-    const pull = 1 - Math.pow(1 - this.stiffness, ticks);
     points[0].copy(rest[0]);
     previous[0].copy(rest[0]);
     for (let i = 1; i < 4; i++) {
       const p = points[i];
-      this.a.copy(p).sub(previous[i]).multiplyScalar(keep);
+      this.a.copy(p).sub(previous[i]).multiplyScalar(this.damping);
       previous[i].copy(p);
-      p.add(this.a).addScaledVector(this.wind, h * h * (i / 3));
-      p.y -= this.gravity * h * h;
-      p.lerp(rest[i], pull * (1.25 - i * 0.3));
+      p.add(this.a).addScaledVector(this.wind, STEP * STEP * (i / 3));
+      p.y -= this.gravity * STEP * STEP;
+      p.lerp(rest[i], this.stiffness * (1.25 - i * 0.3));
     }
     for (let k = 0; k < 4; k++) {
       for (let i = 1; i < 4; i++) {

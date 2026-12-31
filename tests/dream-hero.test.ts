@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as THREE from 'three';
 import { CoatSim } from '../src/engine/characters/coat-sim.ts';
-import { chooseMove } from '../src/engine/characters/dream-hero.ts';
+import { DreamHero, MYTHOS_OPTIONS, chooseMove } from '../src/engine/characters/dream-hero.ts';
 import { WAKING_PARTS, awakeningForLevel, crumbleFor } from '../src/engine/characters/half-awake.ts';
 
 for (const hero of ['archer', 'knight', 'mage']) {
@@ -49,6 +49,55 @@ for (const hero of ['archer', 'knight', 'mage']) {
     for (const solid of ['suit', 'leather', 'skin', 'plate']) assert.ok(names.includes(solid) && !WAKING_PARTS.includes(solid), solid);
   });
 }
+
+test('the coat hangs the same at any frame rate', () => {
+  const hem = [30, 60, 144].map((fps) => {
+    const coat = new CoatSim(coatRig());
+    coat.wind.set(0, 0, -26);
+    for (let i = 0; i < fps * 5; i++) coat.step(1 / fps);
+    return coat.ropePoints()[0][3].z;
+  });
+  assert.ok(Math.max(...hem) - Math.min(...hem) < 0.01, `hems at ${hem}`);
+});
+
+test('nothing on a hero, on the boss or in the arena is purple', () => {
+  const isPurple = (r: number, g: number, b: number) => {
+    const { h, s, l } = new THREE.Color(r, g, b).getHSL({ h: 0, s: 0, l: 0 });
+    return h > 0.69 && h < 0.92 && s > 0.12 && l > 0.02;
+  };
+  assert.ok(isPurple(0.5, 0.1, 0.8) && !isPurple(0.7, 0.1, 0.05) && !isPurple(0.05, 0.1, 0.2));
+  for (const name of ['archer', 'knight', 'mage', 'mythos']) {
+    const file = fs.readFileSync(`public/assets/models/dream-${name}.glb`);
+    const gltf = JSON.parse(file.subarray(20, 20 + file.readUInt32LE(12)).toString('utf8'));
+    for (const m of gltf.materials) {
+      const [r, g, b] = m.pbrMetallicRoughness.baseColorFactor ?? [1, 1, 1];
+      assert.ok(!isPurple(r, g, b), `${name} ${m.name}`);
+    }
+  }
+  for (const path of ['src/engine/characters/half-awake.ts', 'src/engine/characters/dream-hero.ts', 'src/ui/AaaVisualWorldCanvas.tsx']) {
+    const code = fs.readFileSync(path, 'utf8');
+    for (const [text, hex] of code.matchAll(/0x([0-9a-f]{6})\b/gi)) {
+      const c = new THREE.Color().setHex(parseInt(hex, 16), THREE.LinearSRGBColorSpace);
+      assert.ok(!isPurple(c.r, c.g, c.b), `${path} ${text}`);
+    }
+    for (const [text, r, g, b] of code.matchAll(/vec3\(([\d.]+), ([\d.]+), ([\d.]+)\)/g)) assert.ok(!isPurple(+r, +g, +b), `${path} ${text}`);
+    assert.doesNotMatch(code, /(purple|violet|fuchsia|indigo)-\d/, path);
+  }
+});
+
+test('Myth@s rides the same skeleton, fully armoured, with the clips he uses', () => {
+  const file = fs.readFileSync('public/assets/models/dream-mythos.glb');
+  const gltf = JSON.parse(file.subarray(20, 20 + file.readUInt32LE(12)).toString('utf8'));
+  const joints: string[] = gltf.skins[0].joints.map((i: number) => gltf.nodes[i].name);
+  for (const bone of ['DEF-hips', 'DEF-head', 'DEF-hand.L', 'DEF-foot.R']) assert.ok(joints.includes(bone), bone);
+  assert.equal(joints.filter((n) => n.startsWith('coat_')).length, 18);
+  const clips = gltf.animations.map((a: any) => a.name);
+  for (const clip of Object.values(MYTHOS_OPTIONS.clips!)) assert.ok(clips.includes(clip), clip);
+  const names = gltf.materials.map((m: any) => m.name);
+  assert.ok(names.includes('visor') && names.includes('coat') && !names.includes('skin'));
+  const triangles = gltf.meshes[0].primitives.reduce((n: number, p: any) => n + gltf.accessors[p.indices].count / 3, 0);
+  assert.ok(triangles < 60_000, `${triangles} triangles`);
+});
 
 test('movement picks the right clip', () => {
   assert.equal(chooseMove(0, false), 'idle');
@@ -101,11 +150,23 @@ test('the look wakes with the level, with the canon turning points at 20 and 45'
   assert.equal(awakeningForLevel(1), 0);
   assert.equal(awakeningForLevel(45), 1);
   assert.equal(awakeningForLevel(50), 1);
-  assert.ok(awakeningForLevel(20) - awakeningForLevel(19) > 0.15, 'level 20 is a visible step');
+  for (let level = 1; level < 20; level++) assert.equal(awakeningForLevel(level), 0, `solid at ${level}`);
+  assert.ok(awakeningForLevel(20) > 0.35, 'level 20 is a visible step');
   assert.ok(awakeningForLevel(45) - awakeningForLevel(44) > 0.25, 'level 45 is the big one');
   for (let level = 2; level <= 50; level++) assert.ok(awakeningForLevel(level) >= awakeningForLevel(level - 1), `level ${level}`);
 });
 
 test('an awakened coat always keeps enough cloth to reach the thighs', () => {
   for (const hem of [0.1, 0.24, 0.36, 0.5]) assert.ok(hem + crumbleFor(hem) < 0.7, `hem ${hem}`);
+});
+
+test('a second strike starts the attack clip again', () => {
+  const clip = (name: string) => new THREE.AnimationClip(name, 1, [new THREE.NumberKeyframeTrack('DEF-hips.position[x]', [0, 1], [0, 1])]);
+  const root = coatRig();
+  const hero = new DreamHero({ scene: root, animations: [clip('Spell_Simple_Shoot'), clip('Idle_Loop')] } as any);
+  const hips = root.getObjectByName('DEF-hips')!;
+  for (let i = 0; i < 30; i++) hero.update(1 / 60, 0, 1);
+  const before = hips.position.x;
+  hero.update(1 / 60, 0, 2);
+  assert.ok(before > 0.4 && hips.position.x < 0.1, `${before} then ${hips.position.x}`);
 });

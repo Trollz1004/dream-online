@@ -902,7 +902,7 @@ export const DreamStudioPanel: React.FC<DreamStudioPanelProps> = ({
                   onClick={() =>
                     engine.combat.trySkill('', false, 'R', 0, engine['controller'].position)
                   }
-                  className="py-1.5 px-2 bg-[#111827] hover:bg-[#1E293B] border border-purple-500/40 text-purple-300 rounded-xs cursor-pointer"
+                  className="py-1.5 px-2 bg-[#111827] hover:bg-[#1E293B] border border-amber-500/40 text-amber-300 rounded-xs cursor-pointer"
                 >
                   Trigger Nightveil Burst (R)
                 </button>

@@ -35,7 +35,7 @@ The first playable must prove:
 
 - [ ] Player can choose one of six classes: Knight, Healer, Dragonclaw, Monk, Mage or Archer.
 - [ ] Player can choose basic appearance preset values.
-- [ ] Player profile stores class and life-skill interest.
+- [ ] Player profile stores class and life-skill interest. (The profile contract still stores the older `starterPath` and has no class field yet. Move the contract first.)
 - [ ] Level 45 awakening preview exists as locked future identity.
 - [ ] `Nightmare Class` and `DREAM Class` are visible as future goals without implying
   immediate access.
