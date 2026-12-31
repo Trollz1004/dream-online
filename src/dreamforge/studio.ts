@@ -125,8 +125,8 @@ $('version').onchange = () => open(current!.id, Number(($('version') as HTMLSele
     const job = await refreshList();
     const wanted = new URLSearchParams(location.search).get('place') || '';
     if (wanted) await open(wanted);
-    const idea = sessionStorage.getItem('df-idea');
-    sessionStorage.removeItem('df-idea');
+    let idea: string | null = null;
+    try { idea = sessionStorage.getItem('df-idea'); sessionStorage.removeItem('df-idea'); } catch { /* storage blocked */ }
     if (job) await follow(job.id, job.createdAt);
     else if (idea) { ($('idea') as HTMLTextAreaElement).value = idea; await send(idea); }
   } catch (e) { status((e as Error).message, true); }

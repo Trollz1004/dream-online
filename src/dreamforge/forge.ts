@@ -25,7 +25,8 @@ function setCalm(on: boolean) {
   if (view) view.calm = on;
   try { localStorage.setItem('df-calm', on ? '1' : '0'); } catch { /* private window */ }
 }
-const saved = localStorage.getItem('df-calm');
+let saved: string | null = null;
+try { saved = localStorage.getItem('df-calm'); } catch { /* storage blocked: follow the computer's setting */ }
 setCalm(saved ? saved === '1' : matchMedia('(prefers-reduced-motion: reduce)').matches);
 $('calm').onclick = () => setCalm($('calm').getAttribute('aria-pressed') !== 'true');
 
@@ -40,18 +41,23 @@ async function raise(next: Place, by: string, id = '', oldWorld = false) {
   if (!view) return;
   busy = true; place = next; oldPlace = oldWorld; status('');
   $('ask').hidden = true; $('made').hidden = true; document.body.classList.add('made');
-  await view.forge(next, oldWorld ? 'dusk' : 'night');
+  try { await view.forge(next, oldWorld ? 'dusk' : 'night'); } catch (e) {
+    console.error(e);
+    busy = false; home();
+    status(id ? 'The forge slipped and could not draw it. Your place is saved: open it from the Build a place page.' : 'The forge slipped and nothing was made. Strike again, or try another line.');
+    return;
+  }
   $('night').hidden = oldWorld;
   $('by').textContent = by; $('name').textContent = next.name; showMode('day');
   const shape = $<HTMLAnchorElement>('shape'); shape.hidden = !id; if (id) shape.href = `./place.html?place=${encodeURIComponent(id)}`;
   $('made').hidden = false; busy = false;
   $('name').focus({ preventScroll: true });
 }
-$('again').onclick = () => {
-  if (busy) return;
+function home() {
   document.body.classList.remove('made'); $('made').hidden = true; $('ask').hidden = false;
-  place = null; void view?.wait(); $('line').focus();
-};
+  place = null; view?.wait().catch(() => {}); $('line').focus();
+}
+$('again').onclick = () => { if (!busy) home(); };
 
 const API = '/api/dreamforge';
 async function call(path: string, body?: object) {

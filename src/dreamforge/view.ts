@@ -71,7 +71,7 @@ export class PlaceView {
   private sparks!: THREE.Points;
   private embers!: THREE.Points;
   private twins = new Map<THREE.Material, [THREE.Material, THREE.Material]>();
-  private tweens = new Set<{ from: number; ms: number; step: (t: number) => void; done: () => void }>();
+  private tweens = new Set<{ from: number; ms: number; step: (t: number) => void; done: () => void; fail: (e: unknown) => void }>();
   private looks: [Look, Look] = ['day', 'night']; private front: 0 | 1 = 0;
   private lastLight = 0; private mistMat!: THREE.SpriteMaterial;
   /** At most this many labels at once. People and the main landmark come first. */
@@ -336,6 +336,46 @@ export class PlaceView {
     return g;
   }
 
+  /** Where someone really stands: beside a building or a pond, never inside it. */
+  private standing(place: Place, p: { x: number; z: number }) {
+    let { x, z } = p;
+    for (let pass = 0; pass < 6; pass++) for (const l of place.landmarks) {
+      if (l.kind === 'arena') continue;
+      const need = RADIUS[l.kind] * SCALE[l.size] + 0.6, dx = x - l.x, dz = z - l.z, d = Math.hypot(dx, dz);
+      if (d < need) { x = l.x + (d > 0.01 ? dx / d : 0) * need; z = l.z + (d > 0.01 ? dz / d : 1) * need; }
+    }
+    return { x, z };
+  }
+  /** One simple person of our own. The name decides face, build and dress, so it is the same person in every look. */
+  private figure(name: string, look: Look, glow: number) {
+    const g = new THREE.Group(), r = seeded(name), any = <T>(list: readonly T[]) => list[Math.floor(r() * list.length)], night = look === 'night';
+    const skin = this.flat(any([0xf0c8a4, 0xd9a57c, 0xb07a50, 0x7d5236, 0x5a3a28])), hair = this.flat(any([0x1d1714, 0x4a2d1b, 0x8a5a2c, 0xb9b2a8, 0x9a3f22]));
+    const coatC = any([0x9c3f2a, 0x2f6468, 0xb5842f, 0x55683a, 0x3f5c80, 0xc9b594]), trimC = any([0xe8dcc6, 0x3a2a20, 0xc98a3a]);
+    const wide = 0.85 + r() * 0.35, tall = 0.92 + r() * 0.18, wear = Math.floor(r() * 4), long = r() < 0.5;
+    const coat = this.flat(night ? new THREE.Color(coatC).multiplyScalar(0.6).getHex() : coatC), trim = night ? this.lit(glow, 1.8) : this.flat(trimC), dark = this.flat(0x2a201b);
+    const put = (geo: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number, sx = 1, sy = 1, sz = 1) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); g.add(o); return o; };
+    const hem = long ? 0.12 : 0.62;
+    const robe = new THREE.LatheGeometry([[0.4, hem], [0.36, 0.8], [0.27, 1.12], [0.33, 1.48], [0.24, 1.66], [0.1, 1.74]].map(([a, b]) => new THREE.Vector2(a, b)), 14);
+    put(robe, coat, 0, 0, 0, wide, 1, wide * 0.8); (coat as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
+    put(new THREE.CylinderGeometry(0.29, 0.29, 0.09, 14), trim, 0, 1.1, 0, wide, 1, wide * 0.8);
+    for (const s of [-1, 1]) {
+      put(new THREE.CylinderGeometry(0.1, 0.09, 0.8, 8), dark, s * 0.15, 0.4, 0);
+      put(new THREE.BoxGeometry(0.17, 0.12, 0.32), dark, s * 0.15, 0.06, 0.06);
+      const arm = put(new THREE.CapsuleGeometry(0.085, 0.52, 3, 8), coat, s * 0.39 * wide, 1.28, 0.05); arm.rotation.set(-0.25, 0, s * 0.2);
+      put(new THREE.SphereGeometry(0.09, 8, 6), skin, s * 0.46 * wide, 0.94, 0.14);
+      put(new THREE.SphereGeometry(0.028, 6, 5), dark, s * 0.085, 1.97, 0.205);
+    }
+    put(new THREE.SphereGeometry(0.23, 16, 12), skin, 0, 1.94, 0, 0.92, 1.08, 0.95);
+    put(new THREE.SphereGeometry(0.04, 6, 5), skin, 0, 1.92, 0.225);
+    if (wear === 0) { const hood = this.flat(any([0x4a3a30, 0x3a4a3c, 0x5a3324])); hood.side = THREE.DoubleSide; put(new THREE.SphereGeometry(0.3, 18, 12, 2.6, 4.22), hood, 0, 1.94, -0.04, 1, 1.05, 1); put(new THREE.CylinderGeometry(0.26, 0.4, 0.24, 14), hood, 0, 1.64, 0, wide, 1, 0.8); }
+    else { const cap = put(new THREE.SphereGeometry(0.255, 14, 10, 0, 6.283, 0, 1.75), hair, 0, 1.98, -0.035); cap.rotation.x = -0.3; }
+    if (wear === 1) { put(new THREE.CylinderGeometry(0.44, 0.44, 0.04, 16), dark, 0, 2.12, 0); put(new THREE.CylinderGeometry(0.17, 0.23, 0.24, 12), dark, 0, 2.24, 0); }
+    if (wear === 2) put(new THREE.SphereGeometry(0.15, 10, 8), hair, 0, 2.2, -0.14);
+    if (r() < 0.45) { put(new THREE.CylinderGeometry(0.03, 0.035, 2, 7), this.flat(0x5b3a26), 0.55 * wide, 1, 0.22); if (look !== 'day') put(new THREE.SphereGeometry(0.1, 8, 6), this.lit(night ? glow : 0xffb65c, 3), 0.55 * wide, 2.05, 0.22); }
+    g.scale.setScalar(1.18 * tall);
+    return g;
+  }
+
   private empty(w: THREE.Scene) {
     const free = (x: { dispose(): void } | null | undefined) => { if (x && !this.kept.has(x)) x.dispose(); };
     w.remove(this.smithy);
@@ -358,7 +398,7 @@ export class PlaceView {
     this.clear(); this.place = place;
     this.raise(place, 0, first); this.raise(place, 1, second);
     if (first !== 'day') this.raiseLabels(place);
-    for (const p of place.people) this.label(p.name, 'person', new THREE.Vector3(p.x, groundAt(place, p.x, p.z) + 2, p.z), 1);
+    for (const p of place.people) { const { x, z } = this.standing(place, p); this.label(p.name, 'person', new THREE.Vector3(x, groundAt(place, x, z) + 2.9, z), 1); }
     this.label('You arrive here', 'start', new THREE.Vector3(place.spawn.x, groundAt(place, place.spawn.x, place.spawn.z) + 1.5, place.spawn.z), 4);
     this.renderer.shadowMap.needsUpdate = true;
   }
@@ -470,6 +510,12 @@ export class PlaceView {
       if (l.kind !== 'pond' && l.kind !== 'arena') this.solid.push({ o: g, box: box.expandByScalar(0.6), side });
       if (look === 'day' && ['tower', 'cottage', 'arena', 'pond', 'arch', 'stall', 'statue'].includes(l.kind)) this.label(l.name, 'spot', new THREE.Vector3(l.x, Math.min(top + 1.2, 18), l.z), l === place.landmarks[0] || ['tower', 'arena'].includes(l.kind) ? 0 : l.kind === 'cottage' ? 3 : 2);
     }
+    for (const p of place.people) {
+      const { x, z } = this.standing(place, p), g = this.figure(p.name, look, glow);
+      g.position.set(x, at(x, z), z); g.rotation.y = 0.32 + (seeded(p.name)() - 0.5) * 1.3; // turned towards whoever is looking
+      g.traverse((c) => { if ((c as THREE.Mesh).isMesh) { c.castShadow = true; c.receiveShadow = true; } });
+      s.add(g);
+    }
     // An ordinary PC can carry six small lights at once. Keep the strongest; the rest still shine by themselves.
     // Always exactly six, so turning the world never makes the graphics card start over.
     const lamps: THREE.PointLight[] = [];
@@ -521,7 +567,7 @@ export class PlaceView {
   }
 
   private tween(ms: number, step: (t: number) => void) {
-    return new Promise<void>((done) => { this.tweens.add({ from: performance.now(), ms: Math.max(1, ms), step, done }); });
+    return new Promise<void>((done, fail) => { this.tweens.add({ from: performance.now(), ms: Math.max(1, ms), step, done, fail }); });
   }
 
   /** Strike the anvil and raise a new place out of it. Resolves true when it stands. */
@@ -646,7 +692,7 @@ gl_FragColor = vec4(mix(smith, mix(day, night, uNight), uLit), 1.0);
   private tick(now: number) {
     if (document.hidden) { this.clock = now; return; }
     const dt = Math.min(0.05, (now - this.clock) / 1000), gap = now - this.clock; this.clock = now;
-    for (const w of [...this.tweens]) { const t = Math.min(1, (now - w.from) / w.ms); w.step(t); this.dirty = true; if (t >= 1) { this.tweens.delete(w); w.done(); } }
+    for (const w of [...this.tweens]) { const t = Math.min(1, (now - w.from) / w.ms); try { w.step(t); } catch (e) { this.tweens.delete(w); w.fail(e); continue; } this.dirty = true; if (t >= 1) { this.tweens.delete(w); w.done(); } }
     if (!this.calm && this.smithy.visible && this.smithy.parent) {
       (this.sparks.material as THREE.ShaderMaterial).uniforms.t.value += dt; (this.embers.material as THREE.ShaderMaterial).uniforms.t.value = now / 1000;
       if (!this.tweens.size) { this.forgeLight.intensity = 25 + Math.sin(now / 130) * 3 + Math.sin(now / 47) * 3; this.yaw = 0.42 + Math.sin(now / 5200) * 0.16; }
