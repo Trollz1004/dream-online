@@ -6,7 +6,7 @@ Describe a place, see it in 3D by day and by night, save it, open it again and c
 
 | People read | Inner name in the code | State |
 | --- | --- | --- |
-| Places | `world-seed` | Works, for the admin |
+| Places | `world-seed` | Works. A visitor's line is built by plain rules; the admin's goes to Claude |
 | Characters | `ip-jump` | Not hooked up yet |
 | People | `roleplay` | Not hooked up yet |
 | Stories | `scroll-world` | Not hooked up yet |
@@ -14,11 +14,20 @@ Describe a place, see it in 3D by day and by night, save it, open it again and c
 | Regions | `world-map` | Not hooked up yet |
 | Rooms | `pixel-room` | Not hooked up yet |
 
-The inner names are older and stay because other code uses them. Never show them to a visitor. The same goes for the 13 focus choices (`ALL_SKILLS`) and the 43 looks (`STYLE_LABELS`): each has an inner name and the words people read. The builder does not read either of them yet.
-
-The studio panel inside the game reads the same names from `src/engine/combat/skill-vfx.ts`. A test keeps the two the same.
+The inner names are older and stay because other code uses them. Never show them to a visitor. The page and the studio panel inside the game both read the names and the honest labels from `DREAMFORGE_MODES` in `src/engine/combat/skill-vfx.ts`.
 
 No prices, plans or visitor accounts exist. Do not add any to the page until Josh sets them.
+
+## The front page: the forge
+
+You type one line and strike. The place rises hot out of the ground, cools into a village by day, and a burning ring turns it into the same place after dark: old-world night or neon city.
+
+- `index.html`, `forge.css`, `src/dreamforge/forge.ts`: the page.
+- `src/dreamforge/view.ts`: the anvil, the heat, the ring and the 3D places. All of it is drawn in code.
+- `src/dreamforge/rules-maker.ts`: turns a visitor's line into a place by plain rules. No AI, no sign-in, no network, no cost. The page says so.
+- `examples/keel-hollow`: a finished example that Claude wrote. Anyone can forge it.
+- Calm motion stops the camera drift and shortens the show. It follows the computer's own reduced-motion setting until the visitor chooses.
+- No purple. The one accent is coral, `#ff8a65`.
 
 ## Place Studio: the part that really builds
 
@@ -31,23 +40,19 @@ No prices, plans or visitor accounts exist. Do not add any to the page until Jos
 - `src/dreamforge/view.ts`, `studio.ts`: the 3D view and the page.
 - `dreamforge-studio.ts`: the local routes, admin only, wired in `vite.config.ts` (dev server only).
 - Not hooked up yet: the game does not load these scene files, and hills are only in the place file. The other six parts say they are not hooked up yet.
-- The page draws its own simple line art in code and loads no picture files, so a fresh copy looks the same as ours.
-- **Not for sale as it stands: the layout of `index.html` still follows another site and has to be replaced.** The words and the drawings are our own.
 - Example data: `tests/fixtures/dreamforge-place.json`.
 
 ## Notes for running it
 
-- `index.html` is one file: words, drawings (`ART`) and behaviour. It loads no pictures and no outside files.
+- The lettering, Grenze Gotisch and IBM Plex Sans, comes from Google Fonts. Both use the open SIL licence, so a product for sale can carry its own copies. Without a connection the page falls back to fonts on the computer.
 - Admin sign-in is checked by `dreamforge-admin.ts` against `%USERPROFILE%\.dreamforge\admin.env`, on this PC only.
-- Dark mode is remembered in the browser.
+- Calm motion is remembered in the browser.
 
-## What is ours, and what is not yet
+## Where it came from
 
-DreamForge's front page began in October 2026 as a rebuild of another company's site, neta.art, made with a page-copying tool. Earlier versions of this file called it fully re-authored. That was not true.
+DreamForge's front page began in October 2026 as a rebuild of another company's site, neta.art, made with a page-copying tool. On 2026-12-31 that page was replaced: the layout, styling, words and drawings are now our own.
 
-**Ours now:** the words, names, examples and drawings on the page, and the whole Place Studio (`place.html`, `src/dreamforge/`, `dreamforge-admin.ts`, `dreamforge-studio.ts`).
-
-**Still follows the other site:** the layout of `index.html`, which means the headline with a coloured tag, the row of sliding cards, the box under them, the grid of parts and the way they move. Some of its styling came with it. The older inner names in the code also began there. The layout has to be replaced before DreamForge is sold.
+**What is left from then:** the older inner names in the code (`world-seed`, `ip-jump` and so on, and the look names in `skill-vfx.ts`). A visitor to this page never sees them. Rename them before DreamForge is sold.
 
 **Taken out:** the seven pictures captured from that site, a share picture with no record of how it was made, and three small unused ones. They stay in the git history. Do not bring them back.
 

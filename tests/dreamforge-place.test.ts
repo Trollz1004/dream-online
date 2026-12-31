@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { cleanPlace, groundAt, hasPurple, sceneObjects, HALF } from '../src/dreamforge/place.ts';
+import { placeFromLine } from '../src/dreamforge/rules-maker.ts';
 import { parseScene, serializeScene } from '../src/engine/contracts/scene-format.ts';
-import { DREAMFORGE_MODES, DREAMFORGE_STYLE_LABELS } from '../src/engine/combat/skill-vfx.ts';
+import { DREAMFORGE_MODES } from '../src/engine/combat/skill-vfx.ts';
 
 const sample = () => JSON.parse(readFileSync(new URL('./fixtures/dreamforge-place.json', import.meta.url), 'utf8')).place;
 
@@ -48,12 +49,28 @@ test('DreamForge: purple is caught in any wording', () => {
   assert.ok(!hasPurple(sample()));
 });
 
-test('DreamForge: the page and the game panel use the same names and the same honest labels', () => {
+test('DreamForge: the page takes its names and honest labels from the same list as the game panel', () => {
   const page = readFileSync(new URL('../dreamforge/index.html', import.meta.url), 'utf8');
-  const modes = [...page.matchAll(/\{ id: '([^']+)', label: '([^']+)', emoji: '([^']+)',(.*?) sub: '([^']+)'/g)]
-    .map(([, id, label, emoji, flags, sub]) => ({ id, label, emoji, sub, ready: flags.includes('ready: true') }));
-  assert.deepEqual(modes, DREAMFORGE_MODES);
-  const looks = page.slice(page.indexOf('const STYLE_LABELS = {'), page.indexOf('const STYLES ='));
-  assert.deepEqual(Object.fromEntries([...looks.matchAll(/'([a-z0-9-]+)': '([^']+)'/g)].map((m) => [m[1], m[2]])), DREAMFORGE_STYLE_LABELS);
+  const script = readFileSync(new URL('../src/dreamforge/forge.ts', import.meta.url), 'utf8');
+  assert.match(script, /DREAMFORGE_MODES/);
+  assert.match(script, /dreamforgeState/);
+  // A name typed into the page by hand could drift from the list, so none may be.
+  const parts = page.slice(page.indexOf('id="parts"'), page.indexOf('<footer'));
+  for (const m of DREAMFORGE_MODES) assert.ok(!parts.includes(`<h3>${m.label}`), m.label);
+  assert.deepEqual(DREAMFORGE_MODES.filter((m) => m.ready).map((m) => m.label), ['Places']);
   assert.match(page, /#TeamClaudeForLife/);
+});
+
+test('DreamForge: any line a visitor types becomes a sound place, with no AI', () => {
+  const lines = ['A fishing village under a cliff, with a lighthouse', 'x', '', '   ', '!!! ???', '<b>town</b>', 'purple castle', 'a '.repeat(200), 'Ünïcode pueblo 村'];
+  for (const line of lines) {
+    const place = placeFromLine(line);
+    assert.deepEqual(cleanPlace(JSON.parse(JSON.stringify(place))), place, line);
+    assert.ok(place.landmarks.length >= 3 && place.people.length >= 1, line);
+    assert.ok(!hasPurple({ ...place, story: '' }), line); // the story repeats the visitor's own words
+    const names = [...place.landmarks, ...place.people].map((x) => x.name);
+    assert.equal(new Set(names).size, names.length, line);
+  }
+  assert.deepEqual(placeFromLine(lines[0]), placeFromLine(lines[0]));
+  assert.ok(placeFromLine(lines[0]).landmarks.some((l) => /light/i.test(l.name) || l.kind === 'tower'));
 });

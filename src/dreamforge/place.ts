@@ -135,6 +135,9 @@ export function cleanPlace(raw: any): Place {
   return place;
 }
 
+/** Night words are written for the neon city, so old-world night gets its own line. */
+export const OLD_NIGHT = 'The same place by moonlight, with the lamps lit.';
+
 /** House rule, 2026-12-31: no purple anywhere. */
 export const hasPurple = (v: unknown) =>
   /\b(purpl\w*|violet\w*|lavender|lilac|magenta|mauve|amethyst|indigo|plum-colou?red|fuchsia)\b/i.test(JSON.stringify(v));
