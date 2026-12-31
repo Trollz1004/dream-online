@@ -359,10 +359,10 @@ body.dark .admin-btn{color:#cbd2dd}
     <p class="m-sub">Dreamforge control panel.</p>
     <div style="display:flex;flex-direction:column;gap:10px">
       <input id="admin-user" placeholder="Username" autocomplete="username" style="padding:12px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:var(--bg);color:var(--ink)">
-      <input id="admin-pass" type="password" placeholder="Password" autocomplete="current-password" style="padding:12px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:var(--bg);color:var(--ink)">
+      <input id="admin-pass" type="password" onkeydown="if(event.key==='Enter')adminLogin()" placeholder="Password" autocomplete="current-password" style="padding:12px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:var(--bg);color:var(--ink)">
       <button class="signin-btn" style="justify-content:center" onclick="adminLogin()">Sign in</button>
     </div>
-    <div style="margin-top:12px;color:var(--grey);font-size:11px">Demo client-side auth — replace with real server auth before production.</div>
+    <div style="margin-top:12px;color:var(--grey);font-size:11px">Checked on this PC. The password is not in this page.</div>
   </div>
 </div>
 
@@ -373,10 +373,11 @@ body.dark .admin-btn{color:#cbd2dd}
     <h3>⚙️ Admin — Dreamforge</h3>
     <p class="m-sub">Administrator controls.</p>
     <div class="skill-list">
+      <a class="dd-item" href="./place.html"><strong>🗺️ Build a place with Claude</strong></a>
       <a class="dd-item" href="/_remake/swap/" target="_blank">🖼️ Remake swap board</a>
       <a class="dd-item" href="/_remake/" target="_blank">🔀 Original vs remake</a>
       <div class="dd-item" onclick="toggleTheme()">🌙 Toggle dark mode</div>
-      <div class="dd-item" onclick="resetSite()">🧹 Reset session data</div>
+      <div class="dd-item" onclick="resetSession()">🧹 Reset session data</div>
       <div class="dd-item" onclick="adminSignOut()">🚪 Sign out admin</div>
     </div>
   </div>
@@ -502,7 +503,7 @@ function hideDropdown(){ document.getElementById('new-world-dropdown').classList
 function newBlankWorld(){ clearMode(); hideDropdown(); document.getElementById('world-input').value=''; toast('Blank world started — describe it below'); document.getElementById('world-input').focus(); }
 
 /* ===== Skills ===== */
-function isAdmin(){ return localStorage.getItem('df-admin') === '1'; }
+function isAdmin(){ return adminOn; }
 function renderSkills(){
   const modeId = MODES[currentMode].id;
   const defaults = MODE_SKILLS[modeId] || [];
@@ -547,22 +548,30 @@ function generate(){
   const text = document.getElementById('world-input').value.trim();
   const m = MODES[currentMode];
   if(!m){ toast('Pick a mode first'); return; }
+  if(m.id === 'world-seed' && isAdmin()){
+    /* The real builder: Claude designs the place and it is saved on this PC */
+    if(text) sessionStorage.setItem('df-idea', text);
+    location.href = './place.html';
+    return;
+  }
   // open result modal in loading state
   openOverlay('result-modal');
   document.getElementById('result-title').textContent = 'Building your world…';
   document.getElementById('result-sub').textContent = MODES[currentMode].label + (selectedStyle ? ' · ' + selectedStyle.replace(/-/g,' ') : '') + (selectedSkills.size ? ' · ' + selectedSkills.size + ' skills' : '');
-  document.getElementById('result-body').innerHTML = `<div class="spinner"></div><div id="result-text">${text || 'Weaving your seed into a living world…'}</div>`;
+  document.getElementById('result-body').innerHTML = `<div class="spinner"></div><div id="result-text"></div>`;
+  document.getElementById('result-text').textContent = text || 'Weaving your seed into a living world…';
   const btn = document.getElementById('send-btn'); btn.disabled = true;
   setTimeout(()=>{
     document.getElementById('result-title').textContent = 'Ready!';
     document.getElementById('result-sub').textContent = m.title + ' generated.';
     document.getElementById('result-body').innerHTML = `
       <img src="${m.img}" alt="${m.title}">
-      <div id="result-text" style="font-size:14px;color:#d4d4d8">${m.title} — ${m.subtitle}. ${text ? 'Based on: "'+text+'"' : ''}</div>
+      <div id="result-text" style="font-size:14px;color:#d4d4d8"></div>
       <div style="display:flex;gap:8px;justify-content:center;margin-top:14px">
         <button class="try-chip" style="position:static" onclick="closeOverlay('result-modal');toast('Opening ' + m.label + ' studio…')">Open in Studio</button>
         <button class="try-chip" style="position:static;background:#3f3f46;color:#ffffff" onclick="closeOverlay('result-modal')">Keep editing</button>
       </div>`;
+    document.getElementById('result-text').textContent = `${m.title} — ${m.subtitle}.` + (text ? ` Based on: "${text}"` : '');
     btn.disabled = false;
   }, 1800);
 }
@@ -606,10 +615,12 @@ function toast(msg){
 }
 
 /* ===== Autoplay carousel ===== */
-function startAuto(){ autoTimer = setInterval(()=>nudge(1), 4200); }
+let handsOn = false;   /* once a person touches the page, it stops changing by itself */
+function startAuto(){ stopAuto(); if(!handsOn) autoTimer = setInterval(()=>nudge(1), 4200); }
 function stopAuto(){ clearInterval(autoTimer); }
 document.getElementById('carousel').addEventListener('mouseenter', stopAuto);
 document.getElementById('carousel').addEventListener('mouseleave', startAuto);
+['pointerdown','keydown','focusin','input'].forEach(t => document.addEventListener(t, () => { handsOn = true; stopAuto(); }, { capture:true }));
 
 
 /* ===== Theme toggle ===== */
@@ -621,33 +632,46 @@ function toggleTheme(){
 }
 
 /* ===== Admin ===== */
-const ADMIN_USER = 'admin';
-const ADMIN_PASS = 'dreamforge2026';
+/* The server checks the password; this flag only changes what the page shows. */
+const ADMIN_API = '/api/dreamforge/admin';
+let adminOn = false;
+function setAdmin(on){
+  adminOn = on;
+  document.getElementById('admin-btn').innerHTML = on ? '🔑 Admin<span class="admin-badge">✓</span>' : '🔑 Admin';
+}
 function adminAction(){
-  if(localStorage.getItem('df-admin') === '1'){ openOverlay('admin-panel'); }
+  if(isAdmin()){ openOverlay('admin-panel'); }
   else { openOverlay('admin-modal'); }
 }
-function adminLogin(){
-  const u = document.getElementById('admin-user').value.trim();
-  const p = document.getElementById('admin-pass').value;
-  if(u === ADMIN_USER && p === ADMIN_PASS){
-    localStorage.setItem('df-admin','1');
+async function adminLogin(){
+  const passBox = document.getElementById('admin-pass');
+  try {
+    const r = await fetch(ADMIN_API + '/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ user: document.getElementById('admin-user').value, password: passBox.value }),
+    });
+    const j = await r.json();
+    if(!r.ok || !j.admin){ toast(j.error || 'Sign-in failed'); return; }
+    passBox.value = '';
+    setAdmin(true);
     closeOverlay('admin-modal');
     openOverlay('admin-panel');
-    document.getElementById('admin-btn').innerHTML = '🔑 Admin<span class="admin-badge">✓</span>';
     toast('Admin signed in');
-  } else {
-    toast('Invalid credentials');
-  }
+  } catch { toast('Sign-in is not answering on this PC'); }
 }
-function adminSignOut(){
-  localStorage.removeItem('df-admin');
+async function adminSignOut(){
+  try {
+    const r = await fetch(ADMIN_API + '/logout', { method: 'POST' });
+    if(!r.ok) throw new Error('logout');
+  } catch { toast('Could not sign out. Try again.'); return; }
+  setAdmin(false);
   closeOverlay('admin-panel');
-  document.getElementById('admin-btn').innerHTML = '🔑 Admin';
   toast('Admin signed out');
 }
 function resetSession(){
-  localStorage.clear();
+  /* only DreamForge's own settings: the game shares this storage */
+  Object.keys(localStorage).filter(k => k.startsWith('df-')).forEach(k => localStorage.removeItem(k));
   closeOverlay('admin-panel');
   toast('Session data cleared');
 }
@@ -659,9 +683,8 @@ function resetSession(){
     document.getElementById('theme-toggle').textContent = '☀️';
     document.getElementById('theme-toggle').title = 'Light mode';
   }
-  if(localStorage.getItem('df-admin') === '1'){
-    document.getElementById('admin-btn').innerHTML = '🔑 Admin<span class="admin-badge">✓</span>';
-  }
+  localStorage.removeItem('df-admin');   /* left over from the old in-page login */
+  fetch(ADMIN_API + '/session').then(r => r.json()).then(j => { if(j.admin) setAdmin(true); }).catch(() => {});
 })();
 
 

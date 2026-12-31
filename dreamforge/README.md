@@ -21,8 +21,22 @@ Factions & Politics, Lore & History, Weather & Ecology, Music & Ambience,
 Camera & Cinematics, Economy & Trade, Lighting & Atmosphere, World Events.
 
 Each mode pre-selects its own skill subset (World Seed = 6, Roleplay = 3, POV Video = 4, etc.).
-Admin login (`admin` / `dreamforge2026`) unlocks all 13 with no limits. Non-admin sees only
+Admin login (checked by `dreamforge-admin.ts` against `%USERPROFILE%\.dreamforge\admin.env`, this PC only) unlocks all 13 with no limits. Non-admin sees only
 the mode's skills with a paid-plan lock note — the paywall structure is ready for a shipped build.
+
+## Place Studio: the part that really builds
+
+`place.html` turns a description into a place: one layout, dressed by day and by night, drawn in 3D with the game's CC0 props.
+
+- `src/dreamforge/place.ts`: the place format, its checks, and the export to the game's scene format.
+- `src/dreamforge/store.ts`: saved places and job files in `%USERPROFILE%\DreamForge`. Every change is a new version; nothing is overwritten.
+- `src/dreamforge/picker.ts`: takes a job file and hands it to the Claude Code program installed on the PC. DreamForge holds no sign-in and no key. This is for the house only: a product for sale needs its own choice of AI here.
+- `src/dreamforge/house-settings.ts`: whose world it is, its rules and which AI answers. A product for sale replaces this file.
+- `src/dreamforge/view.ts`, `studio.ts`: the 3D view and the page.
+- `dreamforge-studio.ts`: the local routes, admin only, wired in `vite.config.ts` (dev server only).
+- Not hooked up yet: the game does not load these scene files, and hills are only in the place file. The other six modes still show a stock picture.
+- Not for sale as it stands: the seven pictures in `assets/` and the look of `index.html` came from another site and have to be replaced.
+- Example data: `tests/fixtures/dreamforge-place.json`.
 
 ## Art styles — 43
 
