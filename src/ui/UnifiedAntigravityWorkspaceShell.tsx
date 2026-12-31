@@ -888,7 +888,7 @@ export function UnifiedAntigravityWorkspaceShell({
                     Production Domains & Cloud Tunnel
                   </div>
                   <div style={{ fontSize: '11.5px', color: '#c9d1d9' }}>
-                    youandinotai.com (Live) · onlinerecycle.net · dream-online.net · untilnokidinneed.com
+                    youandinotai.com (Live) · onlinerecycle.net · dream-online.net
                   </div>
                 </div>
                 <div style={{ background: '#161b22', border: '1px solid #30363d', borderRadius: '8px', padding: '12px' }}>

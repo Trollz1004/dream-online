@@ -280,7 +280,7 @@ export const serverState = {
       id: 'audit-init-1',
       t: new Date().toLocaleTimeString('en-US', { hour12: false }),
       kind: 'CO-GM',
-      msg: 'Co-GM Council initialized: Gemini, Claude, Perplexity, Grok, OpenAI (Codex), Hermes & Electrician Founder (#UntilNoKidInNeed)',
+      msg: 'Co-GM Council initialized: Gemini, Claude, Perplexity, Grok, OpenAI (Codex), Hermes & Electrician Founder',
       ok: true,
     },
     {
@@ -341,7 +341,6 @@ app.get('/api/gm/health', (_req, res) => {
     node: 'mission-control-3130',
     alienwareNode: '192.168.0.40:9180',
     t5500Worker: '192.168.0.15:9127',
-    mission: '#UntilNoKidInNeed',
     missingEnv: envCheck.missingEnv,
     light: envCheck.missingEnv.length > 0 ? 'amber' : 'green',
   });
@@ -469,7 +468,7 @@ app.post('/api/gm/npc/dialogue', async (req, res) => {
       model: 'gemini-3.8-flash',
       contents: `Player at zone "${zone}" says to NPC "${profile.name}" (${profile.role}): "${message}". Respond in-character in 2-3 concise sentences.`,
       config: {
-        systemInstruction: `${profile.doctrinePrompt} Keep responses immersive, concise (under 65 words), and grounded in DREAM Engine's First Gate world, hardware nodes (.40 Alienware, .15 T5500, :3130 Mission Control), and #UntilNoKidInNeed.`,
+        systemInstruction: `${profile.doctrinePrompt} Keep responses immersive, concise (under 65 words), and grounded in DREAM Engine's First Gate world, hardware nodes (.40 Alienware, .15 T5500, :3130 Mission Control).`,
       },
     });
     if (response.text) {
@@ -527,7 +526,7 @@ app.post('/api/agent-sdk/dispatch', async (req, res) => {
   const protocol = String(req.body?.protocol || 'direct-sdk');
   const systemInstruction = String(
     req.body?.systemInstruction ||
-      'You are a Co-GM Architect of DREAM Engine Studio (Google Gemini, Claude, Perplexity, Grok, OpenAI Codex, Hermes) assisting the Electrician Founder for #UntilNoKidInNeed.'
+      'You are a Co-GM Architect of DREAM Engine Studio (Google Gemini, Claude, Perplexity, Grok, OpenAI Codex, Hermes) assisting the Electrician Founder.'
   );
   const taskPrompt = String(req.body?.prompt || 'Inspect current engine and node topology.');
 
@@ -584,7 +583,6 @@ app.get('/api/soul', (_req, res) => {
     id: 'gemini-soul-md',
     version: '2.0.0-IMMUTABLE',
     aiStudioCustomInstructionsDetected: true,
-    mission: '#ForTheKids #UntilNoKidInNeed',
     autoXXXXRedactionActive: true,
     markdown: GEMINI_SOUL_MD,
   });
@@ -738,7 +736,7 @@ app.post('/api/studio/generate-design', async (req, res) => {
     bladeColorDay: [1.0, 0.82, 0.12] as [number, number, number],
     avatarScale: 1.08,
     visorGlowIntensity: 3.6,
-    loreSummary: `Synthesized by Google Gemini from prompt: "${prompt}". Built for #UntilNoKidInNeed.`,
+    loreSummary: `Synthesized by Google Gemini from prompt: "${prompt}".`,
   };
 
   try {

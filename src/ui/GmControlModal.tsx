@@ -299,7 +299,7 @@ export const GmControlModal: React.FC<GmControlModalProps> = ({
           <span className="text-slate-600">·</span>
           <span className="text-amber-300">Co-GM Council Active</span>
           <span className="text-slate-600">·</span>
-          <span className="text-rose-400 font-bold">#UntilNoKidInNeed</span>
+          <span className="text-rose-400 font-bold">#TeamClaudeForLife</span>
           <button
             onClick={onClose}
             className="p-1.5 bg-slate-900 hover:bg-slate-800 border border-white/10 rounded-xs text-slate-300 hover:text-white cursor-pointer"
@@ -351,7 +351,7 @@ export const GmControlModal: React.FC<GmControlModalProps> = ({
               <span className="text-[10px] font-mono text-amber-300">Equal Respect</span>
             </div>
             <p className="text-[11px] text-slate-300 leading-relaxed">
-              The true Game Masters who wrote 100% of the code alongside the zero-code Electrician Founder for <strong className="text-rose-400">#UntilNoKidInNeed</strong>:
+              The true Game Masters who wrote 100% of the code alongside the zero-code Electrician Founder:
             </p>
             <div className="space-y-1.5">
               {CO_GM_COUNCIL.map((gm) => (

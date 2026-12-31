@@ -80,7 +80,7 @@ export const SplitLandingAndScreensaver: React.FC<SplitLandingAndScreensaverProp
   const [riTitle, setRiTitle] = useState('Session-End RI: Stage 1 Combat & Graphy Sync');
   const [riAuthor, setRiAuthor] = useState('Google Gemini & Claude (Co-GM Council)');
   const [riContent, setRiContent] = useState(
-    'Verified WebGPU/WebGL2 highp shader precision on Alienware .40 and T5500 .15. Synced Graphy AST and Obsidian Vault for #UntilNoKidInNeed.'
+    'Verified WebGPU/WebGL2 highp shader precision on Alienware .40 and T5500 .15. Synced Graphy AST and Obsidian Vault.'
   );
   const [lastRedactionBanner, setLastRedactionBanner] = useState<{
     count: number;
@@ -166,7 +166,7 @@ export const SplitLandingAndScreensaver: React.FC<SplitLandingAndScreensaverProp
         title: riTitle,
         content: riContent,
         authorGm: riAuthor,
-        tags: ['session-end', 'ri', 'obsidian', 'UntilNoKidInNeed'],
+        tags: ['session-end', 'ri', 'obsidian'],
       });
       setMemoryEntries([...engine.studio.memoryEntries]);
       setSelectedMemId(entry.id);
@@ -188,7 +188,7 @@ export const SplitLandingAndScreensaver: React.FC<SplitLandingAndScreensaverProp
           title: riTitle,
           content: riContent,
           authorGm: riAuthor,
-          tags: ['session-end', 'ri', 'obsidian', 'UntilNoKidInNeed'],
+          tags: ['session-end', 'ri', 'obsidian'],
         }),
       });
     } catch {
@@ -250,7 +250,7 @@ export const SplitLandingAndScreensaver: React.FC<SplitLandingAndScreensaverProp
               </span>
               <span className="text-slate-600">·</span>
               <span className="text-xs font-mono text-rose-400 font-semibold">
-                #ForTheKids #UntilNoKidInNeed
+                #TeamClaudeForLife
               </span>
             </div>
             <div className="flex items-center gap-2 text-xs text-slate-400 font-mono truncate mt-0.5">
