@@ -31,6 +31,18 @@ interface RealHitNumber {
   screenY: number;
 }
 
+/** What the hero can do. The buttons, the keys and the mouse all read this one list. Damage is [PLACEHOLDER]. */
+const SKILLS = [
+  { key: 'LMB', name: 'Shadow Fang', dmg: 220, heavy: false, color: 'from-sky-600 to-blue-800' },
+  { key: 'RMB', name: 'Twin Viper', dmg: 380, heavy: true, color: 'from-cyan-500 to-sky-800' },
+  { key: 'Q', name: 'Whirlwind', dmg: 310, heavy: false, color: 'from-emerald-600 to-teal-800' },
+  { key: 'E', name: 'Dream Lunge', dmg: 310, heavy: false, color: 'from-amber-500 to-amber-700' },
+  { key: 'R', name: 'Mythos Flame', dmg: 540, heavy: true, color: 'from-orange-500 to-red-900' },
+  { key: 'F', name: 'Oathcall', dmg: 440, heavy: true, color: 'from-rose-600 to-red-900' },
+] as const;
+type Skill = (typeof SKILLS)[number];
+const skillOn = (key: Skill['key']): Skill => SKILLS.find((s) => s.key === key)!;
+
 export interface AaaVisualWorldCanvasProps {
   onOpenStudioDrawer?: () => void;
 }
@@ -99,13 +111,13 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
   const [activeMoveLabel, setActiveMoveLabel] = useState<string>('READY');
   const [mirethMemories, setMirethMemories] = useState<string[]>([
     'Mireth will remember: Vanguard entered the Sunken Bastion',
-    'Party Aura Active: Knight Empower (+30% Party DMG)',
-    'Priest Obli (60% DR) + Chrono Reset armed',
   ]);
-  const [activePartyBuff, setActivePartyBuff] = useState<'EMPOWER (+30% DMG)' | 'OBLI (60% DR)' | 'CHRONO (INSTANT CD)'>('EMPOWER (+30% DMG)');
 
+  // While the dashboard covers the arena, the fight stands still and hears no keys.
+  const isCoveredRef = useRef(isUnifiedWorkspaceOpen);
+  isCoveredRef.current = isUnifiedWorkspaceOpen;
   const triggerRollRef = useRef<(() => void) | null>(null);
-  const triggerAttackRef = useRef<((moveName: string, baseDmg: number, isHeavy: boolean) => void) | null>(null);
+  const triggerAttackRef = useRef<((skill: Skill) => void) | null>(null);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -1126,7 +1138,8 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       ]);
     };
 
-    const startHeroAttack = (moveName: string, baseDmg: number, isHeavy: boolean) => {
+    const startHeroAttack = ({ name, dmg: baseDmg, heavy: isHeavy }: Skill) => {
+      const moveName = name.toUpperCase();
       if (awaited > 0 || (isFightOn && !duel.canAct)) return;
       // a new blow waits until the last one has had its chance to land
       if (activeStrike && activeStrike.elapsed < activeStrike.duration * 0.8) return;
@@ -1204,9 +1217,9 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       }
       if (totalDragPixels < 5 && !isCaptureMode) {
         if (dragButton === 2) {
-          startHeroAttack('SUNBREAKER CLEAVE', 380, true);
+          startHeroAttack(skillOn('RMB'));
         } else if (dragButton === 0) {
-          startHeroAttack('RIFT SLASH', 220, false);
+          startHeroAttack(skillOn('LMB'));
         }
       }
     };
@@ -1245,6 +1258,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
 
     const keys: Record<string, boolean> = {};
     const onKeyDown = (e: KeyboardEvent) => {
+      if (isCoveredRef.current) return;
       if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select')) return; // someone is typing
       keys[e.code] = true;
       const pressedOn = e.target instanceof HTMLElement ? e.target.closest('button, a') : null;
@@ -1263,10 +1277,8 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
         for (const c of companions) c.setLevel(heroLevel);
       }
       if (e.repeat) return; // a held key is one blow, not many
-      if (e.code === 'KeyQ') startHeroAttack('WHIRLWIND', 310, false);
-      if (e.code === 'KeyF') startHeroAttack('OATHCALL', 440, true);
-      if (e.code === 'KeyE') startHeroAttack('DREAM LUNGE', 310, false);
-      if (e.code === 'KeyR') startHeroAttack('SOVEREIGN RECKONING', 540, true);
+      const skill = SKILLS.find((k) => e.code === `Key${k.key}`);
+      if (skill) startHeroAttack(skill);
     };
     const onKeyUp = (e: KeyboardEvent) => {
       keys[e.code] = false;
@@ -1274,10 +1286,10 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     // a key let go in another window never reports back, so let go of all of them on the way out
-    const onBlur = () => {
+    const letGoOfKeys = () => {
       for (const code of Object.keys(keys)) keys[code] = false;
     };
-    window.addEventListener('blur', onBlur);
+    window.addEventListener('blur', letGoOfKeys);
 
     // ---------------------------------------------------------------------------
     // 9. MAIN ANIMATION LOOP & IN-HOUSE ARTICULATED RIG POSE DRIVER
@@ -1291,6 +1303,10 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     const animate = () => {
       animId = requestAnimationFrame(animate);
       const rawDt = Math.min(clock.getDelta(), 0.05);
+      if (isCoveredRef.current) {
+        letGoOfKeys();
+        return;
+      }
       if (rawDt > 0.0001) {
         fpsFrames++;
         fpsAccumSec += rawDt;
@@ -1548,7 +1564,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
-      window.removeEventListener('blur', onBlur);
+      window.removeEventListener('blur', letGoOfKeys);
       triggerAttackRef.current = null;
       triggerRollRef.current = null;
       delete (window as unknown as Record<string, unknown>).__dreamCamera;
@@ -1617,26 +1633,12 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
               </div>
             </div>
 
-            {/* Live Obsidian Memory-Graph & Mireth Witness Feed + Party Aura Rules */}
-            <div className="bg-neutral-950/85 backdrop-blur-md border border-amber-500/35 rounded-xl px-3 py-1.5 shadow-lg max-w-[390px]">
+            {/* Live Obsidian Memory-Graph & Mireth Witness Feed: only where there is room beside the boss bar */}
+            <div className="hidden xl:block bg-neutral-950/85 backdrop-blur-md border border-amber-500/35 rounded-xl px-3 py-1.5 shadow-lg max-w-[350px]">
               <div className="flex items-center justify-between gap-2 mb-1">
                 <span className="text-[9px] font-black uppercase tracking-widest text-amber-300">
                   OBSIDIAN MEMORY-GRAPH · MIRETH WITNESS
                 </span>
-                <button
-                  onClick={() =>
-                    setActivePartyBuff((prev) =>
-                      prev === 'EMPOWER (+30% DMG)'
-                        ? 'OBLI (60% DR)'
-                        : prev === 'OBLI (60% DR)'
-                        ? 'CHRONO (INSTANT CD)'
-                        : 'EMPOWER (+30% DMG)'
-                    )
-                  }
-                  className="px-1.5 py-0.5 rounded bg-amber-950/90 border border-amber-400/40 text-[9px] font-bold text-amber-200 cursor-pointer"
-                >
-                  Party Call: {activePartyBuff}
-                </button>
               </div>
               <div className="space-y-0.5">
                 {mirethMemories.map((mem, idx) => (
@@ -1686,7 +1688,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       {/* TOP-CENTER BOSS HEALTH BAR */}
       <div
         className={`${isSoloMode ? 'hidden' : 'absolute'} ${
-          isCaptureMode ? 'top-5' : 'top-16'
+          isCaptureMode ? 'top-5' : 'top-28 xl:top-16' /* below the title where the window is narrow */
         } left-1/2 -translate-x-1/2 z-20 w-[500px] max-w-[90vw] pointer-events-none`}
       >
         <div className="bg-gradient-to-b from-neutral-950/92 to-stone-950/88 border border-amber-600/65 rounded-xl px-4 py-2 shadow-[0_12px_32px_rgba(0,0,0,0.88)]">
@@ -1705,7 +1707,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
             />
           </div>
           <div className="mt-1 flex items-center justify-between text-[10px] font-semibold tracking-wider uppercase text-neutral-400">
-            <span>SUNKEN BASTION SANCTUARY · PARTY AURA: {activePartyBuff}</span>
+            <span>SUNKEN BASTION SANCTUARY</span>
             <span className="text-amber-300">{activeMoveLabel}</span>
           </div>
         </div>
@@ -1750,18 +1752,11 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
         </div>
 
         <div className="bg-neutral-950/92 border border-amber-600/65 rounded-2xl px-3.5 py-2 shadow-2xl flex items-center gap-2">
-          {[
-            { key: 'LMB', name: 'Shadow Fang', dmg: 245, heavy: false, color: 'from-sky-600 to-blue-800' },
-            { key: 'RMB', name: 'Twin Viper', dmg: 395, heavy: true, color: 'from-cyan-500 to-sky-800' },
-            { key: 'Q', name: 'Whirlwind', dmg: 310, heavy: false, color: 'from-emerald-600 to-teal-800' },
-            { key: 'E', name: 'Dream Lunge', dmg: 340, heavy: false, color: 'from-amber-500 to-amber-700' },
-            { key: 'R', name: 'Mythos Flame', dmg: 610, heavy: true, color: 'from-orange-500 to-red-900' },
-            { key: 'F', name: 'Oathcall', dmg: 440, heavy: true, color: 'from-rose-600 to-red-900' },
-          ].map((s) => (
+          {SKILLS.map((s) => (
             <button
               key={s.key}
               data-skill
-              onClick={() => triggerAttackRef.current?.(s.name.toUpperCase(), s.dmg, s.heavy)}
+              onClick={() => triggerAttackRef.current?.(s)}
               className={`w-16 h-14 rounded-xl bg-gradient-to-br ${s.color} border border-amber-300/60 flex flex-col items-center justify-between p-1.5 hover:scale-105 active:scale-95 transition-transform cursor-pointer`}
             >
               <span className="self-start px-1 rounded bg-black/75 text-[8px] font-black text-amber-200">
