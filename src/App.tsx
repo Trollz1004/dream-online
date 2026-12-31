@@ -44,6 +44,7 @@ import { SplitLandingAndScreensaver } from './ui/SplitLandingAndScreensaver.tsx'
 import { OpenUiGameDevStudioModal } from './ui/OpenUiGameDevStudioModal.tsx';
 import { AaaVisualWorldCanvas } from './ui/AaaVisualWorldCanvas.tsx';
 import { CharacterCreatorModal } from './ui/CharacterCreatorModal.tsx';
+import { RevengePractice } from './ui/RevengePractice.tsx';
 import { NeedsShopModal } from './ui/NeedsShopModal.tsx';
 import { SmithServiceModal } from './ui/SmithServiceModal.tsx';
 import {
@@ -52,6 +53,8 @@ import {
 } from './ui/characterCreatorConfig.ts';
 
 export default function App() {
+  const isRevengeRequested =
+    typeof window !== 'undefined' && window.location.search.includes('revenge=1');
   const isCreatorRequested =
     typeof window !== 'undefined' && window.location.search.includes('creator=1');
   const isNeedsShopRequested =
@@ -361,6 +364,11 @@ export default function App() {
     engineRef.current?.releaseControl();
     setIsSettingsOpen(true);
   };
+
+  // Oathcall revenge practice scene (?revenge=1): single player against the computer.
+  if (isRevengeRequested) {
+    return <RevengePractice />;
+  }
 
   if (useAaaVisualMode) {
     return <AaaVisualWorldCanvas onOpenStudioDrawer={() => setUseAaaVisualMode(false)} />;
