@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { loadDreamHero, type DreamHero } from '../engine/characters/dream-hero.ts';
+import { DREAM_ARCHER_URL, DREAM_KNIGHT_URL, loadDreamHero, type DreamHero } from '../engine/characters/dream-hero.ts';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
@@ -576,12 +576,14 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     ];
     // The player: a grown-up hero on the shared skeleton. ?day=1 starts in gold thread, N switches.
     // ?level=1..50 sets how awake she looks; V steps through 1, 20, 35 and 45.
-    // ?solo=1 clears the arena and the panels, to look at her alone.
+    // ?hero=knight plays the Knight. ?solo=1 clears the arena and the panels, to look at her alone.
     let dreamHero: DreamHero | null = null;
     let heroSceneClosed = false;
+    let heroFailed = false;
     let heroLevel = Number(params.get('level')) || 1;
     const heroLastPos = new THREE.Vector3();
-    loadDreamHero()
+    const playsKnight = params.get('hero') === 'knight';
+    loadDreamHero(playsKnight ? DREAM_KNIGHT_URL : DREAM_ARCHER_URL)
       .then((hero) => {
         if (heroSceneClosed) return;
         dreamHero = hero;
@@ -597,12 +599,34 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
         heroRim.position.set(-1.1, 1.5, -1.5);
         heroRoot.add(heroLight, heroRim);
         heroLastPos.copy(heroRoot.position);
-        archerRig.root.visible = false; // the old code-built archer steps aside
-        if (isSoloMode) for (const o of [bossRoot, knightRig.root, mageRig.root, darkKnightRig.root]) o.visible = false;
+        (playsKnight ? knightRig : archerRig).root.visible = false; // the old code-built one steps aside
+        if (isSoloMode) for (const o of [bossRoot, knightRig.root, archerRig.root, mageRig.root, darkKnightRig.root]) o.visible = false;
       })
       .catch((err) => {
+        heroFailed = true;
         console.warn('[DREAM] Hero model did not load, keeping the code-built archer:', err);
       });
+
+    // The other grown-up hero stands with the party where the code-built one stood.
+    let companion: DreamHero | null = null;
+    const companionRig = playsKnight ? archerRig : knightRig;
+    if (!isSoloMode) {
+      loadDreamHero(playsKnight ? DREAM_ARCHER_URL : DREAM_KNIGHT_URL)
+        .then((hero) => {
+          if (heroSceneClosed) return;
+          companion = hero;
+          hero.setNight(params.get('day') !== '1', true);
+          hero.setLevel(heroLevel, true);
+          hero.root.scale.setScalar(1.12);
+          hero.root.position.copy(companionRig.root.position);
+          hero.root.rotation.copy(companionRig.root.rotation);
+          scene.add(hero.root, hero.dust);
+          companionRig.root.visible = false;
+        })
+        .catch((err) => {
+          console.warn('[DREAM] Companion model did not load, keeping the code-built one:', err);
+        });
+    }
 
     const heroWeaponTipObj: THREE.Object3D = knightRig.parts.weaponTip;
 
@@ -1060,10 +1084,15 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
     const keys: Record<string, boolean> = {};
     const onKeyDown = (e: KeyboardEvent) => {
       keys[e.code] = true;
-      if (e.code === 'KeyN' && !e.repeat) dreamHero?.setNight(!dreamHero.isNight);
+      if (e.code === 'KeyN' && !e.repeat && dreamHero) {
+        const night = !dreamHero.isNight;
+        dreamHero.setNight(night);
+        companion?.setNight(night);
+      }
       if (e.code === 'KeyV' && !e.repeat) {
         heroLevel = heroLevel < 20 ? 20 : heroLevel < 35 ? 35 : heroLevel < 45 ? 45 : 1;
         dreamHero?.setLevel(heroLevel);
+        companion?.setLevel(heroLevel);
       }
       if (e.code === 'KeyE') startHeroAttack('DREAM LUNGE', 310, false);
       if (e.code === 'KeyR') startHeroAttack('SOVEREIGN RECKONING', 540, true);
@@ -1136,6 +1165,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       const swingProgress = activeStrike ? activeStrike.elapsed / activeStrike.duration : 0;
       const swingAngleRad = activeStrike ? Math.sin(swingProgress * Math.PI) * 1.15 : 0;
 
+      companion?.update(dt, 0, false);
       if (dreamHero) {
         const stepX = heroRoot.position.x - heroLastPos.x;
         const stepZ = heroRoot.position.z - heroLastPos.z;
@@ -1158,7 +1188,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       const activeCopies = skinnedCopyCountRef.current;
       for (let idx = 0; idx < skinnedHumanoidInstances.length; idx++) {
         const inst = skinnedHumanoidInstances[idx];
-        const isVisible = idx < activeCopies && !(activeCopies === 1 && dreamHero);
+        const isVisible = idx < activeCopies && !(activeCopies === 1 && !heroFailed);
         inst.mesh.visible = isVisible;
         if (!isVisible) continue;
 
@@ -1344,6 +1374,7 @@ export const AaaVisualWorldCanvas: React.FC<AaaVisualWorldCanvasProps> = ({
       window.removeEventListener('keyup', onKeyUp);
       heroSceneClosed = true;
       dreamHero?.dispose();
+      companion?.dispose();
       renderer.dispose();
     };
   }, []);

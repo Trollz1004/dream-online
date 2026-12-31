@@ -8,6 +8,7 @@ import { HalfAwake, awakeningForLevel } from './half-awake.ts';
  * "Dreamed twice": the same outfit is stitched in gold by day and in light by night.
  */
 export const DREAM_ARCHER_URL = '/assets/models/dream-archer.glb';
+export const DREAM_KNIGHT_URL = '/assets/models/dream-knight.glb';
 
 /** Parts whose gold thread turns to light at night, and how strongly. */
 const THREAD_GLOW: Record<string, number> = { seam: 0.9, band: 0.7, panel: 0.45 };
