@@ -2,10 +2,22 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig} from 'vite';
+import {dreamforgeAdmin} from './dreamforge-admin';
+import {dreamforgeStudio} from './dreamforge-studio';
 
 export default defineConfig(() => {
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [
+      react(),
+      tailwindcss(),
+      {
+        name: 'dreamforge-admin',
+        configureServer(server) {
+          server.middlewares.use(dreamforgeAdmin);
+          server.middlewares.use(dreamforgeStudio);
+        },
+      },
+    ],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

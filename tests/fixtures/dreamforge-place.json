@@ -1,0 +1,291 @@
+{
+  "id": "netmender-s-rest-f2eb1b",
+  "version": 1,
+  "savedAt": "2026-12-31T10:36:56.380Z",
+  "place": {
+    "name": "Netmender's Rest",
+    "story": "Folk here have fished the little lake longer than anyone can count. The market opens when the first catch comes in, and a fair trade is one fish's worth of anything. Up among the rocks, the old tower still has someone looking out. After dark the whole shore shines, and the fish still need selling.",
+    "dayMood": "Low golden sun on still water, drying nets, woodsmoke and long shadows under blue-grey mist.",
+    "nightMood": "Rain on the quay, teal and amber signs trembling in the lake, a tall lit tower above the rooftops.",
+    "glow": "teal",
+    "spawn": {
+      "x": 0,
+      "z": 35
+    },
+    "road": [
+      {
+        "x": 0,
+        "z": 35
+      },
+      {
+        "x": 1,
+        "z": 22
+      },
+      {
+        "x": -2,
+        "z": 10
+      },
+      {
+        "x": -3,
+        "z": -6
+      },
+      {
+        "x": 5,
+        "z": -17
+      },
+      {
+        "x": 16,
+        "z": -18
+      }
+    ],
+    "landmarks": [
+      {
+        "id": "watchtower",
+        "name": "The Lookout",
+        "kind": "tower",
+        "size": "large",
+        "x": 19,
+        "z": -27,
+        "turn": 0,
+        "day": "A weathered stone watchtower stands tall among heaped rocks, facing the far mountain.",
+        "night": "A lone skyscraper rises over the district, its top floor always lit."
+      },
+      {
+        "id": "hill-west",
+        "name": "West Shoulder",
+        "kind": "rocks",
+        "size": "large",
+        "x": 9,
+        "z": -30,
+        "turn": 35,
+        "day": "Big grey boulders and red-brown brush climb toward the tower.",
+        "night": "Heavy street barriers with amber lamps guard the tower's west side."
+      },
+      {
+        "id": "hill-east",
+        "name": "East Shoulder",
+        "kind": "rocks",
+        "size": "large",
+        "x": 29,
+        "z": -21,
+        "turn": 110,
+        "day": "A tumble of stone makes the steep side of the hill.",
+        "night": "Stacked barriers gleam wet beside the tower plaza."
+      },
+      {
+        "id": "hill-back",
+        "name": "Back Crag",
+        "kind": "rocks",
+        "size": "medium",
+        "x": 30,
+        "z": -33,
+        "turn": 200,
+        "day": "A crag sits behind the tower, pale in the mist.",
+        "night": "Road barriers close off a dripping service lane."
+      },
+      {
+        "id": "lake",
+        "name": "Little Mere",
+        "kind": "pond",
+        "size": "large",
+        "x": -23,
+        "z": -4,
+        "turn": 0,
+        "day": "A small quiet lake with reeds, mooring posts and gold light on the water.",
+        "night": "The lake lies black and glossy, holding every sign upside down."
+      },
+      {
+        "id": "stall-catch",
+        "name": "The Morning Catch",
+        "kind": "stall",
+        "size": "medium",
+        "x": 6,
+        "z": 0,
+        "turn": 290,
+        "day": "Silver fish lie in rows on wet slate under a patched awning.",
+        "night": "A lit kiosk sells fish on crushed ice beneath a teal sign."
+      },
+      {
+        "id": "stall-smoked",
+        "name": "Smoke and Salt",
+        "kind": "stall",
+        "size": "medium",
+        "x": 12,
+        "z": -6,
+        "turn": 330,
+        "day": "Strings of smoked fish hang above baskets and salt crocks.",
+        "night": "A steaming kiosk serves hot fish skewers under an amber lamp."
+      },
+      {
+        "id": "fish-cart",
+        "name": "Barrel Cart",
+        "kind": "cart",
+        "size": "medium",
+        "x": 13,
+        "z": 4,
+        "turn": 60,
+        "day": "A handcart loaded with barrels waits for buyers from up the track.",
+        "night": "A parked delivery van hums, its back doors open on stacked crates."
+      },
+      {
+        "id": "market-well",
+        "name": "Scaling Well",
+        "kind": "well",
+        "size": "medium",
+        "x": 6,
+        "z": -11,
+        "turn": 0,
+        "day": "A stone well with buckets, the ground around it bright with scales.",
+        "night": "A round fountain splashes under white light."
+      },
+      {
+        "id": "smoke-fire",
+        "name": "Smoking Fire",
+        "kind": "fire",
+        "size": "medium",
+        "x": -8,
+        "z": 2,
+        "turn": 0,
+        "day": "A low fire smokes the day's catch on green sticks near the shore.",
+        "night": "A street lamp throws a warm amber circle on the lakeside walk."
+      },
+      {
+        "id": "net-wall",
+        "name": "Net Wall",
+        "kind": "ruin_wall",
+        "size": "medium",
+        "x": -11,
+        "z": -15,
+        "turn": 40,
+        "day": "Brown nets and cork floats drape a half-fallen stone wall.",
+        "night": "A low concrete wall with a teal light strip edges the waterfront."
+      },
+      {
+        "id": "house-netmender",
+        "name": "Netmender's Cottage",
+        "kind": "cottage",
+        "size": "medium",
+        "x": -27,
+        "z": 16,
+        "turn": 30,
+        "day": "A slate-roofed cottage with oars by the door and nets on pegs.",
+        "night": "A tackle and repair shop glows behind fogged glass."
+      },
+      {
+        "id": "house-south",
+        "name": "Eel House",
+        "kind": "cottage",
+        "size": "medium",
+        "x": -14,
+        "z": 22,
+        "turn": 20,
+        "day": "Woven eel traps are stacked against a leaning gable.",
+        "night": "A narrow noodle shop steams with its shutter half up."
+      },
+      {
+        "id": "house-road",
+        "name": "Traders' Lodge",
+        "kind": "cottage",
+        "size": "medium",
+        "x": 17,
+        "z": 18,
+        "turn": 325,
+        "day": "A long low house where traders leave boots and baskets outside.",
+        "night": "A small hotel with a green sign and bicycles under the eaves."
+      },
+      {
+        "id": "house-north",
+        "name": "Old Boathouse",
+        "kind": "cottage",
+        "size": "medium",
+        "x": -16,
+        "z": -27,
+        "turn": 345,
+        "day": "A roofless boathouse shelters an upturned hull.",
+        "night": "A shuttered marine supply shop with one window lit."
+      },
+      {
+        "id": "first-fisher",
+        "name": "The Patient Fisher",
+        "kind": "statue",
+        "size": "small",
+        "x": 8,
+        "z": 27,
+        "turn": 340,
+        "day": "A worn stone figure holds a line that broke off long ago.",
+        "night": "The same figure stands in the rain, lit white from below."
+      },
+      {
+        "id": "lake-tree",
+        "name": "Heron Tree",
+        "kind": "tree",
+        "size": "medium",
+        "x": -33,
+        "z": -19,
+        "turn": 0,
+        "day": "A bare tree leans toward the water.",
+        "night": "The bare tree stands black against tower light."
+      },
+      {
+        "id": "road-tree",
+        "name": "Waymark Tree",
+        "kind": "tree",
+        "size": "small",
+        "x": -8,
+        "z": 30,
+        "turn": 0,
+        "day": "A twisted tree marks where the cart track enters the village.",
+        "night": "A lone tree grows from a wet pavement bed, edged in amber light."
+      }
+    ],
+    "people": [
+      {
+        "id": "fishmonger",
+        "name": "Hobb Tallis",
+        "x": 6,
+        "z": 3.5,
+        "dayJob": "Sells the morning catch at the market stall.",
+        "nightJob": "Runs the lit fish kiosk.",
+        "line": "Fresh this morning. Ask the fish, if you doubt me."
+      },
+      {
+        "id": "netmender",
+        "name": "Ansa Reed",
+        "x": -22,
+        "z": 20,
+        "dayJob": "Mends nets outside her cottage.",
+        "nightJob": "Repairs tackle at her shop counter.",
+        "line": "Every hole in a net is a story about supper."
+      },
+      {
+        "id": "watchman",
+        "name": "Corin Ashby",
+        "x": 17,
+        "z": -20,
+        "dayJob": "Keeps watch from the old tower.",
+        "nightJob": "Works the night desk in the tall tower.",
+        "line": "Quiet so far. I like it that way."
+      }
+    ],
+    "hills": [
+      {
+        "x": 19,
+        "z": -27,
+        "radius": 18,
+        "height": 6
+      }
+    ]
+  },
+  "talk": [
+    {
+      "asked": "An old fishing village beside a small lake, with a watchtower on the hill and a market where people trade fish",
+      "said": "I made Netmender's Rest: lake west, fish market at centre, watchtower northeast as your landmark from the road. There's no hill shape, so large rocks ring the tower to suggest one."
+    }
+  ],
+  "question": "What is the watchtower keeping watch for?",
+  "choices": [
+    "Something that stirs in the lake",
+    "Raiders coming down from the north",
+    "Boats that never came home"
+  ]
+}
