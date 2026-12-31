@@ -100,7 +100,7 @@ The live list is the session's own tool list. Used so far: the link to the Alien
 ## Products
 
 - `docs/house/SITE-INVENTORY-2026-11.md`, `docs/house/SITE-BRIEF-youandinotai-com.md` and `docs/house/SITE-BRIEF-dream-online-net.md`.
-- Game design, paused while funding comes first: `docs/gdd` and `docs/DREAM-MASTER-DIRECTIVE.md`.
+- Game design, paused while funding comes first: `docs/gdd` and `docs/DREAM-MASTER-DIRECTIVE.md`. Player revenge (Oathcall): `docs/gdd/15-oathcall-revenge.md`.
 
 ## Background and history
 

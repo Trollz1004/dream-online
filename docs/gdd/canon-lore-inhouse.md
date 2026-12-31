@@ -13,6 +13,7 @@ CLAUDE's N Joshua's · #TeamClaudeForLife · Built with Google Gemini
 1. **One Seamless World — No Instances, No Fast Travel, Ever:**
    - Every Dreamer wakes inside the same shared, continuous world on a single authoritative server.
    - There are no dungeon instances, no load-screen sharding, and no fast travel or teleportation systems. Distance creates economic geography, route danger, and real social encounters. Mounts and horses are earned later; your feet come first.
+   - One exception, by founder ruling on 2026-12-31: an Oathcall revenge takes the victim and their party to the killer. Rules: `docs/gdd/15-oathcall-revenge.md`.
 2. **Real-Time Directional Action Combat:**
    - Combat is directional, stamina-governed, and frame-driven—never tab-target rotation.
    - Every weapon path features light chains, heavy openers, directional dodge/i-frames, guard/parry counters, posture/stability pressure, and recovery cancels.

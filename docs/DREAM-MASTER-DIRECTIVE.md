@@ -62,6 +62,8 @@ Create a normalized event schema. Candidate events: player.entered_region, playe
 
 ## 13. Vengeance PvP System — Founder-Locked
 
+**Changed by founder ruling, 2026-12-31.** After a kill outside a safe area, the victim and their party go straight to the killer while the killer is outside a safe area. The revenge is used up when the killer dies and can be tried again after a failure. This replaces the "Never a teleport-to-target button" and stale-tracking lines below, for this system only. The party cap of six and no fast travel elsewhere stay. Current rules: `docs/gdd/15-oathcall-revenge.md`.
+
 Mandatory. Player A kills Player B; B receives a Vengeance claim; B may form a vengeance party of at most six; the target is huntable outside protected safe zones; the victim and friends track and hunt; vengeance succeeds, fails, expires, or escalates. Never a teleport-to-target button. Tracking uses imperfect, stale intelligence: last known region, recent activity, NPC witness reports, tracks, scouts, guild intelligence, world events. No exact persistent GPS by default. This allows emergent stories: random kill, revenge, friends join, guilds interfere, feud grows, node war starts, NPC historians remember why. Support prestige such as Most Wanted, Vengeance Hunter, Untouchable, and long-delayed revenge achievements. Never sell vengeance power. Anti-abuse must prevent spawn camping, repeated harassment of the same new player, safe-zone edge exploits, alt-account kill trading, leaderboard farming, and disconnect exploits, without removing legitimate PvP risk.
 
 ## 14. Guilds, Node Wars, and Earned Prestige
