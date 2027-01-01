@@ -55,12 +55,52 @@ export interface DreamHeroOptions {
   sword?: boolean;
   /** Fire and smoke in the cloth instead of the other world's sky. */
   wrath?: boolean;
+  /** His glow is a living fire: it beats and drifts between red and orange, by day and at rest. */
+  embers?: boolean;
 }
+
+/** Seconds from one heartbeat of the boss's fire to the next. */
+export const EMBER_BEAT = 1.7;
+
+/** Seconds for his fire to drift from red to orange and back. */
+const EMBER_TIDE = 11.5;
+/** What the top of a beat adds to his heat. Between beats it is 1: the steady glow of a hero without this fire. */
+const EMBER_SURGE = 0.8;
+/** How orange the slow drift makes him and what the top of a beat adds: together they reach full orange. */
+const TIDE_ORANGE = 0.55;
+const BEAT_ORANGE = 0.45;
+/** The orange his red fire moves toward, and how far it goes: the visor stays more red than orange. */
+const EMBER_ORANGE = new THREE.Color(0xff7a1a);
+const EMBER_REACH = 0.6;
+/** How much of its night glow his thread keeps by day, so he is never unlit. */
+const DAY_SMOULDER = 0.3;
+/** Seconds for the last beat to die away when he falls, and to come back if he rises. */
+const EMBER_FADE = 0.6;
+
+/**
+ * The boss's fire at a moment: how hot it burns and how far it is from red (0) toward orange (1).
+ * Two beats and a rest, like a heart. Each beat is hotter in colour as well as light, over a slow drift of its own.
+ */
+export function emberAt(seconds: number): { heat: number; orange: number } {
+  const beat = seconds / EMBER_BEAT;
+  // each pulse is measured the short way round the beat, so the loop has no seam
+  const pulseAt = (centre: number, width: number) => Math.exp(-(((beat - centre - Math.round(beat - centre)) / width) ** 2));
+  const pulse = Math.min(1, pulseAt(0.1, 0.055) + 0.7 * pulseAt(0.34, 0.065));
+  const tide = 0.5 - 0.5 * Math.cos((seconds / EMBER_TIDE) * Math.PI * 2);
+  return { heat: 1 + EMBER_SURGE * pulse, orange: TIDE_ORANGE * tide + BEAT_ORANGE * pulse };
+}
+
+/** How much light a colour gives, weighed the way the arena's bloom weighs it. */
+const lightOf = (c: THREE.Color) => 0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
+
+/** The setting a person turns on to ask for less motion. */
+const LESS_MOTION = '(prefers-reduced-motion: reduce)';
 
 /** Myth@s stands with his axe upright. His "attack" slot is the flinch; his own blow is "strike". */
 export const MYTHOS_OPTIONS: DreamHeroOptions = {
   glow: 0xff1408,
   wrath: true,
+  embers: true,
   clips: { idle: 'Idle_Torch_Loop', walk: 'Walk_Formal_Loop', run: 'Walk_Formal_Loop', attack: 'Hit_Chest' },
 };
 
@@ -97,12 +137,23 @@ export class DreamHero {
   readonly hand: THREE.Object3D;
   private readonly feet = new THREE.Vector3();
   private readonly threads: { material: THREE.MeshStandardMaterial; gold: THREE.Color; strength: number }[] = [];
+  private readonly visors: THREE.MeshStandardMaterial[] = [];
+  private readonly glow: THREE.Color;
+  private readonly fire = new THREE.Color();
+  private readonly embers: boolean;
+  private emberClock = 0;
+  /** How much of the beat shows: 1 while he stands, easing to 0 when he falls. */
+  private alive = 1;
   private move: HeroMove = 'idle';
   private strike: number | null = null;
   private night = 0;
   private nightTarget = 0;
+  /** The person's own setting for less motion, which stays live: it can change while the arena is open. */
+  private readonly lessMotion: { readonly matches: boolean } | null;
 
-  constructor(gltf: GLTF, { glow = 0xbcd6ff, clips = {}, wrath = false, sword = false }: DreamHeroOptions = {}) {
+  constructor(gltf: GLTF, { glow = 0xbcd6ff, clips = {}, wrath = false, sword = false, embers = false }: DreamHeroOptions = {}) {
+    this.embers = embers;
+    this.lessMotion = embers && typeof matchMedia === 'function' ? matchMedia(LESS_MOTION) : null;
     this.root = new THREE.Group();
     gltf.scene.position.y = SOLE;
     this.root.add(gltf.scene);
@@ -114,6 +165,7 @@ export class DreamHero {
     this.actions.get('idle')?.play();
 
     const light = new THREE.Color(glow);
+    this.glow = light;
     this.root.traverse((o) => {
       const mesh = o as THREE.Mesh;
       if (!mesh.isMesh) return;
@@ -138,6 +190,7 @@ export class DreamHero {
         material.emissive.copy(light);
         material.emissiveIntensity = VISOR_GLOW;
         mesh.castShadow = false;
+        this.visors.push(material);
       }
       const strength = THREAD_GLOW[material.name];
       if (strength === undefined) return;
@@ -244,6 +297,11 @@ export class DreamHero {
       this.night = THREE.MathUtils.clamp(this.night + Math.sign(this.nightTarget - this.night) * dt * 1.4, 0, 1);
       this.paintThreads();
     }
+    if (this.embers) {
+      this.emberClock += dt;
+      this.alive = THREE.MathUtils.clamp(this.alive + (timed?.move === 'fall' ? -dt : dt) / EMBER_FADE, 0, 1);
+      this.paintEmbers();
+    }
     this.arms?.release();
     this.mixer.update(dt);
     this.arms?.apply(dt, blade?.skill ?? null, blade?.time ?? 0, blade?.count ?? -1);
@@ -254,6 +312,26 @@ export class DreamHero {
     this.root.updateMatrixWorld(true); // the dust reads the coat's points, so they must be where the coat is now
     this.orb?.step(dt);
     this.waking.step(dt, this.night, this.root.getWorldPosition(this.feet).y, this.coat.wind);
+  }
+
+  /** The boss's fire, every frame: one colour and one heat for his visor, his blade edges and his thread. */
+  private paintEmbers(): void {
+    const beat = emberAt(this.emberClock);
+    // for someone who asks for less motion the fire holds steady, at the glow and colour he has without it
+    const shown = this.lessMotion?.matches ? 0 : this.alive;
+    const heat = 1 + (beat.heat - 1) * shown;
+    this.fire.copy(this.glow).lerp(EMBER_ORANGE, beat.orange * shown * EMBER_REACH);
+    // orange gives more light than red, so dim it to match: the colour may drift, and only the beat makes him brighter
+    const light = lightOf(this.fire);
+    if (light > 0) this.fire.multiplyScalar(lightOf(this.glow) / light);
+    for (const visor of this.visors) {
+      visor.emissive.copy(this.fire);
+      visor.emissiveIntensity = VISOR_GLOW * heat;
+    }
+    for (const t of this.threads) {
+      t.material.emissive.copy(this.fire);
+      t.material.emissiveIntensity = t.strength * Math.max(this.night, DAY_SMOULDER) * heat;
+    }
   }
 
   private paintThreads(): void {
