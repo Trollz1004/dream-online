@@ -156,13 +156,30 @@ test('the other heroes keep their steady light', () => {
   assert.equal(Math.max(...watch(hero, 3, () => rig.seam.emissiveIntensity)), 0, 'thread is dark by day');
 });
 
-test('with reduced motion his fire holds steady, at the glow and colour he has without it', () => {
+test('with reduced motion his fire holds steady at the glow and colour he has without it, and follows the setting live', () => {
   const plain = steady();
-  const { hero, visor, seam } = boss();
-  hero.calm = true;
-  const held = watch(hero, 4, () => visor.emissiveIntensity);
-  assert.equal(spread(held), 0);
-  assert.equal(held[0], plain.visor.emissiveIntensity);
-  assert.deepEqual(visor.emissive.toArray(), plain.visor.emissive.toArray());
-  assert.ok(seam.emissiveIntensity > 0.1, 'steady does not mean dark');
+  // the browser's own answer to "does this person ask for less motion?", which stays live after it is handed out
+  const setting = { matches: true };
+  const browser = globalThis as { matchMedia?: unknown };
+  const had = browser.matchMedia;
+  browser.matchMedia = (query: string) => {
+    assert.equal(query, '(prefers-reduced-motion: reduce)');
+    return setting;
+  };
+  try {
+    const { hero, visor, seam } = boss();
+    const held = watch(hero, 4, () => visor.emissiveIntensity);
+    assert.equal(spread(held), 0);
+    assert.equal(held[0], plain.visor.emissiveIntensity);
+    assert.deepEqual(visor.emissive.toArray(), plain.visor.emissive.toArray());
+    assert.ok(seam.emissiveIntensity > 0.1, 'steady does not mean dark');
+    setting.matches = false; // the setting is turned off while the arena is open
+    assert.ok(spread(watch(hero, EMBER_BEAT, () => visor.emissiveIntensity)) > 0.8, 'with the setting off his fire should beat');
+    setting.matches = true; // and on again
+    watch(hero, 0.1, () => 0);
+    assert.equal(spread(watch(hero, 2, () => visor.emissiveIntensity)), 0, 'with the setting back on it should hold steady again');
+  } finally {
+    if (had === undefined) delete browser.matchMedia;
+    else browser.matchMedia = had;
+  }
 });

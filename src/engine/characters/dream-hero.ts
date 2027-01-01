@@ -93,9 +93,8 @@ export function emberAt(seconds: number): { heat: number; orange: number } {
 /** How much light a colour gives, weighed the way the arena's bloom weighs it. */
 const lightOf = (c: THREE.Color) => 0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
 
-function asksForLessMotion(): boolean {
-  return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
+/** The setting a person turns on to ask for less motion. */
+const LESS_MOTION = '(prefers-reduced-motion: reduce)';
 
 /** Myth@s stands with his axe upright. His "attack" slot is the flinch; his own blow is "strike". */
 export const MYTHOS_OPTIONS: DreamHeroOptions = {
@@ -149,12 +148,12 @@ export class DreamHero {
   private strike: number | null = null;
   private night = 0;
   private nightTarget = 0;
-  /** Hold the fire steady, at the glow and colour he has without it: for people who ask for less motion. */
-  calm = false;
+  /** The person's own setting for less motion, which stays live: it can change while the arena is open. */
+  private readonly lessMotion: { readonly matches: boolean } | null;
 
   constructor(gltf: GLTF, { glow = 0xbcd6ff, clips = {}, wrath = false, sword = false, embers = false }: DreamHeroOptions = {}) {
     this.embers = embers;
-    this.calm = embers && asksForLessMotion();
+    this.lessMotion = embers && typeof matchMedia === 'function' ? matchMedia(LESS_MOTION) : null;
     this.root = new THREE.Group();
     gltf.scene.position.y = SOLE;
     this.root.add(gltf.scene);
@@ -318,7 +317,8 @@ export class DreamHero {
   /** The boss's fire, every frame: one colour and one heat for his visor, his blade edges and his thread. */
   private paintEmbers(): void {
     const beat = emberAt(this.emberClock);
-    const shown = this.calm ? 0 : this.alive;
+    // for someone who asks for less motion the fire holds steady, at the glow and colour he has without it
+    const shown = this.lessMotion?.matches ? 0 : this.alive;
     const heat = 1 + (beat.heat - 1) * shown;
     this.fire.copy(this.glow).lerp(EMBER_ORANGE, beat.orange * shown * EMBER_REACH);
     // orange gives more light than red, so dim it to match: the colour may drift, and only the beat makes him brighter
